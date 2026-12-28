@@ -1,0 +1,140 @@
+import { formById } from '../src/core/promotion.ts'
+import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
+import { castSkill } from '../src/core/model.ts'
+import sets from '../src/data/catalog.json'
+import { createArena, type Action, type State } from '../src/core/engine.ts'
+import type { Profile } from '../src/core/ai.ts'
+
+export const engine = createArena(sets)
+export const decks = sets.filter((c) => c.kind === 'deck')
+export const presets = [
+  { id: 'open', name: 'Mở màn' },
+  { id: 'XP-A', name: 'TV · Liệp Vương' },
+  { id: 'XP-B', name: 'TV · Chấn Vương' },
+  { id: 'LT-A', name: 'TV · Đồng Kính' },
+  { id: 'LT-B', name: 'TV · Nghịch Kính' },
+  { id: 'TC-A', name: 'TV · Trấn Vương' },
+  { id: 'TC-B', name: 'TV · Cô Vương' },
+  { id: 'seal', name: 'Ấn cuối' },
+  { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
+  { id: 'fall', name: 'Sau cú chính làm P rơi' },
+  { id: 'qn', name: 'Quy Nguyên' },
+  { id: 'ult', name: 'Vương Uy' },
+  { id: 'block', name: 'Kháng Chỉ' },
+] as const
+export type Preset = (typeof presets)[number]['id']
+export function initial(p: Profile = 'XP', q: Profile = 'LT') {
+  const teams = [p, q].map((id) => decks.find((d) => d.id === id)!.members.map((u) => u.id))
+  return engine.init(teams, teams.flat())
+}
+export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
+  const f = formById(id)
+  const s = initial(f ? (f.base.slice(0, 2) as Profile) : p, q)
+  if (id === 'open') return s
+  s.at = 0
+  s.cmd = 0
+  s.phase = 'pre'
+  if (f) {
+    const setups: Record<string, number[]> = {
+      'XP-A': [1, 1, 0, 0, 3, 1, 2, 0],
+      'XP-B': [0, 1, 2, 3, 1, 1, 2, 3],
+      'LT-A': [1, 2, 3, 1, 1, 2, 3, 2],
+      'LT-B': [1, 2, 3, 0, 3, 2, 1, 1],
+      'TC-A': [1, 2, 4, 0, 2, 3, 0, 0],
+      'TC-B': [2, 5, 6, 0, 1, 2, 1, 0],
+    }
+    setups[id].forEach((pos, i) => {
+      s.men[i].p = pos
+      if (pos >= 5) s.men[i].f = s.men[i].known = true
+    })
+    s.men[0].n = f.min
+    if (id === 'XP-A') {
+      s.phase = 'post'
+      s.steps = 2
+      s.main = 4
+      s.men[4].d = 'pushed'
+      s.cmd = 6
+    }
+    if (id === 'TC-B') s.seals[0] = 1
+    return s
+  }
+  if (id === 'seal') {
+    s.men[4].p = 4
+    s.cmd = 4
+    s.phase = 'move'
+    s.seals[1] = 1
+  } else if (id === 'missing' || id === 'fall') {
+    Object.assign(s.men[1], { p: 5, known: true, f: true })
+    s.cmd = 1
+    if (id === 'fall') {
+      s.cmd = afterFall(0)
+      s.who = s.at = 1
+      s.turn = 2
+      s.phase = 'move'
+    }
+  } else if (id === 'qn') {
+    Object.assign(s.men[0], { n: 3, p: 3, known: true, f: true, used: 14 })
+    Object.assign(s.men[1], { p: 6, known: true, f: true })
+    s.ult[0] = true
+    s.cmd = 3
+  } else if (id === 'ult') {
+    const v = initial('XP', q)
+    v.at = 0
+    v.cmd = 0
+    v.phase = 'pre'
+    v.men[0].n = 3
+    for (const i of [0, 1, 4, 5]) v.men[i].p = 3
+    return v
+  } else if (id === 'block') {
+    const v = initial('XP', 'TC')
+    v.cmd = 0
+    v.phase = 'pre'
+    v.at = 0
+    v.men[4].p = 4
+    v.men[0].n = 3
+    const a = engine.legal(v).find((a) => a.code === 'XP-V:3' && a.a?.[0] === 4)!
+    return engine.step(v, a)
+  }
+  return s
+}
+export const lane = (i: number) => (i < 4 ? 'P' : 'Q') + ' ' + engine.colours[i % 4]
+export const where = (p: number) => ['Gốc', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất'][p]
+export const side = (t: number) => (t === 0 ? 'P' : 'Q')
+export function describe(s: State, a: Action) {
+  const from = a.i === undefined ? '' : a.i === -1 ? 'Vương Lệnh' : lane(a.i)
+  if (a.kind === 'promote') return 'Thăng Vị · ' + formById(a.form)!.name + ' · ' + from
+  if (a.kind === 'cast') {
+    const skill = castSkill(engine.cards, a)
+    return (
+      skill.name +
+      (a.distance ? ' · Lùi ' + a.distance : '') +
+      ' · ' +
+      from +
+      (a.a?.length ? ' → ' + a.a.map(lane).join(' + ') : '')
+    )
+  }
+  if (a.kind === 'move') {
+    const cmd = nextCommand(s.who, a.i, a.n, s.men[a.i].p + a.n)
+    const t = choiceSide(cmd)
+    return (
+      'Đẩy ' +
+      a.n +
+      ' bước · ' +
+      from +
+      ' → ' +
+      (t === null ? lane(cmd) : 'Chọn màu phe ' + side(t))
+    )
+  }
+  return (
+    {
+      open: 'Chọn',
+      decree: 'Kháng Chỉ',
+      reset: 'Quy Nguyên',
+      banish: 'Trục xuất',
+      allow: 'Cho qua',
+      pass: 'Nhường',
+      gift: 'Trao Lực',
+      pick: 'Chịu đẩy',
+    }[a.kind] + (from ? ' · ' + from : '')
+  )
+}

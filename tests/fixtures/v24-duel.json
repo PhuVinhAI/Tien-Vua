@@ -1,0 +1,159 @@
+{
+  "me": 0,
+  "bot": "TC",
+  "s": {
+    "teams": [
+      [
+        "XP-V",
+        "XP-K",
+        "XP-G",
+        "XP-T"
+      ],
+      [
+        "TC-V",
+        "TC-L",
+        "TC-C",
+        "TC-S"
+      ]
+    ],
+    "men": [
+      {
+        "id": "XP-V",
+        "p": 0,
+        "n": 0,
+        "f": true,
+        "known": true,
+        "used": 8,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "XP-K",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "XP-G",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "XP-T",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "TC-V",
+        "p": 4,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "TC-L",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "TC-C",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      },
+      {
+        "id": "TC-S",
+        "p": 0,
+        "n": 0,
+        "f": false,
+        "known": false,
+        "used": 0,
+        "d": "",
+        "l": false,
+        "r": -1
+      }
+    ],
+    "turn": 1,
+    "who": 0,
+    "at": 1,
+    "phase": "pre",
+    "ask": "block",
+    "pending": {
+      "kind": "cast",
+      "i": 0,
+      "b": 3,
+      "code": "XP-V:3",
+      "a": [
+        4
+      ],
+      "hits": [
+        4
+      ]
+    },
+    "reward": -1,
+    "pass": false,
+    "cmd": -1,
+    "main": -1,
+    "steps": 0,
+    "seals": [
+      3,
+      3
+    ],
+    "vu": true,
+    "ult": [
+      false,
+      false
+    ],
+    "won": -1
+  },
+  "history": [
+    {
+      "turn": 1,
+      "t": 0,
+      "text": "P Vàng lộ Bá Vương · Bá Vương khai Phá thế · Q Vàng · P Vàng −3 Lực · còn 0"
+    }
+  ],
+  "playing": {
+    "kind": "cast",
+    "i": 5,
+    "b": 0,
+    "code": "TC-L:0",
+    "a": [
+      4
+    ],
+    "hits": []
+  }
+}

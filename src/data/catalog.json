@@ -1,0 +1,663 @@
+[
+  {
+    "id": "XP",
+    "kind": "deck",
+    "name": "Xung Phong",
+    "style": "rush",
+    "tagline": "Bá Vương · 3 tướng",
+    "members": [
+      {
+        "id": "XP-V",
+        "name": "Bá Vương",
+        "king": true,
+        "role": "Phá cặp",
+        "skills": [
+          {
+            "type": "I",
+            "name": "Xé hàng",
+            "text": "Đẩy 1 quân địch 1 bước.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Chọc thủng",
+            "text": "Chọn 1 quân địch ở ô 1–3 và cho tiến 1 bước. Nếu trước đó nó có đồng đội cùng hàng, bản thân lùi 1 bước.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Đánh tạt",
+            "text": "Chọn 1 quân địch có đồng đội cùng hàng. Rút 1 Lực của nó rồi đẩy nó 2 bước.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Phá thế",
+            "text": "Đẩy 1 quân địch ngoài gốc 3 bước. Nếu lúc chọn nó có đồng đội cùng hàng, đẩy 4 bước thay cho 3 bước.",
+            "cost": 3,
+            "when": ""
+          },
+          {
+            "type": "B",
+            "name": "Vạn mã",
+            "text": "Chọn 2 cặp đó. Đẩy mỗi quân địch trong 2 cặp 3 bước.",
+            "cost": 3,
+            "when": "Có 2 cặp đối diện ngang hàng ngoài gốc."
+          }
+        ]
+      },
+      {
+        "id": "XP-K",
+        "name": "Kỵ binh",
+        "king": false,
+        "role": "Đuổi theo",
+        "skills": [
+          {
+            "type": "S",
+            "name": "Nối vó",
+            "text": "Đẩy quân địch đó 1 bước. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "trigger": "last",
+            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu."
+          },
+          {
+            "type": "U",
+            "name": "Chạy đà",
+            "text": "Bản thân tiến tới hàng của quân địch đó.",
+            "cost": 0,
+            "trigger": "ahead",
+            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu và ở trước bản thân."
+          },
+          {
+            "type": "U",
+            "name": "Truy kích",
+            "text": "Đẩy quân địch đó 2 bước.",
+            "cost": 1,
+            "trigger": "two",
+            "when": "Quân địch vừa đi cú chính 2 bước và vẫn còn trên cầu."
+          },
+          {
+            "type": "U",
+            "name": "Vượt trạm",
+            "text": "Đẩy quân địch đó 3 bước rồi bản thân về gốc.",
+            "cost": 2,
+            "trigger": "last",
+            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu."
+          }
+        ]
+      },
+      {
+        "id": "XP-G",
+        "name": "Giáo úy",
+        "king": false,
+        "role": "Đấu cùng màu",
+        "skills": [
+          {
+            "type": "A",
+            "name": "So giáo",
+            "text": "Ép lộ quân đối diện. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Móc giáp",
+            "text": "Rút 1 Lực của quân đối diện rồi đẩy nó 1 bước.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Đâm thẳng",
+            "text": "Đẩy quân đối diện 2 bước. Nếu nó vượt mép, bản thân lùi 2 bước.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Phá giáp",
+            "text": "Đưa Lực của quân đối diện về 0 rồi đẩy nó 3 bước.",
+            "cost": 3,
+            "when": ""
+          }
+        ]
+      },
+      {
+        "id": "XP-T",
+        "name": "Thám mã",
+        "king": false,
+        "role": "Mở đường",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Dẫn quân",
+            "text": "Chọn 1 quân nhà khác hàng với quân đối diện. Đặt quân nhà vào hàng của quân đối diện rồi cho quân nhà đó 1 Lực.",
+            "cost": 0,
+            "when": "",
+            "reveal": {
+              "type": "L",
+              "name": "Tiếp cờ",
+              "text": "Cho 1 đồng minh đang cùng hàng với quân đối diện của nó 1 Lực.",
+              "cost": 0,
+              "when": ""
+            }
+          },
+          {
+            "type": "X",
+            "name": "Rút cờ",
+            "cost": 1,
+            "text": "Chọn 1 đồng minh ngoài gốc cùng hàng với quân đối diện của nó. Cho đồng minh ấy lùi 1 bước.",
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Đổi cánh",
+            "text": "Đổi chỗ 2 quân nhà khác hàng. Cho quân vừa tiến 1 Lực.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "V",
+            "name": "Cờ cuối",
+            "text": "Cho 2 quân nhà trên cầu mỗi quân 1 Lực. Chọn 1 trong 2 quân đó và đặt vào hàng của quân đối diện nếu có.",
+            "cost": 0,
+            "when": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LT",
+    "kind": "deck",
+    "name": "Liên Trận",
+    "style": "link",
+    "tagline": "Vua Gương · 3 tướng",
+    "members": [
+      {
+        "id": "LT-V",
+        "name": "Vua Gương",
+        "king": true,
+        "role": "Đánh hai hướng",
+        "skills": [
+          {
+            "type": "I",
+            "name": "Song kích",
+            "text": "Đẩy 2 quân địch khác nhau, mỗi quân 1 bước.",
+            "cost": 0,
+            "when": "Có 2 quân nhà cùng hàng ngoài gốc."
+          },
+          {
+            "type": "X",
+            "name": "Soi bóng",
+            "text": "Ép lộ 1 quân địch cùng hàng với bản thân rồi đẩy nó 1 bước.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Hai mặt",
+            "text": "Chọn 2 quân địch khác nhau. Đẩy 1 quân cùng hàng với bản thân 2 bước và quân kia 1 bước.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Sóng đôi",
+            "text": "Đẩy 2 quân địch khác nhau, mỗi quân 2 bước.",
+            "cost": 3,
+            "when": "Có đồng minh cùng hàng với bản thân ngoài gốc."
+          },
+          {
+            "type": "B",
+            "name": "Thiên kính",
+            "text": "Ép lộ và đẩy mỗi quân địch ở hàng đó 3 bước. Đưa mọi quân nhà ở hàng đó về gốc.",
+            "cost": 3,
+            "when": "Vua cùng hàng với ít nhất 2 quân địch ngoài gốc."
+          }
+        ]
+      },
+      {
+        "id": "LT-C",
+        "name": "Người vẽ cầu",
+        "king": false,
+        "role": "Đặt ô giữa",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Kẻ vạch",
+            "text": "Chọn 1 quân nhà chưa ở ô 2 và đặt vào ô 2. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": "",
+            "reveal": {
+              "type": "L",
+              "name": "Tô nét",
+              "text": "Chọn 1 quân địch chưa ở ô 2 và đặt vào ô 2. Quân đó không rơi.",
+              "cost": 0,
+              "when": ""
+            }
+          },
+          {
+            "type": "X",
+            "name": "Lệch nhịp",
+            "cost": 1,
+            "text": "Nếu có quân nhà ở ô 2, đẩy 1 quân địch ở ô 2 thêm 1 bước.",
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Cầu nối",
+            "text": "Đặt 1 đồng minh vào ô 2 rồi cho nó 1 Lực.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Bắc nhịp",
+            "text": "Đặt tối đa 2 quân địch vào ô 2. Ép lộ những quân vừa di chuyển.",
+            "cost": 1,
+            "when": ""
+          }
+        ]
+      },
+      {
+        "id": "LT-H",
+        "name": "Họa sư",
+        "king": false,
+        "role": "Ghép hàng",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Chấm son",
+            "text": "Chọn 1 đồng minh khác hàng. Đặt nó vào hàng của bản thân rồi cho nó 1 Lực.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "U",
+            "name": "Pha màu",
+            "text": "Ép lộ quân địch đối diện đồng minh đó.",
+            "cost": 0,
+            "when": "Có đồng minh cùng hàng với bản thân ngoài gốc."
+          },
+          {
+            "type": "X",
+            "name": "Vẽ lại",
+            "text": "Chọn 1 đồng minh khác hàng. Đặt bản thân vào hàng của đồng minh đó rồi cho đồng minh đó 2 Lực.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "R",
+            "name": "Tranh lưu",
+            "text": "Cho 2 quân nhà cùng hàng mỗi quân 2 Lực.",
+            "cost": 0,
+            "when": ""
+          }
+        ]
+      },
+      {
+        "id": "LT-P",
+        "name": "Phán quan",
+        "king": false,
+        "role": "Phạt tụ cụm",
+        "skills": [
+          {
+            "type": "L",
+            "name": "Xử án",
+            "text": "Chọn 2 quân địch cùng hàng. Ép lộ 1 quân, cho quân kia tiến 1 bước, tối đa đến ô 4. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Án phí",
+            "text": "Chọn 1 hàng có ít nhất 2 quân địch. Rút 1 Lực của mỗi quân địch ở hàng đó.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Đồng án",
+            "text": "Đẩy 2 quân địch cùng hàng, mỗi quân 1 bước. Ép lộ những quân trong số đó còn trên cầu.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "V",
+            "name": "Đại án",
+            "text": "Chọn 1 hàng có ít nhất 2 quân địch. Đẩy mỗi quân địch ở hàng đó 2 bước.",
+            "cost": 0,
+            "when": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TC",
+    "kind": "deck",
+    "name": "Thủ Thành",
+    "style": "wall",
+    "tagline": "Nhân Vương · 3 tướng",
+    "members": [
+      {
+        "id": "TC-V",
+        "name": "Nhân Vương",
+        "king": true,
+        "role": "Cứu một người",
+        "skills": [
+          {
+            "type": "I",
+            "name": "Rút quân",
+            "text": "Chọn 1 quân nhà ngoài gốc. Cho nó lùi 1 hoặc 2 bước, không vượt quá gốc.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "U",
+            "name": "Hậu cần",
+            "text": "Cho đồng minh đó 1 Lực.",
+            "cost": 1,
+            "when": "Một đồng minh vừa lùi về gốc."
+          },
+          {
+            "type": "X",
+            "name": "Hồi thành",
+            "text": "Đưa 1 đồng minh ở ô 3–4 về gốc rồi cho nó 2 Lực.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "X",
+            "name": "Chia đường",
+            "text": "Cho 2 quân nhà ngoài gốc lùi 2 bước mỗi quân. Cho mỗi quân vừa lùi 1 Lực.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "B",
+            "name": "Thành bất khuất",
+            "text": "Đưa mọi quân nhà về gốc. Đẩy mỗi quân địch trên cầu 2 bước.",
+            "cost": 3,
+            "when": "Vua ở gốc và ít nhất 2 đồng minh ở ô 4."
+          }
+        ]
+      },
+      {
+        "id": "TC-L",
+        "name": "Lính gác",
+        "king": false,
+        "role": "Chặn đòn đơn",
+        "skills": [
+          {
+            "type": "N",
+            "name": "Dựng khiên",
+            "text": "Chặn chiêu đó. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": "Địch khai 1 chiêu đẩy đơn."
+          },
+          {
+            "type": "C",
+            "name": "Đỡ hộ",
+            "text": "Chặn chiêu đó.",
+            "cost": 1,
+            "when": "Địch khai 1 chiêu đẩy đơn nhắm vào đồng minh ở ô 3–4."
+          },
+          {
+            "type": "C",
+            "name": "Giữ cửa",
+            "text": "Chặn chiêu đó. Cho quân vừa được bảo vệ 1 Lực.",
+            "cost": 2,
+            "when": "Địch khai 1 chiêu đẩy đơn."
+          },
+          {
+            "type": "C",
+            "name": "Đẩy trả",
+            "text": "Chặn chiêu đó. Nếu quân khai chiêu còn trên cầu, đẩy nó 2 bước. Với Vương Lệnh, chỉ chặn vì nguồn được giấu.",
+            "cost": 2,
+            "when": "Địch khai 1 chiêu đẩy đơn."
+          }
+        ]
+      },
+      {
+        "id": "TC-C",
+        "name": "Cung thủ",
+        "king": false,
+        "role": "Bắn trả",
+        "skills": [
+          {
+            "type": "S",
+            "name": "Tên đáp",
+            "text": "Đẩy 1 quân địch ngoài gốc 1 bước. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": "Một quân nhà vừa lùi."
+          },
+          {
+            "type": "U",
+            "name": "Lấy tầm",
+            "text": "Ép lộ quân đối diện quân nhà vừa lùi.",
+            "cost": 0,
+            "when": "Một quân nhà vừa lùi."
+          },
+          {
+            "type": "X",
+            "name": "Tên dài",
+            "text": "Chọn 1 quân địch xa gốc hơn bản thân. Đẩy nó 2 bước.",
+            "cost": 2,
+            "when": ""
+          },
+          {
+            "type": "U",
+            "name": "Mưa tên",
+            "text": "Đẩy mỗi quân địch ngoài gốc 2 bước.",
+            "cost": 3,
+            "when": "Một quân nhà vừa lùi về gốc và hiện có đồng đội ở đó, kể cả đồng đội về sau."
+          }
+        ]
+      },
+      {
+        "id": "TC-S",
+        "name": "Sứ thần",
+        "king": false,
+        "role": "Đổi chỗ",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Đổi gác",
+            "text": "Đổi chỗ 2 quân nhà khác hàng. Bản thân nhận 1 Lực.",
+            "cost": 0,
+            "when": ""
+          },
+          {
+            "type": "U",
+            "name": "Thưởng công",
+            "text": "Cho đồng minh đó 1 Lực.",
+            "cost": 0,
+            "when": "Một đồng minh vừa tiến do đổi chỗ."
+          },
+          {
+            "type": "X",
+            "name": "Thế vai",
+            "text": "Đổi chỗ với 1 đồng minh ở trước bản thân, rồi bản thân lùi 2 bước.",
+            "cost": 1,
+            "when": ""
+          },
+          {
+            "type": "R",
+            "name": "Thư cuối",
+            "text": "Đổi chỗ 2 quân nhà khác hàng. Đưa quân vừa lùi về gốc.",
+            "cost": 0,
+            "when": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "pack",
+    "id": "HB1",
+    "name": "Hợp Binh",
+    "style": "moon",
+    "tagline": "Pack bổ trợ · 4 tướng",
+    "members": [
+      {
+        "id": "HB1-QS",
+        "name": "Quân sư",
+        "king": false,
+        "role": "Dồn địch cùng hàng",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Dụ binh",
+            "cost": 0,
+            "when": "Có 2 quân địch cách nhau đúng 1 hàng.",
+            "text": "Chọn cặp đó. Cho quân ở ô thấp hơn tiến 1 bước để ngang hàng với quân kia. Bản thân nhận 1 Lực.",
+            "reveal": {
+              "type": "L",
+              "name": "Điểm mặt",
+              "cost": 0,
+              "when": "Có quân địch ẩn cùng hàng với một đồng đội của nó ngoài gốc.",
+              "text": "Ép lộ 1 quân địch ẩn như vậy."
+            }
+          },
+          {
+            "type": "X",
+            "name": "Chia rẽ",
+            "cost": 1,
+            "text": "Rút 1 Lực của 1 quân địch đã lộ, có Lực và có đồng đội cùng hàng ngoài gốc.",
+            "when": ""
+          },
+          {
+            "type": "U",
+            "name": "Bám đuôi",
+            "cost": 1,
+            "when": "Một quân địch vừa bị chiêu đẩy đơn của phe mình đẩy, còn trên cầu và chưa di chuyển thêm.",
+            "text": "Chọn 1 quân địch khác ở sau quân đó 1 hoặc 2 ô. Cho quân được chọn tiến đến ngang hàng quân vừa bị đẩy."
+          },
+          {
+            "type": "X",
+            "name": "Ly gián",
+            "cost": 2,
+            "when": "Chọn 2 quân địch cùng hàng ngoài gốc. Khi khai, đối thủ chỉ định 1 trong 2 quân chịu đẩy trước khi quyết định chặn.",
+            "text": "Đẩy quân được chỉ định 3 bước. Rút 1 Lực của quân còn lại nếu có. Đây là chiêu đẩy đơn."
+          }
+        ]
+      },
+      {
+        "id": "HB1-HV",
+        "name": "Hộ vệ",
+        "king": false,
+        "role": "Giữ cặp quân nhà",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Nghênh cứu",
+            "cost": 0,
+            "when": "Có 1 đồng minh ở trước bản thân đúng 2 ô.",
+            "text": "Chọn đồng minh đó. Cho nó lùi 1 bước, bản thân tiến 1 bước rồi nhận 1 Lực. Hai quân gặp nhau ở hàng giữa."
+          },
+          {
+            "type": "X",
+            "name": "Chuyền khiên",
+            "cost": 1,
+            "when": "Có 1 đồng minh cùng hàng ngoài gốc và chưa đủ 3 Lực.",
+            "text": "Cho đồng minh đó 1 Lực."
+          },
+          {
+            "type": "C",
+            "name": "Kết khiên",
+            "cost": 2,
+            "when": "Địch khai chiêu đẩy ít nhất 2 quân nhà, gồm Hộ vệ và ít nhất 1 đồng minh đang cùng hàng với Hộ vệ.",
+            "text": "Chặn toàn bộ chiêu đó. Không chặn cú chính hoặc Vương Uy."
+          },
+          {
+            "type": "X",
+            "name": "Đoạn hậu",
+            "cost": 2,
+            "when": "Có ít nhất 1 đồng minh cùng hàng với bản thân ngoài gốc.",
+            "text": "Chọn 1 đồng minh trong hàng đó để nhận Lực. Đưa mọi đồng minh cùng hàng với bản thân về gốc, cho quân đã chọn 1 Lực rồi tự đẩy 1 bước."
+          }
+        ]
+      },
+      {
+        "id": "HB1-DK",
+        "name": "Du kích",
+        "king": false,
+        "role": "Phản công theo cú chính",
+        "skills": [
+          {
+            "type": "S",
+            "name": "Rút nhanh",
+            "cost": 0,
+            "when": "Một quân địch vừa đi cú chính 2 bước và vẫn còn trên cầu.",
+            "text": "Cho 1 đồng minh ngoài gốc lùi 1 bước.",
+            "trigger": "two"
+          },
+          {
+            "type": "U",
+            "name": "Luồn tuyến",
+            "cost": 0,
+            "when": "Một quân địch vừa đi cú chính 1 bước và vẫn còn trên cầu.",
+            "text": "Đổi chỗ bản thân với 1 đồng minh khác hàng.",
+            "trigger": "one"
+          },
+          {
+            "type": "U",
+            "name": "Cướp lương",
+            "cost": 1,
+            "when": "Có 1 đồng minh vừa lùi, còn trên cầu, chưa đủ 3 Lực và quân địch đối diện nó có ít nhất 1 Lực.",
+            "text": "Chuyển 1 Lực từ quân địch đối diện sang đồng minh đó."
+          },
+          {
+            "type": "U",
+            "name": "Đánh chéo",
+            "cost": 2,
+            "when": "Một quân địch vừa đi cú chính còn trên cầu. Có 1 đồng minh vừa lùi và còn trên cầu, đối diện một quân địch khác.",
+            "text": "Chọn đồng minh đó. Đẩy quân địch vừa đi cú chính và quân địch đối diện đồng minh đó, mỗi quân 2 bước. Phải có đủ 2 đích khác nhau.",
+            "trigger": "last"
+          }
+        ]
+      },
+      {
+        "id": "HB1-CK",
+        "name": "Chưởng kỳ",
+        "king": false,
+        "role": "Liên kết màu ô",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Dựng cờ",
+            "cost": 0,
+            "when": "Có đồng minh đứng trên ô khác màu ô của bản thân.",
+            "text": "Chọn đồng minh đó. Đặt bản thân vào ô 1–4 có cùng màu lót với ô của đồng minh rồi nhận 1 Lực."
+          },
+          {
+            "type": "U",
+            "name": "Trao cờ",
+            "cost": 1,
+            "when": "Bản thân ngoài gốc. Có đồng minh đứng trên ô cùng màu với bản thân và chưa đủ 3 Lực.",
+            "text": "Cho đồng minh đó 1 Lực rồi bản thân lùi 1 bước."
+          },
+          {
+            "type": "X",
+            "name": "Đoạt kỳ",
+            "cost": 1,
+            "when": "Có quân địch còn Lực đứng trên ô cùng màu với bản thân.",
+            "text": "Cướp 1 Lực từ quân địch đó rồi đẩy nó 1 bước."
+          },
+          {
+            "type": "X",
+            "name": "Tam kỳ",
+            "cost": 3,
+            "when": "Bản thân và 2 đồng minh đứng trên 3 ô cùng màu. Cả 3 quân địch đối diện còn trên cầu.",
+            "text": "Chọn 2 đồng minh đó. Đẩy cả 3 quân địch đối diện mỗi quân 2 bước."
+          }
+        ]
+      }
+    ]
+  }
+]

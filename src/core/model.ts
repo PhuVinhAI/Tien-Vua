@@ -1,0 +1,131 @@
+/** Public game contracts. Names in State and Action also belong to the v24 save format. */
+export type Side = 0 | 1
+export const opposite = (side: Side): Side => (side === 0 ? 1 : 0)
+export const sideOf = (index: number): Side => (index < 4 ? 0 : 1)
+
+export type Skill = {
+  name: string
+  type: string
+  cost: number
+  text: string
+  when?: string
+  why?: string
+  reveal?: Skill
+  blocksBP?: boolean
+}
+export type Unit = { id: string; name: string; king: boolean; role: string; skills: Skill[] }
+export type SetInfo = { id: string; name: string; kind: string; members: Unit[] }
+
+import { formById } from './promotion.ts'
+export interface Man {
+  form?: string
+  id: string
+  /** 0..4 on bridge, 5 in abyss, 6 banished */
+  p: number
+  n: number
+  f: boolean
+  known: boolean
+  /** Used skill bits. Regaining a threshold clears its bit only. */
+  used: number
+  d: '' | 'up' | 'pushed' | 'hit' | 'swap' | 'back'
+  /** Unconsumed reveal / fall events for this window. */
+  l: boolean
+  fallen?: boolean
+  r: number
+}
+
+export interface CastAction {
+  kind: 'cast'
+  i: number
+  b: number
+  code: string
+  a: number[]
+  distance?: 1 | 2
+  hits: number[]
+  n?: never
+}
+interface NoSkill {
+  code?: never
+  b?: never
+  a?: never
+  distance?: never
+  hits?: never
+}
+/** Each variant requires its own payload. Optional never forbids unrelated fields. */
+export type Action =
+  | CastAction
+  | (NoSkill & { kind: 'promote'; i: number; form: string; n?: never })
+  | (NoSkill &
+      (
+        | { kind: 'move'; i: number; n: 1 | 2 }
+        | { kind: 'open' | 'gift' | 'pick' | 'reset' | 'banish'; i: number; n?: never }
+        | { kind: 'pass' | 'allow' | 'decree'; i?: never; n?: never }
+      ))
+import type { Repetition } from './repetition.ts'
+export interface State extends Repetition {
+  teams: string[][]
+  men: Man[]
+  turn: number
+  who: Side
+  at: Side
+  phase: 'open' | 'pre' | 'move' | 'post'
+  ask: '' | 'gift' | 'block' | 'fork'
+  pending: CastAction | null
+  reward: Side | -1
+  backTo?: Side
+  pass: boolean
+  cmd: number
+  main: number
+  steps: number
+  seals: number[]
+  /** Recent public board positions at the main push. Contains no IDs. */
+  recent?: string[]
+  orders: boolean[]
+  ult: boolean[]
+  /** Public declarations are distinct from the ruler's private eligibility. */
+  announced?: boolean[]
+  won: Side | -1 | 2
+}
+
+export type Observation = Omit<State, 'men'> & {
+  men: Array<Omit<Man, 'id'> & { id: string | null }>
+}
+// A type-only mark stops unfiltered State from satisfying AI and Worker inputs.
+// It adds no field to structuredClone messages or saved matches.
+declare const maskedView: unique symbol
+export type Masked = Observation & { readonly [maskedView]: true }
+export type Effect =
+  | 'note'
+  | 'charge'
+  | 'spend'
+  | 'flip'
+  | 'travel'
+  | 'fall'
+  | 'abyss'
+  | 'seal'
+  | 'return'
+  | 'end'
+  | 'cast'
+  | 'ult'
+  | 'promote'
+  | 'demote'
+  | 'strike'
+  | 'spell'
+  | 'order'
+  | 'pass'
+  | 'block'
+export type Recorder = (
+  snapshot: State,
+  text: string,
+  effect: Effect,
+  targets: number[],
+  from: number,
+) => void
+
+// An order comes from the public roster, never from an identifiable bridge.
+// A second L0 effect has stable suffix 0L but shares threshold zero.
+export const casterId = (action: CastAction) => action.code.split(':')[0]
+export function castSkill(cards: Record<string, Unit>, action: CastAction): Skill {
+  const skill: Skill = (formById(casterId(action)) ?? cards[casterId(action)]).skills[action.b]
+  return action.code.endsWith(':0L') ? skill.reveal! : skill
+}

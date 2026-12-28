@@ -1,0 +1,15 @@
+import './theme'
+import { createApp } from 'vue'
+import App from './App.vue'
+import './css/fonts.css'
+import './css/app.css'
+import './css/arena.css'
+import './css/depth.css'
+import './css/seals.css'
+import './css/teams.css'
+import './css/mobile.css'
+import './css/court.css'
+import './css/battle.css'
+import './css/formation.css'
+
+createApp(App).mount('#app')

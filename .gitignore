@@ -1,0 +1,13 @@
+node_modules/
+.build/
+dist/
+artifacts/
+coverage/
+*.log
+*.tmp
+__pycache__/
+.env
+.env.*
+.DS_Store
+/SHA256SUMS
+

@@ -1,0 +1,262 @@
+{
+  "guide": [
+    [
+      "Mục tiêu và 3 Ấn",
+      "Mỗi phe có tối đa 3 Ấn và bắt đầu với cả 3 Ấn công khai. Mỗi lần Hộ Giá, Kháng Chỉ hoặc Quy Nguyên (QN) đều tốn 1 Ấn. Được dùng cả Ấn cuối. Vua giữ Ấn của phe, không giao cho tướng.",
+      "Khi Vua vượt ô 4, lật Vua rồi kiểm tra số Ấn trước khi trừ. Nếu còn ít nhất 1 Ấn, Vua tự dùng đúng 1 Ấn để Hộ Giá, về ô 0 và vẫn lộ. Vua luôn giữ nguyên lượng Lực đang có, kể cả khi Thoái Vị. Kể cả khi vừa dùng Ấn cuối, Vua vẫn an toàn. Đây là luật tự động, không thể chặn và không kích hoạt chiêu cần lùi, Lộ hay Rơi. Nếu Vua đã có 0 Ấn trước khi rơi, trục xuất Vua ngay và phe đó thua.",
+      "Thoái Vị xảy ra khi Hộ Giá cứu Vua đã Thăng Vị. Vua mất nhánh, trở về TV0 ở ô 0 và giữ nguyên 0–3 Lực hiện có. Vua vẫn lộ, dùng bộ chiêu gốc và giữ dấu đã dùng ở từng bậc. Hộ Giá không cấp thêm lệnh hay VU. Khi Thoái Vị, trạng thái VU của nhánh chuyển về TV0.",
+      "Trong các bộ hiện có, Kháng Chỉ chặn một chiêu đối phương đang khai, trừ Vương Uy. Kháng Chỉ không làm lộ Vua. Quy Nguyên đưa một quân nhà về trạng thái đầu ván. Hết Ấn vẫn được dùng Vương Lệnh nếu Vua còn ẩn.",
+      "Nếu giữ cả 3 Ấn để Hộ Giá, Vua sống qua ba lần rơi đầu và thua ở lần thứ tư. Nếu đã tiêu 1 Ấn cho việc khác, Vua còn được cứu hai lần. Dùng hết Ấn vẫn được chơi tiếp cho đến khi Vua rơi lần nữa."
+    ],
+    [
+      "Quy Nguyên (QN) · 1 Ấn",
+      "Khi có quyền trong lượt mình, trước hoặc sau cú chính, trả 1 Ấn và chọn một quân nhà. Được chọn Vua hoặc tướng trên cầu ở bất kỳ ô nào, kể cả ô 0, hoặc tướng trong Vực hay đã trục xuất. Vua bị trục xuất là thua ngay, không còn cơ hội QN.",
+      "Đưa quân về ô 0 trên cầu cũ. Che lại bảng số, giữ nguyên phe, màu, số 1–4 và ID gốc. Quân được tính là ẩn ngay cả khi đối thủ nhớ thân phận. Đặt Lực về 0, xóa hiệu ứng đang chịu, dấu đã dùng và dấu sự kiện cũ trên chính quân đó.",
+      "Đặt lại toàn bộ kỹ năng. Có thể khai Sân khi còn ẩn và đủ điều kiện. Muốn khai Lộ phải có lần lộ mới, muốn khai Rơi phải có lần rơi mới. QN không được tính là tiến, lùi, đổi chỗ, lộ, rơi hay trục xuất. Không cấp thêm Lực thưởng và không thu lại Lực đã trao cho quân khác.",
+      "Sau QN, quân có thể dùng lại chiêu dựa trên sự kiện của quân khác nếu sự kiện đó vẫn hợp lệ trong cùng đợt. Dấu vừa lùi thuộc về quân đã lùi. QN chính quân đó sẽ xóa dấu này. Chờ đến quyền, kiểm tra lại thời điểm, mục tiêu, trạng thái ẩn và Lực theo thẻ. Hết đợt thì hết cơ hội.",
+      "Quân trở về TV0. Vua lấy lại Vương Lệnh gốc và quyền dùng Vương Uy gốc. QN chính Vua xóa dấu đã ra lệnh ngay cả khi lệnh vừa bị chặn trong lượt này. Số Ấn của phe chỉ giảm đúng 1, không hồi về 3. Có thể tiêu cả Ấn cuối và không giới hạn số lần QN nếu còn đủ phí.",
+      "QN là hành động riêng, không thể bị Kháng Chỉ. Đợi giải quyết xong hành động trước và trao xong Lực thưởng nếu có. QN không tốn cú chính, không đổi màu lệnh đã chốt. Sau QN, đối thủ được quyền hành động tiếp trong cùng đợt.",
+      "Khi QN quân chưa từng lộ sau khi ra lệnh, chỉ chủ quân hoặc chủ trò xác nhận kín nếu đó là Vua. Màu Vua đã xác nhận gắn với đúng ID suốt ván. Bên kia chỉ thấy lịch sử đã ra lệnh, không thấy quyền vừa hồi. Nếu có lệnh thứ hai thì đối thủ có thể suy luận, nhưng Vua vẫn ẩn."
+    ],
+    [
+      "Xếp hai đội và giữ bí mật",
+      "Mỗi người lấy 1 Vua và 3 tướng khác nhau. Hai bên có thể chọn trùng nhau. Mọi bộ và pack dùng chung luật. Có thể giữ nguyên đội hoặc ghép chéo. Đổi đội không đổi phí, điều kiện hay cách hồi chiêu của từng quân. Hai người chọn kín, chốt độc lập cả bốn quân cùng thứ tự ID trước khi xem đội đối phương. Khi cả hai đã chốt, mở đồng thời hai danh sách. Sau đó bốc thăm P đi trước và Q đi sau, rồi mới gán màu kín. Q chỉ màu mở màn của P. Không đổi quân hoặc ID sau khi chốt.",
+      "Ở Đấu máy, máy rút kín từ ba bộ gốc và các đội trong Kho có đủ hiệu ứng tự động. Người chơi chốt rồi xem hai đội, bốc P/Q và xếp màu. Đấu tập cho tự chọn đối thủ và phe. Trong Bàn ghi, hai người có thể chuyền một máy, che màn hình khi đổi người hoặc gửi riêng từng mã cho chủ trò. P/Q trên mã nhập trước khi bốc chỉ dùng để đọc danh sách. Ghép đội vẫn cho thử và chỉnh tự do.",
+      "Hợp Binh là pack bổ trợ gồm Quân sư, Hộ vệ, Du kích và Chưởng kỳ. Có thể chọn từ 0 đến 3 tướng trong pack. Mỗi đội vẫn phải có đúng 1 Vua và 3 tướng khác nhau.",
+      "Công khai bảng ID 1–4 của từng phe. Mỗi số ứng với một ID trong danh sách phe đó. Khi chọn bộ mới, Vua mặc định mang ID 1, ba tướng mang ID 2–4. Trước khi chốt, chạm ID trong Ghép đội để đổi số giữa hai quân. Màu đã gán đi theo quân khi đổi ID. Mã hồ sơ bằng chữ hoặc số có thể dài tùy ý, không phụ thuộc số bảng.",
+      "Sau vách, mỗi bên tự gán bốn số cho bốn màu, không trùng số. Khi ghi trên máy riêng, chọn Tôi là P hoặc Tôi là Q trong Ghép đội. Gửi mã hiện trên nút Chép mã cho đối thủ và chủ trò. Mã giữ đúng phe và thứ tự ID 1–4, không có màu. Đội có Chưởng kỳ dùng mã 4 ký tự. Các đội còn lại trong ba bộ gốc và Hợp Binh vẫn dùng mã 3 ký tự. Gõ mã để xem lại bốn quân rồi bấm Xếp đội, hoặc dán mã để xếp ngay. Chủ trò có thể nhập cả hai mã, cách nhau bằng khoảng trắng. Đội có quân tự thêm dùng mã dài và cần cùng bộ quân trên máy nhận. Bạn gán màu kín cho phe mình. Cột Màu đã lộ của đối thủ ban đầu để trống. Khi đối thủ lật số, chạm Chưa lộ ở ID đó để ghi màu trên máy mình. Xóa dấu sẽ bỏ các màu đã ghi cho đối thủ. Trong Ghép đội, chạm từng đèn Lực hoặc Ấn để bật tắt theo trận thực tế. Đổi ID vẫn giữ Lực của quân đó. Nút Đặt lại Lực và Ấn đưa cả 8 quân về 0 Lực và mỗi phe về 3 Ấn, giữ nguyên các màu. Các dấu này chỉ lưu trên máy và không đi kèm mã đội. Bàn ghi theo dõi riêng vị trí và Lực của đối thủ theo màu. Chủ trò có thể ghi cả hai bảng nếu hai bên báo riêng. Bảng số công khai chỉ có ID và tên quân, không kèm màu. Che riêng từng bảng. Số đi theo màu đến hết ván kể cả khi đổi chỗ. Chỉ mở bảng của màu vừa lộ. Nếu đã biết ID nhờ loại trừ nhưng chưa lật, quân vẫn được tính là ẩn.",
+      "Bắt đầu 8 quân ở ô 0, tất cả ẩn, không có Lực. Q chỉ một màu phe P để P đi cú chính đầu."
+    ],
+    [
+      "Một lượt và màu lệnh",
+      "Màu ô là màu lót cố định dưới chân quân, kể cả ở gốc và mép. Hai quân khác hàng vẫn có thể đứng trên ô cùng màu. Chiêu của Chưởng kỳ so màu lót, không so màu quân. Quân trong Vực hoặc đã trục xuất không có màu ô.",
+      "Mỗi lượt có ba phần. Mở đợt chiêu trước cú chính, đẩy chính đúng một lần, mở đợt chiêu sau cú chính. Hai bên thay phiên làm chủ lượt. Lệnh chỉ ra màu và phe của quân phải đẩy, kể cả quân bên kia.",
+      "Khi hai bên cùng nhường liên tiếp ở đợt trước, kiểm tra quân nhận lệnh. Nếu hợp lệ, phải đẩy đúng quân đó 1 hoặc 2 bước. Ở ô 4 chỉ đi 1. Vượt ô 4 là rơi. Không thể chặn cú chính.",
+      "Nếu quân nhận lệnh không thể đẩy (đang ở Vực, đã trục xuất hoặc bị cấm đẩy), chủ lượt chỉ được chọn một quân hợp lệ của phe đối diện quân đó. Ví dụ, lệnh là Q · Hồng nhưng quân này đang ở Vực thì chọn màu phe P. Nếu Q · Hồng Quy Nguyên kịp trước cú chính thì phải đẩy đúng Q · Hồng.",
+      "Khi có ô đáp, lấy màu lót ở đó làm màu lệnh kế. Đẩy 1 bước thì lệnh thuộc phe người vừa đi. Đẩy 2 bước thì lệnh thuộc phe đối thủ của người vừa đi, kể cả khi đẩy quân bên kia.",
+      "Nếu cú chính làm quân rơi, không có ô đáp. Lượt kế chọn một màu hợp lệ thuộc phe đối diện quân rơi, bất kể ai đẩy và đẩy mấy bước. Quân P rơi thì chọn Q, quân Q rơi thì chọn P. Lệnh này giữ nguyên kể cả khi Vua được Hộ Giá hoặc quân rơi được Quy Nguyên.",
+      "Chỉ cú chính đổi lệnh. Kỹ năng làm quân rơi hoặc đổi chỗ đều giữ nguyên lệnh. Ví dụ P đẩy Vàng từ ô 1 đến 3 bằng hai bước, lượt Q nhận lệnh đẩy quân Hồng của Q."
+    ],
+    [
+      "Đường cầu và từ khóa",
+      "Xếp từ phía P nhìn qua là Vàng, Xanh nhạt, Xanh dương, Hồng. Xếp đối diện cùng màu, nên nhìn từ Q thì thứ tự trái phải đảo lại. Lót màu ô n là màu cầu tiến n nấc theo vòng Vàng → Xanh nhạt → Xanh dương → Hồng → Vàng. Hai đầu dùng cùng bảng.",
+      "Một hàng là một số ô trên các cầu. Cùng hàng nghĩa là cùng số ô, kể cả ô 0 nếu không ghi ngoài gốc. Đối diện là quân cùng màu phía kia. Cặp ngang là hai quân đối diện có cùng số ô. “Bản thân” là quân khai chiêu. Quân nhà gồm cả mình. Đồng minh là quân nhà khác. Ở trước là gần Vực hơn. Quân gồm cả Vua, tướng không gồm Vua. Mặc định chọn trên cầu.",
+      "Tiến, lùi và đặt dừng trong 0–4, chỉ đẩy mới làm rơi. Đến ô có số nhỏ hơn tính là lùi, lớn hơn tính là tiến, kể cả đổi chỗ. Đổi chỗ chỉ đổi số ô của hai quân nhà. Không chuyển màu, số 1–4, Lực hoặc thân phận cho nhau.",
+      "Bị đẩy gồm cú chính, chiêu đẩy và tự đẩy. Đoạn hậu và Gánh thay đều có thể mở Kề gót. Tiến, đặt và đổi chỗ lên ô cao hơn được tính là tiến, không tính bị đẩy. Tự đẩy không phải chiêu đẩy đơn của địch và không tạo mốc cho Bám đuôi.",
+      "Đẩy đơn là chiêu đẩy đúng một quân địch dù đi bao nhiêu bước. Đòn có thêm vế soi hoặc rút Lực vẫn là đẩy đơn. Đòn đẩy hai đích, thao tác tiến hoặc đặt và cú chính đều không phải đẩy đơn. Xét số đích hợp lệ lúc khai."
+    ],
+    [
+      "Đến quyền thì làm ngay",
+      "Chủ lượt mở mỗi đợt. Nếu cú chính làm một tướng rơi, chủ tướng đó mở đợt sau cú chính. Nếu Vua được Hộ Giá, chủ lượt vẫn mở đợt sau. Khi đến quyền, khai một chiêu hợp lệ, thực hiện một hành động hợp lệ như Quy Nguyên hoặc tiễn tướng, hay nhường. Hai lần nhường liên tiếp khép đợt. Sau một hành động, đếm nhường lại từ đầu.",
+      "Khai tên chiêu và chọn đủ đích, lộ nguồn đang ẩn (trừ Vương Lệnh), trả phí. Đối thủ có thể chặn bằng đúng một chiêu Chặn phù hợp hoặc Kháng Chỉ. Riêng Vương Uy chỉ bị chặn bởi kỹ năng ghi rõ khắc chế Vương Uy; Kháng Chỉ và chiêu Chặn thông thường không áp dụng. Không chặn lồng nhau. Nếu bị chặn, phí và việc lộ vẫn giữ, bỏ toàn bộ nội dung chiêu gốc. Làm phần thưởng của chiêu chặn.",
+      "Xét cửa Chặn ngay lúc khai, sau khi chọn đích và trả phí, trước khi phân thắng thua. Xét từng đoạn di chuyển của chiêu đang khai. Tuyệt lộ chặn được Thế vai đi 1 → 3 → 1 và Vượt trạm có vế lùi sau đòn kết liễu. Về gốc khi đã ở gốc không phải lùi. Vế có điều kiện chỉ tính nếu thỏa điều kiện. Hộ Giá không phải lùi.",
+      "Nếu không bị chặn, thực hiện trọn nội dung theo thứ tự. Làm xong từng vế trước khi sang vế kế. Với nhiều đích trong cùng một lần đẩy, xử lý Vàng, Xanh nhạt, Xanh dương, Hồng. Thiên lý truy sát cũng theo thứ tự màu. Thiên địa đảo nghịch đặt xong tất cả mới đẩy. Ly gián cho bên chịu đòn chọn đích trước khi chặn. Có thắng thua thì dừng ngay. Đẩy qua mép bỏ bước dư. Lực thưởng trục xuất trao sau khi chiêu giải quyết, kể cả khi bị chặn.",
+      "Người không vừa làm hành động cuối được quyền tiếp. Nếu P khai và Q chặn thì P được đi tiếp. Nếu Q chỉ để chiêu chạy, Q được quyền sau đó. Nếu bên này nhường thì bên kia có thể nối tiếp nhiều chiêu, mỗi lần đều dành cơ hội chen.",
+      "Chữ “vừa” chỉ sự kiện trong đợt hiện tại, kể cả cú chính mở đợt sau. Tiến hoặc lùi xét lần dịch chuyển gần nhất của quân đó. Dẫn chấn cần mốc bị đẩy chưa di chuyển thêm. Chỉ xét người cùng hàng khi khai, có thể ghép hàng muộn bằng Dụ binh. Mưa tên cũng xét đồng đội ở gốc khi khai. Khi quân rơi, mọi cơ hội đã mở trên cầu của nó đều hết. “Vừa đi cú chính” chỉ áp dụng sau cú chính nếu quân ấy chưa rơi. Sang đợt mới bỏ hết cơ hội cũ. Kiểm lại người, vùng, trạng thái, đích và phí ngay trước mỗi lần khai. Mất điều kiện thì bỏ cơ hội, chưa trả phí. Không xếp hàng chiêu để giải quyết ngược. QN chỉ xóa sự kiện của quân được chọn. Các sự kiện còn hợp lệ của quân khác vẫn dùng được khi đến quyền trong cùng đợt."
+    ],
+    [
+      "Vương Lệnh · L0 của Vua TV0",
+      "Khi đến quyền trong lượt mình, Vua TV0 còn ẩn trên cầu được ra một Vương Lệnh miễn phí trước hoặc sau cú chính. Hai đợt dùng chung một lần, trừ khi QN chính Vua. Công bố tên lệnh và đích, giữ kín màu Vua. Chính Vua có thể là đích hợp lệ mà vẫn ẩn. Vương Lệnh không thay đổi lệnh đẩy chính.",
+      "Có thể Kháng Chỉ hoặc dùng chiêu Chặn đúng điều kiện. Dù bị chặn, phe đó vẫn đã ra lệnh. Chiêu phản đòn không thể đẩy trả nguồn Vương Lệnh.",
+      "Khai L1–L3, Vương Uy, Thăng Vị, bị ép lộ hay Hộ Giá đều làm Vua lộ và mất quyền ra lệnh. QN chính Vua đưa về TV0, ẩn và hồi cả Vương Lệnh lẫn Vương Uy. Đối thủ được quyền đáp trước. Khi đến quyền lại, có thể ra lệnh lần nữa ngay trong lượt nếu đủ điều kiện. QN Tướng không hồi lệnh."
+    ],
+    [
+      "Sân và Lộ ở L0",
+      "L0 tướng có thể chỉ có Sân, chỉ có Lộ hoặc có cả hai. Cả hai đều cần 0 Lực và phí 0. Không thể tự lật quân để mở Lộ. Sân cần tướng còn ẩn trên cầu và làm tướng lộ ngay khi khai, kể cả bị chặn. Sân chủ động cần lượt mình. Sân · Ứng và Sân · Chặn cần đúng sự kiện, kể cả lượt địch.",
+      "Khi tướng ẩn bị ép lộ hoặc lật để khai Sân hay L1–L3 trên cầu, có thể khai Lộ một lần khi đến quyền trong cùng đợt. Dù chiêu trước bị chặn, cơ hội Lộ vẫn còn. Chọn đích và kiểm tra điều kiện lại lúc khai. Lộ có thể bị chặn riêng. Hết đợt, rời cầu hoặc Quy Nguyên thì mất cơ hội. Lật vì rơi, chỉ nhận Lực hay Quy Nguyên đều không mở Lộ.",
+      "Mỗi quân đang chơi có tối đa 3 Lực. Lực là tài nguyên để đáp ứng điều kiện khai chiêu, trả phí và hồi chiêu, không phải cấp bậc hay thân phận của quân. Ba đèn trên sân biểu thị lượng Lực: mỗi đèn sáng = 1 Lực, không sáng đèn nào = 0 Lực. Bật từ trái qua phải, tắt từ phải qua trái. L1, L2, L3 lần lượt cần có ít nhất 1, 2, 3 Lực trước khi khai. Chỉ tiêu hao lượng Lực ghi ở phí trên thẻ. L0 không tốn Lực. Tướng cần còn ẩn để dùng Sân.",
+      "Lực luôn trong khoảng 0–3. Đẩy, tiến hay lùi kèm số là số bước. Nếu thẻ ghi “đến ô” thì đặt vào ô đó. Khi cần so hàng để tăng lực đẩy, xét vị trí ngay trước cú đẩy. Chỉ khai khi đủ đích chính và có ít nhất một tác động khả thi ngoài trả phí. Phần phụ thiếu người thì bỏ qua. Đích đã lộ bỏ qua phần ép lộ, nếu có vế khác hợp lệ thì vẫn làm tiếp.",
+      "Bật lại đèn và sang lượt không hồi Sân hoặc Lộ. Sau Quy Nguyên, tướng ẩn lại và có thể khai Sân nếu đúng điều kiện. Sự kiện của quân khác còn hợp lệ trong cùng đợt vẫn được tính. Cần một lần lộ mới để dùng lại Lộ."
+    ],
+    [
+      "Hồi chiêu theo mốc Lực",
+      "Khi khai chiêu L1–L3, đánh dấu chiêu đó đã dùng ngay rồi trả phí, kể cả khi phí là 0 hoặc chiêu bị chặn. Trước và sau cú chính vẫn thuộc cùng một lượt. Sang lượt người tiếp theo, cả hai phe xóa dấu đã dùng. Không tự nhận thêm Lực.",
+      "Ngay trong lượt, nếu đèn tương ứng với mã chiêu đã dùng tắt rồi sáng lại, bỏ dấu của riêng chiêu đó. Không giới hạn số lần hồi. Đèn tắt do trả phí hay do đối thủ đều tính. Nếu bật nhiều đèn cùng lúc, kiểm từng đèn vừa sáng. Được cấp Lực khi đã đầy thì không có đèn nào vừa sáng.",
+      "Hồi chiêu chỉ xóa dấu đã dùng của chiêu tương ứng. Luôn kiểm lại điều kiện, thời điểm, vị trí và đích. Một lần Lộ hoặc Rơi chỉ cho một cơ hội khai chiêu tương ứng, kể cả khi chiêu bị chặn. Không lấy lại cơ hội đã dùng, thân phận ẩn, Ấn, quân đã trục xuất hay Vương Uy bằng cách bật đèn. Riêng QN đặt lại kỹ năng của quân đã chọn. Sự kiện của quân khác vẫn có thể thỏa điều kiện cho chiêu vừa được đặt lại.",
+      "Trên đảo, dùng Bàn ghi để nhớ dấu của hai phe. Khi tự ghi, ghi lượng Lực còn lại sau khi trả phí trước, rồi mới ghi lượng Lực được cấp lại. Nếu vừa mất vừa nhận cùng 1 Lực mà chỉ nhập kết quả cuối, bàn sẽ không thấy đèn đã bật lại.",
+      "L0 của TV1 là chiêu thường. Đánh dấu đã dùng ngay khi khai, kể cả khi bị chặn. Sang lượt tiếp theo mới xóa dấu vì L0 không có đèn để tắt rồi bật lại."
+    ],
+    [
+      "Rơi, Vực và trục xuất",
+      "Tướng vượt mép thì công khai số, vào khu Vực của phe mình và giữ Lực. “Vượt mép” tính cả Vua được cứu. “Vào Vực” chỉ tính tướng. Rơi là loại chiêu khi tướng vừa vào Vực. Độc vương thiên hạ có thể hồi Ấn nhờ Vua địch vượt mép được cứu. Dư chấn cần tướng địch vừa rơi và còn trong Vực. Chưa được thưởng Lực. Dùng chung khoảng vực giữa sân, chia hai chỗ giữ tướng. Khu trục xuất chung đặt riêng.",
+      "Rơi chỉ dùng trong đợt vừa rơi, khi còn trong Vực, đủ Lực yêu cầu cả lúc rơi và lúc khai. Vực dùng khi có quyền lúc quân còn ở Vực, tự trục xuất làm phí và vẫn mất quân nếu bị chặn. Không còn dùng Rơi sau khi rời Vực.",
+      "Trong lượt mình, thay cho một lần khai, có thể tiễn một tướng Vực nhà sang khu trục xuất nếu còn chỗ nhận Lực. Không tốn cú chính, không bị chặn, xong thì nhường quyền cho đối phương.",
+      "Mỗi lần tướng nhà bị trục xuất, đưa Lực của nó về 0 rồi cho một quân nhà còn trên cầu hoặc ở Vực 1 Lực. Không ai còn chỗ thì bỏ qua. Không thưởng Lực khi Vua rơi.",
+      "Tướng bị trục xuất không thể nhận Lực hoặc khai chiêu. Chủ quân vẫn có thể dùng Quy Nguyên để đưa tướng đó về gốc. Lực thưởng đã trao cho quân khác được giữ nguyên."
+    ],
+    [
+      "Vương Uy (VU)",
+      "Vương Uy có trong mọi ván. Người chơi tự chọn thời điểm khai. Trong lượt mình, Vua trên cầu cần đủ 3 Lực và thỏa điều kiện riêng của chiêu. Khi khai, Vua lộ, tiêu 3 Lực và đánh dấu đã dùng VU. Khai VU không tốn Ấn.",
+      "Vua có một lần khai VU khi bắt đầu ván và một lần mới sau mỗi lần chính Vua đó Quy Nguyên. Quyền chưa dùng không cộng dồn. QN đưa Vua về TV0 với 0 Lực, nên phải tích lại 3 Lực và dàn đúng thế.",
+      "Sang lượt, hồi chiêu theo đèn, Hộ Giá hoặc QN một tướng đều không cấp lại VU cho Vua. Mỗi lần Thăng Vị vào một trong sáu nhánh TV1 hiện có, Vua nhận một lần dùng VU của nhánh mới. Khi Thoái Vị, nếu VU đã dùng thì VU gốc cũng khóa. Nếu VU nhánh chưa dùng, quyền đó chuyển về TV0, kể cả khi VU gốc đã dùng trước lúc TV. Nếu giữ đủ 3 Lực và đúng thế, có thể khai VU gốc ngay khi đến quyền trong lượt mình, kể cả lần hai trong cùng lượt. Ví dụ Bá Vương dùng Vạn mã, lên Chấn Vương rồi Thoái Vị khi VU nhánh chưa dùng. Khi tái lập hai cặp ngang ngoài gốc và đủ Lực, Vạn mã dùng được lần hai.",
+      "Kháng Chỉ và Chặn thường không chặn được VU. Chỉ chiêu ghi rõ khắc chế VU mới chặn được. Dù bị chặn vẫn mất phí và lần dùng. Hai bên giải quyết xong VU trước khi tiếp tục. Các chiêu chuẩn bị hoặc nối tiếp vẫn có thể bị chặn bình thường."
+    ],
+    [
+      "Quy ước ký hiệu",
+      "L0, L1, L2, L3: mã chiêu thường, L là Lực; số chỉ lượng Lực tối thiểu cần có (0–3). Đây không phải cấp bậc của quân. Phí khai chiêu được ghi riêng, không đồng nghĩa với lượng Lực yêu cầu. Ở TV0, L0 của Vua là Vương Lệnh. Ở sáu nhánh TV1 hiện có, L0 là chiêu thường.",
+      "Ấn là tài nguyên chung của phe, tối đa 3. Dùng 1 Ấn để Hộ Giá, Kháng Chỉ hoặc Quy Nguyên. QN là Quy Nguyên. VU là Vương Uy, tuyệt kỹ riêng của Vua.",
+      "TV: Thăng Vị. TV0 là thân phận gốc; TV1-A, TV1-B là hai nhánh ở tầng thăng vị thứ nhất; TV2-A.1 và TV2-A.2 là các nhánh con đi từ TV1-A. Mã đường nhánh có thể nối dài, độc lập với ID của quân, mã chiêu L0–L3 và lượng Lực hiện có. Ví dụ TV1-A · 0 Lực nghĩa là quân ở thân phận thăng vị nhánh A, hiện không có tài nguyên Lực. Số nhánh và số tầng không cố định.",
+      "TV★ · Thăng Vị Tối Thượng. Dạng này có thể nằm ở bất kỳ tầng nào của cây Thăng Vị. TV★ không dùng Lực và chỉ có một chiêu duy nhất.",
+      "TM · Thiên Mệnh. Chiêu riêng của TV★, nằm ngoài L0–L3 và Vương Uy. Chủ quân có thể khai ngay khi chuyển dạng. Thiên Mệnh không thể bị chặn. Phe sở hữu thắng khi chiêu có hiệu lực.",
+      "Mỗi Vua gốc có hai nhánh TV1. Xem từng nhánh trong Sổ quân. Ghép đội và mã đội luôn dùng ID gốc."
+    ],
+    [
+      "Thăng Vị (TV) · Hai nhánh cho mỗi Vua",
+      "Khi có quyền trước hoặc sau cú đẩy chính trong lượt mình, chọn một nhánh hợp lệ cho Vua TV0 trên cầu. Vua ẩn hoặc đã lộ đều được. Cần đủ Lực và thế cờ ngay lúc chọn. Đang xử lý chặn, chọn đích hay nhận Lực thưởng thì phải xử lý xong trước.",
+      "Giữ nguyên quân cờ, quyền sở hữu, màu cầu, số ánh xạ 1–4 và vị trí. Khi lên TV1, đặt Lực về 0. Bộ kỹ năng của nhánh mới thay thế toàn bộ chiêu cũ. Sáu nhánh TV1 hiện có dùng L0–L3 theo quy tắc ngưỡng Lực, phí và hồi chiêu chung. Thăng vị luôn công khai thân phận: nếu quân còn ẩn, phải xác nhận dạng cũ, sau đó công khai dạng mới và mã nhánh TV; nếu đã lộ, vẫn công khai dạng mới. Quân sau TV ở trạng thái đã lộ. Vì đã lộ, mọi dạng TV1 trở lên (và TV★) không sở hữu kỹ năng Sân, Sân · Ứng, Sân · Chặn hoặc Lộ. Những kỹ năng trên cầu không yêu cầu ẩn, như Chủ động, Ứng và Chặn, vẫn được thiết kế bình thường.",
+      "Vua Thăng Vị giữ số Ấn hiện tại, kể cả 0. Ở sáu nhánh TV1 hiện có, Vua nhận Vương Uy của dạng mới. Vì đã lộ, Vua sau Thăng Vị không thể dùng Vương Lệnh. Dù đã dùng VU ở dạng trước, Vua được khai VU một lần ở dạng vừa nhận nếu đủ 3 Lực và đúng điều kiện. VU vẫn chỉ bị chặn bởi chiêu chuyên khắc chế.",
+      "Quy Nguyên bỏ dạng Thăng Vị và toàn bộ chiêu của nhánh hiện tại. Quân về TV0 ở ô 0, ẩn và 0 Lực, lấy lại bộ chiêu gốc. Vua lấy lại cả Vương Lệnh và một lần dùng VU gốc. Phe chỉ giữ số Ấn còn lại sau khi trả phí QN. Muốn trở lại nhánh cũ hoặc đi nhánh khác, đi từ TV0 và đạt lại điều kiện từng bước.",
+      "TV là hành động chuyển dạng, không phải chiêu thông thường. Không thể dùng Kháng Chỉ để ngăn hoặc hủy một lần TV hợp lệ. Đối thủ vẫn có thể phá điều kiện trước khi TV hoặc khắc chế các chiêu của dạng mới theo luật riêng. Quyền can thiệp bằng kỹ năng chuyên biệt vào TV sẽ được bàn thêm khi thiết kế pack.",
+      "Khi lên một trong sáu nhánh TV1 hiện có, dùng hết Lực đang có, kể cả phần vượt yêu cầu. Đối thủ nhận quyền đáp trước. Khi đến quyền, chủ quân có thể dùng chiêu mới nếu đủ điều kiện.",
+      "Dù rơi do cú chính hay do chiêu, Vua đã Thăng Vị được Hộ Giá cứu sẽ thoái vị về TV0, giữ nguyên lượng Lực tại thời điểm được cứu. Lần cứu này tốn đúng 1 Ấn. Vua vẫn lộ và giữ dấu chiêu đã dùng. Ngay khi đến quyền trong lượt mình, Vua có thể lên lại nhánh cũ hoặc chọn nhánh khác nếu đủ Lực và đúng thế tại ô 0. Lên lại TV1 vẫn tiêu toàn bộ Lực và cấp một quyền VU của nhánh. Quy Nguyên vẫn đưa Lực về 0."
+    ],
+    [
+      "Thăng Vị Tối Thượng (TV★) · Thiên Mệnh (TM) · Chưa áp dụng",
+      "TV★ là dạng Thăng Vị mạnh nhất. Mỗi nhánh chỉ có một chiêu duy nhất mang tên Thiên Mệnh (TM). Chiêu này thay toàn bộ kỹ năng cũ, kể cả Vương Uy của Vua.",
+      "TV★ không dùng Lực. Khi chuyển dạng, bỏ thanh Lực của quân đó. Thiên Mệnh nằm ngoài L0–L3, không có ngưỡng Lực, phí Lực hay hồi chiêu theo đèn.",
+      "Đạt TV★ chưa kết thúc ván. Ngay khi công khai dạng mới, chủ quân có quyền tuyên bố “Khai Thiên Mệnh!” trước khi chuyển quyền cho đối thủ.",
+      "Thiên Mệnh không thể bị chặn. Kháng Chỉ, chiêu Chặn và cả chiêu chuyên khắc chế đều vô hiệu. Không mở lượt đáp giữa lúc khai chiêu và lúc xử lý hiệu ứng. Phe sở hữu chỉ thắng khi Thiên Mệnh có hiệu lực, kể cả khi Vua địch còn đủ 3 Ấn.",
+      "Muốn ngăn đòn kết thúc này, hãy phá điều kiện của nhánh trước khi đối thủ lên TV★. Ba bộ gốc và Hợp Binh hiện chưa có nhánh TV★."
+    ],
+    [
+      "Hòa và lặp thế đầu lượt",
+      "Ghi nhận lần đầu sau khi Q chỉ màu mở màn. Các lần sau xét ngay đầu mỗi lượt trước bất kỳ hành động nào. Cùng thế xuất hiện từ lần thứ ba thì một trong hai bên được yêu cầu hòa ngay. Không cần lặp liên tiếp. Chọn chơi tiếp không tốn lượt, không tính nhường. Đi tiếp sẽ khép quyền hòa đến lần lặp phù hợp kế tiếp.",
+      "So chủ lượt, lệnh gốc đã chốt (kể cả quyền chọn phe), Ấn, quyền VU, vị trí và vùng của từng quân, Lực, trạng thái ẩn, đã từng lộ và nhánh TV. Cầu trống không thay lệnh gốc khi so. Không đếm những thế trùng giữa combo hay giữa lượt.",
+      "Đấu máy cho bạn chọn hòa hoặc chơi tiếp ở lần ba. Nếu chính thế đó xuất hiện lần bốn, máy yêu cầu hòa. Bàn ghi cho ghi hòa từ lần ba hoặc khi cả hai đồng ý lúc đã giải quyết xong hành động và trao hết Lực thưởng. Ván cũ chưa ghi lịch sử bắt đầu đếm từ đầu lượt tiếp theo."
+    ],
+    [
+      "Định hướng phát triển theo mùa",
+      "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
+      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Đã mở 6 nhánh TV1 của ba Vua. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
+      "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
+    ],
+    [
+      "Cân bằng và theo dõi meta",
+      "Chơi thử trước, điều chỉnh sau. Ghi đội hình, cách bố trí, người đi trước, kết quả, số lượt, combo nổi bật và cách đối phương có thể khắc chế. Đổi bên và người đi trước để hạn chế sai lệch. Dữ liệu ít chỉ là dấu hiệu, chưa đủ kết luận.",
+      "Cho phép hình thành meta và kèo khắc chế: không ép mọi quân hoặc mọi đội có sức mạnh ngang nhau. Đánh giá sức mạnh theo khả năng phối hợp, mức đầu tư, độ ổn định, khả năng đáp trả và trải nghiệm đấu.",
+      "Khi xuất hiện vấn đề, ưu tiên phương án tác động hẹp nhất: điều chỉnh phí, điều kiện hoặc hiệu ứng chiêu nếu cần; hạn chế tổ hợp khi chỉ một combo gây vấn đề; cấm quân khi không có giải pháp nhẹ hơn phù hợp. Xét lại quân cũ khi nội dung mới làm nó vượt trội bất thường.",
+      "FTK và vòng lặp là đối tượng phát hiện sau khi thiết kế, không phải mục tiêu thiết kế quân. Chỉ can thiệp nếu ảnh hưởng xấu đến môi trường thi đấu; tiếp tục theo dõi qua các mùa."
+    ],
+    [
+      "Banlist — quy định thi đấu và trạng thái hiện tại",
+      "Tự do: quân được chọn và kết hợp bình thường theo luật xếp đội.",
+      "Hạn chế: quân vẫn được chọn, nhưng không được xếp cùng một hay nhiều quân khác thuộc tổ hợp bị hạn chế. Ghi rõ ID các quân trong tổ hợp; không tự động cấm toàn bộ quân thành phần.",
+      "Cấm: quân không được chọn trong đội hình thi đấu chính thức của mùa áp dụng. Có thể chơi thử riêng ngoài giải nếu hai người đồng ý.",
+      "Banlist có thể thay đổi theo meta, kể cả gỡ hạn chế hoặc đưa quân cũ trở lại. Mỗi lần cập nhật ghi mùa/phiên bản, thời điểm hiệu lực, ID quân hoặc tổ hợp, lý do và trạng thái mới; áp dụng từ ván hoặc giải tiếp theo đã công bố, không đổi giữa ván.",
+      "Cả 12 quân gốc và 4 tướng Hợp Binh đều Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên tiếp tục dùng luật xếp đội chung."
+    ]
+  ],
+  "ideas": [
+    [
+      "TV · Cây thăng vị trong trận",
+      "Đã mở TV1-A và TV1-B cho ba Vua. Các nhánh của Tướng, TV2 và TV★ để dành cho các mùa sau. Từ TV1, chiêu thường không dùng Sân hay Lộ."
+    ],
+    [
+      "TV★ · Thiên Mệnh (TM)",
+      "TV★ không dùng Lực. Mỗi nhánh chỉ có một chiêu duy nhất là Thiên Mệnh, nằm ngoài L0–L3 và Vương Uy. Chủ quân được khai ngay khi chuyển dạng. Thiên Mệnh không thể bị chặn. Phe sở hữu chỉ thắng khi Thiên Mệnh có hiệu lực. Đội và pack tương lai có thể giúp dựng thế để lên TV★ sớm hoặc phá điều kiện của đối phương trước khi họ Thăng Vị."
+    ],
+    [
+      "Ấn và mạng Vua",
+      "Hồi Ấn có giá, cướp Ấn, mượn Vương Lệnh đối phương, hy sinh quyền Vương Uy, đổi người Hộ Giá. Thử giữ trần 3 và chặn đường hồi vô hạn trước khi đưa vào bộ mới. Khi thử cách hồi Ấn, kiểm tra cả khả năng QN liên tiếp để dùng lại Sân hoặc VU."
+    ],
+    [
+      "Bảng điểm đếm",
+      "Số lần đẩy, số lần chặn, số lần rơi, tích khí, đổi điểm lấy chiêu. Mỗi bộ chỉ định rõ sự kiện cộng điểm, trần, phí và lúc xóa điểm."
+    ],
+    [
+      "Lực hiệu ứng thường trực",
+      "Một đèn riêng biểu thị bật hoặc tắt lá chắn, hào quang, vùng cấm hay lời nguyền. Ghi rõ cách phá và xử lý khi nguồn rời sân. Tách biệt với ba đèn biểu thị Lực."
+    ],
+    [
+      "Lực kết hợp bảng lượt",
+      "Một đèn đánh dấu hiệu ứng đang chạy và bảng ghi thời gian còn lại. Dùng cho hẹn giờ, hiệu ứng kéo dài, chiêu trễ, hồi chiêu qua lượt. Phải xác định trừ ở đầu hay cuối lượt của ai."
+    ],
+    [
+      "Lực và hồi chiêu nâng cao",
+      "Bỏ qua ngưỡng Lực tạm thời, cướp Lực, đổi lượng Lực, hồi trực tiếp, phong chiêu và chuyển dấu đã dùng. Cần cách ghi gọn trước khi ra mắt."
+    ],
+    [
+      "Thông tin và thân phận",
+      "Xem riêng, đoán ID, đổi số kín, tái ẩn, lộ thay, đấu kín. Cần quy tắc kiểm chứng hai bên sau ván."
+    ],
+    [
+      "Vực và trục xuất",
+      "QN đã cho phép đưa tướng từ Vực hoặc khu trục xuất về gốc với phí 1 Ấn. Có thể thử thêm chiêu gọi quân về với điều kiện riêng, di ngôn, kích hoạt từ khu trục xuất, hiến tế và mượn chiêu của quân đã mất."
+    ],
+    [
+      "Can thiệp và quyền lựa chọn",
+      "Chuyển đích, cướp quyền chọn, tách một vế, đảo hai vế độc lập, sao chép, khép đợt, ép phí, hoàn phí, cho đồng đội trả hộ. Chiêu chuyên khắc chế Vương Uy đánh dấu riêng và phải nêu điều kiện. Ưu tiên xử lý xuôi."
+    ],
+    [
+      "Xúc xắc",
+      "Gieo lại, chẵn lẻ, so hai viên, ghép đôi, tổng 7, đổi mặt, dự đoán, dùng chênh lệch để đổi vị trí. Giữ xúc xắc là một nhánh riêng."
+    ],
+    [
+      "Hình thế cầu",
+      "Đánh chéo màu kề, cầu trống, bậc thang, tổng ô bằng 4, đảo lệnh và chọn số bước. Có thể phát triển thêm nhiều đội từ cùng mặt sân."
+    ],
+    [
+      "Ghép với bộ mới",
+      "Giữ chung luật ngưỡng Lực, trả phí và hồi chiêu. Thử từng quân mới với một đồng minh ở bộ khác và một cách khắc chế từ bộ gốc. Cơ chế bổ sung nên cho một cách chơi khác, tránh cấp thẳng phiên bản mạnh hơn với cùng điều kiện và phí."
+    ],
+    [
+      "Mở rộng danh sách",
+      "Dùng mã hồ sơ mới, không tái dùng mã cũ cho người khác. Mỗi phe vẫn lập bảng 1–4 riêng. Thử một sở trường trên cả bốn chiêu, hai cách phối, một cách đối phó và một ví dụ ghép ngoài bộ."
+    ],
+    [
+      "Kiểm tra về sau",
+      "Khi chốt một đợt quân mới, chơi đổi bên và đổi người đi trước. Chỉ khi cần mới dò combo, FTK, vòng lặp và kèo lệch sau thiết kế. Không lấy các tình huống đó làm mục tiêu viết chiêu."
+    ],
+    [
+      "Lộ trình mùa và meta",
+      "Ưu tiên chơi thử ba bộ đầu và Hợp Binh, cân bằng theo dữ liệu và đánh giá lại tương tác của quân cũ khi mở bộ/pack mới. Mỗi mùa có một hướng tương tác hoặc lối chơi riêng; xem quy định cập nhật và danh sách Banlist trong Luật chơi. Chưa đặt lịch phát hành hoặc thời lượng cố định cho các mùa."
+    ]
+  ],
+  "types": {
+    "I": [
+      "Vương Lệnh",
+      "Vua TV0 ẩn trên cầu được ra lệnh miễn phí một lần trong lượt mình. Giữ kín màu Vua. Bị chặn vẫn tính đã dùng. QN chính Vua hồi lệnh ngay."
+    ],
+    "A": [
+      "Sân",
+      "Lượt mình, còn ẩn trên cầu. Khai là lộ."
+    ],
+    "S": [
+      "Sân · Ứng",
+      "Còn ẩn trên cầu và đúng sự kiện trong đợt, kể cả lượt địch. Khai là lộ. Sau QN được dùng lại nếu sự kiện của quân khác vẫn hợp lệ trong cùng đợt."
+    ],
+    "N": [
+      "Sân · Chặn",
+      "Còn ẩn trên cầu. Lộ khi chen vào một chiêu địch hợp lệ."
+    ],
+    "L": [
+      "Lộ",
+      "L0 của tướng vừa lộ trên cầu. Một lần trong đợt đó, miễn phí, kể cả khi chưa có Lực."
+    ],
+    "X": [
+      "Chủ động",
+      "Lượt mình, ở trên cầu."
+    ],
+    "U": [
+      "Ứng",
+      "Trên cầu, khi có quyền và đúng điều kiện, kể cả lượt địch."
+    ],
+    "R": [
+      "Rơi",
+      "Một lần trong đợt vừa rơi vào Vực. Đủ Lực yêu cầu khi rơi và khi khai."
+    ],
+    "C": [
+      "Chặn",
+      "Trên cầu. Chen ngay khi địch khai chiêu phù hợp."
+    ],
+    "V": [
+      "Vực",
+      "Đang ở Vực. Tự trục xuất khi khai, mất cả quân và Lực kể cả khi chiêu bị chặn."
+    ],
+    "B": [
+      "Vương Uy",
+      "Lượt mình, Vua trên cầu đủ 3 Lực và đúng điều kiện. Mỗi lần TV cấp một quyền mới. Thoái Vị chuyển dấu VU hiện tại về TV0. QN Vua cấp lại quyền VU gốc. Chỉ chiêu chuyên khắc chế VU mới được chặn."
+    ]
+  }
+}

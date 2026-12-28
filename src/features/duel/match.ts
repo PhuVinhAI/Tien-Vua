@@ -1,0 +1,199 @@
+import type { State, Action, Side } from '../../core/engine.ts'
+import type { Difficulty } from '../../core/difficulty'
+import { isProfile, type BotProfile } from '../../core/strategies'
+import { createArena } from '../../core/engine.ts'
+import { castSkill } from '../../core/model.ts'
+import catalog from '../../data/catalog.json'
+import { formById } from '../../core/promotion'
+import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
+import type { SavedTeam } from '../../domain/types'
+import { by, label, orderLabel, group, colors } from '../../domain/catalog'
+export const zones = ['Gốc', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']
+export const built = catalog.filter((c) => isProfile(c.id) || c.id === 'HB1')
+export const decks = built.filter((c) => c.kind === 'deck')
+export const E = createArena(built)
+export function skillOf(a: Action) {
+  if (a.kind !== 'cast') throw Error('Thiếu chiêu')
+  return castSkill(E.cards, a)
+}
+export const list = (id: string) => decks.find((c) => c.id === id)!.members.map((x) => x.id)
+export const recognised = (a: string[]) =>
+  Array.isArray(a) &&
+  a.length === 4 &&
+  new Set(a).size === 4 &&
+  a.every((id) => Object.hasOwn(E.cards, id)) &&
+  a.filter((id) => E.cards[id].king).length === 1
+import { shuffle } from '../formation/shuffle'
+export { shuffle }
+// No player lineup, colour or chosen side enters the blind draw.
+export type SealedBot = { bot: BotProfile; opponent?: SavedTeam }
+export function sealedBot(saved: SavedTeam[], random: () => number = Math.random): SealedBot {
+  const pool: SealedBot[] = []
+  for (const deck of decks) if (isProfile(deck.id)) pool.push({ bot: deck.id })
+  for (const team of saved)
+    if (recognised(team.ids))
+      pool.push({ bot: 'custom', opponent: { name: team.name, ids: team.ids.slice() } })
+  return pool[Math.floor(random() * pool.length)]
+}
+export interface Match {
+  blind?: boolean
+  difficulty: Difficulty
+  me: Side
+  bot: BotProfile
+  botName?: string
+  s: State
+  history: { turn: number; t: number; text: string }[]
+  playing?: Action
+}
+export interface Frame {
+  state: State
+  text: string
+  fx: string
+  targets: number[]
+  from: number
+  actor: number
+  action: Action | null
+}
+export interface Setup {
+  blind?: boolean
+  me: Side
+  bot: BotProfile
+  opponent?: SavedTeam
+  ids: string[]
+  hues: number[]
+  difficulty: Difficulty
+  origin: string
+}
+export function known(s: State, me: number, i: number) {
+  return s.won >= 0 || i >> 2 === me || s.men[i].known
+}
+export const activeUnit = (s: State, i: number) => formById(s.men[i].form) ?? by(s.men[i].id)
+export const identity = (s: State, me: number, i: number) =>
+  known(s, me, i) ? activeUnit(s, i).name : 'Quân ẩn'
+export function botTitle(m: Match) {
+  return m.bot === 'custom' ? m.botName || 'Đội trong kho' : group(m.bot).name
+}
+// Keep the original four IDs even if the vault is edited mid-game.
+export function savedOpponent(m: Match): SavedTeam | undefined {
+  return m.bot === 'custom' ? { name: botTitle(m), ids: m.s.teams[1 - m.me].slice() } : undefined
+}
+export function start(x: Setup): Match {
+  const { me, ids, hues, bot, difficulty } = x
+  if (!recognised(ids) || hues.length !== 4 || ![0, 1, 2, 3].every((c) => hues.includes(c)))
+    throw Error('Cần một đội hợp lệ và bốn màu khác nhau.')
+  const teams: string[][] = [],
+    arr: string[][] = []
+  teams[me] = ids.slice()
+  if (bot === 'custom') {
+    if (!x.opponent || !recognised(x.opponent.ids))
+      throw Error('Đội của máy cần một Vua và ba tướng có hiệu ứng tự động.')
+    teams[1 - me] = x.opponent.ids.slice()
+  } else teams[1 - me] = list(bot)
+  arr[me] = [0, 1, 2, 3].map((c) => ids[hues.indexOf(c)])
+  arr[1 - me] = shuffle(teams[1 - me])
+  return {
+    me,
+    ...(x.blind ? { blind: true } : {}),
+    bot,
+    ...(bot === 'custom' ? { botName: x.opponent?.name } : {}),
+    difficulty,
+    s: E.init(teams, arr.flat()),
+    history: [],
+  }
+}
+export const titles: Record<string, string> = {
+  open: 'Chọn màu mở màn',
+  promote: 'Thăng Vị',
+  reset: 'Quy Nguyên',
+  banish: 'Tiễn tướng',
+  gift: 'Trao Lực',
+  pick: 'Chọn quân chịu đẩy',
+  decree: 'Kháng Chỉ',
+}
+export const helps: Record<string, string> = {
+  reset:
+    'Trả 1 Ấn. Quân về gốc, ẩn, mất hết Lực và được đặt lại kỹ năng. Giữ lệnh đẩy chính. QN Vua đưa về TV0, hồi Vương Lệnh và Vương Uy ngay.',
+  banish: 'Trục xuất tướng trong Vực. Chọn quân còn lại để nhận 1 Lực.',
+  decree: 'Trả 1 Ấn để chặn toàn bộ chiêu vừa khai. Đối phương vẫn mất phí và được đi tiếp.',
+}
+export function caption(s: State, me: number, a: Action) {
+  const mark = (i: number, detail = false) =>
+    label(i) + (detail ? ' · ' + identity(s, me, i) + ' · ' + zones[s.men[i].p] : '')
+  const x = a.a?.[0]!,
+    y = a.a?.[1]!,
+    tags = (list: number[] = []) => list.map((i) => mark(i)).join(' + ')
+  if (a.kind === 'move') {
+    const end = s.men[a.i!].p + a.n!
+    return (
+      (end > 4 ? 'Rơi' : 'Đến ô ' + end) +
+      ' · Lệnh sau → ' +
+      orderLabel(nextCommand(s.who, a.i, a.n, end))
+    )
+  }
+  if (a.kind === 'promote') return formById(a.form)!.name + ' · ' + label(a.i)
+  if (a.kind !== 'cast') return a.i == null ? '' : mark(a.i, true)
+  switch (a.code) {
+    case 'XP-B:0':
+      return 'Lùi ' + mark(x) + ' · Đẩy ' + mark(y)
+    case 'XP-A:2':
+      return 'Cướp từ ' + mark(y) + ' → Đẩy ' + mark(x)
+    case 'XP-B:1':
+      return 'Theo ' + mark(x) + ' → Đẩy ' + mark(y)
+    case 'XP-B:2':
+      return mark(x) + ' +1 · ' + mark(y) + ' +2'
+    case 'LT-A:3':
+      return mark(x ^ 4) + ' +' + s.men[y].p + ' · ' + mark(y ^ 4) + ' +' + s.men[x].p
+    case 'LT-B:1':
+      return 'Lùi ' + mark(x) + ' ' + a.distance + ' bước · Tiến ' + mark(x ^ 4)
+    case 'LT-B:3':
+      return 'Cặp ' + mark(x) + ' · Đẩy ' + mark(x ^ 4)
+    case 'TC-A:2':
+      return 'Theo ' + mark(x) + ' · Đẩy ' + mark(y)
+    case 'TC-A:3':
+      return 'Đẩy ' + tags(a.hits)
+    case 'TC-A:4':
+      return 'Tiễn ' + mark(x) + ' · Còn lại +2'
+    case 'TC-B:2':
+      return 'Tiễn ' + mark(x) + ' · Đẩy ' + mark(y)
+    case 'TC-B:0':
+      return 'Đặt Vua và nhận Lực'
+    case 'TC-V:0':
+      return mark(x) + ' · Lùi ' + a.distance + ' bước'
+    case 'LT-P:0':
+      return 'Soi ' + mark(x) + ' · Tiến ' + mark(y)
+    case 'LT-V:2':
+      return mark(x) + ' ×2 · ' + mark(y) + ' ×1'
+    case 'XP-T:3':
+      return 'Đặt ' + mark(x) + ' · Cùng nhận Lực với ' + mark(y)
+    case 'HB1-QS:2':
+      return 'Kéo ' + mark(y) + ' đến hàng ' + mark(x)
+    case 'HB1-HV:3':
+      return 'Trao Lực cho ' + mark(x)
+    case 'HB1-CK:0': {
+      const color = tileColor(x, s.men[x].p)
+      return 'Đến ô ' + flagSquare(a.i, color) + ' · ' + colors[color] + ' · +1 Lực'
+    }
+    case 'HB1-CK:1':
+      return mark(x) + ' +1 Lực · Chưởng kỳ lùi 1'
+    case 'HB1-CK:2':
+      return 'Cướp 1 Lực · Đẩy ' + mark(x) + ' +1'
+    case 'HB1-CK:3':
+      return 'Mỗi đích +2 · ' + tags(a.hits)
+    case 'HB1-DK:3':
+      return 'Đẩy ' + tags(a.hits)
+    case 'HB1-QS:3':
+      return 'Chọn cặp ' + tags(a.a)
+    case 'TC-L:3':
+      return (
+        'Cứu ' +
+        mark(x) +
+        (s.pending?.i === -1 ? ' · Chỉ chặn Vương Lệnh' : ' · Đẩy trả nếu còn trên cầu')
+      )
+    case 'TC-L:0':
+    case 'TC-L:1':
+    case 'TC-L:2':
+    case 'HB1-HV:2':
+      return 'Bảo vệ ' + tags(a.a)
+  }
+  return a.a?.length === 1 ? mark(x, true) : tags(a.a)
+}

@@ -1,0 +1,1133 @@
+/* The bridge and its commands use the same contrast in both colour modes. */
+body:has(.dv-arena) #app > header {
+  display: none;
+}
+body:has(.dv-arena) {
+  --guild: #efd19b;
+  --sea: #9ce4cf;
+  --paper: #0e252b;
+  --paper2: #18353b;
+  --bg: #07171e;
+  --edge: #395356;
+  --line: #29494c;
+  --ink: #edf4ec;
+  --soft: #b5ccc8;
+  --mint: #1b433f;
+  --brass: #ebc27c;
+  --gold: #453921;
+  --accent: #93deca;
+  --brand: #efd098;
+  --onbrand: #221d15;
+  --rose: #48252a;
+  --red: #ffa995;
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 50% 28%, #123b3e 0%, #07161f 72%);
+}
+body:has(.dv-arena) main {
+  color: #ede9d9;
+}
+.dv-arena .dv-field .dv-bridge {
+  position: relative;
+}
+/* The name opens a profile. The road keeps the current action and target controls. */
+.dv-arena .dv-unit {
+  border-radius: 7px;
+  align-content: center;
+}
+.dv-arena .dv-unit .dv-color .ic {
+  width: 1.15em;
+  height: 1.15em;
+}
+.dv-arena .dv-unit:is(:focus-visible, :active) {
+  background: #8de6c91a;
+}
+@media (hover: hover) {
+  .dv-arena .dv-bridge .dv-unit:hover {
+    background: #8de6c91a;
+    box-shadow: 0 0 0 3px #8de6c91a;
+  }
+  .dv-arena .dv-unit:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (max-height: 605px), (max-width: 980px) and (orientation: landscape) {
+  .dv-arena .dv-unit strong {
+    text-decoration: underline dotted;
+    text-decoration-color: #d8e5cc99;
+    text-underline-offset: 2px;
+  }
+}
+.dv-arena .dv-field .dv-bridge.dd-source {
+  border-color: #ffdb8c;
+  background: linear-gradient(90deg, #7f63372b, #eecb7214);
+  box-shadow: inset 0 0 0 1px #dca96666;
+}
+.dv-arena .dv-field .dv-bridge.dd-source .dv-unit strong {
+  color: #ffdb85;
+}
+.dv-arena .dv-field .dv-bridge.field-hit .dv-here {
+  outline: 2px solid #ff8e70;
+  outline-offset: 1px;
+}
+.dv-arena.dd-aim .dv-field .dv-bridge:not(.dd-valid, .dd-source, .field-landing, .dv-order) {
+  opacity: 0.48;
+}
+.dv-arena.dd-aim .dv-field .dv-bridge.dd-valid {
+  opacity: 1;
+  border-color: #75efca;
+  background: #61f5ba16;
+  box-shadow: inset 0 0 0 1px #60eeb741;
+}
+.dv-arena.dd-aim .dv-field .dv-bridge.field-locked {
+  border-color: #ffe09d;
+  background: #f7b43026;
+  box-shadow: inset 0 0 0 1px #efac4d80;
+}
+.dv-arena.dd-aim .dv-field .dv-bridge.field-landing {
+  opacity: 1;
+}
+.dv-arena .dv-field .dv-bridge .dv-step {
+  position: relative;
+  overflow: visible;
+}
+.dv-arena .dv-field .dv-step:is(.has-step, .ghost-step) {
+  z-index: 3;
+  box-shadow: inset 0 0 0 2px #90f3c4;
+}
+.dv-arena .dv-field .dv-step.ghost-step {
+  box-shadow: inset 0 0 0 2px #ffe7a6;
+}
+.dv-arena .dv-field .dv-step:is(.has-step, .ghost-step) > i {
+  visibility: hidden;
+}
+.step-mark,
+.step-ghost,
+.lane-count {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  text-shadow: 0 1px 3px #001513;
+  font:
+    700 15px/1 Nunito,
+    sans-serif;
+  z-index: 5;
+}
+.step-mark,
+.step-ghost {
+  inset: 0;
+  gap: 2px;
+  color: #e6fff5;
+}
+.step-ghost {
+  color: #ffeaaf;
+}
+.lane-count {
+  width: 23px;
+  height: 23px;
+  font-size: 14px;
+  border-radius: 50%;
+  left: -5px;
+  top: -7px;
+  background: #ffdb8a;
+  color: #28201b;
+  text-shadow: none;
+  border: 2px solid #36270c;
+  box-shadow: 0 1px 6px #03070780;
+  pointer-events: none;
+  z-index: 7;
+}
+.dv-bot .lane-count {
+  right: -4px;
+  left: auto;
+}
+@media (max-width: 980px) {
+  .dv-arena .dv-field .dv-bank .dv-roads .dv-bridge .dv-road {
+    overflow: visible;
+  }
+  .dv-arena .dv-step.has-step .step-mark {
+    font-size: clamp(12px, 3.4vw, 16px);
+  }
+  .dv-arena .dv-bridge .lane-count {
+    top: auto;
+    bottom: -7px;
+    left: -6px;
+    right: auto;
+  }
+  .dv-arena .dv-bot .lane-count {
+    bottom: auto;
+    top: -6px;
+  }
+  .dv-arena .dv-caption {
+    line-height: 1.2;
+  }
+  .dv-arena.dd-aim .dv-chasm b {
+    font-size: clamp(11px, 3vw, 15px);
+    white-space: nowrap;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dv-arena .step-mark,
+  .dv-arena .step-ghost,
+  .dv-arena .lane-count,
+  .field-pop {
+    animation: field-in 0.14s ease-out;
+  }
+  @keyframes field-in {
+    from {
+      opacity: 0.45;
+      transform: translateY(3px);
+    }
+  }
+}
+
+@media (max-width: 365px) {
+  .dv-arena .dv-bankhead {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .dv-arena .dv-bankhead .dv-level-tag {
+    display: none;
+  }
+  .dv-arena .dv-bankhead .dv-seal {
+    font-size: 12px;
+  }
+  .dv-arena .dv-bankhead .dv-seal svg {
+    width: 17px;
+  }
+}
+@media (max-width: 980px) {
+  .dv-arena .dv-field .dv-bridge.field-landing:not(.dd-valid):not(.dd-source) {
+    opacity: 1;
+  }
+}
+
+/* The board occupies the same rectangle during targeting, playback and bot turns. */
+.dv-arena .dv-field {
+  contain: layout style;
+}
+.dv-arena .dv-bridge:active {
+  transform: none;
+}
+.lite-toggle[aria-pressed='true'] {
+  color: #c1f4de;
+  background: #194740;
+  border-color: #69bca3;
+}
+.dv-lite .dv-man,
+.dv-lite .dv-bolt,
+.dv-lite .dv-impact {
+  filter: none;
+}
+.dv-lite .dv-field .dv-bridge.dv-lit {
+  box-shadow: inset 0 0 0 1px var(--lit);
+}
+.dv-arena.dv-lite .dv-step {
+  background: color-mix(in srgb, var(--tile) 32%, #0d2227);
+  box-shadow: inset 0 0 0 1px #fff7da16;
+}
+.dv-lite .dv-board:before,
+.dv-lite .dv-board:after {
+  display: none;
+}
+.dv-lite .dv-caption span,
+.dv-lite .field-pop {
+  animation: none;
+}
+/* The four destinations live inside the chasm. Square 4 always keeps its own target. */
+.dv-arena .dv-field {
+  --chasm-width: clamp(62px, 4.9vw, 74px);
+  grid-template-columns: minmax(0, 1fr) var(--chasm-width) minmax(0, 1fr);
+}
+.drop-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  z-index: 2;
+}
+.drop-slot {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.dv-chasm .edge-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 4px);
+  max-width: 82px;
+  height: min(100%, 42px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font:
+    800 13px/1 Nunito,
+    sans-serif;
+  white-space: nowrap;
+  color: #fff2d3;
+  border: 1px solid #f5986d;
+  border-radius: 6px;
+  background: #832e25;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.dv-chasm .edge-drop:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: #401613;
+  border-color: #ffebbd;
+  background: #ffbb88;
+  outline-offset: -3px;
+}
+.dv-chasm .drop-preview {
+  color: #ffe0b1;
+  border: 0;
+  background: #51261f;
+}
+@media (min-width: 981px) and (max-width: 1170px) {
+  .drop-grid {
+    gap: 5px;
+  }
+}
+@media (max-width: 980px) {
+  .dv-arena .dv-chasm {
+    height: clamp(34px, 4.7dvh, 44px);
+    margin: 4px 0;
+  }
+  .drop-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 3px;
+  }
+}
+@media (min-width: 500px) and (max-width: 980px) and (orientation: landscape) {
+  .dv-arena .dv-field {
+    --chasm-width: 54px;
+  }
+  .dv-arena .dv-chasm {
+    height: auto;
+    margin: 0;
+  }
+  .dv-arena .dv-bankhead {
+    height: 26px;
+  }
+  .drop-grid {
+    top: 26px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .dv-chasm .edge-drop {
+    font-size: 12px;
+  }
+}
+
+/* One playing surface. No lateral command rail or separate mobile deck. */
+html:has(.dv-arena),
+body:has(.dv-arena) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(.dv-arena) main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  max-width: none;
+  overflow: hidden;
+  padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, #1c433f, #071c20 76%, #031015);
+}
+.dv-arena {
+  --fillet: #997d4a;
+  --sun: #ffde99;
+  --ivory: #fff0d1;
+  --jade: #8de6c9;
+  --crown-h: clamp(54px, 7dvh, 74px);
+  --caption-h: clamp(64px, 9dvh, 90px);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 1680px;
+  max-height: 1060px;
+  color: var(--ivory);
+  font-family: Nunito, sans-serif;
+  user-select: none;
+}
+.dv-arena button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dv-arena .dv-board {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--fillet);
+  border-radius: 14px;
+  box-shadow:
+    0 3px 0 #452f1e,
+    inset 0 0 0 3px #07191c,
+    inset 0 0 0 4px #b29b6059;
+  background: radial-gradient(ellipse at 50% 50%, #214244, #0d282b 73%, #0a1c20);
+}
+.dv-arena .battle-crown {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex: 0 0 var(--crown-h);
+  padding-inline: clamp(5px, 1.3vw, 22px);
+  position: relative;
+  background: linear-gradient(90deg, #081f23, #123332 42%, #123332 58%, #081f23);
+  border: 0;
+  border-radius: 10px 10px 0 0;
+}
+.battle-crown:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 3%;
+  right: 3%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #827346 25%,
+    #f4cb84 50%,
+    #827346 75%,
+    transparent
+  );
+}
+.battle-tools,
+.turn-seal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.battle-tools:last-child {
+  justify-content: flex-end;
+}
+.battle-tools button,
+.field-pop button,
+.dv-arena .board-note {
+  color: var(--ivory);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 6px;
+  gap: 5px;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 4px 6px;
+  line-height: 1.2;
+  font-size: 14px;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.battle-tools button {
+  font-variant-numeric: tabular-nums;
+  color: #e5d6ae;
+}
+.battle-tools button[aria-pressed='true'],
+.battle-tools .beat-next {
+  background: #204743;
+  color: #adf6d8;
+}
+.battle-tools button:disabled {
+  opacity: 0.36;
+}
+.turn-seal {
+  position: relative;
+  justify-content: center;
+  gap: 13px;
+  line-height: 1.13;
+  white-space: nowrap;
+}
+.turn-seal:before,
+.turn-seal:after {
+  content: '';
+  height: 7px;
+  width: 7px;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 0 1px #dfbb75,
+    inset 0 0 0 2px #102528;
+  background: #e7c37b;
+  margin-inline: 6px;
+}
+.turn-seal span {
+  font-size: 14px;
+  color: #afdfce;
+  font-weight: 800;
+}
+.turn-seal strong {
+  font: 700 clamp(19px, 1.65vw, 25px) / 1.18 var(--serif);
+  color: var(--sun);
+}
+.dv-arena .dv-field {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.dv-arena .dv-chasm > b {
+  line-height: 1.13;
+  letter-spacing: 0.03em;
+  text-orientation: mixed;
+  font:
+    800 14px/1.2 Nunito,
+    sans-serif;
+  color: #f2d79d;
+  white-space: normal;
+  max-height: 100%;
+  text-align: center;
+}
+.rift-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.dv-chasm .rift-actions button {
+  display: grid;
+  place-items: center;
+  border-radius: 16px 4px;
+  padding: 8px 3px;
+  width: clamp(56px, 4.4vw, 66px);
+  min-width: 0;
+  min-height: 66px;
+  white-space: normal;
+  text-wrap: balance;
+  font:
+    800 13px/1.16 Nunito,
+    sans-serif;
+  letter-spacing: -0.1px;
+  color: #33200f;
+  border: 1px solid #efc178;
+  background: linear-gradient(140deg, #ffedb9, #e3ad5a);
+  box-shadow:
+    inset 0 0 0 2px #57341755,
+    0 3px 0 #61402a;
+}
+.dv-chasm .rift-actions .tray-stop {
+  color: #ffeccb;
+  background: linear-gradient(#953828, #672a21);
+  border-color: #f9a674;
+  box-shadow: inset 0 0 0 2px #451a1c66;
+}
+.dv-arena .dv-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 20px);
+  flex: 0 0 var(--caption-h);
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  padding: 5px 16px;
+  margin: 0;
+  background: linear-gradient(90deg, #081d21, #0e2a2d, #081d21);
+  border: 0;
+  border-radius: 0 0 10px 10px;
+  color: #ecf3eb;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.dv-arena .dv-caption b {
+  font:
+    800 15px/1.23 Nunito,
+    sans-serif;
+  color: var(--sun);
+  max-width: 35%;
+  white-space: normal;
+}
+.dv-caption > small {
+  font-weight: 700;
+  color: #a5dacb;
+  margin: 0;
+}
+.dv-arena .dv-caption > span {
+  color: #d5e6de;
+}
+.dv-arena .dv-caption .board-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 2px 8px;
+  color: var(--ivory);
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dv-arena .dv-caption .board-note > span {
+  font-size: inherit;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dv-arena .dv-caption .board-note small {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #aacac3;
+}
+.dv-arena .dv-caption .incoming-spell {
+  color: #ffdcc6;
+  background: #54271e88;
+}
+.dv-caption .incoming-spell b {
+  color: #ffbea1;
+}
+.dv-arena .dv-caption .board-note > svg {
+  flex: none;
+}
+@media (min-width: 981px) {
+  .dv-arena .dv-field {
+    padding: 0 1.35% 1%;
+    transform: perspective(1650px) rotateX(4deg) scale(0.976);
+    --chasm-width: clamp(68px, 5.55vw, 86px);
+  }
+  .dv-arena .dv-bank {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dv-arena .dv-bankhead {
+    height: clamp(42px, 6.6dvh, 64px);
+    flex: none;
+    padding-inline: 8px;
+  }
+  .dv-arena .dv-chasm {
+    margin-top: clamp(42px, 6.6dvh, 64px);
+  }
+  .dv-arena .dv-roads {
+    flex: 1;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    min-height: 0;
+  }
+  .dv-arena .dv-field .dv-bridge {
+    height: 100%;
+    min-height: 0;
+    gap: clamp(6px, 1.4vw, 24px);
+  }
+  .dv-arena .dv-bridge .dv-road {
+    height: 75%;
+    max-height: 122px;
+    gap: clamp(4px, 0.46vw, 8px);
+    padding: 6px;
+  }
+  .dv-arena .dv-bridge .dv-unit {
+    width: clamp(103px, 9vw, 137px);
+  }
+  .dv-arena .dv-bot .dv-unit {
+    text-align: right;
+    justify-items: end;
+  }
+  .dv-arena .dv-step i {
+    font-size: clamp(14px, 1.1vw, 19px);
+  }
+  .dv-arena .dv-man {
+    width: min(107%, 83px);
+    max-height: 162%;
+  }
+  .dv-arena .dv-bot .dv-teamlabel b {
+    background: #793f2d;
+    border-color: #d5996f;
+  }
+  .dv-arena .dv-level-tag {
+    font-size: 13px;
+    color: #c2d8cc;
+  }
+}
+@media (min-width: 981px) and (max-height: 575px) {
+  .dv-arena {
+    --crown-h: 42px;
+    --caption-h: 43px;
+  }
+  .dv-arena .dv-unit .dv-color,
+  .dv-arena .dv-unit .dv-pos {
+    display: none;
+  }
+  .dv-arena .dv-bridge .dv-road {
+    height: 90%;
+    padding-block: 2px;
+  }
+  .dv-arena .dv-man {
+    max-height: 145%;
+  }
+  .dv-arena .dv-bankhead {
+    height: 32px;
+  }
+  .dv-arena .dv-chasm {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 980px) {
+  /* On phones the board owns the viewport. The desktop height cap and
+     centring would leave an empty band on tall screens. Only the controls
+     clear the top cutout, so the board itself always starts at the edge. */
+  body:has(.dv-arena) main {
+    display: block;
+    padding: 0;
+  }
+  .dv-arena {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    max-height: none;
+    height: 100%;
+    height: 100dvh;
+    padding: 0 max(4px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    --crown-h: clamp(47px, 6.65dvh, 64px);
+    --caption-h: clamp(59px, 8.5dvh, 88px);
+    --crown-inset: env(safe-area-inset-top, 0px);
+  }
+  .dv-arena .battle-crown {
+    flex-basis: calc(var(--crown-h) + var(--crown-inset));
+    padding: var(--crown-inset) 3px 0;
+  }
+  .dv-arena .dv-teamlabel {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .dv-arena .dv-bankhead :is(.dv-level-tag, .dv-seal, .dv-order-mark) {
+    flex: none;
+    white-space: nowrap;
+  }
+  .battle-tools {
+    gap: 1px;
+  }
+  .battle-tools button {
+    padding: 3px;
+    min-width: 35px;
+  }
+  .battle-tools .desk-only {
+    display: none;
+  }
+  .turn-seal {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+  }
+  .turn-seal span {
+    font-size: 11px;
+  }
+  .turn-seal strong {
+    font-size: clamp(14px, 4vw, 20px);
+  }
+  .turn-seal:before,
+  .turn-seal:after {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    margin: 0;
+  }
+  .turn-seal:before {
+    right: calc(100% + 9px);
+  }
+  .turn-seal:after {
+    left: calc(100% + 9px);
+  }
+  .dv-arena .dv-caption {
+    padding: 3px 7px;
+    flex-wrap: wrap;
+    align-content: safe center;
+    row-gap: 2px;
+    column-gap: 7px;
+    text-align: center;
+  }
+  .dv-arena .dv-caption b {
+    font-size: clamp(12px, 3.4vw, 16px);
+  }
+  .dv-arena .dv-caption > small {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .dv-arena .dv-caption .board-note {
+    gap: 8px;
+    padding: 1px 3px;
+    font-size: clamp(12px, 3.15vw, 15px);
+  }
+  .dv-arena .dv-caption .board-note > span {
+    -webkit-line-clamp: 3;
+    max-height: none;
+  }
+  .dv-arena .dv-caption .board-note small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 980px) and (orientation: portrait), (max-width: 499px) {
+  .dv-arena .dv-chasm {
+    height: clamp(40px, 5.5dvh, 50px);
+  }
+  .dv-chasm .rift-actions {
+    flex-direction: row;
+    gap: 10px;
+    height: 100%;
+  }
+  .dv-chasm .rift-actions button {
+    width: auto;
+    min-width: 98px;
+    height: calc(100% - 4px);
+    min-height: 0;
+    border-radius: 12px 4px;
+    padding: 0 14px;
+    font-size: 14px;
+    box-shadow: inset 0 0 0 2px #57341755;
+  }
+  .dv-arena .dv-chasm > b {
+    writing-mode: horizontal-tb;
+  }
+}
+@media (min-width: 500px) and (max-width: 980px) and (orientation: landscape) {
+  .dv-arena {
+    --crown-h: 38px;
+    --caption-h: 42px;
+  }
+  .dv-arena .dv-field {
+    --chasm-width: 62px;
+  }
+  .turn-seal {
+    display: flex;
+    gap: 9px;
+  }
+  .dv-chasm .rift-actions button {
+    min-height: 52px;
+  }
+  .dv-arena .dv-caption {
+    flex-wrap: nowrap;
+  }
+  .dv-arena .dv-caption > small {
+    flex: 0 1 auto;
+  }
+  .dv-arena .dv-caption .board-note > span {
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* A single contextual surface, pinned to a piece or destination. */
+.dv-arena .field-pop,
+.field-result {
+  position: absolute;
+  z-index: 12;
+  display: grid;
+  gap: 9px;
+  width: min(370px, calc(100% - 20px));
+  padding: 10px 12px 13px;
+  color: var(--ivory);
+  background: linear-gradient(146deg, #193f40, #0c272c 72%);
+  border: 1px solid #d5ae70;
+  border-radius: 12px;
+  box-shadow:
+    0 7px 22px #04121788,
+    inset 0 0 0 3px #0a1c1d,
+    inset 0 0 0 4px #ac976044;
+}
+.field-pop:before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: #e1bd78;
+  pointer-events: none;
+  z-index: -1;
+}
+.field-pop[data-side='bottom']:before {
+  left: calc(var(--point-x) - 6px);
+  bottom: -6px;
+}
+.field-pop[data-side='top']:before {
+  left: calc(var(--point-x) - 6px);
+  top: -6px;
+}
+.field-pop[data-side='left']:before {
+  top: calc(var(--point-y) - 6px);
+  left: -6px;
+}
+.field-pop[data-side='right']:before {
+  top: calc(var(--point-y) - 6px);
+  right: -6px;
+}
+.pop-heading,
+.pop-choices,
+.piece-skills,
+.piece-rites,
+.pop-force {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pop-heading {
+  justify-content: space-between;
+}
+.pop-force {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffda8e;
+  gap: 2px;
+  white-space: nowrap;
+}
+.field-pop .piece-name {
+  padding: 2px 5px;
+  min-height: 34px;
+  gap: 8px;
+}
+.piece-name b {
+  font: 700 18px/1.17 var(--serif);
+}
+.field-pop .pop-close {
+  min-width: 34px;
+  min-height: 34px;
+  color: #c4dacf;
+}
+.piece-skills {
+  align-items: stretch;
+  gap: 4px;
+}
+.field-pop .quick-rune {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 80px;
+  padding: 6px 1px;
+  gap: 7px;
+  background: #0b212680;
+  color: #a9c1bc;
+  font-size: 12px;
+  line-height: 1.17;
+  text-wrap: balance;
+}
+.rune-symbol {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  color: #8aa6a3;
+  font-size: 11px;
+  height: 28px;
+}
+.rune-symbol b {
+  letter-spacing: 0.2px;
+}
+.field-pop .quick-rune.usable {
+  background: linear-gradient(#28604e, #184539);
+  box-shadow: inset 0 0 0 1px #72bda1;
+  color: #eeffeb;
+}
+.quick-rune.usable .rune-symbol {
+  color: #a0fcd9;
+}
+.field-pop .royal.usable {
+  background: linear-gradient(#774632, #462921);
+  box-shadow: inset 0 0 0 1px #f0bf7a;
+  color: #ffe6ab;
+}
+.royal.usable .rune-symbol {
+  color: var(--sun);
+}
+.field-pop .piece-rites {
+  justify-content: center;
+  gap: 6px;
+}
+.field-pop .piece-rites button {
+  flex: 1;
+  font-size: 13px;
+  background: #1d3d40;
+  border: 1px solid #496761;
+  min-width: 0;
+}
+.field-pop .piece-rites .available {
+  background: #523b21;
+  border-color: #c59950;
+  color: #ffdf93;
+}
+.dv-arena .field-confirm {
+  width: min(226px, calc(100% - 20px));
+  gap: 4px;
+  padding: 6px 9px 10px;
+}
+.tray-outcome,
+.select-distance {
+  padding: 2px 3px;
+  color: #ebf6eb;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+.select-distance {
+  color: var(--sun);
+}
+.field-pop .tray-commit,
+.field-resume {
+  flex: 1;
+  background: linear-gradient(155deg, #ffe8af, #dba45b);
+  color: #2c200e;
+  font-weight: 900;
+  border-radius: 7px;
+  min-height: 41px;
+  min-width: 0;
+  text-align: center;
+  padding: 4px 6px;
+}
+.field-pop .distance {
+  background: #1d4643;
+  color: #ccffeb;
+}
+.field-pop .distance[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px #f6de9e;
+  color: var(--sun);
+}
+.field-resume,
+.field-result {
+  position: absolute;
+  z-index: 15;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 24px;
+  box-shadow: 0 0 0 100vmax #03171770;
+}
+.field-result {
+  text-align: center;
+  padding: 25px;
+  justify-items: center;
+  gap: 12px;
+}
+.field-result > strong {
+  font: 700 28px var(--serif);
+  color: var(--sun);
+}
+.field-result > div {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 370px), (max-height: 465px) {
+  .dv-arena .field-pop {
+    gap: 5px;
+    padding: 6px 8px 9px;
+  }
+  .field-pop .quick-rune {
+    min-height: 65px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .piece-skills {
+    gap: 3px;
+  }
+  .field-pop .piece-rites button {
+    padding: 3px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .field-pop .rune-symbol {
+    height: 22px;
+  }
+}
+@media (hover: hover) {
+  .dv-arena .field-pop button:hover,
+  .dv-arena .battle-tools button:hover:not(:disabled),
+  .dv-arena .dv-caption button:hover {
+    background-color: #2e544b;
+    color: #fff2c8;
+    box-shadow: inset 0 0 0 1px #adc8b57a;
+  }
+  .dv-arena .field-pop .tray-commit:hover,
+  .dv-arena .rift-actions .tray-pass:hover {
+    background: #ffdf90;
+    color: #322010;
+  }
+  .dv-arena .field-pop .usable:hover {
+    box-shadow: inset 0 0 0 2px #ffdf90;
+  }
+}
+.dv-arena .dv-field .dv-bridge.dv-ready:not(.dv-order) .dv-here:before {
+  border: 2px solid var(--jade);
+  box-shadow: 0 0 6px #9ff0d634;
+}
+.dv-arena .dv-field .dv-bridge.dd-source .dv-here:before {
+  border: 2px solid #ffdb90;
+}
+.dv-arena .dv-field .dv-bridge.dv-ready .dv-out:not([hidden]) {
+  color: var(--jade);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dv-arena .dv-field .dv-bridge.dd-valid .dv-unit strong {
+  color: #9affc8;
+}
+.dv-arena .dv-field .dv-bridge.field-locked .dv-unit strong {
+  color: #ffdb85;
+}
+
+html:has(.dv-arena) {
+  scrollbar-gutter: auto;
+}
+.field-pop:not([data-side]):before,
+.field-pop[data-side='']:before {
+  display: none;
+}
+.branch-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.field-pop .branch-pair button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: #0c262a;
+  color: #c6dbd1;
+}
+.field-pop .branch-pair button.available {
+  background: linear-gradient(145deg, #5a4324, #3e321f);
+  box-shadow: inset 0 0 0 1px #d7b16e;
+  color: var(--sun);
+}
+.branch-pair button span {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  gap: 4px;
+}
+.branch-pair b {
+  font: 700 17px var(--serif);
+}
+.branch-pair small {
+  color: inherit;
+  font-size: 12px;
+}
