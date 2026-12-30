@@ -18,6 +18,7 @@ const p = defineProps<{
   t: number
   art?: CourtKit
   cue?: Cue
+  turn?: { yours: boolean; label: string }
   viewer?: number
   match: Match
   s: State
@@ -79,15 +80,16 @@ const infoLabel = (i: number) =>
 </script>
 <template>
   <section class="dv-bank" :class="t === match.me ? 'dv-local' : 'dv-bot'" :data-phe="t">
-    <div class="dv-bankhead">
+    <div class="dv-bankhead" :data-turn="turn ? (turn.yours ? 'you' : 'active') : undefined">
       <button
         class="dv-teamlabel"
-        :aria-label="'Đội hình phe ' + sides[t]"
+        :aria-label="'Đội hình phe ' + sides[t] + (turn ? ' · ' + turn.label : '')"
         @click="$emit('roster', t)"
       >
         <b>{{ sides[t] }}</b>
         <span class="bank-name">{{ match.audience?.[t] ?? (bot ? botTitle(bot) : 'Bạn') }}</span>
-        <Icon name="more" :size="16" />
+        <span v-if="turn" class="bank-turn">{{ turn.label }}</span>
+        <Icon v-else name="more" :size="16" />
       </button>
       <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
       <span class="dv-level-tag" v-else-if="!cue?.tag && bot">

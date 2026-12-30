@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { Battle } from '../../src/features/pvp/protocol'
 import type { Online } from '../../src/features/pvp/useRoom'
-import { createApp, ref, shallowRef, nextTick, type App } from 'vue'
+import { createApp, ref, shallowRef, nextTick, type App, type ShallowRef } from 'vue'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { E, specificCaption, type Frame, type Match } from '../../src/features/duel/match'
 import { restoreMatch } from '../../src/features/duel/useMatch'
@@ -86,6 +86,14 @@ it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích c
   expect(text('.live-cast .skill-choices .codex-live')).toContain('ô 1–3')
   expect(get('.live-cast .skill-choices .rune-row')).toBeTruthy()
   expect(get('.codex-read .codex-live')).toBeNull()
+})
+it.each([0, 1] as const)('Thanh tên báo quyền mở màn Q trong Đấu máy ở ghế %s', async (me) => {
+  const m = game('open')
+  m.me = me
+  await mount(m)
+  expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
+  expect(get('.dv-bank[data-phe="1"] .dv-bankhead')?.dataset.turn).toBe(me === 1 ? 'you' : 'active')
+  expect(text('.dv-bank[data-phe="1"] .bank-turn')).toBe(me === 1 ? 'Đến lượt bạn' : 'Đến quyền')
 })
 it('Dự kiến rơi không suy ra quân ẩn hoặc áp lệnh lên cầu không hợp lệ', () => {
   const { s } = game('seal')
@@ -378,9 +386,13 @@ it.each(['block', 'move'] as const)(
   },
 )
 
-async function mountOnline(match: Match, play?: Frame[]) {
+async function mountOnline(
+  match: Match,
+  play?: Frame[],
+  onBattle?: (battle: ShallowRef<Battle>) => void,
+) {
   const status = ref('')
-  const battle = shallowRef<Battle>({
+  const cell = shallowRef<Battle>({
     s: match.s,
     choices: match.s.at === match.me ? E.legal(match.s) : [],
     events: [],
@@ -389,8 +401,14 @@ async function mountOnline(match: Match, play?: Frame[]) {
     farewell: false,
   })
   const online = {
-    battle,
-    room: shallowRef({ seat: match.me, first: 0, round: 1, seats: ['Minh', 'Hạ'] }),
+    battle: cell,
+    room: shallowRef({
+      seat: match.me,
+      first: 0,
+      round: 1,
+      seats: ['Minh', 'Hạ'],
+      again: [false, false],
+    }),
     social: shallowRef({ now: 0, events: [], count: 0 }),
     status,
     muted: ref(false),
@@ -404,11 +422,65 @@ async function mountOnline(match: Match, play?: Frame[]) {
   await nextTick()
 
   if (play) {
-    battle.value = { ...battle.value, events: [{ id: 1, frames: play }] }
+    cell.value = { ...cell.value, events: [{ id: 1, frames: play }] }
     await nextTick()
   }
+  onBattle?.(cell)
   return status
 }
+it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả sau khi dừng', async () => {
+  vi.useRealTimers()
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  vi.setSystemTime(100_000)
+  const m = game('XP-B')
+  m.online = true
+  let remote!: ShallowRef<Battle>
+  await mountOnline(m, undefined, (battle) => {
+    remote = battle
+  })
+  remote.value = { ...remote.value, elapsedMs: 12_400 }
+  await nextTick()
+  expect(get('.dv-bank[data-phe="0"] .dv-bankhead')?.dataset.turn).toBe('you')
+  expect(text('.match-clock')).toBe('00:12')
+  await vi.advanceTimersByTimeAsync(1_000)
+  expect(text('.match-clock')).toBe('00:13')
+
+  const defender = game('block').s
+  expect(defender.who).toBe(0)
+  expect(defender.at).toBe(1)
+  const frames: Frame[] = []
+  const source = scenario('block').pending!
+  const before = { ...defender, ask: '' as const, pending: null, at: 0 as const }
+  perform(before, source, frames)
+  remote.value = {
+    ...remote.value,
+    s: defender,
+    choices: [],
+    elapsedMs: 13_400,
+    events: [{ id: 1, frames }],
+  }
+  await nextTick()
+  await vi.advanceTimersByTimeAsync(8_000)
+  expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
+  expect(text('.dv-bank[data-phe="1"] .bank-turn')).toBe('Đến quyền')
+
+  remote.value = {
+    ...remote.value,
+    s: { ...defender, won: 1 },
+    elapsedMs: 26_950,
+    events: [],
+    outcome: 'Phe P đã nhận thua.',
+  }
+  await nextTick()
+  expect(get('.bank-turn')).toBeNull()
+  expect(text('.final-banner .match-clock b')).toBe('00:26')
+  await vi.advanceTimersByTimeAsync(3_000)
+  expect(text('.turn-command .match-clock')).toBe('00:26')
+  expect(text('.final-banner .match-clock b')).toBe('00:26')
+  app!.unmount()
+  app = undefined
+  expect(vi.getTimerCount()).toBe(0)
+})
 it('Lời nhắc theo quyền thật, không mời Kháng Chỉ khi hết Ấn', () => {
   const s = game('block').s
   expect(playerDecision(s, E.legal(s)).detail).toContain('Kháng Chỉ')

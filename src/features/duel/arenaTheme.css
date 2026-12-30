@@ -1,5 +1,94 @@
 /* Shared chrome for overlays on the live arena. Nothing in the library or
    formation desk inherits these values outside a match. */
+.dv-arena .turn-command {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 1vw, 13px);
+  min-width: 0;
+  max-width: 100%;
+}
+.dv-arena .turn-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+}
+.dv-arena .match-clock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid #a58652a8;
+  border-radius: 4px;
+  background: #08182d;
+  color: #ffe5af;
+  font: 700 clamp(11px, 1.05vw, 15px) / 1.2 Nunito, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dv-arena .match-clock-summary {
+  gap: 7px;
+  padding: 4px 9px;
+  color: var(--award);
+  font-size: 14px;
+}
+.dv-arena .dv-bankhead[data-turn] {
+  --turn-ink: #ffe3a8;
+  --turn-edge: #d9ac5d;
+  --turn-background: #292733;
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--turn-edge) 62%, transparent);
+}
+.dv-arena .dv-bankhead[data-turn='you'] {
+  --turn-ink: #c9fff1;
+  --turn-edge: #76dfcd;
+  --turn-background: #12383e;
+}
+.dv-arena .dv-board .dv-bankhead[data-turn] .dv-teamlabel > b {
+  border-color: var(--turn-edge);
+  outline: 1px solid var(--turn-edge);
+  outline-offset: 2px;
+  box-shadow: 0 0 11px color-mix(in srgb, var(--turn-edge) 48%, transparent);
+}
+.dv-arena .dv-bankhead .dv-teamlabel {
+  flex: 0 1 auto;
+  overflow: visible;
+}
+.dv-arena .dv-bankhead .bank-name {
+  flex: 0 1 auto;
+}
+.dv-arena .dv-teamlabel .bank-turn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid var(--turn-edge);
+  border-radius: 2px 6px;
+  background: var(--turn-background);
+  color: var(--turn-ink);
+  font: 800 clamp(10px, 1vw, 14px) / 1.2 Nunito, sans-serif;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.dv-arena .bank-turn::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+@media (max-width: 499px) {
+  .dv-arena .turn-command {
+    padding-inline: 6px;
+  }
+  .dv-arena .dv-bankhead[data-turn] .dv-level-tag {
+    display: none;
+  }
+}
 body.in-match dialog:not(:has(.match-options)) {
   --paper: #0b1b31;
   --paper2: #142d47;

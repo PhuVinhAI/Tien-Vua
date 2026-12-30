@@ -39,6 +39,35 @@ afterEach(() => {
   release = () => {}
   vi.useRealTimers()
 })
+it('Giữ thời gian Đấu máy khi tải lại giữa nước kết liễu và xem lại', () => {
+  const now = vi.spyOn(Date, 'now').mockReturnValue(1_500)
+  try {
+    const s = scenario('seal')
+    s.seals[1] = 0
+    const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s, history: [] }
+    const game = mount(m)
+    expect(game.matchTime.value).toEqual({ elapsedMs: 0, running: true })
+    expect(m.timing?.startedAt).toBe(1_500)
+    now.mockReturnValue(14_500)
+    game.play(game.choices.value[0])
+    expect(m.playing?.kind).toBe('move')
+    expect(game.matchTime.value).toEqual({ elapsedMs: 13_000, running: false })
+    release()
+
+    now.mockReturnValue(40_000)
+    const resumed = restoreMatch()!
+    const board = mount(resumed)
+    expect(resumed.playing?.kind).toBe('move')
+    for (let i = 0; i < 12 && resumed.playing; i++) board.nextBeat()
+    expect(resumed.s.won).toBe(0)
+    expect(board.matchTime.value).toEqual({ elapsedMs: 13_000, running: false })
+    board.review(s.turn)
+    expect(board.replaying.value).toBe(true)
+    expect(board.matchTime.value).toEqual({ elapsedMs: 13_000, running: false })
+  } finally {
+    now.mockRestore()
+  }
+})
 it('Đóng giữa lúc rơi, mở lại, đi từng bước và phát lại không trừ Ấn lần hai', async () => {
   const m: Match = { difficulty: 'hard', me: 0, bot: 'LT', s: scenario('seal'), history: [] }
   const one = mount(m)

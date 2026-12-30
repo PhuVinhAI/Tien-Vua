@@ -53,6 +53,7 @@ import {
 } from './match'
 import { labels } from './effects'
 import { useMatch } from './useMatch'
+import MatchClock from './MatchClock.vue'
 import Commands from './Commands.vue'
 import TurnBanner from './TurnBanner.vue'
 import TurnDetails from './TurnDetails.vue'
@@ -133,6 +134,19 @@ const resultTitle = computed(() =>
 const duel = game && proxyRefs(game)
 const pause = computed(() => duel?.pause ?? false)
 const replaying = computed(() => duel?.replaying ?? false)
+const bankTurn = computed(() => {
+  if (
+    training ||
+    replaying.value ||
+    s.value.won >= 0 ||
+    s.value.drawWindow ||
+    duel?.settled?.offered != null
+  )
+    return
+  const side = frame.value?.actor ?? s.value.at
+  const yours = side === me && canAct.value
+  return { side, yours, label: yours ? 'Đến lượt bạn' : frame.value ? 'Đang đi' : 'Đến quyền' }
+})
 const dialog = ref(''),
   index = ref(0),
   selected = shallowRef<Action>(),
@@ -892,17 +906,21 @@ function hold() {
             Nhẹ
           </button>
         </div>
-        <div class="turn-seal" role="status" :class="{ 'net-down': net?.offline }">
+        <div class="turn-seal" :class="{ 'net-down': net?.offline }">
           <div class="turn-meta">
             <span>Lượt {{ s.turn }} · {{ sides[s.who] }}</span>
             <strong
+              role="status"
               :data-player="localDecision?.title"
               :data-waiting="waiting && (s.ask || s.phase)"
             >
               {{ turnInfo }}
             </strong>
           </div>
-          <div class="turn-command">{{ headerLine }}</div>
+          <div class="turn-command">
+            <span class="turn-line">{{ headerLine }}</span>
+            <MatchClock v-if="duel.matchTime" v-bind="duel.matchTime" />
+          </div>
         </div>
         <div class="battle-tools">
           <button
@@ -1032,6 +1050,7 @@ function hold() {
             :match="match"
             :viewer="viewer"
             :cue="cue"
+            :turn="bankTurn?.side === t ? bankTurn : undefined"
             :ready="aim ? emptyLanes : ready"
             :picks="path"
             :badges="badges"
@@ -1306,6 +1325,7 @@ function hold() {
           }}
           · {{ s.turn }} lượt
         </span>
+        <MatchClock v-if="duel?.matchTime" :elapsed-ms="duel.matchTime.elapsedMs" summary />
         <div class="final-score">
           <div v-for="t in [me, 1 - me]" :key="t">
             <b>{{ sides[t] }} · {{ seatName(t) }}</b>

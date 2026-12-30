@@ -12,6 +12,7 @@ import {
   type Battle,
 } from '../src/features/pvp/protocol.ts'
 import type { Frame } from '../src/features/duel/match.ts'
+import { elapsedTime, finishTime, type MatchTime } from '../src/features/duel/matchTime.ts'
 
 export const rules = createArena(catalog)
 export class Notice extends Error {}
@@ -31,6 +32,7 @@ export type Room = {
   round: number
   first?: Side
   game?: State
+  timing?: MatchTime
   history: Battle['history']
   seq: number
   tape: { id: number; before: State; action: Action; revision?: number }[]
@@ -65,7 +67,7 @@ function slim(s: State) {
   return board
 }
 const hasFarewell = (s: State, legal: Action[]) => !!decisivePush(rules.cards, s, legal)
-function move(r: Room, initial: Action) {
+function move(r: Room, initial: Action, now: number) {
   let a = initial
   delete r.offered
   for (;;) {
@@ -77,20 +79,22 @@ function move(r: Room, initial: Action) {
     r.game = next
     if (a.kind !== 'pass')
       record(r, s.turn, a.kind === 'allow' ? 1 - s.at : s.at, notes.join(' · '), r.seq)
+    if (next.won >= 0) r.timing = finishTime(r.timing, now)
     if (next.won >= 0 || next.drawWindow) return
     const list = rules.legal(next)
     if (list.length !== 1 || !['pass', 'allow', 'gift'].includes(list[0].kind)) return
     a = list[0]
   }
 }
-function finish(r: Room, side: Side, won: Side | 2, text: string) {
+function finish(r: Room, side: Side, won: Side | 2, text: string, now: number) {
   const s = r.game!
   r.game = { ...s, won, drawWindow: undefined }
+  r.timing = finishTime(r.timing, now)
   r.outcome = text
   delete r.offered
   record(r, s.turn, side, text)
 }
-export function apply(r: Room, seat: Side, c: Command) {
+export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
   const p = r.seats[seat]
   const reject = () => {
     throw new Notice('Thao tác đã hết hiệu lực. Bàn đã được đồng bộ lại.')
@@ -122,6 +126,7 @@ export function apply(r: Room, seat: Side, c: Command) {
         pair.map((x) => x.ids!),
         pair.flatMap((x) => [0, 1, 2, 3].map((color) => x.ids![x.hues!.indexOf(color)])),
       )
+      r.timing = { startedAt: now }
     }
     return
   }
@@ -138,15 +143,16 @@ export function apply(r: Room, seat: Side, c: Command) {
       r.seq = 0
       delete r.first
       delete r.game
+      delete r.timing
       delete r.offered
       delete r.outcome
     }
     return
   }
   const who = 'Phe ' + (side ? 'Q' : 'P')
-  if (c.op === 'resign') return finish(r, side, other, who + ' đã nhận thua.')
+  if (c.op === 'resign') return finish(r, side, other, who + ' đã nhận thua.', now)
   if (s.drawWindow) {
-    if (c.op === 'claim') return finish(r, side, 2, who + ' yêu cầu hòa do lặp thế.')
+    if (c.op === 'claim') return finish(r, side, 2, who + ' yêu cầu hòa do lặp thế.', now)
     if (c.op !== 'continue') return reject()
     p.continuing = true
     if (r.seats.every((x) => x.continuing)) {
@@ -159,7 +165,8 @@ export function apply(r: Room, seat: Side, c: Command) {
     r.offered = side
     return
   }
-  if (c.op === 'accept' && r.offered === other) return finish(r, side, 2, 'Hai bên đồng ý hòa.')
+  if (c.op === 'accept' && r.offered === other)
+    return finish(r, side, 2, 'Hai bên đồng ý hòa.', now)
   if (c.op === 'decline' && r.offered !== undefined) {
     delete r.offered
     return
@@ -167,7 +174,7 @@ export function apply(r: Room, seat: Side, c: Command) {
   if (c.op !== 'play' || s.at !== side) return reject()
   const a = rules.legal(s).find((v) => rules.actionKey(v) === c.key)
   if (!a) return reject()
-  move(r, a)
+  move(r, a, now)
 }
 
 // Send a fresh projection for every animation frame. Never serialize the private room.
@@ -237,7 +244,14 @@ function playback(item: Room['tape'][number], side: Viewer) {
   )
   return { id: item.id, frames }
 }
-export function present(r: Room, seat: Viewer, code: string, rev: number, since: number): RoomView {
+export function present(
+  r: Room,
+  seat: Viewer,
+  code: string,
+  rev: number,
+  since: number,
+  now = Date.now(),
+): RoomView {
   const p = r.seats[seat]
   const out: RoomView = {
     closed: r.closed,
@@ -266,6 +280,7 @@ export function present(r: Room, seat: Viewer, code: string, rev: number, since:
         const text = historyText(h.text)
         return { ...h, text: seat === -1 ? publicText(text) : text }
       }),
+      ...(r.timing ? { elapsedMs: elapsedTime(r.timing, now) } : {}),
       outcome: r.outcome,
       offered: seat === -1 ? undefined : r.offered,
       continuing: seat !== -1 && !!p.continuing,

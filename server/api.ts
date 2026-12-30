@@ -301,7 +301,7 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
           (r.seq !== cursor || (['accept', 'decline', 'offer'].includes(c.op) && row.rev !== c.rev))
         )
           throw new Notice('Bàn đã thay đổi. Hãy xem nước mới nhất.')
-        apply(r, seat, c)
+        apply(r, seat, c, now)
       } catch (e) {
         if (e instanceof Notice)
           return {

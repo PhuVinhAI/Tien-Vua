@@ -25,6 +25,7 @@ import { read, store } from '../../domain/storage'
 import { beatDuration, small, effects } from './effects'
 import { framesFrom, perform, recordAction, trimRecording } from './recording'
 import { built, E, recognised, type Frame, type Match } from './match'
+import { elapsedTime, finishTime } from './matchTime'
 
 import { pilotAt, spectatorKey, validPilot } from './watch'
 const playerKey = 'duel.v1'
@@ -138,6 +139,12 @@ export function restoreMatch(watching = false) {
   }
   if (!isDifficulty(m.difficulty)) m.difficulty = 'hard'
   if (
+    m.timing &&
+    (!Number.isFinite(m.timing.startedAt) ||
+      (m.timing.finishedAt != null && !Number.isFinite(m.timing.finishedAt)))
+  )
+    delete m.timing
+  if (
     m.recording &&
     (!Array.isArray(m.recording) ||
       m.recording.some((r) => !r?.start || r.start.men?.length !== 8 || !Array.isArray(r.keys)))
@@ -161,6 +168,19 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
   const watching = !!match.nearBot
   const key = watching ? spectatorKey : playerKey
   const { legal, visible, actionKey } = E
+  if (!online && match.s.won < 0) match.timing ??= { startedAt: Date.now() }
+  const localTime = shallowRef(match.timing)
+  const matchTime = computed(() => {
+    if (online) {
+      const b = online.battle.value
+      if (b?.elapsedMs != null) return { elapsedMs: b.elapsedMs, running: b.s.won < 0 }
+    } else if (localTime.value) {
+      return {
+        elapsedMs: elapsedTime(localTime.value, Date.now()),
+        running: localTime.value.finishedAt == null,
+      }
+    }
+  })
   let localAI: ReturnType<typeof createStrategists> | undefined
   const fx = effects(),
     pause = ref(false),
@@ -280,6 +300,8 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       notes: string[] = [],
       frames: Frame[] = []
     const next = perform(before, a, frames, notes)
+    // Save the end before playing the final animation, including on page reload.
+    if (next.won >= 0) localTime.value = match.timing = finishTime(match.timing, Date.now())
     clip = { frames, next, notes, action: a, at: 0, replay: false, wasPaused: false }
     match.playing = a
     store(key, match)
@@ -473,6 +495,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     const bot = times >= 4
     match.s = E.decideDraw(match.s, claim || bot)
     if (claim || bot) {
+      localTime.value = match.timing = finishTime(match.timing, Date.now())
       match.history.push({
         turn: match.s.turn,
         t: watching ? match.s.at : bot ? 1 - match.me : match.me,
@@ -631,6 +654,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
   return {
     settled,
     state,
+    matchTime,
     decideDraw,
     frame,
     choices,

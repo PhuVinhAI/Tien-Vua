@@ -97,6 +97,8 @@ export interface Battle {
   farewell: boolean
   events: { id: number; frames: Frame[] }[]
   history: Match['history']
+  /** Server elapsed milliseconds for this round, fixed once the match ends. */
+  elapsedMs?: number
   outcome?: string
   offered?: Side
   continuing: boolean

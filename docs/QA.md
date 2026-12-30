@@ -41,6 +41,7 @@ Với Tứ Sắc, mở thế **Tứ Sắc thiếu tướng** ở `/studio/`. T�
 - Kiểm tra dọc 320 × 568 và 390 × 844, ngang 844 × 390 và PC 1366 × 768. Mở sảnh, bản đồ, hồ sơ, Tra chiêu, bài học và Đội hình. Thử tên dài, bộ lọc, cuộn, quay lại, phím Tab, Enter, Esc, cảm ứng và giảm chuyển động.
 - Tạo, nhân bản, sửa, lưu và dùng đội. Thử đổi thứ tự, gán màu, đội rút kín, hai tab và tải lại. Mở Máy đấu máy rồi quay về ván người chơi, đối chiếu từng ván riêng.
 - Vào sân, đổi hướng màn hình, chọn Cú chính +1/+2, lùi đích, hủy và xác nhận. Kiểm tra nhắc phí, ô đáp, Vực, phản ứng, tốc độ phát, thoát và vào lại. Quan sát lớp phủ và vị trí nút ở mép màn hình.
+- Cho Q mở màn rồi thử một chiêu cần đối thủ đáp. Thanh tên sáng theo phe có quyền, kể cả khi chủ lượt là phe kia. Tải lại giữa trận, đối chiếu đồng hồ ở hai ghế PvP và phía khán giả. Khi hết ván, đồng hồ giữ số trên kết quả và bắt đầu từ 00:00 ở ván tái đấu.
 - Khi đo hiệu suất, dùng cùng máy, trình duyệt và bộ thao tác. Tách lần mở đầu, lần mở lại, đường từ sảnh và từ bản đồ. Chạy sáu vòng, bỏ vòng làm nóng, lấy trung vị từ lúc bấm đến lần vẽ sau cập nhật Vue. Ghi số lần tính kiểu và kích thước màn hình. Đo FPS và độ trễ cảm ứng trực tiếp trên thiết bị đích.
 
 ## Kiểm tra bản dựng và dịch vụ PvP

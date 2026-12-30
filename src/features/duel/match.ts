@@ -7,6 +7,7 @@ import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
 import type { TurnRecord } from './recording'
+import type { MatchTime } from './matchTime'
 import type { SavedTeam } from '../../domain/types'
 import { by, label, orderLabel, group, colors } from '../../domain/catalog'
 export const zones = ['Gốc', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']
@@ -59,6 +60,7 @@ export interface Match extends Pilot {
   // The near seat is normally human. In a demonstration it also has a pilot.
   nearBot?: Pilot
   s: State
+  timing?: MatchTime
   history: { turn: number; t: number; text: string; beat?: number }[]
   recording?: TurnRecord[]
   playing?: Action
@@ -123,6 +125,7 @@ export function start(x: Setup): Match {
     ...(bot === 'custom' ? { botName: x.opponent?.name } : {}),
     difficulty,
     s: E.init(teams, arr.flat()),
+    timing: { startedAt: Date.now() },
     history: [],
   }
 }

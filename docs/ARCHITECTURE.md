@@ -40,8 +40,8 @@
 |---|---|
 | Đội hình | `domain/desk.ts` chỉ giữ yêu thích và kho đội. Mỗi đội gồm tên và bốn ID có thứ tự. Khi thiếu kho riêng, đọc danh sách từ `desk`. Danh sách trống là lựa chọn hợp lệ. Kiểm tra xung đột tab và dung lượng trước khi thay kho. |
 | Mã đội | Vua mặc định số 1, các Tướng số 2–4. Số trên sân và ID nội dung độc lập. Giữ thứ tự, kích thước và cách giải bảng mã ngắn trong `domain/codes.ts`. Dùng mã dài khi ID nằm ngoài bảng. |
-| Ván tại máy | `domain/storage.ts` tách dữ liệu theo đường dẫn. Giữ khóa lưu riêng của người chơi, Máy đấu máy và Phòng thử. Ván và màu kín lưu trên máy. Duy trì `ult` từng phe qua Hộ Giá, lưu và phát lại. Quy Nguyên chính Vua cấp lại quyền ở dạng gốc. |
-| Đấu người | Chỉ hai ghế gửi màu tới `/api/pvp`. Máy chủ xác thực vé, lượt, quyền, đích và trạng thái phòng. Mã K cấp ghế và chỉ gửi cho chủ phòng khi còn chỗ. Mã X dùng để xem. |
+| Ván tại máy | `domain/storage.ts` tách dữ liệu theo đường dẫn. Giữ khóa lưu riêng của người chơi, Máy đấu máy và Phòng thử. Ván và màu kín lưu trên máy. Mốc thời gian lưu cùng ván. Duy trì `ult` từng phe qua Hộ Giá, lưu và phát lại. Quy Nguyên chính Vua cấp lại quyền ở dạng gốc. |
+| Đấu người | Chỉ hai ghế gửi màu tới `/api/pvp`. Máy chủ xác thực vé, lượt, quyền, đích và trạng thái phòng. Thời lượng lấy từ mốc bắt đầu và kết thúc của vòng đấu trên máy chủ. Mã K cấp ghế và chỉ gửi cho chủ phòng khi còn chỗ. Mã X dùng để xem. |
 | Khán giả | Dùng phiên chỉ đọc riêng. Máy chủ che ID quân ẩn của cả hai phe ở mọi nhịp, kể cả kết quả và phát lại. Biểu cảm, hiện diện và lượng người xem độc lập với tiến trình ván. |
 | Dữ liệu chia sẻ | Liên kết khán giả chỉ mang mã công khai. Giữ vé xác thực, bản ghi phòng và màu kín ngoài URL, nhật ký và tệp chia sẻ. |
 

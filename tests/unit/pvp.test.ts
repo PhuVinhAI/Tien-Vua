@@ -322,6 +322,43 @@ it('Kết thúc vì nhận thua, giữ kết quả khi một người rời phò
   expect(report.closed).toBe(true)
   expect(report.battle?.s.won).toBe(1)
 })
+it('Thời gian PvP lấy từ máy chủ cho cả hai ghế và khán giả, tái đấu đếm lại', () => {
+  const r = create('A')
+  r.seats.push({ name: 'B' })
+  apply(r, 0, { op: 'team', ids: xp }, 1_000)
+  apply(r, 1, { op: 'team', ids: tc }, 2_000)
+  apply(r, 0, { op: 'ready', hues }, 3_000)
+  expect(present(r, 0, 'ABCDEF', 1, 0, 3_500).battle).toBeUndefined()
+  apply(r, 1, { op: 'ready', hues }, 4_000)
+  const time = (seat: -1 | 0 | 1, now: number) =>
+    present(r, seat, 'ABCDEF', 1, 0, now).battle?.elapsedMs
+  for (const seat of [-1, 0, 1] as const) expect(time(seat, 9_700)).toBe(5_700)
+
+  apply(r, 1, { op: 'offer' }, 12_000)
+  apply(r, 0, { op: 'accept' }, 15_000)
+  for (const seat of [-1, 0, 1] as const) expect(time(seat, 20_000)).toBe(11_000)
+  apply(r, 0, { op: 'rematch' }, 25_000)
+  apply(r, 1, { op: 'rematch' }, 25_100)
+  expect(time(0, 25_100)).toBeUndefined()
+  apply(r, 0, { op: 'team', ids: xp }, 26_000)
+  apply(r, 1, { op: 'team', ids: tc }, 27_000)
+  apply(r, 0, { op: 'ready', hues }, 28_000)
+  apply(r, 1, { op: 'ready', hues }, 29_000)
+  expect(time(1, 29_150)).toBe(150)
+})
+it('Chốt thời gian PvP khi Vua rơi hoặc khi nhận thua', () => {
+  for (const op of ['play', 'resign'] as const) {
+    const r = create('A')
+    r.seats.push({ name: 'B' })
+    r.first = 0
+    r.game = scenario('seal', 'XP', 'LT')
+    r.game.seals[1] = 0
+    r.timing = { startedAt: 1_500 }
+    apply(r, 0, op === 'resign' ? { op } : { op, key: 'move/4//1' }, 13_500)
+    expect(r.game.won).toBeGreaterThanOrEqual(0)
+    expect(present(r, -1, 'ABCDEF', 1, 0, 90_000).battle?.elapsedMs).toBe(12_000)
+  }
+})
 it('Chạy đến hết ván bằng hành động hợp lệ và giữ kín mọi khung hình', () => {
   const r = create('A')
   r.seats.push({ name: 'B' })
