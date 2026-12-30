@@ -1,17 +1,45 @@
 <script setup lang="ts">
-import { proxyRefs, watch, ref, shallowRef, computed, onMounted, onBeforeUnmount } from 'vue'
+import {
+  provide,
+  useId,
+  proxyRefs,
+  watch,
+  ref,
+  shallowRef,
+  shallowReactive,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+} from 'vue'
 
-import { levelNames } from '../../core/difficulty'
+import Social from '../pvp/Social.vue'
+import Seal from '../../ui/Seal.vue'
+import Farewell from './Farewell.vue'
+import { forcedFarewell } from './farewell'
+import { useAdvisor, explain } from './advisor'
+import AdvisorToggle from './AdvisorToggle.vue'
+import DuelOptions from './DuelOptions.vue'
 import type { Action } from '../../core/engine.ts'
-import { by, sides, colors, label, orderLabel, costText } from '../../domain/catalog'
-import { go, say, show } from '../../domain/navigation'
-import SaveTeam from '../formation/SaveTeam.vue'
+import { by, sides, colors, inks, label, orderLabel } from '../../domain/catalog'
+import { say, show } from '../../domain/navigation'
 import SkillBook from '../../ui/SkillBook.vue'
+import TurnLog from './TurnLog.vue'
+import {
+  playerDecision,
+  rivalDecision,
+  passLabel,
+  commandText,
+  forecastMove,
+  lockHint,
+  responses,
+} from './prompts'
 import FieldTray from './FieldTray.vue'
-import { roleHint, aimOptions, landings, route } from './targeting'
+import { roleHint, aimOptions, narrowAim, landings, route, roleBadges } from './targeting'
 import { formsOf } from '../../core/promotion'
 import {
   botTitle,
+  ALL_PIECES,
+  PUBLIC_ONLY,
   activeUnit,
   skillOf,
   E,
@@ -26,22 +54,82 @@ import {
 import { labels } from './effects'
 import { useMatch } from './useMatch'
 import Commands from './Commands.vue'
+import TurnBanner from './TurnBanner.vue'
+import TurnDetails from './TurnDetails.vue'
+import { fixedBridge } from '../../core/orders'
+import { beatName } from './ceremony'
+import { tokenKey, useCourt, useScreenFlag } from './useCourt'
+import Readout from './desktop/Readout.vue'
 import Bank from './Bank.vue'
 import Chasm from './Chasm.vue'
 import DuelHelp from './DuelHelp.vue'
+import FullscreenButton from '../../ui/FullscreenButton.vue'
+import Relic from '../../ui/Relic.vue'
 import Icon from '../../ui/Icon.vue'
 import Modal from '../../ui/Modal.vue'
 import Ability from '../../ui/Ability.vue'
 import type { Player, Cue } from '../learn/player'
-const { match, training } = defineProps<{ match: Match; training?: Player }>()
+import type { Online } from '../pvp/useRoom'
+const { match, training, online } = defineProps<{
+  match: Match
+  training?: Player
+  online?: Online
+}>()
+const net = online && proxyRefs(online)
+const rival = online ? 'Đối thủ' : 'Máy'
+function command(op: 'resign' | 'offer' | 'decline' | 'accept') {
+  dialog.value = ''
+  if (online) void online.send({ op })
+}
 defineEmits<{ restart: []; prepare: [] }>()
 const emptyLanes: number[] = []
 const { me } = match,
   enemy = botTitle(match)
+const audience = match.audience
+const watching = !!match.nearBot || !!audience
+const publicOnly = ref(false)
+const viewer = computed(() =>
+  audience ? PUBLIC_ONLY : watching ? (publicOnly.value ? PUBLIC_ONLY : ALL_PIECES) : me,
+)
+const teamName = (t: number) =>
+  audience ? audience[t] : t === me && match.nearBot ? botTitle(match.nearBot) : enemy
+
+const { art, wide, changeCourt } = useCourt()
+useScreenFlag('in-match')
+provide(tokenKey, 'jade-' + useId())
+// Reactive only inside Readout. Pointer movement should never repaint the whole arena.
+const peekState = shallowReactive<{ lane?: number }>({})
+// Skip the lanes crossed en route to a button. Keyboard focus has no delay.
+let peekTimer: number | undefined
+function peek(i?: number, pointer = false) {
+  clearTimeout(peekTimer)
+  if (pointer && art.value && wide.value) {
+    peekTimer = window.setTimeout(() => {
+      peekState.lane = i
+    }, 48)
+  } else peekState.lane = art.value && wide.value ? i : undefined
+}
+watch([art, wide], () => peek())
+function swapCourt() {
+  peekState.lane = undefined
+  changeCourt()
+  dialog.value = ''
+}
 const arena = training?.arena ?? ref<HTMLElement>()
 // Exactly one owner for this board. Lessons never mount the bot, timers or autosave.
-const game = training ? undefined : useMatch(match, arena)
+const game = training ? undefined : useMatch(match, arena, online)
 const { state: s, frame, choices, canAct, counter, play, lite } = training ?? game!
+const resultTitle = computed(() =>
+  s.value.won === 2
+    ? online && game?.settled.value?.outcome === 'Hai bên đồng ý hòa.'
+      ? 'Hòa thỏa thuận'
+      : 'Hòa do lặp thế'
+    : watching
+      ? (audience ? 'Phe ' : 'Máy ') + sides[s.value.won] + ' thắng'
+      : s.value.won === me
+        ? 'Chiến thắng'
+        : 'Thất bại',
+)
 const duel = game && proxyRefs(game)
 const pause = computed(() => duel?.pause ?? false)
 const replaying = computed(() => duel?.replaying ?? false)
@@ -49,10 +137,20 @@ const dialog = ref(''),
   index = ref(0),
   selected = shallowRef<Action>(),
   aim = ref(false)
-const name = (i: number) => identity(s.value, me, i)
+const name = (i: number) => identity(s.value, viewer.value, i)
 const skill = (a?: Action | null) => (a?.kind === 'cast' ? skillOf(a) : null)
 const spell = computed(() => skill(selected.value)),
   playing = computed(() => skill(frame.value?.action))
+// Cast and resolution beats can carry a different spell from the one awaiting a reply.
+// Keep individual movement, resource, reveal and result messages on their original beats.
+const shownCast = computed(() => {
+  const beat = frame.value
+  if (!beat) return pause.value ? null : s.value.pending
+  return beat.action?.kind === 'cast' &&
+    ['cast', 'spell', 'strike', 'ult', 'block'].includes(beat.fx)
+    ? beat.action
+    : null
+})
 const hand = ref<number>()
 const bookRank = ref(0),
   startForm = ref<string>()
@@ -76,23 +174,73 @@ const ready = computed(() =>
       ]
     : [],
 )
-const field = computed(() =>
-  aim.value && selected.value
-    ? aimOptions(choices.value, selected.value, path.value)
+// Select the skill once. Subsequent taps only narrow this skill's legal paths.
+const initialAim = computed(() =>
+  selected.value
+    ? aimOptions(choices.value, selected.value, [])
     : { exact: [], next: [], candidates: [], sequential: false },
+)
+const field = computed(() =>
+  aim.value && selected.value && path.value.length
+    ? narrowAim(initialAim.value.candidates, initialAim.value.sequential, path.value)
+    : initialAim.value,
 )
 const target = computed(() => {
   const list = field.value.exact
   return list.length === 1 ? list[0] : list.find((a) => (a.n ?? a.distance) === distance.value)
 })
 
+const solePath = computed(() => {
+  const a = selected.value
+  if (a?.kind !== 'cast') return false
+  const list = initialAim.value.candidates
+  return !!list.length && list.every((v) => String(v.a) === String(list[0].a))
+})
+const badges = computed(() =>
+  roleBadges(target.value ?? selected.value, path.value, field.value.next, solePath.value),
+)
 const highlights = computed(() =>
   aim.value
     ? [...new Set([...path.value, ...field.value.next, ...(target.value?.hits ?? [])])]
     : [],
 )
+const canSuggest = computed(
+  () =>
+    !training &&
+    !watching &&
+    canAct.value &&
+    !replaying.value &&
+    !frame.value &&
+    !pause.value &&
+    (duel?.settled?.offered == null || duel.settled.offered === me),
+)
+const advice = useAdvisor(me, s, choices, canSuggest)
+const suggestion = computed(() => (advice.value ? explain(s.value, me, advice.value) : undefined))
+watch(suggestion, (value) => {
+  if (!value && dialog.value === 'Quân sư') dialog.value = ''
+})
+// Let players explore other branches without steering their targeting controls.
+const advisorCue = computed<Cue | undefined>(() => {
+  const a = advice.value
+  if (!a || !canSuggest.value) return
+  const origin = sourceFor(a)
+  if (hand.value != null && hand.value !== origin) return
+  if (
+    aim.value &&
+    (!field.value.candidates.includes(a) ||
+      (target.value && target.value !== a && !field.value.next.length))
+  )
+    return
+  return {
+    action: a,
+    origin,
+    lanes: origin == null ? [] : [origin],
+    cell: a.kind === 'move' ? Math.min(5, s.value.men[a.i].p + a.n) : undefined,
+    seal: a.kind === 'decree' || a.kind === 'reset' ? me : undefined,
+  }
+})
 const cue = computed<Cue | undefined>(() => {
-  const c = training?.cue.value
+  const c = training?.cue.value ?? advisorCue.value
   const a = c?.action
   if (!a || !canAct.value || !c) return c
   if (aim.value && a.kind === 'cast' && selected.value?.code === a.code) {
@@ -100,7 +248,11 @@ const cue = computed<Cue | undefined>(() => {
     return {
       ...c,
       origin: undefined,
-      tag: next != null && a.a.length > 1 ? 'Đích ' + (a.a.indexOf(next) + 1) : 'Đích',
+      tag: !training
+        ? undefined
+        : next != null && a.a.length > 1
+          ? 'Đích ' + (a.a.indexOf(next) + 1)
+          : 'Đích',
       lanes: next == null ? a.a : [next],
     }
   }
@@ -125,6 +277,24 @@ const hint = computed(() => {
 const steps = computed(() =>
   canAct.value && s.value.phase === 'move' ? choices.value.filter((a) => a.kind === 'move') : [],
 )
+// Wait for every optional skill and reaction to resolve before revealing a forced ending.
+const farewell = computed(() =>
+  !training && !watching && !replaying.value && canAct.value
+    ? online
+      ? duel?.settled?.farewell && choices.value[0]?.kind === 'move'
+        ? choices.value[0]
+        : undefined
+      : forcedFarewell(s.value, choices.value)
+    : undefined,
+)
+const inspectingEnd = ref(false)
+watch(farewell, () => {
+  inspectingEnd.value = false
+})
+function sendKing() {
+  const a = farewell.value
+  if (a) act(a)
+}
 const sourceGlow = computed(() =>
   !canAct.value ||
   steps.value.length ||
@@ -136,7 +306,7 @@ const sourceGlow = computed(() =>
 )
 function info(i: number, b = 0, form?: string) {
   training?.stop()
-  if (!known(s.value, me, i)) return roster(i >> 2)
+  if (!known(s.value, viewer.value, i)) return roster(i >> 2)
   index.value = i
   bookRank.value = b
   startForm.value = form
@@ -151,14 +321,11 @@ function tree(branch?: string) {
 function pickLane(i: number) {
   const chosen = selected.value
   if (!chosen) return
-  const existing = path.value.indexOf(i)
-  if (existing >= 0) {
-    path.value = field.value.sequential
-      ? path.value.slice(0, existing)
-      : path.value.filter((x) => x !== i)
-  } else if (field.value.next.includes(i)) path.value = [...path.value, i]
+  // Retapping a selected lane is idempotent. Undo is a separate, stable control.
+  if (path.value.includes(i) || solePath.value) return
+  if (field.value.next.includes(i)) path.value = [...path.value, i]
   else {
-    const start = aimOptions(choices.value, chosen, [])
+    const start = initialAim.value
     if (start.next.includes(i)) path.value = [i]
     else {
       say('Chọn một cầu đang sáng.')
@@ -175,29 +342,12 @@ function chooseStep(i: number, n: number) {
   }
 }
 function undoTarget() {
+  if (solePath.value) return
   distance.value = 0
   path.value = path.value.slice(0, -1)
 }
 function spellState(b: number) {
-  const i = index.value,
-    m = s.value.men[i],
-    r = activeUnit(s.value, i).skills[b]
-  if (castAt(b)) return ''
-  if (m.p === 6) return 'Đã trục xuất'
-  if (b === 4 && s.value.ult[i >> 2]) return 'Đã dùng Vương Uy ở dạng này'
-  if (
-    r.type === 'I' &&
-    (i >> 2 === me ? s.value.orders : (s.value.announced ?? s.value.orders))[i >> 2]
-  )
-    return 'Đã ra lệnh · QN Vua để hồi'
-  if (r.type === 'I' && m.f) return 'Vua đã lộ · Cần Quy Nguyên'
-  if (!b && !m.form && m.f && !m.l) return 'Đã lộ · Cần Quy Nguyên'
-  if (m.used & (1 << b)) return 'Đã dùng trong lượt'
-  if (m.n < Math.min(3, b)) return 'Thiếu ' + (Math.min(3, b) - m.n) + ' Lực'
-  if (!canAct.value) return 'Chưa đến quyền'
-  if (['C', 'N'].includes(r.type)) return 'Chờ chiêu có thể chặn'
-  if (r.type === 'R' || r.type === 'V') return 'Cần đúng điều kiện trong Vực'
-  return 'Chưa đúng thời điểm hoặc thế cờ'
+  return castAt(b) ? '' : lockHint(s.value, index.value, b, canAct.value)
 }
 function detail() {
   if (selected.value?.kind === 'promote') tree(selected.value.form)
@@ -264,15 +414,9 @@ function keyboard(e: KeyboardEvent) {
 }
 const skip = computed(() => choices.value.find((a) => ['pass', 'allow'].includes(a.kind)))
 const decree = computed(() => choices.value.find((a) => a.kind === 'decree'))
-const skipName = computed(() =>
-  s.value.ask === 'block'
-    ? 'Cho qua'
-    : s.value.pass
-      ? s.value.phase === 'pre'
-        ? 'Đẩy chính'
-        : 'Sang lượt'
-      : 'Nhường',
-)
+const skipName = computed(() => passLabel(s.value))
+const responding = computed(() => !training && canAct.value && s.value.ask === 'block')
+const guards = computed(() => (responding.value ? responses(choices.value) : []))
 const anchor = computed(() => {
   const a = selected.value
   if (!aim.value || !a) return hand.value
@@ -281,74 +425,273 @@ const anchor = computed(() => {
 })
 // Only the chosen piece opens a command palette. Targeting restores the whole play area.
 const showMenu = computed(() => canAct.value && !aim.value && hand.value !== undefined)
-const showConfirm = computed(() => canAct.value && aim.value && field.value.exact.length > 0)
+const showConfirm = computed(
+  () => canAct.value && aim.value && (!training || field.value.exact.length > 0),
+)
 function dismissSurface(e: MouseEvent) {
   if (!(e.target instanceof Element) || e.target.closest('button,.field-pop,.dv-caption')) return
   if (aim.value) cancel()
   else hand.value = undefined
 }
-const moves = computed(
-  () => s.value.phase === 'move' && new Set(choices.value.map((a) => a.i)).size === 1,
-)
 const phase = computed(
   () =>
     ({ open: 'Mở màn', pre: 'Trước cú chính', move: 'Cú chính', post: 'Sau cú chính' })[
       s.value.phase
     ],
 )
-const cmd = computed(() => {
-  const { phase, cmd, won } = s.value
-  if (won >= 0) return 'Kết trận'
-  if (phase === 'open') return 'Q chỉ định quân của P'
-  return (
-    (phase === 'post' ? 'Lệnh sau' : 'Lệnh') +
-    ' · ' +
-    orderLabel(phase === 'move' ? E.currentOrder(s.value) : cmd)
+const localDecision = computed(() => {
+  if (!canAct.value || training || watching) return
+  if (farewell.value) return { title: 'Tiễn Vua', detail: 'Chạm Tiễn Vua ở Vực để xác nhận.' }
+  if (aim.value) {
+    const title = !target.value
+      ? selected.value?.kind === 'move' || field.value.exact.length > 1
+        ? 'Chọn bước'
+        : 'Chọn đích'
+      : field.value.next.length
+        ? 'Chọn thêm?'
+        : 'Xác nhận'
+    return { title, detail: hint.value }
+  }
+  if (showMenu.value && !s.value.ask)
+    return { title: 'Chọn lệnh', detail: 'Chọn chiêu sáng hoặc xem điều kiện mở khóa.' }
+  return playerDecision(s.value, choices.value, rival.toLowerCase())
+})
+const waiting = computed(() => {
+  const v = s.value
+  if (
+    training ||
+    watching ||
+    frame.value ||
+    replaying.value ||
+    pause.value ||
+    net?.status ||
+    v.won >= 0 ||
+    v.drawWindow ||
+    v.at === me ||
+    duel?.settled?.offered != null
   )
+    return
+  return rivalDecision(v, rival)
+})
+const turnInfo = computed(() => {
+  const v = s.value
+  if (replaying.value) return 'Xem lại'
+  if (pause.value) return 'Tạm dừng'
+  if (audience) {
+    if (net?.offline) return 'Kết nối lại…'
+    if (!frame.value && v.won >= 0) return resultTitle.value
+    return (
+      'Xem · ' +
+      sides[frame.value?.actor ?? v.at] +
+      (frame.value ? '' : v.ask === 'block' ? ' đáp' : ' đi')
+    )
+  }
+  if (watching) {
+    if (!frame.value && v.won >= 0) return v.won === 2 ? 'Hòa' : resultTitle.value
+    const side = sides[frame.value?.actor ?? v.at]
+    return 'Máy ' + side + (frame.value ? '' : v.ask === 'block' ? ' đáp' : ' tính…')
+  }
+  if (frame.value) return beatName(frame.value) || labels[frame.value.fx] || 'Diễn biến'
+  if (v.won >= 0) return v.won === 2 ? 'Hòa' : v.won === me ? 'Chiến thắng' : 'Thất bại'
+  if (net?.status) return net.status
+  if (v.drawWindow) return duel?.settled?.continuing ? 'Chờ quyết định hòa' : 'Lặp thế'
+  if (online && duel?.settled?.offered != null && (duel.settled.offered !== me || v.at !== me))
+    return duel.settled.offered === me ? 'Đã đề nghị hòa' : 'Đề nghị hòa'
+  if (waiting.value) return rival + ' · ' + waiting.value.title
+  return localDecision.value ? 'Bạn · ' + localDecision.value.title : 'Đang cập nhật…'
+})
+const headerLine = computed(() => {
+  const v = s.value
+  if (frame.value) {
+    if (playing.value && ['cast', 'strike', 'spell', 'ult', 'spend'].includes(frame.value.fx))
+      return playing.value.name
+    if (frame.value.fx === 'demote') return 'TV0 · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
+    if (frame.value.fx === 'seal' && frame.value.detail !== 'restore') return 'Hộ Giá · −1 Ấn'
+  }
+  if (v.won >= 0) return 'Kết trận'
+  if (v.pending) return skillOf(v.pending).name
+  return commandText(v, viewer.value)
 })
 const prompt = computed(() => {
   const v = s.value
   if (frame.value)
-    return replaying.value ? 'Xem lại diễn biến' : labels[frame.value.fx] || 'Diễn biến'
-  if (v.won === 2) return 'Hòa do lặp thế'
-  if (v.won >= 0) return v.won === me ? 'Chiến thắng' : 'Thất bại'
+    return replaying.value
+      ? 'Xem lại diễn biến'
+      : beatName(frame.value) || labels[frame.value.fx] || 'Diễn biến'
+  if (v.won >= 0) return resultTitle.value
   if (pause.value) return 'Đã tạm dừng'
-  if (v.at !== me) return (match.bot === 'custom' ? 'Máy' : enemy) + ' đang tính…'
-  if (v.ask)
-    return {
-      gift: 'Trao 1 Lực thưởng',
-      fork: 'Bạn chọn quân chịu đẩy',
-      block: 'Chặn chiêu của máy?',
-    }[v.ask]
-  if (v.phase === 'open') return 'Chọn màu mở màn cho P'
-  if (v.phase === 'move') return aim.value && target.value ? 'Xem trước cú đẩy' : 'Chọn nước đẩy'
-  return v.pass ? 'Máy đã nhường' : v.who === me ? 'Đến quyền bạn' : 'Bạn có thể chen'
+  if (audience) return v.drawWindow ? 'Lặp thế' : phase.value
+  if (watching) return 'Máy ' + sides[v.at] + ' đang tính…'
+  if (net?.status) return net.status
+  if (v.at !== me) return waiting.value?.title ?? turnInfo.value
+  if (v.ask === 'fork') return 'Chọn quân chịu đẩy'
+  if (v.phase === 'open') return 'Mở màn'
+  return localDecision.value?.title ?? phase.value
 })
 const message = computed(() => {
   const v = s.value
+  if (v.won >= 0 && duel?.settled?.outcome) return duel.settled.outcome
   if (v.won === 2) return 'Hai phe hòa do thế đầu lượt lặp lại.'
   if (v.won >= 0) return 'Vua phe ' + sides[1 - v.won] + ' rơi khi đã hết Ấn.'
   if (pause.value) return 'Chạm Tiếp tục để chơi.'
   if (aim.value && selected.value?.kind === 'move')
     return target.value ? 'Chạm ô khác để đổi nước.' : 'Chọn số bước trên cầu.'
+  if (audience)
+    return v.drawWindow
+      ? 'Đang chờ hai kỳ thủ quyết định.'
+      : teamName(v.at) + (v.ask === 'block' ? ' đang phản ứng…' : ' đang chọn nước…')
+  if (watching)
+    return v.drawWindow
+      ? 'Thế đầu lượt lặp lần ' + v.drawWindow
+      : 'Máy ' + sides[v.at] + ' · ' + teamName(v.at) + ' đang tính…'
+  if (online && net?.status) return net.status
+  if (waiting.value) return waiting.value.detail
+  if (online && v.at !== me && duel?.settled?.offered === me)
+    return 'Đang chờ đối thủ trả lời đề nghị hòa.'
   if (v.pending) return skill(v.pending)?.name + ' · ' + caption(v, me, v.pending)
   if (v.phase === 'pre' && !v.ask && E.currentOrder(v) !== v.cmd)
     return orderLabel(E.currentOrder(v)) + ' nếu quân nhận lệnh chưa trở lại.'
-  if (v.at !== me) return 'Đang chọn nước…'
-  if (v.phase === 'move') return moves.value ? 'Chạm ô +1, +2 hoặc Rơi.' : 'Chạm cầu sáng để đẩy.'
-  if (v.ask || v.phase === 'open') return 'Chọn một cầu sáng.'
-  return v.pass
-    ? v.phase === 'pre'
-      ? 'Nhường để đẩy chính.'
-      : 'Nhường để sang lượt.'
-    : choices.value.some((a) => a.kind === 'cast' && skillOf(a).type === 'L')
-      ? 'Có chiêu Lộ trong đợt này.'
-      : v.orders[me]
-        ? 'Đã ra Vương Lệnh lượt này.'
-        : 'Chạm quân để ra chiêu, chạm tên để xem hồ sơ.'
+  return localDecision.value?.detail ?? turnInfo.value
+})
+const beatIcons: Record<string, string> = {
+  pass: 'history',
+  order: 'board',
+  travel: 'step',
+  fall: 'depart',
+  abyss: 'depart',
+  seal: 'wall',
+  block: 'wall',
+  flip: 'eye',
+  charge: 'bolt',
+  spend: 'bolt',
+  promote: 'tree',
+  demote: 'tree',
+  ult: 'king',
+  return: 'qn',
+  end: 'king',
+  strike: 'duel',
+}
+const banner = computed(() => {
+  const v = s.value
+  if (v.won >= 0)
+    return { kind: 'result', icon: v.won === 2 ? 'compare' : 'king', title: prompt.value } as const
+  if (net?.status) return { kind: 'wait', icon: 'clock', title: 'Kết nối' } as const
+  if (v.drawWindow || duel?.settled?.offered != null)
+    return {
+      kind: 'wait',
+      icon: 'compare',
+      title: v.drawWindow ? 'Lặp thế' : 'Đề nghị hòa',
+    } as const
+  if (watching)
+    return { kind: 'observe', icon: 'eye', title: v.ask ? prompt.value : phase.value } as const
+  if (waiting.value) return { kind: 'wait', icon: 'clock', title: waiting.value.title } as const
+  const icon =
+    v.ask === 'gift'
+      ? 'bolt'
+      : v.ask === 'fork'
+        ? 'target'
+        : v.phase === 'open'
+          ? 'board'
+          : v.phase === 'move'
+            ? 'step'
+            : 'skills'
+  return {
+    kind: 'play',
+    icon,
+    title: v.ask || v.phase === 'open' ? prompt.value : phase.value,
+  } as const
+})
+// Only show a public bridge or the explicitly selected lane on the rail.
+// The remote player's provisional choices never enter this projection.
+const railLane = computed(() => {
+  const v = s.value
+  if (frame.value) return frame.value.targets.length === 1 ? frame.value.targets[0] : undefined
+  if (v.won >= 0 || v.ask || v.phase === 'open' || v.drawWindow || net?.status) return
+  const bridge = E.currentOrder(v)
+  if (fixedBridge(bridge)) return bridge
+})
+const railSubject = computed(() => {
+  const i = railLane.value
+  if (i == null || !s.value.men[i]) return
+  return { subject: label(i) + ' · ' + zones[s.value.men[i].p], hue: inks[i % 4] }
+})
+const report = computed(() => {
+  const v = s.value
+  const beat = frame.value
+  if (dialog.value === 'Diễn biến chiêu' && beat)
+    return {
+      actor: beat.actor,
+      title: beatName(beat) || labels[beat.fx] || 'Diễn biến',
+      icon: beatIcons[beat.fx] || 'duel',
+      summary: beat.text,
+      lanes: beat.targets,
+    }
+  if (dialog.value === 'Chiêu đang chờ' && v.pending) {
+    const a = v.pending
+    return {
+      actor: 1 - v.at,
+      title: skillOf(a).name,
+      icon: 'wall',
+      summary: caption(v, viewer.value, a) || message.value,
+      lanes: [a.i, ...a.a, ...a.hits],
+    }
+  }
+  if (dialog.value === 'Chi tiết chiêu' && selected.value?.kind === 'cast') {
+    const a = target.value
+    return {
+      actor: me,
+      title: spell.value!.name,
+      icon: 'skills',
+      summary: a?.kind === 'cast' ? caption(v, viewer.value, a) || hint.value : hint.value,
+      lanes: [selected.value.i, ...(a?.kind === 'cast' ? [...a.a, ...a.hits] : path.value)],
+    }
+  }
+  if (dialog.value === 'Xem thao tác' && selected.value) {
+    const a = selected.value
+    return {
+      actor: me,
+      title: titles[a.kind],
+      icon: 'board',
+      summary: helps[a.kind] || message.value,
+      lanes: a.i == null ? [] : [a.i],
+    }
+  }
+  if (dialog.value === 'Cách chơi' && selected.value?.kind === 'move')
+    return {
+      actor: me,
+      title: 'Cú chính',
+      icon: 'target',
+      summary: target.value ? 'Nước đang chọn' : 'Chọn số bước để đẩy quân.',
+      lanes: [selected.value.i],
+    }
+  if (dialog.value === 'Thông tin lượt')
+    return {
+      actor: v.at,
+      title: pause.value ? 'Tạm dừng' : turnInfo.value,
+      icon: pause.value ? 'hold' : banner.value.icon,
+      summary: message.value,
+      lanes: railLane.value == null ? [] : [railLane.value],
+    }
+})
+const moveReport = computed(() => {
+  if (dialog.value !== 'Cách chơi' || selected.value?.kind !== 'move') return []
+  const i = selected.value.i
+  return steps.value
+    .filter((a) => a.i === i)
+    .map((a) => ({
+      n: a.n,
+      active: target.value?.n === a.n,
+      ...forecastMove(s.value, viewer.value, a),
+    }))
 })
 function tvCheck(id: string) {
-  return canAct.value ? E.promotionOff(s.value, index.value, id) : 'Chờ đến quyền.'
+  if (!canAct.value) return 'Chờ đến quyền.'
+  return (
+    E.promotionOff(s.value, index.value, id) ||
+    (choices.value.some((a) => a.kind === 'promote' && a.i === index.value && a.form === id)
+      ? ''
+      : 'Chưa thể Thăng Vị ở nhịp này.')
+  )
 }
 function promote(id: string) {
   const action = choices.value.find(
@@ -377,10 +720,20 @@ function roster(t: number) {
   index.value = t
   dialog.value = 'Đội hình'
 }
-function knownIndex(id: string, t: number) {
-  return E.indices[t].find((i) => known(s.value, me, i) && s.value.men[i].id === id)
-}
+// Published IDs stay in team order. Only known identities can be paired with a lane.
+const lineup = computed(() =>
+  s.value.teams[index.value].map((id, k) => {
+    if (!id) return { id, slot: k + 1, king: false, title: 'Quân ẩn', i: undefined }
+    const i = E.indices[index.value].find(
+      (n) => known(s.value, viewer.value, n) && s.value.men[n].id === id,
+    )
+    return { id, slot: k + 1, king: by(id).king, title: i === undefined ? by(id).name : name(i), i }
+  }),
+)
+const seatName = (t: number) => (t === me && !watching ? 'Bạn' : teamName(t))
+
 function inspect(i: number) {
+  if (watching) return info(i)
   if (training && !canAct.value) {
     training.stop()
     return info(i)
@@ -431,6 +784,11 @@ function act(a: Action) {
 }
 function pick(a: Action | false | undefined) {
   if (!a || !canAct.value) return
+  if (a.kind === 'move' && farewell.value) {
+    cancel()
+    inspectingEnd.value = false
+    return
+  }
   selected.value = a
   if (a.kind === 'pass' || a.kind === 'allow') return act(a)
   dialog.value = ''
@@ -438,40 +796,49 @@ function pick(a: Action | false | undefined) {
   aim.value = true
   if (a.kind === 'cast') {
     hand.value = sourceFor(a)
-    const list = aimOptions(choices.value, a, []).candidates
-    path.value = list.length === 1 ? [...a.a] : []
+    path.value = solePath.value ? [...a.a] : []
   } else path.value = route(a)
 }
 onMounted(() => {
   window.addEventListener('keydown', keyboard)
 })
 onBeforeUnmount(() => {
+  clearTimeout(peekTimer)
   window.removeEventListener('keydown', keyboard)
 })
+function watchTurn(turn: number, offset = 0) {
+  dialog.value = ''
+  duel?.review(turn, offset)
+}
 function replayFromMenu() {
   dialog.value = ''
   duel?.replay()
 }
+function toggleView() {
+  publicOnly.value = !publicOnly.value
+  dialog.value = ''
+}
 function hold() {
   dialog.value = ''
   duel?.freeze()
-}
-function fullscreen() {
-  dialog.value = ''
-  const op = document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen?.()
-  if (!op) say('Thiết bị chưa hỗ trợ toàn màn hình.')
-  else op.catch(() => say('Trình duyệt chưa cho phép toàn màn hình.'))
 }
 </script>
 <template>
   <div
     ref="arena"
     class="dv-arena"
-    :class="{ 'dd-aim': aim, 'dv-lite': lite, 'study-arena': !!training }"
+    :class="{
+      'van-hai': !!art,
+      'with-advisor': !!advisorCue,
+      highcourt: !!art && wide,
+      'cloud-mobile': !!art && !wide,
+      'dd-aim': aim,
+      'dv-lite': lite,
+      'study-arena': !!training,
+    }"
   >
     <div class="dv-board" @click="dismissSurface">
+      <component v-if="art" :is="art.Backdrop" />
       <slot
         v-if="training"
         name="crown"
@@ -479,15 +846,43 @@ function fullscreen() {
         :hand="hand"
         :cancel="cancel"
         :undo="undoTarget"
-        :can-undo="!!path.length && selected?.kind === 'cast'"
+        :can-undo="!!path.length && !solePath && selected?.kind === 'cast'"
       />
       <header v-else-if="duel" class="battle-crown">
         <div class="battle-tools">
-          <button aria-label="Tùy chọn trận" @click="dialog = 'Tùy chọn trận'">
+          <button
+            v-if="replaying"
+            class="exit-review"
+            title="Trở về ván"
+            aria-label="Trở về ván"
+            @click="duel.leaveReview"
+          >
+            <Icon name="close" />
+          </button>
+          <button v-else aria-label="Tùy chọn trận" @click="dialog = 'Tùy chọn trận'">
             <Icon name="menu" :size="21" />
           </button>
-          <button aria-label="Tốc độ diễn biến" @click="duel.pace">×{{ duel.speed }}</button>
+          <FullscreenButton />
+          <Social v-if="online" :online="online" field />
           <button
+            class="battle-speed"
+            :class="{ 'social-speed': online }"
+            aria-label="Tốc độ diễn biến"
+            @click="duel.pace"
+          >
+            ×{{ String(duel.speed).replace('.', ',') }}
+          </button>
+          <button
+            class="quick-sound"
+            :aria-label="duel.silent ? 'Bật âm' : 'Tắt âm'"
+            :title="duel.silent ? 'Bật âm' : 'Tắt âm'"
+            :aria-pressed="!duel.silent"
+            @click="duel.audioToggle"
+          >
+            <Icon :name="duel.silent ? 'mute' : 'volume'" :size="19" />
+          </button>
+          <button
+            v-if="!online || wide"
             class="desk-only lite-toggle"
             :aria-pressed="lite"
             title="Hiệu ứng nhẹ"
@@ -497,30 +892,33 @@ function fullscreen() {
             Nhẹ
           </button>
         </div>
-        <div class="turn-seal">
-          <span>{{ s.won >= 0 ? 'Kết trận' : 'Lượt ' + s.turn + ' · ' + sides[s.who] }}</span>
-          <strong>
-            {{ frame ? (replaying ? 'Xem lại' : labels[frame.fx]) : pause ? 'Tạm dừng' : phase }}
-          </strong>
+        <div class="turn-seal" role="status" :class="{ 'net-down': net?.offline }">
+          <div class="turn-meta">
+            <span>Lượt {{ s.turn }} · {{ sides[s.who] }}</span>
+            <strong
+              :data-player="localDecision?.title"
+              :data-waiting="waiting && (s.ask || s.phase)"
+            >
+              {{ turnInfo }}
+            </strong>
+          </div>
+          <div class="turn-command">{{ headerLine }}</div>
         </div>
         <div class="battle-tools">
-          <template v-if="aim && canAct">
-            <button
-              v-if="path.length && selected?.kind === 'cast'"
-              class="tray-back"
-              aria-label="Lùi một đích"
-              @click="undoTarget"
-            >
-              <Icon name="back" />
-            </button>
-            <button class="tray-close" aria-label="Hủy chọn" @click="cancel">
-              <Icon name="close" />
-            </button>
-          </template>
-          <template v-else>
+          <button
+            v-if="replaying"
+            class="beat-prev"
+            title="Lùi một nhịp"
+            aria-label="Lùi một nhịp"
+            :disabled="counter.startsWith('1/')"
+            @click="duel.previousBeat"
+          >
+            <Icon name="prevBeat" />
+          </button>
+          <template v-if="!aim || !canAct">
             <button
               class="desk-only"
-              v-if="!frame"
+              v-if="!frame && !watching"
               aria-label="Xem lại"
               title="Xem lại"
               :disabled="!duel.last.length"
@@ -529,7 +927,7 @@ function fullscreen() {
               <Icon name="back" />
             </button>
             <button
-              v-if="!frame"
+              v-if="!frame || (watching && !replaying)"
               aria-label="Diễn biến"
               title="Diễn biến"
               @click="dialog = 'Diễn biến'"
@@ -544,7 +942,7 @@ function fullscreen() {
               <Icon :name="pause ? 'resume' : 'hold'" />
             </button>
             <button
-              v-if="frame"
+              v-if="frame || (match.nearBot && s.won < 0)"
               class="beat-next"
               aria-label="Từng bước"
               title="Từng bước"
@@ -553,20 +951,23 @@ function fullscreen() {
               <Icon name="step" />
             </button>
           </template>
+          <button v-else aria-label="Hủy thao tác" @click="cancel"><Icon name="close" /></button>
         </div>
       </header>
       <div class="dv-field">
+        <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
         <template v-for="(t, k) in [me, 1 - me]" :key="t">
           <Chasm
             v-if="k === 1"
             :me="me"
             :men="s.men"
             :steps="steps"
+            :farewell="!!farewell"
             :cue="cue"
             :landings="marks"
             @step="chooseStep"
           >
-            <div v-if="canAct && !aim && skip && !showMenu" class="rift-actions">
+            <div v-if="canAct && !aim && skip && !showMenu && !responding" class="rift-actions">
               <button
                 v-if="decree"
                 :class="{ 'study-glow': cue?.action?.kind === 'decree' }"
@@ -578,6 +979,7 @@ function fullscreen() {
               </button>
               <button
                 class="tray-pass"
+                :data-pass="s.pass ? s.phase : 'give'"
                 :class="{ 'study-glow': cue?.action?.kind === skip.kind }"
                 @click="act(skip)"
               >
@@ -585,6 +987,17 @@ function fullscreen() {
               </button>
             </div>
             <b v-else-if="frame">{{ counter }}</b>
+            <button
+              v-else-if="(responding || s.ask === 'fork') && !aim && !showMenu && suggestion"
+              class="reply-tip"
+              aria-label="Xem gợi ý của Quân sư"
+              @click="dialog = 'Quân sư'"
+            >
+              <Relic name="advisor" />
+              Quân sư
+            </button>
+            <b v-else-if="responding && !aim && !showMenu">Đáp chiêu</b>
+            <b v-else-if="canAct && !aim && s.ask === 'fork'">Chọn đích</b>
             <b
               v-else-if="
                 !canAct && cue?.action && ['pass', 'decree', 'allow'].includes(cue.action.kind)
@@ -592,6 +1005,9 @@ function fullscreen() {
               class="study-glow"
             >
               {{ cue.action.kind === 'decree' ? 'Kháng Chỉ' : skipName }}
+            </b>
+            <b v-else-if="waiting?.cue" class="waiting-cue" :data-waiting="s.ask">
+              {{ waiting.cue }}
             </b>
             <b v-else-if="!canAct">{{ pause ? 'Tạm dừng' : s.won >= 0 ? 'Kết trận' : 'Vực' }}</b>
             <b v-else>
@@ -609,18 +1025,22 @@ function fullscreen() {
             </b>
           </Chasm>
           <Bank
+            :art="art"
+            @peek="peek"
             :s="s"
             :t="t"
             :match="match"
+            :viewer="viewer"
             :cue="cue"
             :ready="aim ? emptyLanes : ready"
             :picks="path"
+            :badges="badges"
             :landings="marks"
             :steps="steps"
             :hit="target?.hits ?? s.pending?.hits ?? emptyLanes"
             @step="chooseStep"
             :targets="highlights"
-            :source="sourceGlow"
+            :source="sourceGlow != null && sourceGlow >> 2 === t ? sourceGlow : undefined"
             :focus="target?.i"
             @roster="roster"
             @inspect="inspect"
@@ -637,45 +1057,154 @@ function fullscreen() {
         :target="target"
         :detail="detail"
       />
-      <div v-else class="dv-caption" aria-live="polite">
-        <button v-if="frame" class="board-note" @click="dialog = 'Diễn biến chiêu'">
-          <b>
-            {{ replaying ? 'Xem lại' : sides[frame.actor] }} · {{ labels[frame.fx] || 'Diễn biến' }}
-          </b>
-          <span>{{ frame.text }}</span>
-          <Icon name="more" :size="16" />
-        </button>
-        <template v-else-if="pause">
-          <b>Tạm dừng</b>
-          <span>{{ message }}</span>
+      <div
+        v-else-if="!showConfirm"
+        class="dv-caption"
+        :class="{ 'response-bar': responding, 'has-spell': !!shownCast }"
+        aria-live="polite"
+      >
+        <template v-if="shownCast">
+          <Commands
+            :action="shownCast"
+            :s="s"
+            :me="viewer"
+            :actor="frame?.actor"
+            :outcome="frame?.fx === 'block' ? frame.text : undefined"
+            :description="frame?.text ?? waiting?.detail ?? localDecision?.detail"
+            @details="dialog = frame ? 'Diễn biến chiêu' : 'Chiêu đang chờ'"
+          />
+          <div v-if="responding" class="reply-choices">
+            <button
+              class="tray-pass"
+              :class="{ 'study-glow': advisorCue?.action?.kind === 'allow' }"
+              @click="pick(skip)"
+            >
+              <Icon name="step" :size="16" />
+              Cho qua
+            </button>
+            <button
+              v-if="decree"
+              class="tray-stop"
+              :class="{ 'study-glow': advisorCue?.action?.kind === 'decree' }"
+              @click="pick(decree)"
+            >
+              <Icon name="wall" :size="16" />
+              Kháng Chỉ · {{ s.seals[me] === 1 ? 'Ấn cuối' : '1 Ấn' }}
+            </button>
+            <button
+              v-for="guard in guards"
+              class="reply-guard"
+              :class="{
+                'study-glow':
+                  advisorCue?.action?.code === guard.code && advisorCue?.action?.i === guard.i,
+              }"
+              :key="guard.i + '/' + guard.code"
+              @click="pick(guard)"
+            >
+              <Icon name="wall" :size="16" />
+              {{ skillOf(guard).name }}
+            </button>
+          </div>
         </template>
-        <button v-else-if="aim && selected" class="board-note" @click="detail">
-          <b>
-            {{ spell?.name ?? (selected.kind === 'move' ? 'Đẩy chính' : titles[selected.kind]) }}
-            <small v-if="spell">{{ costText(spell) }}</small>
-          </b>
-          <span>
-            {{
-              selected.kind === 'promote'
-                ? 'Lộ Vua, giữ ô và Ấn. Thay toàn bộ chiêu. Chạm để xem nhánh.'
-                : (spell?.text ?? helps[selected.kind] ?? message)
-            }}
-          </span>
-          <Icon name="more" :size="16" />
-        </button>
-        <Commands v-else-if="s.pending" :s="s" :me="me" @details="dialog = 'Chiêu đang chờ'" />
-        <template v-else-if="showMenu">
-          <b>{{ name(source) }}</b>
-          <span>Chiêu sáng dùng được. Chạm khóa để xem điều kiện.</span>
-        </template>
-        <template v-else>
-          <b>{{ prompt }}</b>
-          <span>{{ message }}</span>
-          <small v-if="s.phase !== 'open' && s.won < 0">{{ cmd }}</small>
-        </template>
+        <TurnBanner
+          v-else-if="frame"
+          kind="event"
+          v-bind="railSubject"
+          :icon="replaying ? 'history' : beatIcons[frame.fx] || 'duel'"
+          :title="
+            (replaying ? 'Xem lại' : sides[frame.actor]) +
+            ' · ' +
+            (beatName(frame) || labels[frame.fx] || 'Diễn biến')
+          "
+          :text="frame.text"
+          :detail-label="'Xem diễn biến · ' + frame.text"
+          @details="dialog = 'Diễn biến chiêu'"
+        />
+        <TurnBanner
+          v-else-if="pause"
+          kind="pause"
+          icon="hold"
+          title="Tạm dừng"
+          :text="message"
+          detail-label="Xem thông tin lượt đang dừng"
+          @details="dialog = 'Thông tin lượt'"
+        />
+        <TurnBanner
+          v-else-if="
+            suggestion &&
+            !showMenu &&
+            !aim &&
+            (peekState.lane == null ||
+              !!s.ask ||
+              s.phase === 'open' ||
+              !known(s, viewer, peekState.lane))
+          "
+          kind="advice"
+          icon="advisor"
+          title="Quân sư"
+          :text="suggestion.title"
+          :reason="suggestion.why"
+          :detail-label="'Xem gợi ý của Quân sư · ' + suggestion.title"
+          @details="dialog = 'Quân sư'"
+        />
+        <TurnBanner
+          v-else-if="showMenu"
+          kind="menu"
+          icon="skills"
+          :title="name(source)"
+          :subject="label(source) + ' · ' + s.men[source].n + ' Lực'"
+          :hue="inks[source % 4]"
+          :detail-label="'Xem hồ sơ ' + name(source)"
+          @details="info(source)"
+          text="Chiêu sáng dùng được. Chạm khóa để xem điều kiện."
+        />
+        <Readout
+          v-else
+          :s="s"
+          :peek="peekState"
+          :enabled="!!art && wide && !aim && !s.ask && s.won < 0"
+          :me="me"
+          :viewer="viewer"
+          :choices="canAct ? choices : undefined"
+        >
+          <TurnBanner
+            v-bind="{ ...banner, ...railSubject }"
+            :text="message"
+            :detail-label="'Xem thông tin lượt · ' + banner.title + ' · ' + message"
+            @details="dialog = 'Thông tin lượt'"
+            :phase="
+              !s.ask && s.won < 0 && !net?.status && !s.drawWindow && duel?.settled?.offered == null
+                ? s.phase
+                : undefined
+            "
+          />
+        </Readout>
       </div>
+      <Farewell
+        v-if="frame?.herald"
+        :actor="frame.actor"
+        :online="!!online"
+        :own="frame.targets[0] >> 2 === frame.actor"
+        :lane="frame.targets[0]"
+        :turn="s.turn"
+        :lite="lite"
+        :watching="watching"
+      />
+      <Farewell
+        v-if="farewell && !inspectingEnd && !dialog"
+        :turn="s.turn"
+        :own="farewell.i >> 2 === me"
+        :lane="farewell.i"
+        :lite="lite"
+        @back="inspectingEnd = true"
+        @send="sendKing"
+      />
       <FieldTray
         v-if="(showMenu || showConfirm) && anchor != null"
+        :key="aim ? 'dock' : 'menu'"
+        :docked="!training && aim"
+        :fixed="solePath"
+        @detail="detail"
         :s="s"
         :me="me"
         :choices="choices"
@@ -696,38 +1225,141 @@ function fullscreen() {
         @distance="distance = $event"
       />
       <div
-        v-if="duel && !frame && !pause && s.drawWindow && s.won < 0"
+        v-if="
+          net &&
+          !frame &&
+          !pause &&
+          s.won < 0 &&
+          duel?.settled?.offered != null &&
+          !audience &&
+          duel.settled.offered !== me
+        "
+        class="field-result"
+        role="dialog"
+        aria-label="Đề nghị hòa"
+      >
+        <Icon name="compare" :size="30" />
+        <strong>Đề nghị hòa</strong>
+        <span class="opponent-name">{{ enemy }} muốn kết thúc ván với tỉ số hòa.</span>
+        <div>
+          <button :disabled="net.busy" @click="command('decline')">Từ chối</button>
+          <button :disabled="net.busy" class="primary" @click="command('accept')">
+            Đồng ý hòa
+          </button>
+        </div>
+      </div>
+      <div
+        v-if="duel && !watching && !frame && !pause && s.drawWindow && s.won < 0"
         class="field-result"
         role="dialog"
         aria-label="Lặp thế đầu lượt"
       >
+        <Icon name="qn" :size="30" />
         <strong>Lặp thế lần {{ s.drawWindow }}</strong>
         <span class="opponent-name">
           {{
-            s.drawWindow >= 4
-              ? 'Máy yêu cầu hòa.'
-              : 'Hai bên có quyền hòa trước hành động đầu tiên.'
+            online
+              ? duel.settled?.continuing
+                ? 'Chờ đối thủ quyết định.'
+                : 'Một bên có thể yêu cầu hòa. Cả hai chọn tiếp tục để chơi tiếp.'
+              : s.drawWindow >= 4
+                ? 'Máy yêu cầu hòa.'
+                : 'Hai bên có quyền hòa trước hành động đầu tiên.'
           }}
         </span>
         <div>
-          <button v-if="s.drawWindow < 4" @click="duel.decideDraw(false)">Chơi tiếp</button>
+          <button
+            v-if="online || s.drawWindow < 4"
+            :disabled="duel.settled?.continuing || net?.busy"
+            @click="duel.decideDraw(false)"
+          >
+            Chơi tiếp
+          </button>
           <button class="primary" @click="duel.decideDraw(true)">
-            {{ s.drawWindow >= 4 ? 'Xem kết quả' : 'Yêu cầu hòa' }}
+            {{ !online && s.drawWindow >= 4 ? 'Xem kết quả' : 'Yêu cầu hòa' }}
           </button>
         </div>
       </div>
-      <div v-if="!training && !frame && s.won >= 0" class="field-result">
-        <Icon name="king" :size="42" />
+      <div
+        v-if="!training && !frame && s.won >= 0"
+        class="field-result final-banner"
+        role="status"
+        :data-result="s.won === 2 ? 'draw' : watching || s.won === me ? 'win' : 'loss'"
+      >
+        <div class="final-medal">
+          <Icon v-if="s.won === 2" name="compare" :size="36" />
+          <Relic v-else name="king" />
+        </div>
         <strong>{{ prompt }}</strong>
-        <span class="opponent-name">{{ enemy }} · {{ s.turn }} lượt</span>
-        <div>
-          <button @click="$emit('prepare')">Đổi đội</button>
+        <span v-if="net && duel?.settled?.outcome" class="opponent-name">
+          {{ duel.settled.outcome }}
+        </span>
+        <span v-else class="opponent-name">
+          {{
+            watching
+              ? s.won === 2
+                ? audience
+                  ? 'P · Q'
+                  : 'Máy P · Máy Q'
+                : teamName(s.won)
+              : enemy
+          }}
+          · {{ s.turn }} lượt
+        </span>
+        <div class="final-score">
+          <div v-for="t in [me, 1 - me]" :key="t">
+            <b>{{ sides[t] }} · {{ seatName(t) }}</b>
+            <span class="opt-seals" :aria-label="s.seals[t] + ' Ấn'">
+              <Seal v-for="n in 3" :key="n" :on="s.seals[t] >= n" />
+            </span>
+          </div>
+        </div>
+        <button v-if="duel?.history.length" class="final-replay" @click="dialog = 'Diễn biến'">
+          <Icon name="history" />
+          Xem lại theo lượt
+        </button>
+        <template v-if="net?.room && audience">
+          <span class="opponent-name">
+            {{ net.room.closed ? 'Phòng đã khép lại.' : 'Bạn sẽ xem tiếp nếu hai kỳ thủ tái đấu.' }}
+          </span>
+          <button class="primary" @click="net.lobby()">Rời khán đài</button>
+        </template>
+        <template v-else-if="net?.room">
+          <span class="opponent-name">
+            {{
+              net.room.closed
+                ? 'Đối thủ đã rời phòng.'
+                : net.room.again[1 - net.room.seat]
+                  ? 'Đối thủ mời tái đấu.'
+                  : net.room.again[net.room.seat]
+                    ? 'Đang chờ đối thủ…'
+                    : 'Mã xem ' + net.room.code + ' · Ván ' + net.room.round
+            }}
+          </span>
+          <div>
+            <button :disabled="net.busy" @click="net.send({ op: 'leave' })">Rời phòng</button>
+            <button
+              v-if="!net.room.closed"
+              class="primary"
+              :disabled="net.busy || net.room.again[net.room.seat]"
+              @click="net.send({ op: 'rematch' })"
+            >
+              Tái đấu
+            </button>
+          </div>
+        </template>
+        <div v-else>
+          <button @click="$emit('prepare')">
+            <Icon name="mix" :size="16" />
+            Đổi đội
+          </button>
           <button class="primary" @click="$emit('restart')">
-            {{ match.blind ? 'Chọn kín ván mới' : 'Đấu lại' }}
+            <Icon name="resume" :size="16" />
+            {{ watching ? 'Xem tái đấu' : match.blind ? 'Chọn kín ván mới' : 'Đấu lại' }}
           </button>
         </div>
       </div>
-      <button v-else-if="pause" class="field-resume" @click="hold">
+      <button v-else-if="pause && !frame" class="field-resume" @click="hold">
         <Icon name="resume" />
         Tiếp tục
       </button>
@@ -736,36 +1368,84 @@ function fullscreen() {
   <Modal
     v-if="dialog"
     :wide="['Thông tin cầu', 'Thăng Vị'].includes(dialog)"
-    :title="dialog"
+    :title="
+      dialog === 'Thông tin cầu' && known(s, viewer, index) && activeUnit(s, index).king
+        ? 'Thăng Vị'
+        : dialog
+    "
+    :atlas="['Thông tin cầu', 'Thăng Vị'].includes(dialog) && known(s, viewer, index)"
+    :previous="dialog === 'Cách chơi'"
+    @back="dialog = 'Tùy chọn trận'"
     @close="dialog = ''"
   >
-    <template v-if="duel && dialog === 'Tùy chọn trận'">
-      <p class="opponent-name">{{ enemy }} · {{ levelNames[match.difficulty] }}</p>
-      <button @click="hold">{{ pause ? 'Tiếp tục' : 'Tạm dừng' }}</button>
-      <button @click="duel.pace">Tốc độ ×{{ duel.speed }}</button>
-      <button @click="duel.audioToggle">{{ duel.silent ? 'Bật âm' : 'Tắt âm' }}</button>
-      <button class="lite-toggle" :aria-pressed="lite" @click="duel.toggleLite">
-        Hiệu ứng nhẹ · {{ lite ? 'Bật' : 'Tắt' }}
-      </button>
-      <button :disabled="!!frame || !duel.last.length" @click="replayFromMenu">
-        Xem lại nước vừa rồi
-      </button>
-      <button @click="fullscreen">Toàn màn hình</button>
-      <button @click="dialog = 'Cách chơi'">Cách chơi</button>
-      <SaveTeam :ids="s.teams[me]" />
-      <button @click="$emit('prepare')">Ván mới</button>
-      <button @click="go('home')">Rời sân</button>
+    <TurnDetails v-if="report" v-bind="report" :state="s" :viewer="viewer" :phase="phase">
+      <div v-if="dialog === 'Thông tin lượt'" class="report-command">
+        <Icon name="board" />
+        {{ headerLine }}
+      </div>
+      <div
+        v-for="item in moveReport"
+        :key="item.n"
+        class="report-route"
+        :class="{ marked: item.active }"
+      >
+        <b>+{{ item.n }}</b>
+        <div>
+          <strong>{{ item.destination }}</strong>
+          <small>{{ item.terminal ? 'Kết quả' : 'Lệnh kế' }} · {{ item.next }}</small>
+          <small v-if="item.detail">{{ item.detail }}</small>
+        </div>
+        <Icon v-if="item.active" name="check" />
+      </div>
+    </TurnDetails>
+    <DuelOptions
+      v-if="duel && dialog === 'Tùy chọn trận'"
+      :duel="duel"
+      :match="match"
+      :online="online"
+      @resign="dialog = 'Nhận thua'"
+      @draw="command(duel.settled?.offered === me ? 'decline' : 'offer')"
+      :palace="!!art"
+      :public-only="publicOnly"
+      @view="toggleView"
+      @hold="hold"
+      @replay="replayFromMenu"
+      @fullscreen="dialog = ''"
+      @court="swapCourt"
+      @help="dialog = 'Cách chơi'"
+      @prepare="$emit('prepare')"
+    />
+    <section class="strategy-note" v-else-if="dialog === 'Quân sư' && suggestion">
+      <Relic name="advisor" />
+      <h3>{{ suggestion.title }}</h3>
+      <p>{{ suggestion.why }}</p>
+      <Ability
+        v-if="suggestion.skill && advice?.kind === 'cast'"
+        single
+        :r="suggestion.skill"
+        :b="advice.b"
+      />
+      <p v-if="s.pending">Chiêu đang chờ · {{ skillOf(s.pending).name }}</p>
+      <small>Quân sư chỉ xét nước trước mắt. Bạn có thể thử cách khác.</small>
+      <AdvisorToggle />
+      <button class="primary" @click="dialog = ''">Về sân</button>
+    </section>
+    <template v-else-if="net && dialog === 'Nhận thua'">
+      <p>Đối thủ sẽ thắng ván này. Hai bên vẫn có thể mời nhau tái đấu.</p>
+      <div class="row">
+        <button @click="dialog = ''">Tiếp tục đấu</button>
+        <button class="danger" :disabled="net.busy" @click="command('resign')">
+          Xác nhận nhận thua
+        </button>
+      </div>
     </template>
-    <DuelHelp v-else-if="dialog === 'Cách chơi'" />
-    <ol class="dv-log" v-else-if="duel && dialog === 'Diễn biến'">
-      <li v-if="!duel.history.length">Q chọn màu để P mở màn.</li>
-      <li v-for="(h, i) in duel.history" :key="i">
-        <b>{{ h.turn }} · {{ sides[h.t] }}</b>
-        <span>{{ h.text }}</span>
-      </li>
-    </ol>
+    <DuelHelp v-else-if="dialog === 'Cách chơi'" :online="!!net" />
+    <TurnLog
+      v-else-if="duel && dialog === 'Diễn biến'"
+      :history="duel.history"
+      @watch="watchTurn"
+    />
     <template v-else-if="dialog === 'Diễn biến chiêu' && frame">
-      <p>{{ frame.text }}</p>
       <Ability single v-if="playing" :r="playing" :b="frame.action!.b!" />
     </template>
     <Ability
@@ -776,45 +1456,75 @@ function fullscreen() {
     />
     <Ability single v-else-if="dialog === 'Chi tiết chiêu' && spell" :r="spell" :b="selected!.b!" />
     <template v-else-if="dialog === 'Đội hình'">
-      <h3>Phe {{ sides[index] }}</h3>
-      <button
-        class="dv-listbtn"
-        v-for="(id, k) in s.teams[index]"
-        :key="id"
-        @click="show('card', id)"
-      >
-        <b>
-          {{ k + 1 }} ·
-          {{ knownIndex(id, index) === undefined ? by(id).name : name(knownIndex(id, index)!) }}
-        </b>
-        <span>
-          {{ knownIndex(id, index) === undefined ? 'Chưa lộ' : colors[knownIndex(id, index)! % 4] }}
+      <div class="team-strip">
+        <span class="opt-flag">{{ sides[index] }}</span>
+        <strong>{{ seatName(index) }}</strong>
+        <span class="opt-seals" :aria-label="s.seals[index] + ' Ấn'">
+          <Seal v-for="n in 3" :key="n" :on="n <= s.seals[index]" />
         </span>
-      </button>
-      <SaveTeam v-if="!training && index === me" :ids="s.teams[me]" />
+      </div>
+      <div class="battle-roster">
+        <button
+          class="dv-listbtn"
+          v-for="{ id, slot, king, title, i } in lineup"
+          :key="slot"
+          :disabled="!id"
+          @click="id && show('card', id)"
+        >
+          <span class="slot-number">{{ slot }}</span>
+          <span class="roster-name">
+            <b>{{ title }}</b>
+            <small>
+              <Icon :name="!id ? 'hide' : king ? 'king' : 'pawn'" :size="15" />
+              {{ id ? (king ? 'Vua' : 'Tướng') : 'Chưa công khai' }}
+            </small>
+          </span>
+          <span class="seen-lane" v-if="i !== undefined">
+            <b>
+              <i class="dot" :style="{ background: inks[i % 4] }"></i>
+              {{ colors[i % 4] }}
+            </b>
+            <small>{{ zones[s.men[i].p] }} · {{ s.men[i].n }} Lực</small>
+          </span>
+          <span class="unseen-lane" v-else>
+            <Icon name="hide" :size="16" />
+            Chưa lộ
+          </span>
+          <Icon name="more" :size="16" />
+        </button>
+      </div>
     </template>
     <template v-else-if="dialog === 'Thông tin cầu' || dialog === 'Thăng Vị'">
-      <div class="between">
+      <div class="lane-details">
+        <i class="dot" :style="{ background: inks[index % 4] }"></i>
         <b>{{ label(index) }} · {{ zones[s.men[index].p] }}</b>
-        <span>{{ s.men[index].f ? 'Đã lộ' : 'Đang ẩn' }}</span>
+        <span>
+          <Icon :name="s.men[index].f ? 'eye' : 'hide'" :size="16" />
+          {{ s.men[index].f ? 'Đã lộ' : 'Đang ẩn' }}
+        </span>
       </div>
       <SkillBook
-        v-if="known(s, me, index)"
+        v-if="known(s, viewer, index)"
         :id="activeUnit(s, index).id"
         :initial="bookRank"
+        :guide="cue?.action?.kind === 'promote' ? cue.action.form : undefined"
         :start-form="startForm"
         :force="s.men[index].n"
         live
-        :check="index >> 2 === me && !s.men[index].form ? tvCheck : undefined"
-        :status="index >> 2 === me ? spellState : undefined"
+        :check="!watching && index >> 2 === me && !s.men[index].form ? tvCheck : undefined"
+        :status="!watching && index >> 2 === me ? spellState : undefined"
         :ready-name="readyName"
         @cast="(b) => pick(castAt(b))"
         @promote="promote"
       />
     </template>
-    <template v-else-if="dialog === 'Xem thao tác' && selected">
-      <h3>{{ titles[selected.kind] }}</h3>
-      <p>{{ helps[selected.kind] || message }}</p>
-    </template>
+    <button
+      v-if="report && dialog !== 'Cách chơi'"
+      class="primary report-return"
+      @click="dialog = ''"
+    >
+      <Icon name="back" :size="17" />
+      Về sân
+    </button>
   </Modal>
 </template>

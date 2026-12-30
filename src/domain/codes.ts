@@ -82,7 +82,7 @@ function readShortTeam(str: string) {
   return { t, ids }
 }
 export function parseTeamCodes(raw: string, r: number) {
-  if (!validSeat(r)) throw Error('Chọn vai trong Ghép đội trước khi nhập mã.')
+  if (!validSeat(r)) throw Error('Chọn vai trước khi nhập mã.')
   const text = raw.trim().replace(/\s*\/\s*/g, '/')
   const parts = text.split(/\s+/)
   if (r === HOST && /^[a-z0-9]{6,8}$/i.test(text)) {

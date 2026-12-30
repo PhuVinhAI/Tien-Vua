@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 154" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#112541"/><stop offset=".48" stop-color="#9c5872"/><stop offset=".72" stop-color="#eb9a64"/><stop offset="1" stop-color="#1d365a"/>
+    </linearGradient>
+    <linearGradient id="mist"><stop stop-color="#e9a473" stop-opacity="0"/><stop offset="1" stop-color="#ffddb0"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#fff1ab"/><stop offset="1" stop-color="#f9b36c" stop-opacity="0"/></radialGradient>
+    <g id="standard">
+      <path d="M0 84V7m-3 0 3-7 3 7-3 4Z" stroke="#ffe5ab" stroke-width="1.4" fill="#b97e50"/>
+      <path d="M1 12C21 5 26 23 50 11L39 23l10 6C32 43 18 23 1 31Z" stroke="#ffe6a7" stroke-width=".9" fill="currentColor"/>
+      <path d="M1 28q10-4 24 1t20 0M9 20l5-5 5 6-5 5Z" stroke="#ffedba" stroke-width="1.2"/>
+      <path d="M1 34q10-5 22 1T46 34Q36 46 24 40T1 37Z" fill="currentColor"/>
+    </g>
+    <g id="tower" fill="#172542">
+      <path d="M0 0h16v44H0zM-6 3 8-11 22 3 8 1zM-2 7h20v3H-2z"/>
+      <path d="M4 15v6m8-6v6" stroke="#e1a870" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h320v154H0z"/>
+  <circle cx="213" cy="66" r="85" fill="url(#light)"/>
+  <circle cx="213" cy="66" r="29" fill="#ffebb6"/>
+  <circle cx="213" cy="66" r="33" stroke="#ffebb6" opacity=".6"/>
+  <path d="m0 81 49-21 29 12 16-25 51 37 20-13 38 21 76-38 41 18v82H0Z" fill="#6e485f"/>
+  <path d="M35 47q66-11 108 0t97 3Q101 47 60 56ZM102 74q55-7 114 1t104-4v5L176 83Z" fill="url(#mist)"/>
+  <path d="M0 104q62-39 122-8l34-10 39 14 34-13 14 12 77-14v69H0Z" fill="#3c3855"/>
+  <use href="#standard" transform="translate(109 63) scale(.55)" color="#efae36"/>
+  <use href="#standard" transform="translate(143 44) scale(.74)" color="#467dd5"/>
+  <use href="#standard" transform="translate(184 22) scale(.96)" color="#4dbdb3"/>
+  <use href="#standard" transform="translate(245 5) scale(1.3)" color="#d94273"/>
+  <path d="M0 130 85 95l64 16 64-6 43-17 64 16v50H0Z" fill="#132139"/>
+  <path d="M70 99q92 42 236-4M70 94q92 42 236-4" stroke="#dfa662" stroke-width="1.4"/>
+  <use href="#tower" transform="translate(102 95) scale(.8)"/>
+  <use href="#tower" transform="translate(175 96) scale(1.1)"/>
+  <use href="#tower" transform="translate(234 87) scale(1.45)"/>
+  <path d="M0 125q70-15 180 4t140-7v32H0Z" fill="#08192f"/>
+</svg>

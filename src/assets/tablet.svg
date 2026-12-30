@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="92" viewBox="0 0 480 92" preserveAspectRatio="none">
+<defs>
+<linearGradient id="a" x2="0" y2="1"><stop stop-color="#fff5bd"/><stop offset=".12" stop-color="#945134"/><stop offset=".34" stop-color="#f3bf6e"/><stop offset=".8" stop-color="#a2703d"/><stop offset="1" stop-color="#ffe8a2"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#285975"/><stop offset=".58" stop-color="#122d4d"/><stop offset="1" stop-color="#0b1b33"/></linearGradient>
+<pattern id="wave" width="24" height="12" patternUnits="userSpaceOnUse"><path fill="none" stroke="#ffd57a" d="M0 12a12 12 0 1124 0M4 12a8 8 0 1116 0M8 12a4 4 0 118 0"/></pattern>
+<linearGradient id="mask"><stop stop-color="white"/><stop offset=".28"/><stop offset=".72"/><stop offset="1" stop-color="white"/></linearGradient>
+<mask id="m"><rect width="480" height="92" fill="url(#mask)"/></mask>
+<path id="shape" d="M36 4H444q4 15 16 15v10l16 17-16 17v10q-12 0-16 15H36q-4-15-16-15V63L4 46l16-17V19q12 0 16-15Z"/>
+</defs>
+<use href="#shape" fill="url(#b)" stroke="url(#a)" stroke-width="4"/>
+<use href="#shape" mask="url(#m)" opacity=".21" fill="url(#wave)"/>
+<path fill="none" stroke="#f9cf7b" opacity=".82" d="M40 9H440q4 14 15 14v9l13 14-13 14v9q-11 0-15 14H40q-4-14-15-14v-9L12 46l13-14v-9q11 0 15-14Z"/>
+<path fill="#ffda7e" d="m21 46 10-12 10 12-10 12Zm438 0-10-12-10 12 10 12Z"/>
+<path fill="#874325" d="m26 46 5-6 5 6-5 6Zm428 0-5-6-5 6 5 6Z"/>
+</svg>

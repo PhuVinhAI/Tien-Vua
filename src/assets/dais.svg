@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 480" fill="none" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#896236"/><stop offset=".32" stop-color="#fed58a"/><stop offset=".7" stop-color="#9b6940"/><stop offset="1" stop-color="#ffdf94"/></linearGradient>
+ <linearGradient id="base"><stop stop-color="#122237"/><stop offset=".18" stop-color="#396177"/><stop offset=".5" stop-color="#142e4c"/><stop offset=".8" stop-color="#395c6c"/><stop offset="1" stop-color="#081429"/></linearGradient>
+ <radialGradient id="jade"><stop stop-color="#387272"/><stop offset=".74" stop-color="#1c4857"/><stop offset="1" stop-color="#0b2035"/></radialGradient>
+ <g id="flange" stroke="url(#gold)" stroke-width="2"><path fill="url(#base)" d="M22 260v18a248 139 0 0 0 496 0v-18"/><ellipse cx="270" cy="260" rx="248" ry="139" fill="url(#jade)"/></g>
+ <g id="rose" stroke="#ebc37d"><path d="m0-24 10 24-10 24-10-24Z" fill="#102a40" stroke-width="2"/><path d="M0-14 5 0 0 14-5 0Z" fill="#69dacc"/></g>
+ <g id="cloud" stroke="#ecc37e" stroke-width="1.4">
+ <path d="M0 50h36c22 0 20-17 38-17s16 17 1 17H56c15-9 21-46 60-41 30 4 38 38 8 40-22 1-29-23-8-23 10 0 10 9 3 10M65 58h54c37-1 27-24 66-15l45 4M190 54h-28c-12 0-11 11-35 11H93"/>
+ </g>
+</defs>
+<g opacity=".45" stroke="#f4c476">
+<circle cx="270" cy="151" r="131" stroke-dasharray="1 6" stroke-width="5"/>
+<circle cx="270" cy="151" r="117"/><circle cx="270" cy="151" r="122"/>
+<path d="M27 232 270 32 513 232M42 247 270 46 498 247"/>
+</g>
+<use href="#cloud" x="6" y="81"/><use href="#cloud" transform="translate(534 81)scale(-1 1)"/>
+<use href="#flange" y="25"/><use href="#flange" y="11"/><use href="#flange"/>
+<g transform="translate(270 260)scale(1 .56)" stroke="url(#gold)">
+<circle r="236" stroke-width="2"/><circle r="227" stroke-width="7" stroke-dasharray="2 13"/><circle r="212" stroke-width="4"/>
+<path d="M0-212 184 106h-368ZM0 212 184-106h-368Z" stroke="#dbb56b" stroke-width="2" opacity=".6"/>
+<circle r="183"/><circle r="149"/><circle r="131" stroke-width="5" stroke-dasharray="28 9"/>
+</g>
+<path d="M270 144 94 253 270 320 446 253Z" stroke="#9aefe0" opacity=".8" stroke-width="2.5" stroke-dasharray="4 6"/>
+<use href="#rose" x="270" y="21"/><use href="#rose" x="270" y="421"/>
+</svg>

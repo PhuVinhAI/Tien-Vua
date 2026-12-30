@@ -1,11 +1,14 @@
-import { formById } from '../../core/promotion'
+import { identityOf } from '../../domain/identities'
+import { matchesOrigin, profileOf } from '../../domain/origins'
+import { formById, formsOf } from '../../core/promotion'
 import { computed, reactive, watch } from 'vue'
-import { books, types, hit, group, units, skills, recall } from '../../domain/catalog'
+import { books, types, searchable, group, by, units, skills, recall } from '../../domain/catalog'
 import { desk } from '../../domain/desk'
 import type { Skill, Unit } from '../../domain/types'
 function empty() {
   return {
     form: '',
+    origin: '',
     q: '',
     set: '',
     kind: '',
@@ -28,49 +31,61 @@ export const sets = computed(() => [
   ['', 'Mọi bộ và pack'],
   ...books.value.map((x) => [x.id, x.name]),
 ])
-function match(u: Unit, r: Skill[], q: string) {
-  return hit(
-    [
-      u.id,
-      u.name,
-      formById(u.id) ? units.value.find((x) => x.id === formById(u.id)?.base)?.name : '',
-      formById(u.id)?.tag,
-      formById(u.id)?.condition,
-      formById(u.id) ? 'Thăng Vị' : 'TV0',
-      u.role,
-      u.description,
-      group(u.set).name,
-      ...r.flatMap((s) => [s.name, s.text, s.when, types[s.type][0]]),
-    ].join(' '),
-    q,
-  )
+function description(u: Unit, r: Skill[]) {
+  const form = formById(u.id)
+  return [
+    u.id,
+    u.name,
+    profileOf(u.id)?.realName,
+    identityOf(u.id)?.formName,
+    profileOf(u.id)?.path.join(' '),
+    form && by(form.base)?.name,
+    form?.tag,
+    form?.condition,
+    form ? 'Thăng Vị' : 'TV0',
+    u.role,
+    u.description,
+    group(u.set).name,
+    ...r.flatMap((s) => [s.type === 'I' ? 'VL' : '', s.name, s.text, s.when, types[s.type][0]]),
+  ].join(' ')
 }
+const matchingUnits = searchable(
+  () => units.value,
+  (u) => [
+    description(
+      u,
+      u.skills.flatMap((s) => (s.reveal ? [s, s.reveal] : [s])),
+    ),
+    ...(u.king ? formsOf(u.id).map((form) => description(form, form.skills)) : []),
+  ],
+  () => roster.q,
+)
+const matchingSkills = searchable(
+  () => skills.value,
+  ({ u, r }) => description(u, [r]),
+  () => search.q,
+)
 export const rosterRows = computed(() =>
-  units.value.filter(
+  matchingUnits.value.filter(
     (u) =>
+      matchesOrigin(u.id, roster.origin) &&
       (!roster.fav || desk.fav.includes(u.id)) &&
       (!roster.set || u.set === roster.set) &&
-      (!roster.kind || Number(roster.kind) === Number(u.king)) &&
-      match(
-        u,
-        u.skills.flatMap((s) => (s.reveal ? [s, s.reveal] : [s])),
-        roster.q,
-      ),
+      (!roster.kind || Number(roster.kind) === Number(u.king)),
   ),
 )
-export const skillRows = computed(() =>
-  skills.value.filter(({ u, r, b }) => {
-    const { set, kind, level, fee, q } = search
-    return (
+export const skillRows = computed(() => {
+  const { set, kind, level, fee, form } = search
+  return matchingSkills.value.filter(
+    ({ u, r, b }) =>
+      matchesOrigin(u.id, search.origin) &&
       (!set || set === u.set) &&
-      (!search.form || (formById(u.id)?.tag ?? 'TV0').startsWith(search.form)) &&
+      (!form || (form === 'TV1' ? !!formById(u.id) : (formById(u.id)?.tag ?? 'TV0') === form)) &&
       (!kind || r.type === kind) &&
-      (!level || b === +level) &&
-      (!fee || r.cost === +fee || (fee === 'A' ? 'ASN'.includes(r.type) : r.type === fee)) &&
-      match(u, [r], q)
-    )
-  }),
-)
+      (!level || (level === 'VL' ? r.type === 'I' : r.type !== 'I' && b === +level)) &&
+      (!fee || r.cost === +fee || (fee === 'A' ? 'ASN'.includes(r.type) : r.type === fee)),
+  )
+})
 watch(skillRows, () => (search.limit = 36))
 watch(rosterRows, () => (roster.limit = 36))
 export function reset(f: typeof search) {

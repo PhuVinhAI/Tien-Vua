@@ -1,6 +1,6 @@
 {
   "name": "tien-vua",
-  "version": "49.0.0",
+  "version": "86.0.0",
   "private": true,
   "description": "Tiễn Vua · Game chiến thuật ẩn danh và công cụ thử thế cờ",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node --experimental-strip-types tools/buildOnline.ts",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit",
     "test:unit": "vitest run --config vitest.config.mts",
     "test:game": "node --experimental-strip-types tests/mobile-coverage.ts",
@@ -16,12 +16,14 @@
     "league:levels": "node --experimental-strip-types tests/levels.ts",
     "league:vault": "node --experimental-strip-types tests/vault.ts",
     "league": "node --experimental-strip-types tests/bench.ts all 0.32",
+    "content": "node --experimental-strip-types tools/content.ts",
+    "content:check": "npm run content -- check && npm run skills && npm run test:unit -- tests/unit/content.test.ts",
     "skills": "node --experimental-strip-types tools/skills.ts",
-    "verify": "npm run skills && npm run typecheck && npm test && npm run build && npm run build:studio",
+    "verify": "npm run content -- check && npm run skills && npm run typecheck && npm test && npm run build && npm run build:studio",
     "release": "node --experimental-strip-types tools/release.ts",
     "studio": "vite --host 127.0.0.1 --open /studio/",
     "build:studio": "vite build --mode studio",
-    "format": "prettier --write \"src/**/*.{ts,vue}\" \"tests/**/*.ts\" \"tools/*.ts\" \"studio/**/*.{ts,vue}\" \"*.mts\""
+    "format": "prettier --write \"server/*.ts\" \"src/features/pvp/online.css\" \"src/**/*.{ts,vue}\" \"tests/**/*.ts\" \"tools/*.ts\" \"studio/**/*.{ts,vue}\" \"*.mts\""
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

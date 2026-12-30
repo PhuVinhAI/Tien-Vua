@@ -1,180 +1,429 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { by, group, bname, costText, types } from '../domain/catalog'
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { createSkyView, skyViewKey } from './skyView'
+import { by, group, bname } from '../domain/catalog'
+import UnitOrigin from './UnitOrigin.vue'
+import FormComparison from './FormComparison.vue'
+import { identityOf } from '../domain/identities'
+import { profileOf } from '../domain/origins'
 import { formsOf, formById } from '../core/promotion'
 import type { Unit } from '../domain/types'
 import Ability from './Ability.vue'
 import Icon from './Icon.vue'
+import Insignia from './Insignia.vue'
+import SkyMap from './SkyMap.vue'
+import './royal.css'
 import Pips from './Pips.vue'
 import { glyph } from './skillGlyph'
 const props = defineProps<{
   id: string
+  profile?: boolean
   initial?: number
   startForm?: string
   force?: number
   check?: (id: string) => string
   status?: (b: number) => string
+  guide?: string
   live?: boolean
   readyName?: (b: number) => string
 }>()
-defineEmits<{ promote: [id: string]; cast: [b: number] }>()
+const emit = defineEmits<{ promote: [id: string]; cast: [b: number] }>()
 const base = computed(() => by(formById(props.id)?.base ?? props.id))
+const origin = computed(() => (props.profile && !props.live ? profileOf(base.value.id) : undefined))
 const options = computed<Unit[]>(() => [base.value, ...formsOf(base.value.id)])
+const hasBranches = computed(() => options.value.length > 1)
+const { mode, full, detail, mapId } = inject(skyViewKey, createSkyView, true)
+const panelId = useId()
+const dismiss = ref<HTMLButtonElement>()
+// Dragging the sheet changes only its transform, never the skill tree.
+const sheet = ref<HTMLElement>()
+let offset = 0
+let frame = 0
+function moveSheet() {
+  frame = 0
+  if (sheet.value) sheet.value.style.transform = offset ? 'translate3d(0,' + offset + 'px,0)' : ''
+}
+function resetDrag() {
+  if (frame) cancelAnimationFrame(frame)
+  grip = undefined
+  offset = 0
+  moveSheet()
+}
+onBeforeUnmount(resetDrag)
+let grip: { id: number; y: number } | undefined
+function grab(e: PointerEvent) {
+  if (e.button !== 0 || grip) return
+  grip = { id: e.pointerId, y: e.clientY }
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+}
+function drag(e: PointerEvent) {
+  if (!grip || e.pointerId !== grip.id) return
+  offset = Math.max(0, e.clientY - grip.y)
+  if (!frame) frame = requestAnimationFrame(moveSheet)
+}
+function release(e: PointerEvent) {
+  if (e.pointerId !== grip?.id) return
+  if (e.type === 'pointerup' && e.clientY - grip.y > 56) mode.value = 'map'
+  resetDrag()
+}
+watch(
+  mode,
+  (next) => {
+    resetDrag()
+    if (next === 'detail') dismiss.value?.focus({ preventScroll: true })
+  },
+  { flush: 'post' },
+)
+const scroll = ref<HTMLElement>()
 const index = ref(props.startForm ?? props.id)
-const tier = ref(props.initial ?? 0),
-  compare = ref(false)
+const tier = ref(props.initial ?? 0)
+const conditionsOpen = ref(true)
+const pages = [
+  { key: 'skills', label: 'Kỹ năng', icon: 'skills' },
+  { key: 'compare', label: 'Đối chiếu', icon: 'compare' },
+  { key: 'bio', label: 'Mô tả', icon: 'quill' },
+] as const
+const page = ref<(typeof pages)[number]['key']>('skills')
+const compare = computed(() => page.value === 'compare')
 const viewing = computed(() => options.value.find((u) => u.id === index.value) ?? base.value)
+const description = computed(() => viewing.value.description || base.value.description)
+const profileTabs = computed(() => {
+  if (!props.profile || props.live || (!origin.value && !description.value)) return []
+  return pages.filter((item) => item.key !== 'compare' || hasBranches.value)
+})
+function moveTab(e: KeyboardEvent) {
+  const tabs = profileTabs.value
+  const pos = tabs.findIndex((item) => item.key === page.value)
+  let i: number
+  switch (e.key) {
+    case 'ArrowLeft':
+      i = (pos + tabs.length - 1) % tabs.length
+      break
+    case 'ArrowRight':
+      i = (pos + 1) % tabs.length
+      break
+    case 'Home':
+      i = 0
+      break
+    case 'End':
+      i = tabs.length - 1
+      break
+    default:
+      return
+  }
+  e.preventDefault()
+  e.stopPropagation()
+  page.value = tabs[i].key
+  ;(e.currentTarget as HTMLElement).querySelectorAll('button')[i]?.focus({ preventScroll: true })
+}
 const branch = computed(() => formById(viewing.value.id))
 const state = computed(() => (branch.value && props.check ? props.check(branch.value.id) : ''))
 const active = computed(() => viewing.value.id === props.id)
+const liveCast = computed(() => props.live && active.value && !!props.status && !compare.value)
 const display = computed(() => viewing.value.skills[tier.value])
 watch(
   () => [props.id, props.startForm, props.initial] as const,
   ([id, start, n]) => {
     index.value = start ?? id
     tier.value = n ?? 0
-    compare.value = false
+    page.value = 'skills'
   },
 )
+watch(
+  [index, page],
+  () => {
+    if (scroll.value) scroll.value.scrollTop = 0
+  },
+  { flush: 'post' },
+)
+const reason = computed(() =>
+  state.value === branch.value?.condition ? 'Chưa đúng thế cờ.' : state.value,
+)
+function confirm() {
+  if (branch.value && props.check && !props.check(branch.value.id)) emit('promote', branch.value.id)
+}
 function change(id: string) {
+  if (!options.value.find((u) => u.id === id)?.skills[tier.value]) tier.value = 0
   index.value = id
-  compare.value = false
+  page.value = 'skills'
+}
+function inspect(id: string, b?: number) {
+  change(id)
+  if (b !== undefined) tier.value = b
+  if (full.value) mode.value = 'detail'
+  if (scroll.value) scroll.value.scrollTop = 0
+}
+async function selectTier(b: number) {
+  tier.value = b
+  await nextTick()
+  const rail = scroll.value
+  if (!rail) return
+  if (liveCast.value) {
+    rail.scrollTop = 0
+    return
+  }
+  const row = rail.querySelector('.rune-row')
+  if (!row) return
+  const bounds = rail.getBoundingClientRect()
+  const bar = row.getBoundingClientRect()
+  if (bounds.bottom - bar.bottom < 200 || bar.top < bounds.top) {
+    rail.scrollTop += bar.top - bounds.top - 6
+  }
 }
 function shift(e: KeyboardEvent) {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
   const n = viewing.value.skills.length
-  tier.value = (tier.value + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n
+  void selectTier((tier.value + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n)
   const el = (e.currentTarget as HTMLElement).querySelectorAll('button')[tier.value]
   el?.focus()
   e.preventDefault()
 }
 </script>
 <template>
-  <section class="codex tv-tree" :class="group(base.set).style">
-    <div class="codex-head">
-      <div class="codex-mark">
-        <Icon :name="base.king ? 'king' : group(base.set).style" :size="31" />
-      </div>
-      <div class="codex-title">
-        <small>
-          {{ group(base.set).name }} · {{ base.king ? 'Vua' : 'Tướng' }} ·
-          <span style="white-space: nowrap">{{ viewing.id }}</span>
-        </small>
-        <h2>{{ viewing.name }}</h2>
-        <span>{{ viewing.role }}</span>
-      </div>
-      <div v-if="force != null" class="codex-fuel">
-        <Pips :value="force" />
-        <small>{{ force }} Lực</small>
-      </div>
-      <button
-        class="sm"
-        v-if="options.length > 1"
-        :aria-pressed="compare"
-        @click="compare = !compare"
-      >
-        <Icon name="compare" :size="16" />
-        {{ compare ? 'Chi tiết' : 'Đối chiếu' }}
-      </button>
-    </div>
-    <div v-if="options.length > 1" class="branch-tabs" aria-label="Nhánh Thăng Vị">
-      <button
-        v-for="(u, j) in options"
-        :key="u.id"
-        :aria-pressed="!compare && viewing.id === u.id"
-        @click="change(u.id)"
-      >
-        <small>
-          {{ formById(u.id)?.tag ?? 'TV0' }}
-          <template v-if="j">· {{ formById(u.id)?.min }} Lực</template>
-        </small>
-        <b>{{ u.name }}</b>
-        <span v-if="live && u.id === id">Hiện tại</span>
-        <span v-else-if="j && check && !check(u.id)">Đủ điều kiện</span>
-      </button>
-    </div>
-    <div v-if="!compare && branch" class="tv-info">
-      <div class="codex-require">
-        <b>Điều kiện Thăng Vị</b>
-        <span>Tối thiểu {{ branch.min }} Lực</span>
-        <p>{{ branch.condition }}</p>
-      </div>
-      <template v-if="check">
-        <div class="rank-bar">
-          <i v-for="n in 3" :key="n" :class="{ lit: n <= (force ?? 0), need: n <= branch.min }"></i>
+  <section
+    class="tv-tree sky-book"
+    :class="[group(base.set).style, { 'is-full': full, 'with-detail': detail }]"
+  >
+    <SkyMap
+      :id="mapId"
+      v-show="mode !== 'read'"
+      :full="full"
+      :detail="detail"
+      :panel-id="panelId"
+      :tier="tier"
+      @expand="mode = 'map'"
+      @dismiss="mode = 'map'"
+      :units="options"
+      :selected="viewing.id"
+      :current="live ? id : undefined"
+      :guide="guide"
+      :check="check"
+      @choose="inspect"
+    />
+    <div v-if="detail" aria-hidden="true" class="sky-shade" @click="mode = 'map'"></div>
+    <div
+      v-if="mode !== 'map'"
+      :id="panelId"
+      class="sky-panel"
+      :class="{ 'live-cast': liveCast }"
+      role="region"
+      :aria-label="'Thông tin ' + viewing.name"
+      ref="sheet"
+    >
+      <div
+        v-if="detail"
+        class="sky-grip"
+        aria-hidden="true"
+        @pointerdown="grab"
+        @pointermove="drag"
+        @pointerup="release"
+        @pointercancel="release"
+        @lostpointercapture="release"
+      ></div>
+      <div class="sky-heading">
+        <div class="profile-badge" aria-hidden="true">
+          <Insignia :id="base.id" :king="base.king" />
+          <span v-if="branch">{{ branch.tag }}</span>
         </div>
-        <div class="codex-fee">
-          {{
-            state ? (state === branch.condition ? 'Chưa đúng thế cờ.' : state) : 'Đã đủ điều kiện.'
-          }}
-          Vua lộ, tiêu hết {{ force }} Lực, giữ ô và Ấn. Đối thủ nhận quyền.
+        <div class="codex-title">
+          <small>
+            {{ group(base.set).name }} · {{ branch?.tag ?? (base.king ? 'TV0' : 'Tướng') }} ·
+            <span style="white-space: nowrap">{{ viewing.id }}</span>
+          </small>
+          <h2 aria-live="polite">{{ viewing.name }}</h2>
+          <span>{{ viewing.role }}</span>
         </div>
-        <button class="primary" v-if="!state" @click="$emit('promote', branch.id)">
-          Thăng Vị thành {{ branch.name }}
-          <Icon name="next" />
+        <div v-if="force != null" class="codex-fuel">
+          <Pips :value="force" />
+          <small>{{ force }} Lực</small>
+        </div>
+        <button
+          class="sm"
+          v-if="hasBranches && !profileTabs.length"
+          :aria-pressed="compare"
+          @click="page = compare ? 'skills' : 'compare'"
+        >
+          <Icon name="compare" :size="16" />
+          {{ compare ? 'Chi tiết' : 'Đối chiếu' }}
         </button>
-      </template>
-      <small v-else-if="!live">
-        Khi thăng vị, Vua lộ và đổi cả bộ chiêu. Giữ ô, giữ Ấn, về 0 Lực.
-      </small>
-      <small v-else-if="!active && formById(id)">
-        Thoái Vị giữ nguyên Lực, Vua về TV0 và vẫn lộ. Đến quyền trong lượt mình, có thể chọn lại
-        nhánh cũ hoặc đổi nhánh khi đủ điều kiện. Quy Nguyên đưa Vua về TV0, ẩn và 0 Lực.
-      </small>
-    </div>
-    <p v-else-if="!compare && viewing.description && !live" class="codex-desc">
-      {{ viewing.description }}
-    </p>
-    <div class="rune-row" role="group" aria-label="Chọn bậc chiêu" @keydown="shift">
-      <button
-        v-for="(r, b) in viewing.skills"
-        :key="b"
-        :aria-pressed="tier === b"
-        :class="{ ultimate: b === 4, available: active && status && !status(b) }"
-        @click="tier = b"
+        <button
+          v-if="detail"
+          ref="dismiss"
+          class="sky-dismiss"
+          aria-label="Đóng thông tin"
+          title="Đóng thông tin"
+          @click="mode = 'map'"
+        >
+          <Icon name="close" :size="19" />
+        </button>
+      </div>
+      <div
+        v-if="profileTabs.length"
+        class="profile-tabs"
+        role="tablist"
+        aria-label="Thông tin quân"
+        @keydown="moveTab"
       >
-        <span>
-          <Icon :name="glyph(r, b)" :size="20" />
-          <b>{{ bname(b) }}</b>
-        </span>
-        <small v-if="!compare">
-          {{ r.name }}
-          <template v-if="r.reveal">+ Lộ</template>
-        </small>
-      </button>
-    </div>
-    <div class="codex-compare" v-if="compare">
-      <article v-for="u in options" :key="u.id">
-        <button class="textbtn" @click="change(u.id)">
-          {{ u.name }}
-          <Icon name="more" :size="14" />
-        </button>
-        <small>
-          {{ formById(u.id)?.tag ?? 'TV0' }} · {{ types[u.skills[tier].type][0] }} ·
-          {{ costText(u.skills[tier]) }}
-        </small>
-        <b>{{ u.skills[tier].name }}</b>
-        <p>{{ u.skills[tier].text }}</p>
-      </article>
-    </div>
-    <div v-else class="codex-read">
-      <div class="codex-live" v-if="active && status">
-        <b v-if="status(tier)">
-          <Icon name="lock" :size="14" />
-          {{ status(tier) }}
-        </b>
-        <button v-else class="primary" @click="$emit('cast', tier)">
-          <Icon name="duel" />
-          Dùng {{ readyName?.(tier) }} trên sân
-          <Icon name="next" />
+        <button
+          v-for="item in profileTabs"
+          :key="item.key"
+          type="button"
+          role="tab"
+          :id="panelId + '-tab-' + item.key"
+          :aria-controls="panelId + '-content'"
+          :aria-selected="page === item.key"
+          :tabindex="page === item.key ? 0 : -1"
+          @click="page = item.key"
+        >
+          <Icon :name="item.icon" :size="16" />
+          {{ item.label }}
         </button>
       </div>
-      <div v-for="(r, b) in viewing.skills" :key="viewing.id + b" v-show="tier === b">
-        <Ability :r="r" :b="b" />
+      <div
+        ref="scroll"
+        class="sky-scroll"
+        tabindex="0"
+        :id="panelId + '-content'"
+        :class="{
+          'profile-skills': profileTabs.length && page === 'skills',
+          comparing: compare,
+          'profile-bio': page === 'bio',
+        }"
+        :role="profileTabs.length ? 'tabpanel' : undefined"
+        :aria-labelledby="profileTabs.length ? panelId + '-tab-' + page : undefined"
+      >
+        <template v-if="page === 'bio' && profileTabs.length">
+          <UnitOrigin
+            v-if="origin"
+            :origin="origin"
+            :form-name="identityOf(viewing.id)?.formName"
+          />
+          <p v-if="description" class="codex-desc">{{ description }}</p>
+        </template>
+        <template v-else>
+          <div
+            v-if="!compare && branch"
+            class="sky-condition"
+            :class="{ ready: check && !state, locked: check && state }"
+          >
+            <button
+              v-if="profile && !live && !check"
+              type="button"
+              class="condition-title condition-toggle"
+              :aria-controls="panelId + '-requirements'"
+              :aria-expanded="conditionsOpen"
+              @click="conditionsOpen = !conditionsOpen"
+            >
+              <span><Icon name="tree" :size="18" /></span>
+              <b>Điều kiện Thăng Vị</b>
+              <Icon name="more" />
+            </button>
+            <div v-else class="condition-title">
+              <span><Icon :name="check ? (state ? 'lock' : 'check') : 'tree'" :size="18" /></span>
+              <b>Điều kiện Thăng Vị</b>
+              <em v-if="check">{{ state ? 'Chưa đủ' : 'Sẵn sàng' }}</em>
+            </div>
+            <div
+              class="condition-body"
+              :id="panelId + '-requirements'"
+              v-show="!profile || live || check || conditionsOpen"
+            >
+              <div class="condition-force">
+                <span>
+                  <Icon name="bolt" :size="17" />
+                  Tối thiểu
+                  <strong>{{ branch.min }} Lực</strong>
+                </span>
+                <span class="force-marks" aria-hidden="true">
+                  <i v-for="n in 3" :key="n" :class="{ required: n <= branch.min }"></i>
+                </span>
+              </div>
+              <p>{{ branch.condition }}</p>
+              <small v-if="!check && !live">
+                Dùng hết Lực, lộ Vua và thay bộ chiêu. Giữ nguyên ô và Ấn.
+              </small>
+              <small v-else-if="!active && formById(id)">
+                Thoái Vị giữ Lực, Vua về TV0 và vẫn lộ. Quy Nguyên đưa Vua về TV0, ẩn và 0 Lực.
+              </small>
+            </div>
+          </div>
+          <div class="skill-choices">
+            <div
+              class="rune-row"
+              :style="{
+                gridTemplateColumns: 'repeat(' + viewing.skills.length + ',minmax(0,1fr))',
+              }"
+              role="group"
+              aria-label="Chọn bậc chiêu"
+              @keydown="shift"
+            >
+              <button
+                v-for="(r, b) in viewing.skills"
+                :key="b"
+                :aria-pressed="tier === b"
+                :aria-label="
+                  liveCast ? bname(b, r) + ' · ' + r.name + (r.reveal ? ' + Lộ' : '') : undefined
+                "
+                :class="{
+                  decree: r.type === 'I',
+                  ultimate: b === 4,
+                  available: active && status && !status(b),
+                }"
+                @click="selectTier(b)"
+              >
+                <span>
+                  <Icon v-if="!compare || b" :name="glyph(r, b)" :size="20" />
+                  <b>{{ compare && !b ? 'VL / L0' : bname(b, r) }}</b>
+                </span>
+                <small v-if="!compare">
+                  {{ r.name }}
+                  <template v-if="r.reveal">+ Lộ</template>
+                </small>
+              </button>
+            </div>
+            <div class="codex-live" v-if="!compare && active && status">
+              <b v-if="status(tier)">
+                <Icon name="lock" :size="14" />
+                {{ status(tier) }}
+              </b>
+              <button v-else class="primary" @click="$emit('cast', tier)">
+                <Icon name="duel" />
+                Dùng {{ readyName?.(tier) }} trên sân
+                <Icon name="next" />
+              </button>
+            </div>
+          </div>
+          <FormComparison
+            v-if="compare"
+            :units="options"
+            :selected="viewing.id"
+            :tier="tier"
+            @choose="change"
+          />
+          <div v-else class="codex-read">
+            <div v-for="(r, b) in viewing.skills" :key="viewing.id + b" v-show="tier === b">
+              <Ability :r="r" :b="b" />
+            </div>
+            <small v-if="display?.reveal">
+              Sân và Lộ dùng chung L0. Mỗi chiêu có thời điểm khai riêng.
+            </small>
+          </div>
+        </template>
       </div>
-      <small v-if="display?.reveal">
-        Sân và Lộ dùng chung L0. Mỗi chiêu có thời điểm khai riêng.
-      </small>
+      <div class="tv-info sky-commit" v-if="!compare && check && branch">
+        <p v-if="state" role="status">{{ reason }}</p>
+        <p v-else>Tiêu hết {{ force }} Lực, lộ Vua. Giữ ô và Ấn. Đối thủ nhận quyền.</p>
+        <button
+          type="button"
+          :class="{ primary: !state, 'study-glow': !state && guide === branch.id }"
+          :disabled="!!state"
+          @click="confirm"
+        >
+          <Icon :name="state ? 'lock' : 'tree'" :size="21" />
+          {{ state ? 'Chưa thể Thăng Vị' : 'Thăng Vị thành ' + branch.name }}
+        </button>
+      </div>
+      <div v-if="$slots.default" class="sky-actions"><slot /></div>
     </div>
   </section>
 </template>

@@ -1,39 +1,59 @@
+import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
 import { branches } from '../src/core/promotion.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
 import rules from '../src/data/rulesData.json' with { type: 'json' }
+import { skillRules } from '../src/core/skills/index.ts'
+import { slotsOf } from '../src/core/skills/slots.ts'
 const root = path.resolve(import.meta.dirname, '..')
-const engine = fs.readFileSync(path.join(root, 'src/core/engine.ts'), 'utf8')
-const [legal, resolve] = [engine.indexOf('function legal('), engine.indexOf('function resolve(')]
-if (legal < 0 || resolve <= legal) throw Error('Không tìm thấy hai hàm xử lý chiêu')
 const types: Record<string, string[]> = rules.types
 const registered = new Set<string>()
 const body: string[] = []
-const line = (pos: number) => engine.slice(0, pos).split('\n').length
-const md = (x: string) => String(x).replaceAll('|', '\\|').replace(/\r?\n/g, ' ')
-function anchor(index: number) {
-  if (index < 0) return '—'
-  return '[' + line(index) + '](../src/core/engine.ts#L' + line(index) + ')'
+// The runtime registry decides which rules exist. Parse source only to link
+// each entry to the correct module and detect files omitted from registration.
+const folder = path.join(root, 'src/core/skills')
+const locations = new Map<string, string>()
+for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.ts'))) {
+  const source = ts.createSourceFile(
+    file,
+    fs.readFileSync(path.join(folder, file), 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  function visit(node: ts.Node) {
+    if (
+      ts.isPropertyAssignment(node) &&
+      ts.isStringLiteral(node.name) &&
+      node.name.text.includes(':')
+    ) {
+      const code = node.name.text
+      if (locations.has(code)) throw Error('Mã chiêu xuất hiện ở hai nơi ' + code)
+      if (!skillRules[code]) throw Error('Chưa đăng ký ' + code + ' trong ' + file)
+      const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1
+      locations.set(
+        code,
+        '[' + file + ' · ' + line + '](../src/core/skills/' + file + '#L' + line + ')',
+      )
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
 }
+const md = (x: string) => String(x).replaceAll('|', '\\|').replace(/\r?\n/g, ' ')
 for (const c of [...sets, { id: 'TV1', name: 'Thăng Vị', members: branches }]) {
   body.push(
     '## ' + c.name + ' · ' + c.id,
     '',
-    '| Quân | Mã | Chiêu | Loại | Phí | Điều kiện | Xử lý |',
-    '|---|---|---|---|---|---:|---:|',
+    '| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |',
+    '|---|---|---|---|---|---|',
   )
   for (const m of c.members)
-    for (const [b, skill] of m.skills.flatMap((r, b) => [
-      [String(b), r] as const,
-      ...('reveal' in r && r.reveal ? [['0L', r.reveal] as const] : []),
-    ])) {
-      const key = m.id + ':' + b
-      const token = "case '" + key + "'"
-      const cond = engine.indexOf(token, legal),
-        effect = engine.indexOf(token, resolve)
-      if (cond === -1 || cond >= resolve || effect === -1)
-        throw Error('Thiếu điều kiện hoặc hiệu ứng tự động cho ' + key)
+    for (const { code: key, skill } of slotsOf(m)) {
+      if (registered.has(key)) throw Error('Thẻ bị trùng ' + key)
+      const source = locations.get(key)
+      if (!skillRules[key] || !source) throw Error('Thiếu luật hoặc vị trí mã nguồn ' + key)
+      if (!skill.brief?.trim()) throw Error('Thiếu tóm tắt trên sân cho ' + key)
       if (!types[skill.type]) throw Error('Loại chiêu chưa đăng ký ' + key)
       const cost =
         skill.type === 'I'
@@ -46,23 +66,21 @@ for (const c of [...sets, { id: 'TV1', name: 'Thăng Vị', members: branches }]
       registered.add(key)
       body.push(
         '| ' +
-          [m.name, key, skill.name, types[skill.type][0], cost, anchor(cond), anchor(effect)]
-            .map(md)
-            .join(' | ') +
+          [m.name, key, skill.name, types[skill.type][0], cost, source].map(md).join(' | ') +
           ' |',
       )
     }
   body.push('')
 }
-for (const m of engine.matchAll(/case '([\w.-]+:\d+L?)'/g))
-  if (!registered.has(m[1])) throw Error('Có code nhưng thiếu thẻ ' + m[1])
+for (const key of Object.keys(skillRules))
+  if (!registered.has(key)) throw Error('Có luật nhưng thiếu thẻ ' + key)
 const title = [
   '# Chỉ mục ' + registered.size + ' chiêu',
   '',
-  'Tạo từ mã nguồn bằng `npm run skills`. Hai cột cuối dẫn đến `legal` và `resolve`. Các nhánh dùng chung hiệu ứng có thể trỏ tới cùng một dòng. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.',
+  'Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.',
   '',
 ]
 const output = path.join(root, 'docs', 'SKILLS.md')
 fs.mkdirSync(path.dirname(output), { recursive: true })
 fs.writeFileSync(output, [...title, ...body].join('\n') + '\n')
-console.log(registered.size + ' chiêu có nhánh điều kiện và xử lý.')
+console.log(registered.size + ' chiêu khớp thẻ, điều kiện và hiệu ứng.')

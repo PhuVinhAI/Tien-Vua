@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { engine as e, initial, scenario, presets } from '../../studio/scenarios'
-import { createStrategists, type Profile } from '../../src/core/ai.ts'
+import { profiles } from '../../src/core/strategies'
+import { createStrategists } from '../../src/core/ai.ts'
 import type { Action, State } from '../../src/core/engine.ts'
 
 function use(s: State, kind: string, where: (a: Action) => boolean = () => true) {
@@ -105,7 +106,7 @@ describe('Ấn, QN và VU', () => {
 
 describe('AI và thông tin bí mật', () => {
   const ai = createStrategists(e)
-  for (const profile of ['XP', 'LT', 'TC'] as Profile[]) {
+  for (const profile of profiles) {
     it(profile + ' nhận cùng dữ liệu khi hai quân chưa lộ đổi màu', () => {
       const s = initial(profile, 'LT')
       s.at = 0

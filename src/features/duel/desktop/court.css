@@ -1,0 +1,789 @@
+/* Vân Hải. Art shared by the wide and compact boards. The shared board owns
+   every hit region. All decorative layers are inert. */
+@media (min-width: 981px) and (min-height: 560px) and (orientation: landscape) and (any-pointer: fine) {
+  body.in-match.court-active main {
+    padding: 0;
+    background: #061023;
+  }
+}
+body.in-match.court-active,
+body.palace-active {
+  --paper: #0c1c32;
+  --paper2: #142d44;
+  --edge: #3a586e;
+  --line: #29445c;
+  --bg: #07102a;
+  --ink: #f9f3ea;
+  --soft: #bfcedc;
+  --accent: #96e2de;
+  --mint: #173d47;
+  --brand: #f0cc88;
+  --onbrand: #21190f;
+  --red: #ffad9c;
+  --rose: #482731;
+  --brass: #ecc48a;
+  --gold: #453728;
+  --guild: #ffdc9f;
+  --sea: #86e1d7;
+  --scrim: #000519c7;
+  --shadow: 0 5px 18px #020a1b63;
+  color-scheme: dark;
+}
+.dv-arena.highcourt {
+  max-width: none;
+  max-height: none;
+  --diadem: clamp(64px, 12dvh, 172px);
+  --sun: #ffdda0;
+  --jade: #9cf5ed;
+}
+.dv-arena.highcourt:not(.study-arena) {
+  --crown-h: clamp(60px, 8.8dvh, 100px);
+  --caption-h: clamp(70px, 9dvh, 100px);
+}
+.dv-arena.highcourt .dv-board {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: #08152c;
+  padding: 0;
+}
+.highcourt .dv-board:before,
+.highcourt .dv-board:after {
+  display: none;
+}
+.cloud-pass,
+.cloud-pass .mountains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cloud-pass {
+  z-index: -1;
+  background: #07142b;
+}
+.cloud-pass .mountains {
+  background:
+    linear-gradient(90deg, #04091bc9, #07132a55 15%, transparent 34% 66%, #07132a55 85%, #04091bc9),
+    url('../../../assets/van-hai.svg') center top / auto 100% no-repeat;
+}
+.cloud-pass .silk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(58px, 5vw, 115px);
+  color: #087b76;
+  opacity: 0.56;
+}
+.cloud-pass .silk:nth-child(3) {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+  color: #972736;
+}
+.highcourt .battle-crown {
+  background: linear-gradient(#030b1be8, #06172abe 70%, #0b162948);
+  border-radius: 0;
+  padding-inline: 2vw;
+  isolation: isolate;
+}
+.highcourt .battle-crown:after {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #bf9153 15%,
+    #ffeab9 32%,
+    transparent 36% 64%,
+    #ffeab9 68%,
+    #bf9153 85%,
+    transparent
+  );
+}
+.highcourt .battle-tools {
+  gap: clamp(6px, 0.65vw, 16px);
+}
+.van-hai .battle-tools button {
+  border: 1px solid #c8b38263;
+  border-radius: 50px;
+  min-width: clamp(38px, 4.8dvh, 48px);
+  height: clamp(38px, 4.8dvh, 48px);
+  padding-inline: 8px;
+  background: linear-gradient(#2a4155ab, #0b172ab0);
+  box-shadow:
+    0 2px 4px #01081540,
+    inset 0 0 0 2px #040c1a70;
+  color: #ffe6b4;
+}
+.van-hai .battle-tools button:is([aria-pressed='true'], .beat-next) {
+  color: var(--jade);
+  border-color: #80ded4ab;
+  background: #124041ad;
+}
+.highcourt .battle-tools button:hover:not(:disabled) {
+  border-color: #ffdb9f;
+  color: #fff2d4;
+  filter: brightness(1.14);
+}
+.highcourt .battle-crown .turn-seal {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-width: min(37vw, 780px);
+  padding: 0 3vw;
+  gap: 4px;
+}
+.highcourt .turn-seal:before,
+.highcourt .turn-seal:after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -1px 0 -7px;
+  width: auto;
+  height: auto;
+  z-index: -1;
+  pointer-events: none;
+  transform: none;
+  margin: 0;
+  box-shadow: none;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    94% 77%,
+    91% 77%,
+    89% 92%,
+    54% 92%,
+    50% 100%,
+    46% 92%,
+    11% 92%,
+    9% 77%,
+    6% 77%
+  );
+  background: linear-gradient(
+    110deg,
+    #6d4930,
+    #f7d49f 20%,
+    #816035 40%,
+    #ffe0a1 50%,
+    #725236 60%,
+    #ffdf9e 80%,
+    #603e22
+  );
+}
+.highcourt .turn-seal:after {
+  inset: -3px 3px -5px;
+  background: radial-gradient(ellipse at 50% 0%, #24435e, #0d1f36 64%, #030f20);
+}
+.highcourt .turn-meta {
+  gap: 1em;
+}
+.highcourt .turn-meta strong {
+  font:
+    800 clamp(14px, 1.02vw, 20px) / 1.2 Nunito,
+    sans-serif;
+  color: #91ebe7;
+}
+.highcourt .turn-meta span {
+  color: #e2e4e8;
+  font-size: clamp(13px, 1vw, 19px);
+}
+.highcourt .turn-command {
+  color: #ffe2a6;
+  text-shadow: 0 2px 5px #030a1a;
+  font: 700 clamp(17px, min(1.5vw, 2.7dvh), 30px) / 1.2 var(--serif);
+}
+/* Keep the river in line with the four rows, including on a fall. */
+.dv-arena.highcourt .dv-field {
+  transform: none;
+  perspective: none;
+  --chasm-width: clamp(110px, 11vw, 236px);
+  padding: 0 clamp(12px, 2vw, 72px) 1.6dvh;
+}
+.van-hai .dv-bank {
+  --sash: #0a695e;
+  --thread: #92fff2;
+}
+.van-hai .dv-bot {
+  --sash: #983840;
+  --thread: #ffb3a8;
+}
+.highcourt .dv-bank .dv-bankhead {
+  position: relative;
+  isolation: isolate;
+  height: var(--diadem);
+  padding-inline: 0.5vw 1.8vw;
+  gap: clamp(6px, 0.8vw, 16px);
+  width: max-content;
+  max-width: 100%;
+  min-width: min(78%, 475px);
+  text-shadow: 0 2px 4px #070e19;
+}
+.highcourt .dv-bankhead:before {
+  content: '';
+  position: absolute;
+  inset: 21% -12px 21% 0;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 94% 80%, 88% 80%, 86% 100%, 0 100%);
+  background: linear-gradient(90deg, #0a15253d, #09192bd6 45%, #0d2233ad 82%, transparent);
+}
+.highcourt .dv-bot .dv-bankhead {
+  margin-left: auto;
+  flex-direction: row-reverse;
+  padding-inline: 1.8vw 0.5vw;
+}
+.highcourt .dv-bot .dv-bankhead:before {
+  transform: scaleX(-1);
+}
+.highcourt .dv-teamlabel {
+  gap: 10px;
+  min-width: 0;
+}
+.highcourt .dv-bot .dv-teamlabel {
+  flex-direction: row-reverse;
+}
+.highcourt .bank-name {
+  font: 700 clamp(17px, 1.55vw, 29px) / 1.35 var(--serif);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff0cb;
+}
+.van-hai .dv-bank .dv-teamlabel b {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  height: clamp(38px, 5.4dvh, 68px);
+  width: auto;
+  aspect-ratio: 1;
+  font: 700 clamp(19px, 2.6dvh, 32px) / 1 var(--serif);
+  border: 2px solid #eabe73;
+  color: #fff3cb;
+  background: radial-gradient(ellipse at 36% 20%, var(--sash) 30%, #0a0c1e);
+  box-shadow:
+    inset 0 0 0 2px #070f25,
+    inset 0 0 0 3px #fee1ac85,
+    0 3px 0 #412918,
+    0 4px 11px #030721;
+}
+.highcourt .dv-bank .dv-level-tag {
+  color: var(--thread);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.highcourt .dv-bankhead .dd-rule {
+  height: 1px;
+  flex: 1;
+  display: block;
+  min-width: 10px;
+  background: linear-gradient(90deg, transparent, #eecfa98c, transparent);
+}
+.highcourt .dv-seal {
+  font-size: clamp(14px, 1.05vw, 20px);
+  color: #ffe8bf;
+  white-space: nowrap;
+}
+.highcourt .dv-seal svg {
+  width: clamp(22px, 2.18vw, 40px);
+  height: auto;
+}
+.highcourt .dv-field .dv-chasm {
+  margin: var(--diadem) 0 0;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+.highcourt .dv-chasm:before,
+.highcourt .dv-chasm > svg {
+  display: none;
+}
+.highcourt .dv-field .dv-chasm > b {
+  writing-mode: horizontal-tb;
+  position: relative;
+  color: #ffe5ae;
+  font: 700 clamp(15px, 1.27vw, 23px) / 1.3 var(--serif);
+  display: grid;
+  place-items: center;
+  width: 76%;
+  text-wrap: balance;
+  isolation: isolate;
+  text-shadow: 0 1px 3px #020417;
+}
+.highcourt .dv-chasm > b:before,
+.highcourt .dv-chasm > b:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transform: rotate(45deg);
+  width: min(82%, 100px);
+  aspect-ratio: 1;
+  border: 1px solid #d5b77c78;
+  background: #081c37b8;
+  box-shadow:
+    0 0 16px #0b18382b,
+    inset 0 0 0 3px #091725a3,
+    inset 0 0 0 4px #dab47054;
+  border-radius: 12%;
+}
+.highcourt .dv-chasm > b:after {
+  transform: rotate(0);
+  background: none;
+  border-color: #ffdc9c85;
+  border-radius: 50%;
+  width: min(100%, 114px);
+  box-shadow: none;
+}
+.highcourt .dv-field .rift-actions button {
+  width: clamp(90px, 8vw, 156px);
+  border-radius: 8px 22px;
+  padding: 10px;
+  min-height: clamp(56px, 8dvh, 82px);
+  font-size: clamp(15px, 1.13vw, 21px);
+  box-shadow:
+    0 5px 0 #784421,
+    0 9px 16px #00082254,
+    inset 0 0 0 3px #63382070;
+}
+.highcourt .dv-chasm .rift-actions button:hover {
+  outline: 2px solid #fff1b8;
+  outline-offset: 3px;
+}
+.highcourt .dv-field .edge-drop {
+  width: calc(100% - 10px);
+}
+
+/* A raised gilded bridge. Tile hue, position and bridge identity are independent. */
+.dv-arena.highcourt .dv-field .dv-bridge {
+  gap: clamp(10px, 1vw, 18px);
+  /* Leave room for the selected road's gold outline inside the target. */
+  padding: 3px 12px;
+}
+.highcourt .dv-field .dv-bridge .dv-unit {
+  width: clamp(110px, 9.6vw, 200px);
+  gap: clamp(2px, 0.45dvh, 7px);
+  padding: 6px;
+  min-height: 0;
+  color: #fff7d8;
+  text-shadow: 0 1px 4px #03091d;
+}
+.highcourt .dv-field .dv-unit strong {
+  font: 700 clamp(15px, min(1.32vw, 2.4dvh), 25px) / 1.19 var(--serif);
+  color: #fff2d7;
+}
+.highcourt .dv-bridge .dv-color,
+.highcourt .dv-bridge .dv-mini,
+.highcourt .dv-bridge .dv-pos {
+  font-size: clamp(12px, min(1vw, 1.65dvh), 18px);
+}
+.highcourt .dv-bridge .dv-color {
+  font-weight: 800;
+  color: color-mix(in srgb, var(--hue) 74%, white);
+}
+.highcourt .dv-bridge .dv-mini,
+.highcourt .dv-bridge .dv-pos {
+  color: #ccdee7;
+}
+.highcourt .dv-mini .pips {
+  gap: 4px;
+}
+.highcourt .dv-mini .pips i {
+  height: clamp(10px, 1.42dvh, 20px);
+  width: clamp(9px, 0.83vw, 15px);
+  border-radius: 4px 1px;
+  border-color: #7e98b2;
+  background: #061225;
+}
+.highcourt .dv-mini .pips i.on {
+  background: #ffe3a1;
+  border-color: #ffcd70;
+}
+.dv-arena.highcourt .dv-bridge .dv-road {
+  height: 66%;
+  max-height: 210px;
+  gap: clamp(3px, 0.36vw, 7px);
+  padding: clamp(4px, 0.57dvh, 9px);
+  margin: 0;
+  overflow: visible;
+  border: 1px solid #f7cd8e;
+  border-radius: 6px;
+  background: linear-gradient(#4c4041, #0a1525 35% 85%, #472c28);
+  box-shadow:
+    0 -2px 0 #2c2027,
+    0 -3px 0 #f5d393a6,
+    0 2px 0 #381e1f,
+    0 4px 0 #bf8451,
+    0 8px 0 #141527,
+    0 12px 15px -2px #010614cc;
+}
+.highcourt .dv-road:before {
+  content: '';
+  position: absolute;
+  inset: calc(100% + 4px) 3px auto;
+  height: clamp(8px, 1.38dvh, 22px);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 14'%3E%3Cpath d='M0 0h86v4H65L54 11H32L21 4H0Z' fill='%23131d31' stroke='%23ad7952'/%3E%3Cpath d='M24 2h38L53 8H33Z' fill='%2377472f'/%3E%3Cpath d='M38 4l5-3 5 3-5 4Z' fill='%23ffdd9a'/%3E%3C/svg%3E")
+    center top / auto 100% repeat-x;
+}
+.van-hai .dv-road:after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: calc(100% + 2px);
+  width: clamp(11px, 1.1vw, 22px);
+  height: clamp(16px, 2.4dvh, 35px);
+  border-radius: 40%;
+  background:
+    linear-gradient(
+      #51311e 10%,
+      #e8ae63 11% 21%,
+      transparent 22% 76%,
+      #c48a3e 79% 84%,
+      #5e3322 87%
+    ),
+    radial-gradient(#fffbc4, #ffad34 49%, #ff6222);
+  box-shadow: 0 0 16px 2px #ff853a99;
+  pointer-events: none;
+}
+.highcourt .dv-bot .dv-road:after {
+  left: -3px;
+  right: auto;
+}
+.dv-arena.van-hai .dv-field .dv-step {
+  border-radius: 4px;
+  border-color: color-mix(in srgb, var(--tile) 75%, #fff0cb 15%);
+  color: color-mix(in srgb, var(--tile) 24%, #fffbec);
+  background:
+    linear-gradient(124deg, #ffffee14, transparent 45% 84%, #030f233d),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--tile) 55%, #20334f),
+      color-mix(in srgb, var(--tile) 30%, #09162b) 90%
+    );
+}
+.van-hai .dv-field .dv-step:before {
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--tile) 37%, transparent);
+  border-radius: 6px 2px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 84 56' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23fffbed' opacity='.18'%3E%3Cpath d='M42 3 67 28 42 53 17 28Z M42 8 62 28 42 48 22 28Z M8 22 14 28 8 34 2 28ZM76 22 82 28 76 34 70 28Z'/%3E%3Ccircle cx='42' cy='28' r='17'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.highcourt .dv-field .dv-step:after {
+  height: clamp(3px, 0.45dvh, 7px);
+  bottom: 2px;
+  width: 44%;
+  opacity: 1;
+  box-shadow: 0 -1px 7px color-mix(in srgb, var(--tile) 50%, transparent);
+}
+.highcourt .dv-field .dv-step > i {
+  font: 700 clamp(16px, min(1.55vw, 2.56dvh), 34px) / 1 var(--serif);
+  opacity: 1;
+}
+.highcourt .dv-step .court-stone {
+  max-height: 169%;
+  height: 169%;
+  width: 105%;
+  max-width: 160px;
+  transform: translate(-50%, -54%);
+  filter: none;
+}
+.highcourt .dv-bridge:is(.dv-ready, .dd-valid) .dv-road {
+  outline: 1px solid #8dfcde;
+  outline-offset: 4px;
+}
+.highcourt .dv-bridge:is(.fixed-command, .field-locked, .dd-source) .dv-road {
+  outline: 2px solid #ffe198;
+  outline-offset: 4px;
+}
+.highcourt .dv-field .dv-bridge:not(.dv-gone) .dv-road:hover {
+  outline: 2px solid #fff1cf;
+  outline-offset: 4px;
+}
+.highcourt .dv-field .dv-step.has-step:hover {
+  outline: 3px solid #afffe6;
+  outline-offset: 1px;
+}
+.highcourt .dv-step :is(.step-mark, .step-ghost) {
+  font-size: clamp(17px, 1.6vw, 30px);
+  font-weight: 900;
+}
+.highcourt .dv-unit:hover {
+  outline: 1px solid #fad48c66;
+}
+.highcourt .dv-road .dv-out {
+  background: #070e25eb;
+  color: #ffe8bc;
+  text-shadow: 0 2px 5px #000;
+}
+.highcourt .dv-roads,
+.highcourt .drop-grid {
+  gap: 8px;
+}
+.highcourt .dv-chasm .drop-grid {
+  overflow: visible;
+}
+.highcourt .dv-field .dv-bridge.dv-order:not(.fixed-command, .dd-source, .field-locked, .dv-lit) {
+  background: #ffe0960b;
+  border-color: #e2bf784a;
+  box-shadow: none;
+}
+.highcourt .dv-field .dv-bridge.fixed-command:not(.dv-lit) {
+  background: #eaa25317;
+  box-shadow: inset 0 0 16px #ffb15426;
+  border-color: #f5d58b;
+}
+.highcourt .dv-field .dv-bridge.fixed-command .dv-unit strong {
+  color: #ffdf98;
+}
+.highcourt .dv-field .dv-bridge.dv-lit .dv-road {
+  outline: 3px solid var(--lit);
+  outline-offset: 4px;
+}
+.highcourt.dv-lite .dv-road:after,
+.highcourt.dv-lite .dv-road:before,
+.highcourt.dv-lite .dv-step:before {
+  display: none;
+}
+/* Orders and skill inspection share the same strip without moving any target. */
+.dv-arena.highcourt .dv-caption,
+.dv-arena.highcourt .field-pop.action-dock {
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% -80%, #21495e, #0a192f 80%);
+  box-shadow:
+    0 -1px #c0a3717a,
+    0 -5px 20px #08132596;
+  font-size: clamp(15px, 1.06vw, 21px);
+}
+.highcourt .dv-caption > b,
+.highcourt .dv-caption .board-note > b {
+  font: 700 clamp(16px, 1.29vw, 22px) / 1.25 var(--serif);
+}
+.highcourt .court-phase,
+.highcourt .court-phase em,
+.court-readout,
+.court-skill {
+  display: flex;
+  align-items: center;
+}
+.highcourt .court-phase {
+  gap: 9px;
+  margin-right: 1.2vw;
+}
+.highcourt .court-phase em {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font:
+    700 13px/1.2 Nunito,
+    sans-serif;
+  color: #a8c5d6;
+}
+.highcourt .court-phase em:before {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid #8097a6;
+}
+.highcourt .court-phase em.current {
+  color: #ffe1a3;
+}
+.highcourt .court-phase em.current:before {
+  box-shadow:
+    0 0 9px #ffcc6f99,
+    inset 0 0 0 1px #674424;
+  background: #ffe09a;
+  border-color: #ffcc77;
+}
+.court-readout {
+  width: min(96%, 1800px);
+  justify-content: space-between;
+  gap: 0.85vw;
+  text-align: left;
+  white-space: nowrap;
+}
+.court-readout strong,
+.court-readout small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.court-readout strong {
+  color: #e4eef4;
+  font: 700 clamp(13px, 1.1vw, 20px) / 1.4 var(--serif);
+}
+.court-readout small {
+  font:
+    700 clamp(12px, 0.9vw, 17px) / 1.5 Nunito,
+    sans-serif;
+  color: #aac2d6;
+}
+.court-readout .court-subject strong {
+  color: color-mix(in srgb, var(--hue) 68%, white);
+}
+.court-skill {
+  gap: 0.65vw;
+}
+.court-skill svg {
+  color: #88a6ba;
+  flex: none;
+}
+.court-skill.live :is(strong, svg) {
+  color: #ffe3a3;
+}
+.court-skill.live small {
+  color: #88ead6;
+}
+.van-hai .field-pop:not(.action-dock),
+.van-hai .field-result {
+  background: linear-gradient(155deg, #172e49, #081526);
+  border: 1px solid #e2bd80;
+  box-shadow:
+    0 10px 25px #030a20a6,
+    inset 0 0 0 3px #040e20;
+}
+@media (max-height: 710px) {
+  .highcourt .dv-field .dv-bridge .dv-unit {
+    gap: 1px;
+    padding-block: 1px;
+  }
+  .highcourt .dv-bridge .dv-pos {
+    display: none;
+  }
+  .highcourt .dv-bridge .dv-road {
+    height: 68%;
+  }
+}
+@media (max-width: 1140px) {
+  .highcourt .battle-tools {
+    gap: 7px;
+  }
+  .highcourt .battle-tools button {
+    padding-inline: 6px;
+  }
+  .highcourt .dv-bank .dv-bankhead {
+    padding-inline: 8px;
+    gap: 9px;
+  }
+  .highcourt .dv-bankhead .dd-rule {
+    display: none;
+  }
+  .highcourt .dv-bankhead .dv-seal svg {
+    width: 21px;
+  }
+  .highcourt .dv-bridge .dv-unit {
+    padding-inline: 3px;
+  }
+}
+@media (min-aspect-ratio: 268/100) {
+  .cloud-pass .mountains {
+    background-size: cover;
+  }
+}
+/* Lobby shares the same art and dark contrast, with no change to other views. */
+body.palace-active {
+  background: #081731;
+}
+body.palace-active .duel-page {
+  isolation: isolate;
+}
+.cloud-pass.palace-setup {
+  position: fixed;
+  inset: 0;
+  /* Keep the moon and banners behind the setup cards, clear of the title. */
+  mask-image: linear-gradient(transparent 136px, black 315px);
+}
+.palace-setup .mountains {
+  background-position: center 0;
+  opacity: 0.86;
+}
+.palace-setup:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #050e204d, transparent 22%, #03132980 54%, #060f20c2);
+}
+.palace-setup .silk {
+  top: 55px;
+}
+body.palace-active
+  .duel-page
+  :is(.box, .machine, .dv-help, .watch-foot, .watch-return, .dv-levels, .mode-row) {
+  background: linear-gradient(150deg, #142e45f7, #09182dfc);
+  border: 1px solid #aa926c87;
+  box-shadow:
+    0 6px 20px #030e2177,
+    inset 0 0 0 3px #05162a5c;
+  border-radius: 12px;
+}
+body.palace-active .duel-page :is(.mode-row, .watch-foot, .dv-help) {
+  padding: 10px 16px;
+}
+body.palace-active .duel-page .dv-enter {
+  background: linear-gradient(150deg, #ffe7b0, #dca760);
+  border: 1px solid #ffdf9b;
+  color: #21190e;
+  box-shadow:
+    0 3px 0 #79461e,
+    inset 0 0 0 2px #77543148;
+}
+body.palace-active .duel-page .dv-enter:hover {
+  filter: brightness(1.14);
+}
+body.palace-active .duel-page .watch-help {
+  color: #eae4cf;
+}
+
+body.palace-active .duel-page .dv-levels {
+  padding: 12px 16px;
+}
+body.palace-active .duel-page .watch-lead,
+body.palace-active .duel-page .watch-options {
+  border-radius: inherit;
+}
+body.palace-active .duel-page .watch-lead {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.highcourt.study-arena {
+  --diadem: clamp(40px, 8.5dvh, 94px);
+}
+.highcourt.study-arena .dv-field {
+  padding-block-end: 1dvh;
+}
+@media (min-width: 1800px) {
+  .highcourt .dv-field {
+    padding-inline: clamp(32px, calc(50vw - 960px), 25vw);
+  }
+}
+
+/* Keep static scenery and the caption independent from input on the bridges.
+   No per-tile GPU layers. Crowns and pieces may overflow their own lanes. */
+.dv-arena.van-hai .cloud-pass {
+  contain: strict;
+  transform: translateZ(0);
+}
+.dv-arena.van-hai .dv-field,
+.dv-arena.van-hai .dv-bridge,
+.dv-arena.van-hai .battle-crown {
+  contain: layout style;
+}
+.dv-arena.van-hai .dv-caption {
+  contain: layout style paint;
+}
+.dv-arena.van-hai .dv-road,
+.dv-arena.van-hai .dv-unit {
+  transition: none;
+}
+/* Keep the same inherited color under the pointer. Borders and outlines give feedback.
+   Hit-test the interactive piece, square or name, not its typography and SVG paths. */
+.dv-arena.van-hai .dv-road:is(:hover, :active):not(:disabled),
+.dv-arena.van-hai .dv-unit:is(:hover, :active):not(:disabled) {
+  color: inherit;
+}
+.dv-arena.van-hai .dv-unit > *,
+.dv-arena.van-hai .dv-step > i {
+  pointer-events: none;
+}

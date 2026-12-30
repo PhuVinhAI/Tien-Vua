@@ -2,18 +2,28 @@ import type { State, Action, Side } from '../../core/engine.ts'
 import type { Difficulty } from '../../core/difficulty'
 import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
-import { castSkill } from '../../core/model.ts'
+import { castSkill, type CastAction, type EffectDetail } from '../../core/model.ts'
 import catalog from '../../data/catalog.json'
 import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
+import type { TurnRecord } from './recording'
 import type { SavedTeam } from '../../domain/types'
 import { by, label, orderLabel, group, colors } from '../../domain/catalog'
 export const zones = ['Gốc', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']
-export const built = catalog.filter((c) => isProfile(c.id) || c.id === 'HB1')
+// Only official data, shared with the server. Local JSON imports stay in the library.
+export const built = catalog
 export const decks = built.filter((c) => c.kind === 'deck')
 export const E = createArena(built)
 export function skillOf(a: Action) {
   if (a.kind !== 'cast') throw Error('Thiếu chiêu')
+  if (a.code === 'public:0')
+    return {
+      type: 'I',
+      cost: 0,
+      name: 'Vương Lệnh',
+      brief: 'Giữ kín vị trí Vua',
+      text: 'Vua ra lệnh mà không lộ thân phận. Theo dõi các cầu được chỉ định trên sân.',
+    } as import('../../core/model').Skill
   return castSkill(E.cards, a)
 }
 export const list = (id: string) => decks.find((c) => c.id === id)!.members.map((x) => x.id)
@@ -35,20 +45,31 @@ export function sealedBot(saved: SavedTeam[], random: () => number = Math.random
       pool.push({ bot: 'custom', opponent: { name: team.name, ids: team.ids.slice() } })
   return pool[Math.floor(random() * pool.length)]
 }
-export interface Match {
-  blind?: boolean
-  difficulty: Difficulty
-  me: Side
+export interface Pilot {
   bot: BotProfile
   botName?: string
+  difficulty: Difficulty
+}
+export interface Match extends Pilot {
+  online?: boolean
+  round?: number
+  audience?: string[]
+  blind?: boolean
+  me: Side
+  // The near seat is normally human. In a demonstration it also has a pilot.
+  nearBot?: Pilot
   s: State
-  history: { turn: number; t: number; text: string }[]
+  history: { turn: number; t: number; text: string; beat?: number }[]
+  recording?: TurnRecord[]
   playing?: Action
 }
 export interface Frame {
   state: State
   text: string
   fx: string
+  detail?: EffectDetail
+  farewell?: boolean
+  herald?: boolean
   targets: number[]
   from: number
   actor: number
@@ -64,13 +85,17 @@ export interface Setup {
   difficulty: Difficulty
   origin: string
 }
+// Rendering only. Engine projections always take an actual Side.
+export const ALL_PIECES = 2
+export const PUBLIC_ONLY = -1
 export function known(s: State, me: number, i: number) {
-  return s.won >= 0 || i >> 2 === me || s.men[i].known
+  if (!s.men[i]?.id) return false
+  return me === ALL_PIECES || s.won >= 0 || i >> 2 === me || s.men[i].known
 }
 export const activeUnit = (s: State, i: number) => formById(s.men[i].form) ?? by(s.men[i].id)
 export const identity = (s: State, me: number, i: number) =>
   known(s, me, i) ? activeUnit(s, i).name : 'Quân ẩn'
-export function botTitle(m: Match) {
+export function botTitle(m: Pilot) {
   return m.bot === 'custom' ? m.botName || 'Đội trong kho' : group(m.bot).name
 }
 // Keep the original four IDs even if the vault is edited mid-game.
@@ -111,17 +136,16 @@ export const titles: Record<string, string> = {
   decree: 'Kháng Chỉ',
 }
 export const helps: Record<string, string> = {
+  open: 'Q chọn một màu của P để mở màn. P nhận lệnh đẩy chính ở cầu vừa chọn sau đợt ra chiêu đầu lượt.',
+  pick: 'Chọn một trong hai quân làm đích chịu đẩy của Ly gián. Sau khi xác nhận, bạn vẫn được chọn cách đáp chiêu.',
+  gift: 'Trao 1 Lực thưởng cho một quân cùng phe chưa bị trục xuất và chưa đủ 3 Lực.',
   reset:
     'Trả 1 Ấn. Quân về gốc, ẩn, mất hết Lực và được đặt lại kỹ năng. Giữ lệnh đẩy chính. QN Vua đưa về TV0, hồi Vương Lệnh và Vương Uy ngay.',
   banish: 'Trục xuất tướng trong Vực. Chọn quân còn lại để nhận 1 Lực.',
   decree: 'Trả 1 Ấn để chặn toàn bộ chiêu vừa khai. Đối phương vẫn mất phí và được đi tiếp.',
 }
 export function caption(s: State, me: number, a: Action) {
-  const mark = (i: number, detail = false) =>
-    label(i) + (detail ? ' · ' + identity(s, me, i) + ' · ' + zones[s.men[i].p] : '')
-  const x = a.a?.[0]!,
-    y = a.a?.[1]!,
-    tags = (list: number[] = []) => list.map((i) => mark(i)).join(' + ')
+  const mark = (i: number) => label(i) + ' · ' + identity(s, me, i) + ' · ' + zones[s.men[i].p]
   if (a.kind === 'move') {
     const end = s.men[a.i!].p + a.n!
     return (
@@ -131,8 +155,38 @@ export function caption(s: State, me: number, a: Action) {
     )
   }
   if (a.kind === 'promote') return formById(a.form)!.name + ' · ' + label(a.i)
-  if (a.kind !== 'cast') return a.i == null ? '' : mark(a.i, true)
+  if (a.kind !== 'cast') return a.i == null ? '' : mark(a.i)
+  const x = a.a[0]
+  return specificCaption(s, a) ?? (a.a.length === 1 ? mark(x) : a.a.map(label).join(' + '))
+}
+
+// Preserve the roles of different targets and any distance chosen by the caster.
+export function specificCaption(s: State, a: CastAction) {
+  const [x, y] = a.a
+  const mark = label
+  const tags = (list: number[]) => list.map(label).join(' + ')
   switch (a.code) {
+    case 'TS-V:2':
+      return mark(x) + ' +1 Lực · Đẩy ' + mark(y) + ' 2 bước'
+    case 'TS-X:3':
+      return mark(x) + ' +2 · ' + mark(y) + ' +3'
+    case 'TS-X:1':
+    case 'TS-D:0': {
+      const source = a.code === 'TS-X:1' ? x : a.i
+      const who = a.code === 'TS-X:1' ? a.i : x
+      const hue = tileColor(source, s.men[source].p)
+      return mark(who) + ' → ' + colors[hue] + ' · Ô ' + flagSquare(who, hue)
+    }
+    case 'TS-H:3':
+      return 'Phản đòn cho ' + mark(x) + ' · Đẩy ' + mark(x ^ 4) + ' 3 bước'
+    case 'TS-H:0':
+    case 'TS-H:2':
+    case 'TS-B:2':
+      return 'Bảo vệ ' + mark(x)
+    case 'TS-A:4':
+      return 'Vua về gốc · Đẩy ' + tags(a.hits)
+    case 'TS-B:0':
+      return 'Đếm màu ô phe nhà'
     case 'XP-B:0':
       return 'Lùi ' + mark(x) + ' · Đẩy ' + mark(y)
     case 'XP-A:2':
@@ -195,5 +249,4 @@ export function caption(s: State, me: number, a: Action) {
     case 'HB1-HV:2':
       return 'Bảo vệ ' + tags(a.a)
   }
-  return a.a?.length === 1 ? mark(x, true) : tags(a.a)
 }

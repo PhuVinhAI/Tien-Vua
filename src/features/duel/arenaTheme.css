@@ -1,0 +1,618 @@
+/* Shared chrome for overlays on the live arena. Nothing in the library or
+   formation desk inherits these values outside a match. */
+body.in-match dialog:not(:has(.match-options)) {
+  --paper: #0b1b31;
+  --paper2: #142d47;
+  --line: #314963;
+  --edge: #415f77;
+  --soft: #bcd0e1;
+  --ink: #eff5fb;
+  --mint: #16434b;
+  --accent: #9cecdf;
+  --sea: #93e1d2;
+  --guild: #ffe0a4;
+  --brass: #f3cf92;
+  --gold: #413328;
+  --brand: #f5cd82;
+  --onbrand: #20160b;
+  --red: #ffb4a7;
+  --rose: #592e39;
+  color: var(--ink);
+  background: linear-gradient(145deg, #112941, #09182b 70%);
+  border: 1px solid #bb995f;
+  box-shadow:
+    0 14px 38px #0007158f,
+    inset 0 0 0 3px #071027,
+    inset 0 0 0 4px #d0b67e35;
+}
+body.in-match dialog::backdrop {
+  backdrop-filter: none;
+  background: #02091acc;
+}
+body.in-match dialog:not(:has(.match-options)) .mbar {
+  background:
+    linear-gradient(90deg, #10273dea, #0c2035de 35%, #10253991 72%, #091930c7),
+    url('../../assets/van-hai-river.svg') center/100% 100%;
+  border: 0;
+  color: #ffe2a9;
+  box-shadow: 0 1px #e9bb696b;
+  position: relative;
+  z-index: 1;
+}
+body.in-match dialog:not(:has(.match-options)) .mt {
+  font: 700 clamp(18px, 2vw, 23px) / 1.25 var(--serif);
+  text-shadow: 0 1px 6px #041023;
+}
+body.in-match dialog:not(:has(.match-options)) .mt:after {
+  content: '';
+  width: 35px;
+  height: 8px;
+  clip-path: polygon(0 44%, 78% 44%, 90% 0, 100% 50%, 90% 100%, 78% 56%, 0 56%);
+  background: linear-gradient(90deg, #c0a87577, #ffe8b0);
+}
+body.in-match dialog:not(:has(.match-options)) .modal-close {
+  background: #081a2d66;
+  color: #ffdf9f;
+  box-shadow: inset 0 0 0 1px #eac58038;
+  border-radius: 50%;
+  border: 0;
+}
+body.in-match dialog:not(:has(.match-options)) .mp {
+  scrollbar-color: #af9260 #0b1c30;
+}
+body.in-match dialog .mp .primary,
+.dv-arena .dv-board .field-result .primary,
+.dv-arena .dv-board .tray-commit,
+.dv-arena .dv-board .field-resume,
+.dv-arena .dv-board .study-go {
+  background: linear-gradient(150deg, #ffeab2, #e5ac5e);
+  color: #22160d;
+  border: 1px solid #ffe2a2;
+  box-shadow:
+    inset 0 0 0 2px #97582448,
+    0 2px 0 #643f23;
+}
+body.in-match dialog .mp .primary:hover:not(:disabled),
+.dv-arena .dv-board .tray-commit:hover {
+  filter: brightness(1.14);
+}
+body.in-match dialog .mp .stack {
+  gap: 14px;
+}
+body.in-match dialog:has(.match-options) .mp > .stack {
+  gap: 0;
+}
+body.in-match :is(dialog, .dv-arena) button:focus-visible {
+  outline: 2px solid #fff0b4;
+  outline-offset: 2px;
+}
+/* Team panel. An unknown unit deliberately has no marker for its lane. */
+.team-strip,
+.lane-details,
+.lane-details span,
+.battle-roster :is(.seen-lane b, .roster-name small, .unseen-lane) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.team-strip {
+  --faction: #236e77;
+  --shade: #112e47;
+  min-height: 56px;
+  gap: 12px;
+}
+.team-strip .opt-flag {
+  height: 43px;
+  font-size: 19px;
+}
+.team-strip strong {
+  color: #ffe6ae;
+  font: 700 21px/1.25 var(--serif);
+}
+.team-strip .opt-seals {
+  margin-left: auto;
+}
+.team-strip .opt-seals svg {
+  width: 24px;
+  height: 26px;
+}
+.battle-roster {
+  display: grid;
+  gap: 8px;
+}
+body.in-match .battle-roster .dv-listbtn {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  width: 100%;
+  padding: 11px 14px;
+  gap: 13px;
+  min-height: 65px;
+  border-radius: 9px;
+  border: 1px solid #355471;
+  background: linear-gradient(105deg, #1b3850, #0f233c);
+  box-shadow: inset 0 0 0 2px #07152754;
+  color: #f9efe0;
+}
+.battle-roster .slot-number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 700 17px var(--serif);
+  border: 1px solid #d2aa73;
+  color: #ffe1a4;
+  background: linear-gradient(135deg, #3b4341, #16233a);
+  box-shadow: inset 0 0 0 2px #071830;
+}
+.battle-roster .roster-name b {
+  font: 700 17px var(--serif);
+}
+.battle-roster .roster-name small {
+  margin-top: 3px;
+  color: #bdd3e9;
+  font-weight: 600;
+}
+.battle-roster .roster-name .ic {
+  color: #e7c993;
+}
+.battle-roster .seen-lane {
+  text-align: right;
+}
+.battle-roster .seen-lane b {
+  justify-content: flex-end;
+}
+.battle-roster .seen-lane .dot {
+  width: 10px;
+  height: 10px;
+}
+.battle-roster .unseen-lane {
+  color: #adc3dc;
+}
+.lane-details {
+  color: #ffe5ac;
+  font-weight: 700;
+}
+.lane-details span {
+  margin-left: auto;
+  color: #bdd7e9;
+  font-size: 14px;
+}
+body.in-match dialog .codex-head {
+  background: linear-gradient(114deg, #132f48, #112338);
+  border: 1px solid #92784e7d;
+  border-radius: 10px;
+  padding: 12px;
+}
+body.in-match dialog .codex-mark {
+  color: #ffe09a;
+  background: linear-gradient(135deg, #1f4958, #122338);
+  box-shadow:
+    inset 0 0 0 1px #dbb578,
+    inset 0 0 0 4px #122238;
+}
+body.in-match dialog .codex-title h2 {
+  color: #ffebc3;
+}
+body.in-match dialog .codex-title small {
+  color: #b2cfdf;
+}
+body.in-match dialog .codex .branch-tabs button,
+body.in-match dialog .rune-row button,
+body.in-match dialog .codex-compare article {
+  background: linear-gradient(155deg, #1a3850, #10213a);
+  border: 1px solid #3b5b70;
+  box-shadow: none;
+  color: #e4f3ff;
+}
+body.in-match dialog .codex :is(.rune-row, .branch-tabs) button[aria-pressed='true'] {
+  background: linear-gradient(160deg, #245561, #112e41);
+  color: #fff0c6;
+  border-color: #f2c378;
+  box-shadow:
+    inset 0 0 0 2px #102032,
+    inset 0 -3px 0 #ffdb967a;
+}
+body.in-match dialog .codex .rune-row .ultimate {
+  background: linear-gradient(150deg, #644034, #2c2030);
+  border-color: #b58360;
+}
+body.in-match dialog .codex :is(.rune-row, .branch-tabs) button[aria-pressed='true'] small {
+  color: #ffedc6;
+}
+body.in-match dialog .branch-tabs span {
+  color: #90eed5;
+}
+body.in-match dialog :is(.ability, .codex-require, .codex-fee, .tv-info) {
+  background: #10243b;
+  color: #edf4fa;
+  border-color: #3f5871;
+}
+body.in-match dialog .ability.royal {
+  background: linear-gradient(125deg, #362d31, #17253b);
+  border-color: #a27b4b;
+}
+body.in-match dialog .ability h4 {
+  color: #ffe4ac;
+  font: 700 19px var(--serif);
+}
+body.in-match dialog .ability :is(.costs, dt) {
+  color: #b2d3de;
+}
+body.in-match dialog .ability dd {
+  color: #f2f6fc;
+}
+body.in-match dialog .ability .costs b {
+  color: #ffdc98;
+}
+/* Inside the board: preserve original bounds and ordering of all targets. */
+.dv-arena .dv-board .field-pop:not(.action-dock) {
+  background: radial-gradient(ellipse at 12% 0, #1e4059, #0a192e 72%);
+  border: 1px solid #debb7c;
+  box-shadow:
+    0 7px 18px #020818a6,
+    inset 0 0 0 3px #071528,
+    inset 0 0 0 4px #ba965e55;
+}
+.dv-arena .dv-board .piece-name {
+  color: #ffe7b6;
+}
+.dv-arena .dv-board .pop-force {
+  display: flex;
+  align-items: center;
+  color: #ffdfa6;
+  gap: 7px;
+}
+.charge-gems {
+  display: inline-flex;
+  gap: 3px;
+}
+.charge-gems i {
+  width: 8px;
+  height: 12px;
+  border-radius: 4px 1px;
+  border: 1px solid #8397b6;
+  background: #0c182e;
+}
+.charge-gems .charged {
+  border-color: #ffe7a7;
+  background: linear-gradient(130deg, #ffebb0, #f39e34);
+}
+.dv-arena .dv-board .quick-rune {
+  border: 0;
+  background: #0e2239;
+  box-shadow: inset 0 0 0 1px #28425d;
+  color: #c5d6e5;
+}
+.dv-arena .dv-board .quick-rune .rune-symbol {
+  color: #b5c9e2;
+}
+.dv-arena .dv-board .quick-rune .rune-lock {
+  color: #adc1d6;
+}
+.dv-arena .dv-board .quick-rune.usable,
+.dv-arena .dv-board .reply-guard {
+  background: linear-gradient(105deg, #1c635f, #113a47);
+  color: #e2fff7;
+  box-shadow:
+    inset 0 0 0 1px #80d8c5,
+    inset 0 0 0 3px #07263380;
+}
+.dv-arena .dv-board .quick-rune.usable .rune-symbol {
+  color: #a1ffe7;
+}
+.dv-arena .dv-board .quick-rune.royal {
+  background: linear-gradient(120deg, #30273a, #172238);
+  color: #decbae;
+}
+.dv-arena .dv-board .quick-rune.royal .rune-symbol {
+  color: #efc47c;
+}
+.dv-arena .dv-board .quick-rune.royal.usable {
+  background: linear-gradient(120deg, #7b4433, #432538);
+  box-shadow: inset 0 0 0 1px #efc379;
+  color: #ffeabb;
+}
+.dv-arena .dv-board .piece-rites button,
+.dv-arena .dv-board .branch-pair button,
+.dv-arena .dv-board .pop-choices :is(.tray-back, .tray-close, .wait-target, .distance),
+.dv-arena .dv-board .reply-choices .tray-pass,
+.dv-arena .dv-board .study-controls button:not(.study-go) {
+  background: #1b354f;
+  color: #e3edf7;
+  border-color: #47627c;
+}
+.dv-arena .dv-board :is(.piece-rites, .branch-pair) button.available,
+.dv-arena .dv-board .distance[aria-pressed='true'] {
+  background: linear-gradient(160deg, #594329, #402c28);
+  border-color: #fbd18a;
+  color: #ffe1a5;
+}
+.dv-arena .dv-board .piece-rites button .ic,
+.dv-arena .dv-board .branch-pair button .ic {
+  color: #ffcf7f;
+}
+.dv-arena .dv-board .dv-caption.response-bar {
+  background: linear-gradient(115deg, #362239, #142539 56%, #0c1729);
+}
+.dv-arena .dv-board .reply-choices .tray-stop {
+  background: #632e34;
+  border-color: #c08b66;
+  color: #ffe2ae;
+}
+.dv-arena .dv-board .last-seal .tray-commit {
+  background: linear-gradient(#8a3935, #512132);
+  color: #ffecca;
+  border-color: #ff947a;
+}
+.dv-arena .dv-board .lane-role:not(.suggested) {
+  background: #ffe1a2;
+  color: #27180b;
+}
+.dv-arena .dv-board .lane-role.suggested {
+  color: #c6ffef;
+  background: #0f3740;
+  border-color: #90e4c6;
+}
+.dv-arena .dv-board .study-console {
+  background: linear-gradient(120deg, #122e47, #07182c);
+}
+.dv-arena .dv-board .study-line {
+  color: #d6e6f3;
+}
+.dv-arena .dv-board .dv-impact {
+  background: radial-gradient(ellipse closest-side, #0e1836ed, transparent);
+  text-shadow: 0 2px 6px #061227;
+}
+.dv-arena .dv-board .field-resume {
+  box-shadow:
+    0 0 0 100vmax #03102687,
+    inset 0 0 0 2px #be8e5582;
+}
+/* Replay */
+body.in-match .turn-strip {
+  scrollbar-color: #bd9c67 #0a1b31;
+}
+body.in-match .turn-strip button {
+  background: #142f47;
+  color: #dceaf8;
+  border-color: #3d5d75;
+}
+body.in-match .turn-strip button[aria-current='true'] {
+  background: #ffe1a0;
+  border-color: #ffefc4;
+  color: #281d13;
+}
+body.in-match .turn-list {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  counter-reset: events;
+  padding: 0;
+  margin: 0;
+}
+body.in-match .turn-list li {
+  counter-increment: events;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 23px minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+}
+body.in-match .turn-list li:before {
+  content: counter(events, decimal-leading-zero);
+  text-align: center;
+  color: #91adbf;
+  font:
+    700 13px Nunito,
+    sans-serif;
+}
+body.in-match .turn-list li > :is(button, div) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 10px;
+  background: #132940;
+  border: 1px solid #35506a;
+  border-radius: 9px;
+  color: #ecf3ff;
+}
+body.in-match .turn-list li b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 30px;
+  border-radius: 9px 3px;
+  background: #17514e;
+  color: #b7ffe8;
+  font: 700 16px var(--serif);
+}
+body.in-match .turn-list li b[data-side='1'] {
+  background: #62323d;
+  color: #ffceb8;
+}
+body.in-match .turn-list li span {
+  flex: 1;
+}
+body.in-match .turn-list .ic {
+  color: #ffcd85;
+}
+.field-guide {
+  display: grid;
+  gap: 8px;
+}
+.field-guide details {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper2);
+  overflow: hidden;
+}
+.field-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  padding: 12px 14px;
+  min-height: 44px;
+  color: var(--ink);
+}
+.field-guide summary::-webkit-details-marker {
+  display: none;
+}
+.field-guide summary:after {
+  display: none;
+}
+.field-guide summary .ic:first-child {
+  color: var(--guild);
+}
+.field-guide summary .ic:last-child {
+  margin-left: auto;
+}
+.field-guide details[open] summary .ic:last-child {
+  transform: rotate(90deg);
+}
+.field-guide details[open] summary {
+  color: var(--guild);
+}
+.field-guide details > div {
+  background: var(--paper);
+  padding: 12px 15px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.field-guide p b {
+  color: var(--sea);
+}
+/* Draw and result are deliberately short enough for low landscape screens. */
+.dv-arena .dv-board .field-result {
+  --award: #ffda90;
+  width: min(398px, calc(100% - 20px));
+  padding: 19px;
+  background:
+    linear-gradient(0deg, #0b1a31 60%, #0b20348f),
+    url('../../assets/van-hai-river.svg') center top/auto 104px no-repeat;
+  border: 1px solid #dcb16b;
+  box-shadow:
+    0 0 0 100vmax #02081bae,
+    inset 0 0 0 3px #0a1325,
+    inset 0 0 0 4px #f5d1935c;
+  border-radius: 14px;
+  max-height: calc(100% - 12px);
+  overflow: auto;
+  gap: 10px;
+}
+.dv-arena .dv-board .field-result[data-result='loss'] {
+  --award: #ffa894;
+}
+.dv-arena .dv-board .field-result[data-result='draw'] {
+  --award: #9fdceb;
+}
+.dv-arena .dv-board .final-medal {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  color: var(--award);
+  border: 1px solid var(--award);
+  background: radial-gradient(#254359, #091934);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 3px #101b30,
+    inset 0 0 0 4px #edce8a80;
+}
+.dv-arena .dv-board .field-result > strong {
+  font: 700 29px/1.2 var(--serif);
+  color: var(--award);
+}
+.dv-arena .dv-board .final-score {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.final-score > div {
+  padding: 8px;
+  background: #142e45;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.final-score > div + div {
+  background: #342b3e;
+}
+.final-score .opt-seals {
+  justify-content: center;
+  gap: 4px;
+}
+.dv-arena .dv-board .field-result .final-replay {
+  color: #a3eddd;
+  border-color: transparent;
+  background: none;
+  min-height: 34px;
+}
+.dv-arena .dv-board .field-result > div:last-child {
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.dv-arena .dv-board .field-result button:not(.primary) {
+  color: #cae3f3;
+}
+@media (hover: hover) {
+  .dv-arena .dv-board .field-pop button:not(:disabled, .tray-commit):hover,
+  body.in-match .turn-list li > button:hover,
+  body.in-match .battle-roster button:hover {
+    color: #fff4cf;
+    box-shadow: inset 0 0 0 1px #ffd386;
+    background-color: #234761;
+  }
+}
+@media (max-width: 500px) {
+  .dv-arena .dv-board .field-result {
+    padding: 16px 12px;
+    gap: 8px;
+  }
+  .dv-arena .dv-board .field-result button {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+  body.in-match dialog .codex-head {
+    padding: 8px;
+  }
+  body.in-match .battle-roster .dv-listbtn {
+    padding: 8px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .battle-roster .slot-number {
+    width: 26px;
+  }
+  .battle-roster .roster-name b {
+    font-size: 15px;
+  }
+  .battle-roster small {
+    font-size: 12px;
+  }
+  .field-guide summary {
+    padding: 10px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .dv-arena .dv-board .field-result {
+    padding: 12px;
+    gap: 6px;
+  }
+  .dv-arena .dv-board .final-medal {
+    display: none;
+  }
+  .dv-arena .dv-board .field-result > strong {
+    font-size: 24px;
+  }
+  .final-score > div {
+    padding: 5px;
+  }
+}

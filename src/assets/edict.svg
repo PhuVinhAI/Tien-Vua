@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+<defs>
+ <linearGradient id="gold" x2="0.36" y2="1"><stop stop-color="#fffad3"/><stop offset=".37" stop-color="#ff9a51"/><stop offset=".59" stop-color="#fcf4b9"/><stop offset="1" stop-color="#ec5d34"/></linearGradient>
+ <radialGradient id="wax"><stop stop-color="#f04428"/><stop offset=".76" stop-color="#891530"/><stop offset="1" stop-color="#340e28"/></radialGradient>
+ <g id="ward" fill="url(#gold)" stroke="#631327" stroke-width="1"><path d="M70 1 81 18 70 29 59 18Z"/><path d="M25 19 51 28 24 23 31 50Z M115 19 89 28 116 23 109 50Z"/></g>
+</defs>
+<path d="M70 9 131 70 70 131 9 70Z" fill="url(#wax)" stroke="#ffd893" stroke-width="4"/>
+<circle cx="70" cy="70" r="57" fill="none" stroke="#ff8562" stroke-width="2" stroke-dasharray="36 6 2 6"/>
+<use href="#ward"/><use href="#ward" transform="rotate(180 70 70)"/>
+<path d="M70 22 118 70 70 118 22 70ZM70 31 109 70 70 109 31 70Z" fill="none" stroke="url(#gold)" stroke-width="2"/>
+<path d="M43 49 53 52 70 64 87 52 97 49 79 71 97 94 70 79 43 94 61 71Z" fill="url(#gold)"/>
+<path d="M70 48 85 70 70 92 55 70Z" fill="#520e2a" stroke="#ffe599" stroke-width="2"/>
+<path d="M70 59 77 70 70 81 63 70Z" fill="#ffffc8"/>
+</svg>

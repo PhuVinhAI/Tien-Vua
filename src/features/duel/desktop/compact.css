@@ -1,0 +1,295 @@
+/* Same artwork, separate framing. All rail details stay clear of the road buttons.
+   The board and its touch geometry still belong to battle.css and controls.css. */
+.dv-arena.cloud-mobile {
+  --sun: #ffdda0;
+  --jade: #9cf5ed;
+}
+body.in-match .dv-arena.cloud-mobile .dv-board {
+  background: #071529;
+  padding: 0;
+  border-color: #c5a377;
+  box-shadow: none;
+}
+.cloud-mobile .dv-board:before,
+.cloud-mobile .dv-board:after {
+  display: none;
+}
+.cloud-mobile .cloud-pass .mountains {
+  background:
+    linear-gradient(180deg, #020e21ac 0%, #08132754 29%, #0b1b3157 62%, #061228ab),
+    url('../../../assets/van-hai.svg') center top / auto 100% no-repeat;
+}
+.cloud-mobile .silk {
+  width: 44px;
+}
+.cloud-mobile .dv-board .battle-crown {
+  background: linear-gradient(#061020ee 10%, #10223bb3 80%, #0c1a2b70);
+  border-radius: 0;
+}
+.cloud-mobile .battle-crown .turn-command {
+  color: var(--sun);
+  text-shadow: 0 2px 4px #000c23;
+  font-family: var(--serif);
+  font-weight: 700;
+}
+.cloud-mobile .battle-crown:after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c08b53 15%,
+    #ffe7b1 50%,
+    #c08b53 85%,
+    transparent
+  );
+}
+.cloud-mobile .battle-crown .battle-tools button {
+  height: 35px;
+  min-width: 34px;
+  padding: 4px 6px;
+}
+.cloud-mobile .battle-crown .battle-tools {
+  gap: 7px;
+}
+.cloud-mobile .dv-bank .dv-bankhead {
+  background: linear-gradient(90deg, #05132922, #05132999 35%, #05132988);
+  padding-inline: 6px;
+}
+.cloud-mobile .dv-bank .dv-teamlabel b {
+  height: clamp(24px, 3.6dvh, 34px);
+  width: auto;
+  clip-path: none;
+  font-size: clamp(14px, 2dvh, 18px);
+  border-width: 1px;
+  box-shadow:
+    inset 0 0 0 2px #070f25,
+    inset 0 0 0 3px #fee1ac85,
+    0 2px #3b2317;
+}
+.cloud-mobile .dv-teamlabel,
+.cloud-mobile .dv-seal,
+.cloud-mobile .dv-unit {
+  text-shadow:
+    0 1px 3px #00061b,
+    0 0 5px #02091f;
+}
+.cloud-mobile .dv-bank .dv-unit {
+  background: linear-gradient(90deg, transparent, #05142cb0 20% 80%, transparent);
+}
+.cloud-mobile .dv-bank .dv-unit strong {
+  font-family: var(--serif);
+}
+.cloud-mobile .dv-board .dv-unit .dv-mini {
+  color: #e1edf8;
+}
+.cloud-mobile .dv-board .dv-gone .dv-unit .dv-mini {
+  color: var(--zone-light);
+}
+.cloud-mobile .dv-mini .pips i {
+  border-radius: 3px 1px;
+  border-color: #819bb7;
+  background: #091325;
+}
+.cloud-mobile .dv-mini .pips i.on {
+  background: #ffe2a0;
+  border-color: #ffce71;
+}
+.cloud-mobile .dv-board .dv-bridge .dv-road {
+  background: linear-gradient(90deg, #524345, #081327 16% 84%, #442e2e);
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px #ffda96,
+    0 0 0 2px #261b20,
+    0 3px 0 1px #aa7447,
+    0 5px 7px #00061ac4;
+}
+.cloud-mobile .dv-board .dv-field .dv-step:before {
+  inset: 2px;
+  border-radius: 3px 1px;
+}
+.cloud-mobile .dv-field .dv-step > i {
+  font: 700 clamp(12px, 1.75dvh, 18px) / 1 var(--serif);
+  opacity: 1;
+}
+.cloud-mobile .dv-field .dv-step.dv-here > i {
+  font:
+    800 clamp(10px, 1.4dvh, 14px) / 1 Nunito,
+    sans-serif;
+}
+.cloud-mobile .dv-bridge .dv-step:after {
+  opacity: 1;
+  width: 2px;
+}
+.cloud-mobile .dv-field .dv-step .court-stone {
+  filter: none;
+  width: 88%;
+  height: 146%;
+  max-height: min(7dvh, 92px);
+  transform: translate(-50%, -51%);
+}
+.cloud-mobile .dv-board .dv-road:after {
+  top: calc(50% - 5px);
+  right: -5px;
+  width: 6px;
+  height: 10px;
+  box-shadow: 0 0 8px #ff991bd6;
+}
+.cloud-mobile .dv-board .dv-bot .dv-road:after {
+  left: -5px;
+  right: auto;
+}
+.cloud-mobile
+  .dv-bridge:is(.dv-ready, .dd-valid, .dd-source, .fixed-command, .field-locked, .dv-lit)
+  .dv-road {
+  outline: 1px solid var(--jade);
+  outline-offset: 2px;
+}
+.cloud-mobile .dv-bridge:is(.fixed-command, .dd-source, .field-locked) .dv-road {
+  outline-color: var(--sun);
+}
+.cloud-mobile .dv-bridge.dv-lit .dv-road {
+  outline-color: var(--lit);
+}
+.cloud-mobile .dv-board .dv-chasm {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.cloud-mobile .dv-board .dv-chasm > b {
+  background: #061327de;
+  border: 1px solid #d1b076;
+  color: #ffedbb;
+  text-shadow: 0 1px 3px #04091b;
+}
+.cloud-mobile .dv-board .dv-caption,
+.cloud-mobile .dv-board .field-pop.action-dock {
+  background: radial-gradient(ellipse at 50% -100%, #264e68, #0a192f 84%);
+  box-shadow:
+    0 -1px #bd905c99,
+    0 -4px 12px #08132699;
+  border-radius: 0;
+}
+/* Mobile's old target ring uses a centred translation. Bind it to the
+   actual occupied cell so it cannot spill across the neighbouring bridge. */
+.dv-arena.cloud-mobile.dd-aim .dv-bridge.dd-valid .dv-here:before {
+  display: block;
+  transform: none;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 2px solid var(--jade);
+  border-radius: 4px;
+  background: none;
+  box-shadow: 0 0 5px #63e2d466;
+}
+.dv-arena.cloud-mobile.dd-aim .dv-bridge.dd-focus .dv-here:before {
+  border-color: var(--sun);
+  box-shadow: 0 0 5px #ffbd4077;
+}
+.cloud-mobile.dv-lite .dv-road:after,
+.cloud-mobile.dv-lite .dv-step:before {
+  display: none;
+}
+
+@media (max-width: 980px) and (orientation: portrait), (max-width: 499px) {
+  .cloud-mobile .dv-board .dv-chasm {
+    /* Reframe the two pagodas, keeping the moon above the waterline. */
+    background:
+      linear-gradient(90deg, #0813296e, transparent 33% 67%, #0813296e),
+      url('../../../assets/van-hai.svg') 50% 14% / 238% auto no-repeat;
+    border-color: #d0a263;
+    box-shadow: inset 0 0 0 2px #05102175;
+  }
+  .cloud-mobile .dv-board .dv-chasm:has(.drop-grid):before {
+    display: block;
+    background: #02091893;
+  }
+  .cloud-mobile .dv-board .dv-bank .dv-road:after {
+    right: -4px;
+    left: auto;
+    top: -3px;
+  }
+  .cloud-mobile .dv-board .dv-bot .dv-road:after {
+    top: auto;
+    bottom: -4px;
+  }
+  .cloud-mobile .dv-board .dv-bank .dv-road:before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: -4px;
+    top: -3px;
+    width: 6px;
+    height: 7px;
+    background: linear-gradient(#fff0ab, #d5964e 50%, #6c432e 51%, #ffe5a0);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    pointer-events: none;
+  }
+  .cloud-mobile .dv-board .dv-bot .dv-road:before {
+    top: auto;
+    bottom: -4px;
+  }
+  .cloud-mobile .dv-board .dv-field .dv-bank .dv-roads {
+    gap: 4px;
+  }
+  .cloud-mobile .dv-board .dv-field .dv-bridge .dv-unit strong {
+    font-size: clamp(10px, 2.95vw, 16px);
+    line-height: 1.1;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .cloud-mobile .dv-board .dv-bridge .dv-road {
+    padding: 3px 4px 4px;
+    gap: clamp(3px, 0.52dvh, 6px);
+  }
+  .cloud-mobile .dv-board .dv-teamlabel {
+    font-family: var(--serif);
+  }
+  .cloud-mobile .dv-board .dv-chasm > b {
+    font-family: var(--serif);
+    padding: 5px 15px;
+    line-height: 1.25;
+  }
+  .cloud-mobile .dv-field .dv-step.dv-here > i {
+    right: 5px;
+    bottom: 4px;
+  }
+}
+@media (max-width: 369px) {
+  .cloud-mobile .battle-crown .battle-tools {
+    gap: 6px;
+  }
+  .cloud-mobile .battle-crown .battle-tools button {
+    min-width: 32px;
+    height: 34px;
+    padding-inline: 4px;
+  }
+  .cloud-mobile .dv-board .dv-unit .dv-color svg {
+    width: 10px;
+  }
+}
+@media (max-width: 980px) and (orientation: landscape) and (min-width: 500px) {
+  .cloud-mobile .dv-board .dv-bank .dv-teamlabel b {
+    height: 22px;
+  }
+  .cloud-mobile .dv-board .dv-bridge .dv-road {
+    box-shadow:
+      0 0 0 1px #f8d39b,
+      0 2px #70432a;
+  }
+  .cloud-mobile .dv-field .dv-step .court-stone {
+    height: 135%;
+    max-height: 14dvh;
+  }
+  .cloud-mobile .dv-board .dv-chasm > b {
+    white-space: normal;
+    font-size: 12px;
+    writing-mode: horizontal-tb;
+    padding: 6px;
+  }
+  .cloud-mobile .dv-board .dv-unit strong {
+    font-size: 11px;
+  }
+  .cloud-mobile .dv-board .dv-unit {
+    gap: 2px;
+  }
+}

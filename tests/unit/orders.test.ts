@@ -10,8 +10,8 @@ import { desk, restore } from '../../src/domain/desk'
 import { store } from '../../src/domain/storage'
 import { restoreMatch } from '../../src/features/duel/useMatch'
 import { caption } from '../../src/features/duel/match'
-import { manual, newGame, lanes } from '../../src/features/manual/manual'
-import RecordBoard from '../../src/features/manual/RecordBoard.vue'
+import { manual, newGame, lanes } from '../legacy/manual/manual'
+import RecordBoard from '../legacy/manual/RecordBoard.vue'
 const pass = (s: State) => E.step(s, { kind: 'pass' })
 const close = (s: State) => pass(pass(s))
 const moves = (s: State) => [

@@ -1,8 +1,10 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Action } from '../../core/model'
-import { label, orderLabel, sides } from '../../domain/catalog'
+import { orderLabel, sides } from '../../domain/catalog'
 import { E, type Frame } from '../duel/match'
-import { beats, effects, labels, small } from '../duel/effects'
+import { read } from '../../domain/storage'
+import { beatName } from '../duel/ceremony'
+import { beatDuration, effects, labels } from '../duel/effects'
 import { prepare, type Lesson } from './course'
 import type { Progress } from './progress'
 
@@ -34,7 +36,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     speed = ref(1),
     hints = ref(true),
     error = ref('')
-  const lite = ref(small())
+  const lite = ref(read('duel-lite', false))
   const practice = computed(() => mode.value === 'practice')
   const round = computed(() => rounds[index.value])
   const first = computed(() => beat.value < 0)
@@ -50,7 +52,11 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     frame.value ? beat.value + 1 + '/' + round.value.frames.length : '',
   )
   const moveName = computed(() =>
-    round.value.action.kind === 'move' ? 'Cú chính' : (labels[frame.value?.fx ?? ''] ?? ''),
+    round.value.action.kind === 'move'
+      ? 'Cú chính'
+      : frame.value
+        ? beatName(frame.value) || labels[frame.value.fx]
+        : '',
   )
   const command = computed(() => {
     const s = state.value
@@ -68,7 +74,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
       f = frame.value
     if (f) {
       const lanes = f.targets.slice()
-      const tag = f.fx === 'seal' ? 'Hộ Giá' : f.fx === 'pass' ? 'Lệnh' : labels[f.fx]
+      const tag = beatName(f) || (f.fx === 'pass' ? 'Lệnh' : labels[f.fx])
       if (f.fx === 'pass' && s.phase === 'pre' && !lanes.length) lanes.push(...E.pushTargets(s))
       if (f.fx === 'order' && f.action?.kind === 'move' && f.targets.includes(f.action.i))
         return { lanes, tag: 'Đẩy', cell: s.men[f.action.i].p + f.action.n }
@@ -206,15 +212,16 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
   let timer = 0,
     disposed = false
   function stop() {
+    if (running.value) fx.hold(true)
     running.value = false
     window.clearTimeout(timer)
   }
   function queue() {
     window.clearTimeout(timer)
     if (!running.value || disposed) return
-    const delay =
-      (frame.value ? Math.max(1500, beats[frame.value.fx] ?? 0) : result.value ? 4200 : 3200) /
-      speed.value
+    const delay = frame.value
+      ? Math.max(1500 / speed.value, beatDuration(frame.value, speed.value))
+      : (result.value ? 4200 : 3200) / speed.value
     timer = window.setTimeout(() => {
       if (document.hidden || document.querySelector('dialog[open]')) return stop()
       if (running.value && !disposed) advance()
@@ -261,6 +268,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     if (end.value) return seek(0, -1, true)
     if (canAct.value) return
     running.value = true
+    fx.hold(false)
     if (!frame.value) advance()
     else queue()
   }

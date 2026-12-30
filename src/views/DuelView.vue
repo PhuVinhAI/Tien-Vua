@@ -1,31 +1,44 @@
 <script setup lang="ts">
+import { scrollStage } from '../domain/navigation'
 import { afterFall } from '../core/orders.ts'
 import { store } from '../domain/storage'
 import { shallowRef, ref } from 'vue'
 import { restoreMatch } from '../features/duel/useMatch'
 import { start, savedOpponent, type Setup } from '../features/duel/match'
-import { fromDesk } from '../domain/navigation'
+import WatchSetup from '../features/duel/WatchSetup.vue'
+import { exhibition, pairingOf, spectatorKey, type Pairing } from '../features/duel/watch'
+import { watchingBots, teamRequest } from '../domain/navigation'
 import DuelSetup from '../features/duel/DuelSetup.vue'
+import { provideCourt } from '../features/duel/useCourt'
 import Arena from '../features/duel/Arena.vue'
-const match = shallowRef(restoreMatch()),
-  from = ref(fromDesk.value),
-  config = ref(from.value || !match.value)
-fromDesk.value = false
+const { art } = provideCourt()
+const watching = watchingBots.value
+const match = shallowRef(restoreMatch(watching)),
+  requested = shallowRef(teamRequest.value),
+  config = ref(watching || !!requested.value || !match.value)
+teamRequest.value = undefined
 const session = ref(0)
 function enter(setup: Setup) {
   match.value = start(setup)
   session.value++
   config.value = false
-  from.value = false
-  window.scrollTo(0, 0)
+  requested.value = undefined
+  scrollStage()
+}
+function watchGame(pair: Pairing) {
+  match.value = exhibition(pair)
+  session.value++
+  config.value = false
+  scrollStage()
 }
 function recover(t: 0 | 1) {
   const m = match.value!
   match.value = { ...m, s: { ...m.s, cmd: afterFall(t) } }
-  store('duel.v1', match.value)
+  store(watching ? spectatorKey : 'duel.v1', match.value)
 }
 function replay() {
   const m = match.value!
+  if (m.nearBot) return watchGame(pairingOf(m))
   if (m.blind) {
     config.value = true
     return
@@ -44,15 +57,22 @@ function replay() {
 }
 </script>
 <template>
-  <DuelSetup
-    v-if="config || !match"
+  <component v-if="art && (config || !match)" :is="art.Backdrop" setup-screen />
+  <WatchSetup
+    v-if="watching && (config || !match)"
     :match="match"
-    :from-desk="from"
+    @start="watchGame"
+    @resume="config = false"
+  />
+  <DuelSetup
+    v-else-if="config || !match"
+    :match="match"
+    :requested="requested"
     @start="enter"
     @resume="
       () => {
         config = false
-        from = false
+        requested = undefined
       }
     "
   />
@@ -68,5 +88,7 @@ function replay() {
       <button @click="config = true">Về thiết lập</button>
     </div>
   </section>
-  <Arena v-else :key="session" :match="match" @prepare="config = true" @restart="replay" />
+  <template v-else>
+    <Arena :key="session" :match="match" @prepare="config = true" @restart="replay" />
+  </template>
 </template>

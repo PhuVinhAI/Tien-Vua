@@ -1,12 +1,13 @@
-import assert from 'node:assert/strict'
 import books from '../src/data/catalog.json' with { type: 'json' }
 import { createArena } from '../src/core/engine.ts'
 import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
 const E = createArena(books)
 const B = createStrategists(E)
-const { init, legal, step, visible, actionKey, cards } = E
-const stock = books.slice(0, 3).map((c) => c.members.map((u) => u.id))
+const { init, legal, step, visible, actionKey } = E
+const stock = profiles.map((id) =>
+  books.find((c) => c.id === id && c.kind === 'deck')!.members.map((u) => u.id),
+)
 const shuffled = (orig: string[]) => {
   const a = orig.slice()
   for (let j = a.length - 1; j > 0; j--) {
@@ -67,5 +68,6 @@ function sim(i: number, j: number, eff: number, detail = false) {
   )
 }
 if (process.argv[2] === 'all')
-  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) sim(a, b, +process.argv[3])
+  for (let a = 0; a < profiles.length; a++)
+    for (let b = 0; b < profiles.length; b++) sim(a, b, +process.argv[3])
 else sim(+process.argv[2], +process.argv[3], +process.argv[4], true)

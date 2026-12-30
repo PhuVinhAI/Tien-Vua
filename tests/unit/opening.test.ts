@@ -5,7 +5,7 @@ import { type Action, type State } from '../../src/core/engine.ts'
 import type { Profile } from '../../src/core/strategies.ts'
 import { castSkill } from '../../src/core/model.ts'
 import { desk, restore } from '../../src/domain/desk'
-import { manual, newGame } from '../../src/features/manual/manual'
+import { manual, newGame } from '../legacy/manual/manual'
 import { checkSet } from '../../src/domain/catalog'
 import sets from '../../src/data/catalog.json'
 import { caption } from '../../src/features/duel/match'
@@ -29,10 +29,10 @@ beforeEach(() => {
   Object.assign(desk, restore({}))
 })
 
-it('16 quân, 67 ô, 3 L0 kép và không còn Tự Lộ', () => {
+it('20 quân, 84 ô, 3 L0 kép và không còn Tự Lộ', () => {
   const cards = Object.values(E.cards)
-  expect(cards).toHaveLength(16)
-  expect(cards.flatMap((c) => c.skills)).toHaveLength(67)
+  expect(cards).toHaveLength(20)
+  expect(cards.flatMap((c) => c.skills)).toHaveLength(84)
   expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
     'XP-T',
     'LT-C',
@@ -49,7 +49,7 @@ it('16 quân, 67 ô, 3 L0 kép và không còn Tự Lộ', () => {
   bad.members[1].skills[1].type = 'L'
   expect(() => checkSet(bad, [])).toThrow()
 })
-it.each(['XP', 'LT', 'TC'] as const)(
+it.each(['XP', 'LT', 'TC', 'TS'] as const)(
   '%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, phản ứng và góc nhìn máy',
   (p) => {
     const project = (other: number) => {
@@ -71,10 +71,12 @@ it.each(['XP', 'LT', 'TC'] as const)(
       expect(s.orders[0]).toBe(false)
       expect(x.seals[0]).toBe(0)
       const el = document.createElement('div')
-      const app = createApp(Commands, { s: x, me: 1 })
+      const app = createApp(Commands, { s: x, me: 1, action: x.pending! })
       app.mount(el)
       const ui = el.textContent
       expect(ui).toContain('Vương Lệnh')
+      expect(el.querySelector('.spell-rank')?.textContent?.trim()).toBe('VL')
+      expect(el.querySelector('.spell-effect')?.textContent?.trim()).toBeTruthy()
       app.unmount()
       const after = use(x, 'allow')
       expect(after.men[other].f).toBe(false)

@@ -1,0 +1,1468 @@
+/* The scene has a stable horizon. Only the contents of an open game screen scroll. */
+#app {
+  --hud-h: clamp(68px, 9vh, 86px);
+  --cap: calc(var(--hud-h) + env(safe-area-inset-top, 0px));
+  --foot: env(safe-area-inset-bottom, 0px);
+  --antique: #ffdb92;
+  --night: #06122a;
+}
+html#tv-page,
+body#tv-game {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body#tv-game {
+  min-height: 0;
+}
+body:not(.in-match) #main[data-page='home'] {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #071328;
+  color: #fff1c2;
+}
+.sky-curtain,
+.sky-curtain > div,
+.sky-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-curtain {
+  z-index: -1;
+}
+.sky-curtain .valley-moon,
+.sky-stage {
+  background: #06132c url('../assets/imperial-valley.svg') center center/100% 100% no-repeat;
+}
+.sky-curtain .throne {
+  left: 32%;
+  top: 10%;
+  right: -5%;
+  bottom: -2%;
+  background: url('../assets/throne.svg') center 65% / contain no-repeat;
+}
+.sky-curtain .wing-shade {
+  background:
+    linear-gradient(90deg, #030e2299, #06132999 26%, #06142945 43%, transparent 58%),
+    linear-gradient(0deg, #020a1bf7 0%, #030e22c9 6%, transparent 25%, transparent 87%, #010a1e66);
+}
+.sky-curtain .eave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(25vw, 39vh);
+  overflow: visible;
+}
+.sway {
+  transform-origin: 50% -74%;
+  transform-box: fill-box;
+  animation: sway 6s ease-in-out alternate infinite;
+}
+.sway.slow {
+  animation-duration: 8s;
+}
+@keyframes sway {
+  to {
+    rotate: -4deg;
+  }
+}
+.fireflies i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffeca8;
+  box-shadow: 0 0 6px 2px #ffab3c88;
+  animation: float-light var(--d) var(--t) linear infinite;
+}
+.fireflies i:nth-child(3n) {
+  background: #83f6ed;
+  box-shadow: 0 0 7px 2px #69fff791;
+}
+@keyframes float-light {
+  0% {
+    opacity: 0;
+  }
+  24%,
+  72% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate(56px, -116px);
+    opacity: 0;
+  }
+}
+#app #nav.game-menu {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  isolation: isolate;
+  z-index: auto;
+}
+#app #nav.game-menu button {
+  white-space: nowrap;
+  min-height: 0;
+  border: 0;
+  background-color: transparent;
+  letter-spacing: 0;
+  padding: 0;
+  gap: 0;
+  text-align: center;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+#app #nav.game-menu button {
+  color: #ffe7ad;
+  text-shadow:
+    0 2px 4px #020613,
+    0 1px #030e1d;
+  transition: transform 0.11s ease-out, color 0.1s ease-out;
+}
+.menu-core {
+  --unit: min(1vw, 1.78dvh);
+  position: absolute;
+  top: 43%;
+  left: 26%;
+  width: calc(var(--unit) * 37);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.5dvh, 34px);
+}
+#main .wordmark {
+  width: 100%;
+  margin: 0;
+  line-height: 1;
+  font-family: var(--serif);
+  filter: drop-shadow(0 6px 12px #00091bcc);
+}
+.wordmark svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.menu-duels {
+  width: 74%;
+  display: grid;
+  gap: clamp(6px, 1.3dvh, 20px);
+}
+#app #nav.game-menu .tablet {
+  width: 100%;
+  height: clamp(46px, calc(5 * var(--unit)), 100px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: transparent url('../assets/tablet.svg') center/100% 100% no-repeat;
+  font: 700 clamp(19px, calc(2 * var(--unit)), 40px) / 1.12 var(--serif);
+  border-radius: 0;
+  filter: drop-shadow(0 6px 4px #030a1899);
+}
+#app #nav.game-menu .sun-tablet {
+  color: #401b0b;
+  background-image: url('../assets/tablet-gold.svg');
+  text-shadow: 0 1px #fff4c4;
+}
+#app #nav.game-menu .tablet .relic {
+  position: absolute;
+  left: 13%;
+  width: 13%;
+  height: 71%;
+  filter: drop-shadow(0 2px 1px #25130a7a);
+}
+.tablet span {
+  margin-left: 8%;
+}
+.tablet small {
+  font:
+    700 clamp(12px, 1vw, 16px) / 1.25 Nunito,
+    sans-serif;
+  color: #abdcd9;
+  letter-spacing: 0.02em;
+}
+#app #nav.game-menu .watch-match {
+  gap: 9px;
+  font-size: clamp(16px, 1.26vw, 22px);
+  flex-direction: row;
+  min-height: 39px;
+  margin-block: -6px;
+  color: #f4e9cb;
+}
+#app #nav.game-menu .watch-match .ic {
+  display: block;
+  color: #ffc975;
+}
+.relic {
+  width: 36px;
+  height: 36px;
+  display: block;
+  filter: drop-shadow(0 3px 2px #0009188f);
+}
+@media (hover: hover) {
+  #app #nav.game-menu button:hover,
+  #app #nav.game-menu button:focus-visible {
+    transform: translateY(-3px) scale(1.045);
+    filter: brightness(1.2) drop-shadow(0 0 10px #f1ac4766);
+  }
+}
+#app #nav.game-menu button:active {
+  transition-duration: 0s;
+  transform: scale(0.965);
+  filter: brightness(1.12);
+}
+/* Navigable rooms and the persistent game controls */
+.sky-stage {
+  position: fixed;
+  background-size: cover;
+}
+.sky-stage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#061020ad, #091d3440 52%, #030d20bf);
+}
+#app > header.game-hud {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  z-index: 30;
+  height: var(--cap);
+  background: linear-gradient(180deg, #040e22fa, #0b1f3bef 80%, #0b213ad9);
+  box-shadow:
+    0 1px #ac8952,
+    0 6px 26px #020d2440;
+  padding: env(safe-area-inset-top) max(2vw, env(safe-area-inset-right)) 0
+    max(2vw, env(safe-area-inset-left));
+  border: none;
+}
+#app > header.in-title {
+  pointer-events: none;
+  background: none;
+  box-shadow: none;
+}
+#app .game-hud .headerin {
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  max-width: none;
+  gap: 0;
+  color: #ffdb94;
+}
+#app .game-hud .toptools {
+  pointer-events: auto;
+  margin-left: auto;
+  gap: clamp(7px, 1vw, 18px);
+}
+#app .game-hud button.hud-return,
+.wharf .quay-nav button.quay-brand.brand {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: #ffe0a4;
+  gap: 9px;
+  font: 700 19px/1.15 var(--serif);
+  text-shadow: 0 2px 4px #020b20;
+}
+#app .game-hud .toptools button {
+  border: 1px solid #d3aa6eaa;
+  border-radius: 50%;
+  width: clamp(41px, 3.1vw, 58px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  color: var(--antique);
+  background: linear-gradient(150deg, #243e58ec, #08172ff5 72%);
+  box-shadow:
+    inset 0 0 0 3px #10203a,
+    inset 0 0 0 4px #cba65951,
+    0 3px 5px #03081f55;
+}
+#app .game-hud .toptools button[aria-pressed='true'] {
+  color: #a4fff4;
+  background: #185464;
+}
+#app .game-hud .toptools svg {
+  width: 49%;
+  height: 49%;
+}
+#app .game-hud .hud-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(49vw, 580px);
+  text-align: center;
+  font: 700 clamp(24px, 2.15vw, 38px) / 1.2 var(--serif);
+  color: var(--antique);
+  text-shadow: 0 2px 4px #020717;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.hud-title:before,
+.hud-title:after {
+  content: '';
+  flex: 1;
+  max-width: 114px;
+  height: 9px;
+  background: linear-gradient(90deg, transparent, #bf8949 65%, #ffe9a2);
+  clip-path: polygon(0 45%, 89% 38%, 95% 0, 100% 50%, 95% 100%, 89% 62%, 0 55%);
+}
+.hud-title:after {
+  transform: scaleX(-1);
+}
+body:not(.in-match) #app #main.shell:not([data-page='home']) {
+  position: fixed;
+  z-index: 1;
+  top: var(--cap);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1280px, 96%);
+  max-width: none;
+  height: calc(100% - var(--cap) - var(--foot));
+  margin: 0;
+  padding: clamp(14px, 2.3vh, 28px) max(17px, 2vw) 30px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--paper) 87%, transparent),
+    color-mix(in srgb, var(--bg) 94%, transparent) 78%
+  );
+  box-shadow:
+    0 0 0 1px #d5b57861,
+    0 10px 45px #020f2185;
+}
+body:not(.in-match) #app #main.shell[data-page='pvp'] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  padding: 0;
+  background: #0a1629;
+  scrollbar-gutter: auto;
+}
+body:not(.in-match) #app #main .palace-setup {
+  display: none;
+}
+#app #main .between.heading,
+#app #main .academy .study-heading {
+  display: flex;
+  gap: 12px;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 0;
+  min-height: 39px;
+  border: 0;
+}
+#app #main .between.heading:before,
+#app #main .between.heading:after,
+#app #main .academy .study-heading:before,
+#app #main .academy .study-heading:after {
+  display: none;
+}
+#app #main .between.heading p {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 0;
+}
+#app #main .between.heading > button {
+  flex: none;
+}
+#app #main .between.heading > div {
+  display: block;
+}
+@media (hover: hover) {
+  #app .game-hud .toptools button:hover {
+    border-color: #ffe8a4;
+    color: #fff0ce;
+    filter: brightness(1.23);
+  }
+  #app .game-hud .hud-return:hover,
+  .wharf .quay-nav button.quay-brand.brand:hover {
+    background: none;
+    color: #89e9d2;
+  }
+}
+@media (max-width: 980px) {
+  #app {
+    --hud-h: 62px;
+  }
+  #app .game-hud .hud-return span {
+    display: none;
+  }
+  #app .game-hud .hud-title {
+    left: 43%;
+    font-size: clamp(20px, 3.8vw, 27px);
+    gap: 8px;
+  }
+}
+@media (max-width: 660px) {
+  #app {
+    --hud-h: 56px;
+  }
+  #app .game-hud .hud-title {
+    left: 54px;
+    width: calc(100% - 196px);
+    transform: none;
+    font-size: clamp(18px, 4.75vw, 24px);
+    line-height: 1.12;
+    justify-content: flex-start;
+    text-align: left;
+    text-wrap: balance;
+  }
+  .hud-title:before,
+  .hud-title:after {
+    display: none;
+  }
+  #app .game-hud .toptools {
+    gap: 5px;
+  }
+  #app .game-hud .toptools button {
+    min-width: 38px;
+    min-height: 38px;
+    width: 38px;
+  }
+  #app .game-hud .hud-return img {
+    width: 34px;
+    height: 39px;
+  }
+  body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) {
+    width: 100%;
+    padding: 12px max(12px, env(safe-area-inset-right)) 20px max(12px, env(safe-area-inset-left));
+    scrollbar-gutter: auto;
+  }
+  #app #main .between.heading p {
+    font-size: 14px;
+  }
+  #app #main .between.heading > button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .sky-curtain .valley-moon {
+    background-size: 100% auto;
+    background-position: 50% 20%;
+  }
+  .sky-curtain .throne {
+    top: 10%;
+    bottom: -7%;
+  }
+}
+@media (max-aspect-ratio: 6/5) and (min-aspect-ratio: 4/5) {
+  .sky-curtain .throne {
+    left: 33%;
+    right: -11%;
+    top: 23%;
+    bottom: 8%;
+    background-position: center;
+  }
+  .menu-core {
+    left: 27%;
+    --unit: 1.18vw;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .sky-curtain .valley-moon {
+    bottom: 26%;
+    background-size: cover;
+    background-position: 81% 32%;
+  }
+  .sky-curtain .wing-shade {
+    background: linear-gradient(
+      #00071930,
+      transparent 20%,
+      transparent 30%,
+      #071328a6 46%,
+      #06142bf7 65%,
+      #030d20
+    );
+  }
+  .sky-curtain .throne {
+    inset: 4% -23% 51% -28%;
+    background-position: center;
+  }
+  .sky-curtain .eave {
+    width: min(37vw, 22dvh);
+  }
+  .menu-core {
+    left: 50%;
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 13dvh);
+    width: min(88vw, 46dvh);
+    transform: translateX(-50%);
+    gap: 1.1dvh;
+  }
+  .menu-duels {
+    width: 85%;
+    gap: 0.7dvh;
+  }
+  #app #nav.game-menu .tablet {
+    height: clamp(44px, 6.8dvh, 95px);
+    font-size: clamp(18px, 2.7dvh, 31px);
+  }
+  #app #nav.game-menu .watch-match {
+    margin-block: -3px;
+    font-size: clamp(15px, 2dvh, 21px);
+  }
+}
+@media (max-height: 610px) and (min-aspect-ratio: 4/5) {
+  #app {
+    --hud-h: 47px;
+  }
+  #app .game-hud .toptools button {
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+  }
+  .menu-core {
+    top: 42%;
+    width: min(44vw, 64dvh);
+    gap: 1.3dvh;
+  }
+  .menu-duels {
+    width: 84%;
+    gap: 1dvh;
+  }
+  #app #nav.game-menu .tablet {
+    height: clamp(35px, 10.5dvh, 54px);
+    font-size: clamp(16px, 4.5dvh, 23px);
+  }
+  #app #nav.game-menu .watch-match {
+    font-size: 14px;
+    min-height: 32px;
+    margin-block: -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fireflies,
+  .sway {
+    animation: none;
+  }
+  .fireflies i {
+    animation: none;
+    opacity: 0.54;
+  }
+  #app #nav.game-menu button {
+    transition: none;
+  }
+}
+
+/* Inlaid frames, roster pieces and rooms */
+#app #main .between.sep {
+  margin: 17px 0 14px;
+}
+#app .library-bar {
+  margin: 0 0 19px;
+}
+#app #main .shelfbar:not(.library-bar) {
+  margin: 16px 0;
+}
+#app #main .team-manager .team-page {
+  gap: 23px;
+}
+#app
+  #main
+  :is(.team-manager h2, .study-heading h2, .shelfbar h2, .study-index h2, .study-layout aside h2) {
+  color: var(--guild);
+  font-size: clamp(20px, 1.7vw, 26px);
+}
+#app
+  #main
+  :is(.team-templates h2, .shelfbar h2, .vault-content > h2, .study-heading h2, .study-index h2) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#app
+  #main
+  :is(
+    .team-templates h2,
+    .shelfbar h2,
+    .vault-content > h2,
+    .study-heading h2,
+    .study-index h2
+  ):before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 20px;
+  background: var(--brass);
+  clip-path: polygon(
+    50% 0,
+    100% 50%,
+    50% 100%,
+    0 50%,
+    50% 0,
+    50% 24%,
+    26% 50%,
+    50% 76%,
+    74% 50%,
+    50% 24%
+  );
+}
+#app
+  #main
+  :is(
+    .book,
+    .char.box,
+    .vault-card,
+    .vault-empty,
+    .dv-pick .box,
+    .dv-pick .machine,
+    .watch-foot,
+    .study-list,
+    .study-banner
+  ),
+body dialog.formation :is(.draft-deck, .draft-piece, .vault-card) {
+  border-radius: 16px 5px;
+  border: 1px solid var(--rim);
+  box-shadow:
+    inset 0 0 0 4px color-mix(in srgb, var(--inset) 60%, transparent),
+    inset 0 0 0 5px #c6955126,
+    0 6px 16px #020b2026;
+}
+#app #main .team-presets .cover,
+#app #main .dv-general {
+  border-radius: 14px 5px;
+  border: 1px solid #c4955f;
+  box-shadow:
+    inset 0 0 0 4px #06132a4d,
+    inset 0 0 0 5px #fcd79740,
+    0 3px 10px #06112740;
+}
+#app #main .team-presets .cover .crest,
+#app #main #shelf .cover .crest {
+  background: #0c182c9e;
+  border-radius: 50%;
+  color: #ffe3a6;
+  filter: drop-shadow(0 3px 6px #011329b0);
+}
+#app #main .cover .book-art {
+  opacity: 0.98;
+}
+#app #main .cover h3 {
+  color: #ffedc7;
+  text-shadow: 0 2px 5px #030c1f;
+}
+#app #main .team-presets .cover .ic {
+  background: #102544c4;
+  border: 1px solid #e0b66e;
+  border-radius: 50%;
+  padding: 4px;
+  width: 29px;
+  height: 29px;
+  flex: none;
+}
+#app #main .team-presets .cover > div {
+  position: relative;
+  z-index: 1;
+}
+#app #main .vault-empty {
+  background: linear-gradient(
+    115deg,
+    var(--paper),
+    color-mix(in srgb, var(--paper2) 72%, transparent)
+  );
+  padding: clamp(15px, 3vh, 32px);
+}
+#app #main .vault-empty svg {
+  color: var(--brass);
+}
+#app #main .vault-grid {
+  gap: 16px;
+}
+#app #main .vault-grid .cover {
+  border-radius: 14px 4px 0 0;
+}
+#app #main .vault-grid .vault-card,
+.formation .vault-card {
+  background: linear-gradient(140deg, var(--paper2), var(--paper) 73%);
+}
+#app #main .vault-use > button,
+.formation .vault-use > button,
+#app #main .study-train {
+  background: linear-gradient(175deg, #1d686f, #0c3248);
+  border: 1px solid #999b76;
+  color: #d5fff2;
+  box-shadow:
+    inset 0 0 0 3px #0a3746,
+    0 2px 0 #05172c66;
+}
+body#tv-game dialog.formation {
+  background:
+    linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--bg) 78%, transparent),
+      color-mix(in srgb, var(--paper) 96%, transparent)
+    ),
+    url('../assets/imperial-valley.svg') 60% center/cover;
+}
+body#tv-game dialog.formation .draft-bar {
+  border: 0;
+  padding-block: 14px;
+}
+body#tv-game dialog.formation .draft-slots button {
+  border-radius: 12px 4px;
+  border-color: var(--rim);
+}
+body#tv-game dialog.formation .draft-slots button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--brass),
+    0 0 12px #dcb97435;
+}
+#app #main .seg,
+.draft-tabs,
+.wharf .net-tabs {
+  border-radius: 10px 4px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  padding: 4px;
+  gap: 4px;
+}
+#app #main .seg .chosen,
+#app #main .skill-scopes [aria-pressed='true'],
+.formation .draft-tabs button[aria-pressed='true'] {
+  background: linear-gradient(165deg, #25576c, #112e4c);
+  border-color: #c09c64;
+  color: #ffdc96;
+  box-shadow: inset 0 0 0 1px #c89c564a;
+}
+#app #main .seg .chosen:after {
+  display: none;
+}
+#app #main .tools {
+  gap: 9px;
+}
+#app #main :is(.tools, .skill-scopes) button {
+  border-radius: 9px 4px;
+}
+#app #main .skill-scopes .decree[aria-pressed='true'] {
+  color: #ebdbff;
+  background: #50336c;
+  border-color: #b299e8;
+}
+.insignia {
+  width: 42px;
+  height: auto;
+  flex: none;
+  display: block;
+  filter: drop-shadow(0 3px 2px #020b2445);
+}
+.unitline .insignia,
+.save-grid .insignia,
+.watch-roster .insignia,
+.record .insignia {
+  width: 28px;
+}
+#app #main .unitline {
+  min-height: 51px;
+}
+.save-grid .draft-number:has(.insignia) {
+  background: none;
+  width: auto;
+  padding: 0 3px 0 0;
+  color: var(--brass);
+  gap: 3px;
+}
+.duel-change .insignia {
+  width: 34px;
+}
+#main .dv-pick .duel-change span {
+  margin-right: auto;
+  text-align: left;
+}
+#main .watch-roster button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#main .watch-roster button b {
+  font-size: 13px;
+  color: var(--brass);
+}
+.collect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+  align-items: stretch;
+}
+#app #main .collect-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 230px;
+  border: 1px solid #97805b;
+  border-radius: 16px 5px;
+  background:
+    radial-gradient(
+      ellipse at 50% 23%,
+      color-mix(in srgb, var(--paint) 75%, #426c86),
+      transparent 64%
+    ),
+    linear-gradient(#132a44, #091a30 82%);
+  box-shadow:
+    inset 0 0 0 4px #05102870,
+    inset 0 0 0 5px #ecc47942,
+    0 5px 10px #06102434;
+  contain-intrinsic-block-size: auto 249px;
+}
+#app #main .king-card {
+  border-color: #ffce6d;
+  box-shadow:
+    inset 0 0 0 4px #081833b3,
+    inset 0 0 0 5px #ffc15d96,
+    0 0 14px #c682333d;
+}
+#app #main .collect-card:before {
+  inset: 0;
+  height: 100%;
+  background: url('../assets/van-hai-river.svg') 53% 0 / auto 79% no-repeat;
+  opacity: 0.26;
+}
+#app #main .collect-card button.collect-open {
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 11px 9px 9px;
+  border: 0;
+  justify-content: flex-start;
+  background: transparent;
+  color: #e5eff8;
+  font-weight: 400;
+  font-size: 14px;
+}
+#app #main .collect-card .collect-open small:first-child {
+  align-self: stretch;
+  text-align: left;
+  color: #f5e1b6;
+  font-size: 13px;
+  padding-left: 5px;
+}
+.collect-open .insignia {
+  width: 75px;
+  max-width: 58%;
+  margin: -6px auto 2px;
+  filter: drop-shadow(0 4px 4px #061024a3);
+  transition: transform 0.12s ease-out;
+}
+.collect-open strong {
+  font: 700 clamp(18px, 1.48vw, 23px) / 1.18 var(--serif);
+  color: #ffe0a5;
+}
+.collect-open .collect-family {
+  font-size: 13px;
+  color: #b6d4e8;
+  margin-top: auto;
+}
+#main .collect-card button[aria-label='Yêu thích'] {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: #ffe09f;
+}
+#app #main .collect-add {
+  background: #0d253d;
+  border: 1px solid #526578;
+  margin: 0 11px 11px;
+  color: #a7eee2;
+  font-size: 14px;
+  min-height: 35px;
+  padding: 6px;
+}
+#app #main .skillList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  align-items: start;
+  border: none;
+  background: none;
+  padding: 0;
+  box-shadow: none;
+}
+#app #main .skillList details.record {
+  border: 1px solid var(--edge);
+  border-radius: 11px 4px;
+  margin: 0;
+  background: linear-gradient(
+    142deg,
+    color-mix(in srgb, var(--paint) 20%, var(--paper)),
+    var(--paper) 57%
+  );
+}
+#app #main .skillList details[open] {
+  border-color: var(--rim);
+  box-shadow: inset 0 0 0 3px #e0af5323;
+}
+#app #main .record summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 15px;
+  grid-template-rows: auto auto auto;
+  gap: 5px 10px;
+  text-align: left;
+  padding: 12px 16px;
+}
+#app #main .record summary > span:first-child {
+  grid-area: 1/1;
+  color: var(--guild);
+  font-size: 17px;
+}
+#app #main .record .record-owner {
+  grid-area: 1/2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#app #main .record summary > span:nth-child(3) {
+  grid-area: 3/1/4/3;
+}
+#app #main .record summary > span:nth-child(4) {
+  grid-area: 2/1;
+}
+#app #main .record summary > span:nth-child(5) {
+  grid-area: 2/2;
+}
+#app #main .record summary:after {
+  grid-area: 1/3/4/4;
+}
+#app #main #rulelist {
+  gap: 9px;
+}
+#app #main #rulelist details {
+  border: 1px solid var(--edge);
+  border-radius: 13px 4px;
+  background: linear-gradient(124deg, var(--paper2), var(--paper) 59%);
+  box-shadow: 0 4px 8px #0514211a;
+}
+#app #main #rulelist summary {
+  padding: 11px 17px;
+}
+#app #main #rulelist .rule-no {
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    0 0 0 1px var(--rim);
+  border-color: var(--edge);
+  background: var(--inset);
+}
+#app #main #rulelist details[open],
+#app #main #rulelist details:hover {
+  border-color: var(--rim);
+}
+#app #main .study-score {
+  color: var(--ink);
+}
+#app #main .study-chapters button {
+  border: 1px solid var(--edge);
+  background: linear-gradient(145deg, var(--paper), var(--inset));
+  border-radius: 14px 4px;
+}
+#app #main .study-chapters button[aria-pressed='true'] {
+  border-color: var(--brass);
+  background: linear-gradient(146deg, #265e70, #103047);
+  color: #ffdf98;
+  box-shadow:
+    inset 0 0 0 3px #10243e,
+    inset 0 0 0 4px #f2cd8640;
+}
+#app #main .study-chapters [aria-pressed='true'] :is(small, strong, .ic, b) {
+  color: #fff0c8;
+}
+#app #main .study-n {
+  border-radius: 50%;
+  background: var(--inset);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    inset 0 0 0 2px var(--paper);
+  font: 700 16px var(--serif);
+  color: var(--brass);
+}
+#app #main .study-n.complete {
+  background: #174e48;
+  color: #a8f9dc;
+}
+#app #main .study-list {
+  padding: 5px;
+}
+@media (max-width: 940px) {
+  #app #main .skillList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 660px) {
+  .collect-grid {
+    grid-template-columns: repeat(auto-fill, minmax(139px, 1fr));
+    gap: 10px;
+  }
+  .collect-open .insignia {
+    width: 65px;
+    margin-top: 0;
+  }
+  #app #main .collect-card .collect-open {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  #app #main .collect-card .collect-open small:first-child {
+    font-size: 12px;
+  }
+  #app #main .collect-card {
+    min-height: 218px;
+  }
+  #app #main .record summary {
+    padding: 11px;
+    gap: 6px;
+  }
+  .record-owner .insignia {
+    display: none;
+  }
+  #app #main .between.sep .seg {
+    max-width: 100%;
+  }
+  #app #main .between.sep .seg button {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  #app #main .tools {
+    gap: 7px;
+  }
+  #app #main .team-presets .cover .ic {
+    display: none;
+  }
+  #app #main .team-presets {
+    gap: 8px;
+  }
+  #app #main .vault-grid .insignia {
+    width: 23px;
+  }
+  .duel-change .insignia {
+    width: 25px;
+  }
+  .watch-roster .insignia {
+    width: 23px;
+  }
+}
+@media (max-width: 359px) {
+  #app #main .collect-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app #main .collect-open strong {
+    font-size: 16px;
+  }
+  .collect-open .collect-family {
+    font-size: 12px;
+  }
+  #app #main .between.sep .seg button {
+    font-size: 13px;
+  }
+  #app #main .watch-roster button b {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  #app #main .collect-card:hover {
+    border-color: #ffdc88;
+  }
+  .collect-open:hover .insignia {
+    transform: translateY(-4px) scale(1.065);
+  }
+  #app #main .collect-add:hover {
+    background: #175056;
+    color: #fff3c7;
+  }
+}
+
+/* One Vân Hải skyline across the guest lobby, match and result ceremony. */
+body #app #main .wharf {
+  background:
+    linear-gradient(100deg, #07122691, transparent 52%, #03132977),
+    linear-gradient(#030c20ae, transparent 50%, #030c20db),
+    url('../assets/imperial-valley.svg') 72% center/cover;
+}
+#app #main .wharf .pair-view h1 {
+  color: #ffe1a3;
+  text-shadow:
+    0 3px #794221,
+    0 6px #271621,
+    0 10px 17px #031026;
+}
+#app #main .wharf .quay-desk {
+  border-radius: 22px 6px;
+  background: linear-gradient(146deg, #24475dfb, #0d223bf7 37%, #0a172bfa 89%, #18304b);
+}
+#app #main .wharf .quay-nav .quay-brand,
+#app .game-hud .hud-return {
+  transition: color 0.1s ease-out;
+}
+#app #main .wharf .quay-nav .quay-brand:hover {
+  color: #89e9d2;
+  background: none;
+}
+.wharf .draft-line .insignia {
+  width: 26px;
+}
+.wharf .quay-desk .desk-motif {
+  background: radial-gradient(ellipse at top, #2c495e, #07182b 84%);
+}
+#app #main .wharf .net-tabs button[aria-pressed='true'],
+#app #main .dv-pick .tv-tab.chosen,
+#app #main .dv-pick .watch-teams button[aria-pressed='true'],
+#app #main .dv-level-pick button[aria-pressed='true'] {
+  background: linear-gradient(165deg, #296372, #0a364e);
+  color: #ffdf96;
+  box-shadow:
+    inset 0 0 0 1px #eac281b0,
+    inset 0 0 0 4px #10384d;
+}
+#app #main .dv-pick .dv-player-row .tv-id {
+  border-radius: 11px 4px;
+}
+#app #main .dv-pick .duel-change {
+  background: linear-gradient(155deg, #193852, #0d253e);
+  border-color: #44637b;
+  color: #f9edce;
+  gap: 9px;
+}
+#app #main .dv-pick :is(.dv-config, .machine, .dv-levels, .watch-foot, .mode-row, .sealed-bot) {
+  border: 1px solid #b49867a3;
+  border-radius: 15px 5px;
+  background: linear-gradient(143deg, #193650ef, #0d2138f7 55%, #0b1a2cf7);
+  box-shadow:
+    0 5px 13px #020b1a59,
+    inset 0 0 0 3px #071b3088,
+    inset 0 0 0 4px #af8a4f38;
+}
+#app #main .dv-pick :is(.lineup-launch, .dv-player-row button, .watch-roster button) {
+  border-radius: 9px 4px;
+}
+#app #main .dv-pick .dv-config h2 {
+  color: #ffe2ac;
+}
+#app #main .dv-pick .dv-enter,
+#app #main .wharf .seal-action,
+.formation .draft-apply,
+#app #main .primary,
+.study-banner .accent {
+  background: linear-gradient(170deg, #fff2bc 0%, #f2c577 52%, #d9883e);
+  color: #371c0b;
+  text-shadow: 0 1px #fff1c57d;
+  box-shadow:
+    inset 0 0 0 3px #ffe7a346,
+    inset 0 0 0 4px #9a5b2c65,
+    0 3px #744526,
+    0 4px 7px #03122838;
+  border: 1px solid #ffe093;
+  border-radius: 11px 4px;
+  font-weight: 700;
+}
+#app #main .dv-pick .dv-enter,
+#app #main .wharf .seal-action {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.4vw, 23px);
+}
+#app #main .wharf .seal-action small {
+  color: #482810;
+}
+#app #main .dv-pick .dv-enter:hover,
+#app #main .wharf .seal-action:hover,
+#app #main .primary:hover,
+.formation .draft-apply:hover {
+  filter: brightness(1.1);
+}
+body#tv-game dialog[open]:not(.formation, .sky-window):not(:has(.match-options)) {
+  border: 1px solid var(--brass);
+  border-radius: 18px 6px;
+  box-shadow:
+    0 17px 90px #000d24a6,
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 4px var(--rim);
+}
+body#tv-game dialog[open]:not(.formation, .sky-window):not(:has(.match-options)) > .mbar {
+  color: #ffdc94;
+  background:
+    linear-gradient(105deg, #09182df7, #1d4059e6, #081932f7),
+    url('../assets/imperial-valley.svg') center 38% / cover;
+  border-color: #bb9158;
+}
+body#tv-game dialog[open]:not(.formation, .sky-window) > .mbar button {
+  color: #ffe2ac;
+  background: #05132966;
+  border: 1px solid #bd985999;
+  border-radius: 50%;
+}
+body#tv-game dialog[open]:not(.formation, .sky-window) > .mbar .mt {
+  font: 700 clamp(18px, 1.45vw, 26px) / 1.2 var(--serif);
+}
+body#tv-game dialog::backdrop {
+  background: #01091da8;
+}
+body.in-match .dv-arena.van-hai .cloud-pass .mountains {
+  background:
+    linear-gradient(#02102b7a, #06223e57 32%, #04142ede),
+    url('../assets/imperial-valley.svg') 62% 38% / cover;
+}
+body.in-match .dv-arena .dv-board .battle-crown {
+  background: linear-gradient(180deg, #05142dfc, #112b47e0 84%, #0e203a75);
+}
+body.in-match .dv-arena .dv-board .battle-crown:after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c89653 24%,
+    #ffe3a5 45%,
+    #ffe3a5 55%,
+    #c89653 76%,
+    transparent
+  );
+}
+body.in-match .dv-arena .battle-tools button:not([aria-pressed='true'], .beat-next, .lite-toggle) {
+  background: linear-gradient(145deg, #29445e, #09192b 80%);
+  box-shadow:
+    inset 0 0 0 2px #0a1a30ab,
+    0 2px 6px #0712297d;
+  border-color: #d9ae6e84;
+  color: #fee1a6;
+}
+body.in-match .dv-arena .dv-board .dv-caption {
+  background: linear-gradient(175deg, #142f49f5, #07172cf5);
+  border-color: #ae9060;
+}
+body.in-match .opt-shortcuts .relic {
+  width: 26px;
+  height: 26px;
+}
+body.in-match .dv-arena .final-banner {
+  background:
+    radial-gradient(ellipse at top, #233f58e6, #0a1a31f7 63%),
+    url('../assets/imperial-valley.svg') center/cover;
+  border-color: #e2b369;
+}
+body.in-match .dv-arena .final-medal .relic {
+  width: 43px;
+  height: 43px;
+}
+@media (max-width: 900px) {
+  body #app #main .wharf {
+    background:
+      linear-gradient(#041329a6, transparent 225px, #07162af7 550px),
+      url('../assets/imperial-valley.svg') 67% top/auto 550px no-repeat,
+      #07162a;
+  }
+}
+@media (max-width: 560px) {
+  #app #main .wharf.paired .quay-nav .quay-brand {
+    font-size: 0;
+    gap: 0;
+  }
+  #app #main .wharf .draft-line button {
+    gap: 5px;
+    padding: 7px;
+  }
+  .wharf .draft-line .insignia {
+    width: 22px;
+  }
+  #app #main .dv-pick .duel-change {
+    gap: 5px;
+  }
+}
+@media (max-width: 385px) {
+  #app #main .wharf .quay-nav .quay-brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .wharf .draft-line .insignia {
+    display: none;
+  }
+}
+@media (max-height: 470px) {
+  #app .game-hud .hud-title {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter-chamber {
+    from {
+      opacity: .65;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  #app #main > .between.heading,
+  #main > .library-bar,
+  #main > .academy > .study-heading,
+  .menu-core {
+    animation: enter-chamber 0.16s ease-out both;
+  }
+}
+
+/* Collapsible controls leave room for the collection on a small screen. */
+#app .filter-toggle {
+  display: none;
+}
+#app .game-menu button:focus-visible {
+  outline: 2px solid #fff3b9;
+  outline-offset: 3px;
+}
+body.in-match .dv-arena.van-hai .cloud-pass .mountains:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #02132880, transparent 18% 82%, #021328a8);
+  pointer-events: none;
+}
+@media (max-width: 810px) {
+  #app .index-actions .filter-toggle {
+    display: flex;
+    align-items: center;
+    min-height: 39px;
+  }
+  #app .index-actions .filter-toggle span {
+    background: var(--mint);
+    color: var(--accent);
+    border-radius: 14px;
+    padding: 2px 7px;
+  }
+  #app #main .between.heading.index-actions {
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  #app #main .between.heading.index-actions > div {
+    display: none;
+  }
+  #app #main .index-actions:not(.filters-open) ~ .skill-scopes,
+  #app #main .index-actions:not(.filters-open) ~ .tools > :not(.finder) {
+    display: none;
+  }
+  #app #main .index-actions ~ .tools .finder {
+    grid-column: 1/-1;
+  }
+  #app #main .skill-scopes {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    gap: 5px;
+    margin: 10px 0;
+  }
+  #app #main .skill-scopes b,
+  #app #main .skill-scopes .rule {
+    display: none;
+  }
+  #app #main .skill-scopes button {
+    grid-column: span 6;
+    align-self: stretch;
+    padding: 5px 1px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  #app #main .skill-scopes .rule ~ button {
+    grid-column: span 5;
+  }
+  #app #main .tools + .between.sep {
+    margin: 9px 0 11px;
+    gap: 6px;
+  }
+  #app #main .study-layout .study-chapters {
+    padding: 2px 0 8px;
+  }
+  #app #main .study-layout .study-chapters button {
+    padding: 9px 11px;
+  }
+  #app #main .study-score {
+    gap: 5px;
+    font-size: 13px;
+  }
+  #app #main .study-score b {
+    font-size: 14px;
+  }
+  .study-score svg {
+    width: 31px;
+  }
+}
+@media (max-width: 580px) {
+  #app #main .between.heading.index-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #app #main .between.heading.index-actions .filter-toggle {
+    grid-area: auto;
+  }
+  #app #main .index-actions ~ .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #app #main .index-actions ~ .tools .textbtn {
+    grid-column: auto;
+  }
+  #app #main .between.sep .seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #app #main .between.sep .seg button {
+    padding: 6px 3px;
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 670px) {
+  .sky-curtain .throne {
+    top: 1%;
+    bottom: 56%;
+  }
+  .menu-core {
+    width: min(78vw, 40dvh);
+    bottom: calc(env(safe-area-inset-bottom) + 12.5dvh);
+  }
+  .menu-duels {
+    width: 96%;
+  }
+}
+@media (max-height: 430px) and (max-width: 600px) {
+  .menu-core {
+    width: min(55vw, 62dvh);
+  }
+  .menu-duels {
+    width: 89%;
+  }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  #app #nav.game-menu .tablet {
+    font-size: 15px;
+    min-height: 33px;
+    height: 11dvh;
+  }
+  .tablet small {
+    font-size: 11px;
+  }
+  .menu-core {
+    top: 42%;
+    gap: 4px;
+  }
+}

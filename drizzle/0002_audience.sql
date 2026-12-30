@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS tv_social (
+  code TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  member TEXT NOT NULL,
+  seat INTEGER NOT NULL,
+  seen INTEGER NOT NULL,
+  sent INTEGER NOT NULL DEFAULT 0,
+  icon INTEGER NOT NULL DEFAULT -1,
+  round INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (code, owner, member)
+);

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 118" width="600" height="118" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ce8640"/><stop offset=".25" stop-color="#fff5c4"/><stop offset=".54" stop-color="#ba7437"/><stop offset=".84" stop-color="#ffe599"/><stop offset="1" stop-color="#985b37"/></linearGradient>
+  <linearGradient id="cloth" x2="0" y2="1"><stop stop-color="#124353"/><stop offset=".48" stop-color="#162e4a"/><stop offset="1" stop-color="#070e26"/></linearGradient>
+  <g id="wing" fill="url(#metal)">
+    <path d="M109 26Q58 51 1 26Q24 53 60 53L33 58Q67 71 116 58M101 63Q28 90 17 50Q16 69 40 80Q66 87 102 73"/>
+    <path d="M70 77Q50 85 63 93Q78 96 87 83L75 105L112 73Z"/>
+    <path d="m85 26 12 8-16 20-12-9Z" fill="#09596a" stroke="#e4ba6c" stroke-width="3"/>
+  </g>
+</defs>
+<use href="#wing"/><use href="#wing" transform="translate(600)scale(-1 1)"/>
+<path d="M79 0H521L501 34l15 23-18 19-13-5-20 23H337l-37 19-37-19H135l-20-23-13 5-18-19 15-23Z" fill="url(#cloth)" stroke="url(#metal)" stroke-width="4"/>
+<path d="M88 1h424L494 35l13 21-11 11-14-4-20 23H335l-35 19-35-19H138l-20-23-14 4-11-11 13-21Z" fill="none" stroke="#d5a261" stroke-width="1.5"/>
+<path d="M264 88q-62 2-115-7l16-5 17 5Zm72 0q62 2 115-7l-16-5-17 5Z" fill="url(#metal)"/>
+<path d="m300 80 14 12-14 13-14-13Z" fill="#26c2b6" stroke="url(#metal)" stroke-width="3"/>
+<path d="m300 84 8 8h-16Z" fill="#eefff9"/>
+</svg>

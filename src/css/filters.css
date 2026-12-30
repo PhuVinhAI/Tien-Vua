@@ -1,0 +1,595 @@
+/* Vân Hải • the old filter trays, including lists teleported to body or dialog. */
+:root {
+  --filter-rim: url('../assets/filter-rim.svg') 21 / 18px stretch;
+  --filter-inlay:
+    radial-gradient(ellipse at 48% -15%, #214563b8, transparent 65%),
+    linear-gradient(165deg, #102941, #07182f 70%, #132c43);
+  --filter-gilt: #ffe5ac;
+}
+
+body#tv-game #app #main.shell .index-actions:not(.filters-open) ~ :is(#skill-scopes, #filter-tray) {
+  display: none;
+}
+body#tv-game #app #main.shell .filters-open ~ :is(#skill-scopes, #filter-tray) {
+  display: grid;
+  border: 0;
+  border-image: var(--filter-rim);
+  border-radius: 15px;
+  padding: 14px 17px;
+  background: var(--filter-inlay);
+  box-shadow: 0 5px 12px #010c213d;
+  margin: 0 auto 12px;
+  gap: 10px;
+  min-width: 0;
+}
+body#tv-game #app #main.shell .filters-open ~ #skill-scopes {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+#skill-scopes .scope-forms,
+#skill-scopes .scope-levels {
+  display: grid;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+#skill-scopes .scope-forms {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#skill-scopes .scope-levels {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+body#tv-game #app #main.shell #skill-scopes button,
+body#tv-game #app #main.shell :is(.library-bar, .between.sep) .seg button,
+body#tv-game dialog.muster .draft-rail .draft-filters button,
+body#tv-game dialog[open] .turn-strip button {
+  background: var(--vh-tab);
+  border: none;
+  box-shadow: none;
+  font-weight: 800;
+  color: var(--filter-gilt);
+  text-shadow: 0 1px 3px #03091a;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 41px;
+  padding: 8px 15px;
+  line-height: 1.2;
+  transition: filter 0.12s ease;
+}
+body#tv-game #app #main.shell #skill-scopes button {
+  grid-column: auto;
+  padding: 7px 5px;
+  font-size: 15px;
+  text-wrap: balance;
+}
+body#tv-game #app #main.shell #skill-scopes .scope-levels button {
+  font-family: var(--serif);
+  font-size: 17px;
+}
+body#tv-game #app #main.shell #skill-scopes button.decree {
+  color: #d8c3ff;
+}
+body#tv-game #app #main.shell #skill-scopes button[data-rank='4'] {
+  color: #ffc49a;
+}
+body#tv-game #app #main.shell #skill-scopes button[aria-pressed='true'],
+body#tv-game #app #main.shell :is(.library-bar, .between.sep) .seg button.chosen,
+body#tv-game dialog.muster .draft-rail .draft-filters button[aria-pressed='true'],
+body#tv-game dialog[open] .turn-strip button[aria-current='true'] {
+  color: #391b09;
+  text-shadow: 0 1px #fff2ce77;
+  background: var(--vh-gold);
+}
+body#tv-game #app #main.shell .index-actions .filter-toggle span {
+  display: grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  background: var(--vh-amber);
+  color: #382208;
+  font: 700 14px/1 var(--serif);
+  text-shadow: none;
+  box-shadow:
+    0 0 0 1px #4d3015,
+    inset 0 0 0 2px #ffe9a5;
+}
+body#tv-game #app #main.shell .filters-open .filter-toggle span {
+  color: var(--filter-gilt);
+  background: var(--vh-jade);
+  box-shadow: inset 0 0 0 2px #133340;
+}
+body#tv-game #app #main.shell #filter-tray :is(.filter, .filter-reset),
+body#tv-game
+  #app
+  #main.shell
+  :is(.record > .textbtn, .char.box > .between:last-child button, .empty button, #more button),
+body#tv-game dialog[open] .mp .form.stack button:not(.picker),
+body#tv-game dialog[open] .mp .saved button {
+  font-weight: 800;
+  justify-content: center;
+  background: var(--vh-tab);
+  border: 0;
+  border-radius: 0;
+  color: var(--filter-gilt);
+  min-height: 42px;
+  padding: 8px 19px;
+  gap: 6px;
+  text-shadow: 0 1px 3px #001426;
+  box-shadow: none;
+}
+body#tv-game #app #main.shell #filter-tray .filter.chosen {
+  background: var(--vh-gold);
+  color: #3d200c;
+  text-shadow: none;
+}
+body#tv-game #app #main.shell #filter-tray .filter-reset {
+  color: #bcece3;
+  font-size: 15px;
+}
+body#tv-game #app #main.shell .record > .textbtn {
+  min-width: 140px;
+  margin: 10px auto 0;
+}
+body#tv-game #app #main.shell .record > .textbtn .ic {
+  display: none;
+}
+
+/* Shape the collapsed selectors as controls, including the ones used in pack editing. */
+body#tv-game :is(#app #main.shell, dialog[open] .mp) button.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px clamp(16px, 1.65vw, 25px);
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  background: var(--vh-tab);
+  color: var(--filter-gilt);
+  font:
+    700 16px/1.28 Nunito,
+    sans-serif;
+  text-shadow: 0 1px 2px #03142b;
+  box-shadow: none;
+}
+body#tv-game :is(#app #main.shell, dialog[open] .mp) button.picker .pvalue {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+body#tv-game #app #main.shell #filter-tray button.picker:not([value='']),
+body#tv-game :is(#app #main.shell, dialog[open] .mp) button.picker[aria-expanded='true'] {
+  background: var(--vh-gold);
+  color: #371e0d;
+  text-shadow: none;
+}
+body#tv-game :is(#app #main.shell, dialog[open] .mp) .picker .pcaret {
+  color: inherit;
+  width: 17px;
+  flex: 0 0 17px;
+  margin-inline-end: 2px;
+}
+body#tv-game :is(.pickMenu .pickItem, .picker) .pg {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  width: 25px;
+  flex: 0 0 25px;
+}
+body#tv-game :is(.pickMenu .pickItem, .picker) .pg :is(.dv-crest, .insignia) {
+  width: 24px;
+  height: 27px;
+  min-height: 0;
+}
+body#tv-game dialog[open] .turn-picker button.picker {
+  padding-inline: 15px;
+  min-height: 42px;
+}
+body#tv-game dialog[open] .turn-picker button.picker .pg {
+  display: none;
+}
+
+/* The list keeps a dark recess around the selected tablet. Corner sizes stay fixed
+   for both short lists and the two-column skill and unit grids. */
+body#tv-game .pickMenu[role='listbox'] {
+  background: var(--filter-inlay);
+  border: 0;
+  border-image: var(--filter-rim);
+  border-radius: 15px;
+  box-shadow:
+    0 12px 25px #000a1cb8,
+    0 2px 6px #00091599;
+  color: #ecf6ff;
+  padding: 12px;
+  scroll-padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c4a875 transparent;
+}
+body#tv-game .pickMenu[data-columns='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 6px;
+}
+body#tv-game .pickMenu .pickItem[role='option'] {
+  display: flex;
+  margin: 0;
+  gap: 8px;
+  min-width: 0;
+  min-height: 45px;
+  color: #e7f2fb;
+  font:
+    700 16px/1.3 Nunito,
+    sans-serif;
+  border: 1px solid #7498b038;
+  border-radius: 9px 4px;
+  padding: 7px 11px;
+  background: linear-gradient(130deg, #294a6657, #0b223a96);
+  box-shadow: inset 0 1px #9ab2bc1c;
+}
+body#tv-game .pickMenu .pickItem[role='option'] .pg {
+  color: #f6cf87;
+}
+body#tv-game .pickMenu .pickItem[role='option'] .pname {
+  min-width: 0;
+}
+body#tv-game .pickMenu .pickItem[role='option'] > .ic {
+  width: 16px;
+  flex: none;
+}
+body#tv-game .pickMenu .pickItem[role='option']:is(.pactive, :hover) {
+  background: var(--vh-etch), var(--vh-jade);
+  border-color: #81d3c4;
+  color: #edfff9;
+}
+body#tv-game .pickMenu .pickItem[role='option'][aria-selected='true'] {
+  color: #321d0a;
+  text-shadow: 0 1px #fff2ce55;
+  background: var(--vh-etch), var(--vh-amber);
+  border-color: #ffeab3;
+}
+body#tv-game .pickMenu .pickItem[role='option'][aria-selected='true'] :is(.pg, .ic) {
+  color: #503011;
+}
+body#tv-game .pickMenu .pickItem[role='option'][aria-selected='true'] > .ic {
+  visibility: visible;
+}
+body#tv-game .pickMenu .pickItem[role='option'][aria-selected='true'].pactive {
+  box-shadow: inset 0 0 0 2px #805019;
+}
+body#tv-game .pickMenu .pickItem[role='option']:active {
+  filter: brightness(0.9);
+}
+
+/* Shared search inset. A separate button clears text without losing input focus. */
+body#tv-game :is(#app #main.shell, dialog.formation) .finder {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 1px 12px;
+  gap: 3px;
+  background: linear-gradient(180deg, #061326, #102b44);
+  border: 1px solid #bb9b68;
+  border-radius: 12px 5px;
+  box-shadow:
+    inset 0 0 0 3px #04142a,
+    inset 0 0 0 4px #829ab450,
+    0 2px 3px #08112d55;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder:focus-within {
+  border-color: #9bf8e3;
+  box-shadow:
+    inset 0 0 0 3px #06152c,
+    inset 0 0 0 4px #60c8bb77,
+    0 0 7px #66ffcc24;
+  outline: none;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder .finder-field {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  background: none;
+  padding: 0;
+  border: none;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder .finder-field > .ic {
+  flex: none;
+  color: #ffdb91;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder .finder-field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: #f4f6ff;
+  font-size: 16px;
+  box-shadow: none;
+  padding-inline: 0;
+  text-overflow: ellipsis;
+}
+body#tv-game .finder input::-webkit-search-cancel-button {
+  appearance: none;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder button.finder-clear {
+  display: grid;
+  place-items: center;
+  background: var(--vh-round);
+  border-radius: 50%;
+  border: 1px solid #c7aa73;
+  width: 31px;
+  height: 31px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--filter-gilt);
+  flex: none;
+  box-shadow: inset 0 0 0 2px #081832;
+}
+body#tv-game :is(#app #main.shell, dialog.formation) .finder button.finder-clear svg {
+  display: block;
+  color: inherit;
+}
+body#tv-game dialog[open] .mp .form.stack :is(input:not([type='checkbox']), textarea) {
+  background: linear-gradient(#061527, #112b40);
+  box-shadow: inset 0 2px 4px #0004;
+  color: #f5f8ff;
+  border: 1px solid #937e57;
+  border-radius: 10px 4px;
+  padding: 10px 12px;
+}
+body#tv-game dialog[open] .mp .form.stack input[type='checkbox'] {
+  appearance: none;
+  width: 21px;
+  min-width: 21px;
+  height: 21px;
+  min-height: 21px;
+  padding: 0;
+  vertical-align: middle;
+  margin: 0 7px 0 0;
+  border-radius: 6px 2px;
+  border: 1px solid #d4ac6b;
+  background: #081629;
+  box-shadow: inset 0 0 0 3px #07192e;
+}
+body#tv-game dialog[open] .mp .form.stack input[type='checkbox']:checked {
+  background: linear-gradient(135deg, #b9ffdb, #1bbbab);
+}
+body#tv-game dialog[open] .mp .form.stack input[type='checkbox']:checked:after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 10px;
+  border: solid #102939;
+  border-width: 0 2px 2px 0;
+  margin: 2px auto;
+  transform: rotate(45deg);
+}
+body#tv-game dialog[open] .turn-list li > * {
+  border: 1px solid #7790ac55;
+  border-radius: 10px 5px;
+  background: linear-gradient(125deg, #16344d, #0a1b35);
+  color: #e6f2ff;
+}
+body#tv-game dialog[open] .turn-list li > button:hover {
+  background: var(--vh-jade);
+  border-color: #7ae5cb;
+}
+body#tv-game
+  :is(#app #main.shell, dialog[open])
+  :is(
+    .picker,
+    .finder-clear,
+    #skill-scopes button,
+    #filter-tray .filter,
+    .filter-reset,
+    .draft-rail button,
+    .turn-strip button,
+    .seg button,
+    .form.stack input
+  ):focus-visible {
+  outline: 2px solid #98ffe5;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  body#tv-game
+    :is(#app #main.shell, dialog[open])
+    :is(
+      .picker,
+      .finder-clear,
+      #skill-scopes button,
+      #filter-tray .filter,
+      .filter-reset,
+      .draft-rail button,
+      .turn-strip button,
+      .seg button,
+      .record > .textbtn,
+      .empty button
+    ):enabled:hover {
+    filter: brightness(1.17);
+  }
+}
+@media (max-width: 1040px) {
+  body#tv-game #app #main.shell .filters-open ~ #skill-scopes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+}
+@media (max-width: 720px) {
+  body#tv-game #app #main.shell .filters-open ~ :is(#skill-scopes, #filter-tray) {
+    padding: 11px 12px;
+    gap: 7px;
+    margin: 0 0 10px;
+  }
+  body#tv-game #app #main.shell #skill-scopes button {
+    padding: 6px 3px;
+    font-size: 14px;
+    min-height: 41px;
+  }
+  #skill-scopes :is(.scope-forms, .scope-levels) {
+    gap: 3px;
+  }
+  body#tv-game #app #main.shell #skill-scopes .scope-levels button {
+    font-size: 15px;
+  }
+  body#tv-game #app #main.shell :is(.library-bar, .between.sep) .seg button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  body#tv-game #app #main.shell #filter-tray .filter-reset {
+    min-height: 40px;
+    width: min(172px, 100%);
+    justify-self: center;
+    grid-column: 1/-1;
+  }
+  body#tv-game :is(#app #main.shell, dialog[open] .mp) button.picker {
+    font-size: 15px;
+    padding: 8px 13px;
+    gap: 5px;
+  }
+  body#tv-game #app #main.shell #filter-tray .filter {
+    padding: 6px 11px;
+    font-size: 15px;
+  }
+  body#tv-game .pickMenu .pickItem[role='option'] {
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+  body#tv-game dialog.muster .draft-rail .draft-filters button {
+    min-height: 37px;
+    padding: 6px 14px;
+  }
+  body#tv-game :is(#app #main.shell, dialog.formation) .finder {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 510px) {
+  body#tv-game #app #main.shell #filter-tray button.picker .pg,
+  body#tv-game dialog .compare button.picker .pg {
+    display: none;
+  }
+  body#tv-game .pickMenu[data-columns='2'] .pickItem[role='option'] {
+    gap: 4px;
+    padding: 7px;
+    font-size: 14px;
+  }
+  body#tv-game
+    .pickMenu[data-columns='2']
+    .pickItem[role='option']:not([aria-selected='true'])
+    > .ic {
+    display: none;
+  }
+  body#tv-game #app #main.shell #filter-tray button.picker {
+    font-size: 14px;
+  }
+  body#tv-game #app #main.shell #filter-tray .filter {
+    white-space: normal;
+    font-size: 14px;
+    gap: 4px;
+  }
+  body#tv-game #app #main.shell #filter-tray .filter .ic {
+    flex: none;
+  }
+}
+@media (max-width: 380px) {
+  body#tv-game #app #main.shell .filters-open ~ #skill-scopes {
+    padding-inline: 10px;
+  }
+  body#tv-game #app #main.shell #skill-scopes button {
+    font-size: 13px;
+  }
+  body#tv-game #app #main.shell #filter-tray button.picker {
+    padding-inline: 12px;
+    gap: 2px;
+  }
+  body#tv-game #app #main.shell #filter-tray button.picker .pcaret {
+    flex-basis: 14px;
+    width: 14px;
+  }
+  body#tv-game #app #main.shell :is(.library-bar, .between.sep) .seg button {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  body#tv-game :is(#app #main.shell, dialog.formation) .vault-tools .finder .finder-field > .ic {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  body#tv-game dialog.formation .finder {
+    min-height: 36px;
+  }
+  body#tv-game dialog.muster .draft-rail .draft-filters button {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+}
+/* Balance the two side cells even when the leading crest is hidden on phones. */
+body#tv-game #app #main.shell #filter-tray button.picker:is([data-kind='set'], [data-kind='role']) {
+  --wing: 25px;
+  display: grid;
+  grid-template-columns: var(--wing) minmax(0, 1fr) var(--wing);
+  padding-inline: max(16px, 8%);
+  column-gap: 4px;
+  text-align: center;
+}
+body#tv-game
+  #app
+  #main.shell
+  #filter-tray
+  .picker:is([data-kind='set'], [data-kind='role'])
+  .pvalue {
+  grid-column: 2;
+  text-align: center;
+  text-wrap: balance;
+}
+body#tv-game
+  #app
+  #main.shell
+  #filter-tray
+  .picker:is([data-kind='set'], [data-kind='role'])
+  .pcaret {
+  grid-column: 3;
+  justify-self: center;
+  margin-inline-end: 0;
+}
+body#tv-game .pickMenu:is([data-kind='set'], [data-kind='role']) .pickItem[role='option'] {
+  padding-inline: 15px;
+  gap: 11px;
+}
+@media (max-width: 510px) {
+  body#tv-game
+    #app
+    #main.shell
+    #filter-tray
+    button.picker:is([data-kind='set'], [data-kind='role']) {
+    --wing: 16px;
+    padding-inline: clamp(10px, 3.5vw, 15px);
+    column-gap: 2px;
+  }
+}
+@media (forced-colors: active) {
+  body#tv-game :is(.picker, .pickItem, .finder, .skill-scopes button) {
+    outline: 1px solid ButtonText;
+  }
+  body#tv-game dialog[open] .mp .form.stack input[type='checkbox'] {
+    appearance: auto;
+  }
+}

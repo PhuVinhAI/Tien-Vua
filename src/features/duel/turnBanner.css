@@ -1,0 +1,479 @@
+/* The bottom rail is shared by both seats, spectators and machine matches.
+   Let long Vietnamese instructions increase its height without an inner scroll. */
+#app .dv-arena:not(.study-arena) .dv-board :is(.dv-caption, .field-pop.action-dock) {
+  background:
+    linear-gradient(90deg, transparent, #b89054 25%, #ffe4a9 50%, #b89054 75%, transparent) top
+      center / 100% 1px no-repeat,
+    radial-gradient(ellipse at 50% -30%, #21465a, #0b1e36 65%, #061225);
+  border: 0;
+  border-radius: 0;
+  padding-inline: clamp(7px, 1.3vw, 24px);
+}
+#app .dv-arena:not(.study-arena) .dv-board .dv-caption:not(.has-spell) {
+  flex: 0 0 auto;
+  min-height: var(--caption-h);
+  padding-block: 5px;
+  overflow: visible;
+  flex-wrap: nowrap;
+}
+#app .dv-board .dv-caption :is(.turn-banner, .court-readout),
+#app .dv-board :is(.action-dock, .dv-caption) button.incoming-spell {
+  --rim: #caa86f;
+  --glow: #1b485a;
+  background:
+    linear-gradient(58deg, transparent 84%, #fff7db09 84% 85%, transparent 85%),
+    radial-gradient(ellipse 68% 180% at 0% 0%, var(--glow), transparent),
+    linear-gradient(104deg, #112b48, #0b1b32 72%, #142f49);
+  border: 1px solid var(--rim);
+  border-radius: 16px 6px;
+  box-shadow:
+    inset 0 0 0 2px #061326,
+    inset 0 0 0 3px #d0aa6155,
+    0 2px 5px #01091973;
+  color: #fff1cd;
+  text-shadow: 0 1px 2px #020c1e;
+}
+#app .dv-board .dv-caption .turn-banner {
+  --accent-ink: #ffe0a2;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  width: min(100%, 1120px);
+  height: auto;
+  min-height: clamp(46px, 6.45dvh, 70px);
+  max-height: none;
+  gap: clamp(8px, 1.2vw, 20px);
+  padding: 5px clamp(10px, 1.55vw, 25px);
+  white-space: normal;
+  transition: border-color 0.12s;
+}
+#app .dv-board .turn-banner:is([data-kind='wait'], [data-kind='observe']) {
+  --glow: #234469;
+  --rim: #8fb4cf;
+  --accent-ink: #bce7ff;
+}
+#app .dv-board .turn-banner:is([data-kind='advice'], [data-kind='menu']) {
+  --glow: #185258;
+  --rim: #76c8b4;
+  --accent-ink: #a1f4d9;
+}
+#app .dv-board .turn-banner:is([data-kind='event'], [data-kind='pause']) {
+  --glow: #473456;
+  --rim: #dbad80;
+  --accent-ink: #ffdaab;
+}
+#app .dv-board .dv-caption .turn-banner span {
+  animation: none;
+  line-height: 1.25;
+  font-size: inherit;
+  max-height: none;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+#app .dv-board .turn-banner .turn-emblem,
+#app .dv-board .turn-banner .turn-expand {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+}
+#app .dv-board .turn-banner .turn-emblem {
+  width: clamp(33px, 5.3dvh, 48px);
+  aspect-ratio: 1;
+  background: url('../../assets/seal-skill.svg') center / contain no-repeat;
+}
+#app .dv-board .turn-emblem .ic {
+  width: 49%;
+  height: auto;
+}
+#app .dv-board .turn-emblem .relic {
+  width: 75%;
+  height: auto;
+}
+#app .dv-board .turn-banner .turn-copy {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+#app .dv-board .turn-banner .turn-copy strong {
+  flex: none;
+  max-width: 32%;
+  font: 700 clamp(16px, 1.5vw, 22px) / 1.22 var(--serif);
+  color: var(--accent-ink);
+}
+#app .dv-board .dv-caption .turn-copy .turn-instruction {
+  color: #e6f0fa;
+  font:
+    700 clamp(14px, 1.2vw, 18px) / 1.28 Nunito,
+    sans-serif;
+}
+#app .dv-board .dv-caption .turn-copy .turn-reason {
+  flex: 1 1 46%;
+  color: #b9d7e1;
+  font:
+    600 14px/1.24 Nunito,
+    sans-serif;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#app .dv-board .advisor-line .turn-copy .turn-instruction {
+  flex: 0 1 auto;
+  max-width: 38%;
+  color: #ffe4a5;
+}
+#app .dv-board .turn-banner .turn-expand {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #e8bf7680;
+  border-radius: 50%;
+  background: #071a30;
+}
+#app .dv-board .turn-flourish {
+  width: 40px;
+  flex: none;
+  color: var(--accent-ink);
+}
+#app .dv-board .turn-banner .turn-progress {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  background: linear-gradient(90deg, transparent, #b99766aa 20% 80%, transparent) center 6px/100%
+    1px no-repeat;
+}
+#app .dv-board .dv-caption .turn-progress span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: #b0c6d9;
+  font:
+    700 12px/1.2 Nunito,
+    sans-serif;
+}
+#app .dv-board .turn-progress span::before {
+  content: '';
+  margin: 2px 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #0b2036;
+  border: 1px solid #91aabb;
+}
+#app .dv-board .dv-caption .turn-progress span.current {
+  color: #ffe298;
+}
+#app .dv-board .turn-progress .current::before {
+  background: #ffe092;
+  border-color: #ffe5af;
+  box-shadow:
+    0 0 6px #ffc05799,
+    inset 0 0 0 1px #955d2e;
+}
+/* Hovering a known piece replaces the text but leaves the same frame. */
+#app .dv-board .dv-caption .court-readout {
+  width: min(100%, 1800px);
+  padding: 6px clamp(9px, 1.15vw, 23px);
+  gap: clamp(5px, 0.8vw, 17px);
+  min-height: clamp(48px, 6.5dvh, 72px);
+}
+#app .court-readout .court-skill {
+  gap: clamp(4px, 0.5vw, 10px);
+}
+#app .court-readout .court-skill .ic {
+  width: clamp(26px, 2.65vw, 42px);
+  height: auto;
+  padding: 0.4em;
+  color: #c3d7ec;
+  border: 1px solid #8097b4;
+  border-radius: 50%;
+  background: #102335;
+}
+#app .court-readout .court-skill.live .ic {
+  color: #ffe4a1;
+  background: #0f4b52;
+  border-color: #f1cf82;
+  box-shadow: inset 0 0 0 2px #062339;
+}
+#app .dv-board .action-dock .incoming-spell.spell-preview {
+  --glow: #145555;
+}
+#app .dv-board .dv-caption.response-bar .incoming-spell {
+  --glow: #603242;
+  --rim: #e5aa76;
+}
+#app .dv-board :is(.reply-choices, .action-dock .pop-choices) button {
+  border-radius: 12px 4px;
+  box-shadow:
+    inset 0 0 0 2px #06142b66,
+    0 2px 3px #020a1873;
+  transition:
+    border-color 0.12s,
+    transform 0.1s;
+}
+#app .dv-board .reply-choices .tray-pass,
+#app .dv-board .action-dock .pop-choices :is(.tray-close, .tray-back, .wait-target) {
+  background: linear-gradient(155deg, #284765, #101f37);
+  color: #deecfb;
+  border-color: #7693ac;
+}
+#app .dv-board .reply-choices .reply-guard {
+  background: linear-gradient(155deg, #24616b, #0b303f);
+  border-color: #87dac6;
+  color: #c3ffed;
+}
+#app .dv-board .reply-choices .tray-stop,
+#app .dv-board .action-dock.last-seal .pop-choices .tray-commit {
+  background: linear-gradient(155deg, #82414a, #401f33);
+  border-color: #f8bc8c;
+  color: #ffdfae;
+}
+#app .dv-board .action-dock:not(.last-seal) .pop-choices .tray-commit {
+  background: linear-gradient(160deg, #ffefbd, #e6ae56);
+  color: #382110;
+  border: 1px solid #ffe3a0;
+}
+@media (hover: hover) {
+  #app .dv-board .dv-caption button.turn-banner:hover,
+  #app .dv-board :is(.reply-choices, .action-dock .pop-choices) button:enabled:hover {
+    border-color: #fff0c6;
+    box-shadow:
+      inset 0 0 0 2px #081930aa,
+      inset 0 0 0 3px #ffe3a84d;
+  }
+}
+#app .dv-board :is(.dv-caption, .action-dock) button:focus-visible {
+  outline: 2px solid #aeffe5;
+  outline-offset: -3px;
+}
+@media (max-width: 940px), (max-height: 570px) {
+  #app .dv-board .dv-caption .turn-banner {
+    gap: 8px;
+    padding: 5px 10px;
+    min-height: 42px;
+  }
+  #app .dv-board .turn-banner .turn-copy strong {
+    font-size: 15px;
+  }
+  #app .dv-board .dv-caption .turn-copy .turn-instruction {
+    font-size: 13px;
+    max-width: none;
+  }
+  #app .dv-board .dv-caption .turn-copy .turn-reason,
+  #app .dv-board .turn-banner .turn-flourish {
+    display: none;
+  }
+  #app .dv-board .turn-banner .turn-progress {
+    gap: 7px;
+  }
+}
+@media (max-width: 620px) {
+  #app .dv-board .turn-banner .turn-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  #app .dv-board .turn-banner .turn-copy strong {
+    max-width: none;
+  }
+  #app .dv-board .turn-banner .turn-progress {
+    gap: 4px;
+    background: none;
+  }
+  #app .dv-board .dv-caption .turn-progress span {
+    font-size: 0;
+    gap: 0;
+  }
+  #app .dv-board .turn-banner .turn-expand {
+    width: 21px;
+    height: 21px;
+  }
+  #app .dv-board .turn-banner .turn-emblem {
+    width: 32px;
+  }
+}
+@media (max-width: 359px), (max-height: 440px) {
+  #app .dv-board .turn-banner .turn-progress {
+    display: none;
+  }
+  #app .dv-board .turn-banner .turn-emblem {
+    width: 27px;
+  }
+  #app .dv-board .dv-caption .turn-banner {
+    gap: 6px;
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  #app .dv-arena:not(.study-arena) .dv-board .dv-caption:not(.has-spell) {
+    padding-block: 3px;
+  }
+  #app .dv-board .dv-caption .turn-copy .turn-instruction {
+    font-size: 12px;
+  }
+  #app .dv-board .turn-banner .turn-copy strong {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .dv-board :is(.turn-banner, .reply-choices button, .action-dock .pop-choices button) {
+    transition: none;
+  }
+}
+
+/* Lane and effect are separate blocks. Small screens pair the lane with
+   the title, reserving the full second row for the actual instruction. */
+#app .dv-board .dv-caption .turn-banner .turn-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  flex: none;
+  border: 1px solid #85c5cf55;
+  border-radius: 9px 3px;
+  background: #06172d88;
+  padding: 4px 9px;
+  font:
+    800 clamp(12px, 1.07vw, 16px) / 1.2 Nunito,
+    sans-serif;
+  color: #c4f1ee;
+}
+.turn-subject i,
+.report-gem {
+  display: block;
+  width: 0.68em;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border: 1px solid #ffe7bb;
+  box-shadow: 0 0 0 2px #040e20;
+}
+@media (max-width: 800px) {
+  #app .dv-board .turn-banner .turn-copy:has(.turn-subject) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 2px 8px;
+  }
+  #app .dv-board .turn-copy:has(.turn-subject) .turn-instruction {
+    flex: 1 0 100%;
+  }
+  #app .dv-board .dv-caption .turn-banner .turn-subject {
+    padding: 2px 6px;
+    font-size: 11.5px;
+  }
+  #app .dv-board .turn-banner .turn-copy:has(.turn-subject) strong {
+    max-width: 100%;
+  }
+  #app .dv-board .turn-banner:has(.turn-subject) .turn-progress {
+    display: none;
+  }
+}
+@media (max-width: 360px), (max-height: 425px) {
+  #app .dv-board .turn-banner .turn-copy:has(.turn-subject) {
+    gap: 2px 6px;
+  }
+  #app .dv-board .dv-caption .turn-banner .turn-subject {
+    padding: 1px 3px;
+    gap: 5px;
+  }
+}
+body.in-match dialog .turn-report {
+  display: grid;
+  gap: 10px;
+  padding: clamp(12px, 2vw, 20px);
+  background:
+    linear-gradient(112deg, transparent 74%, #e2faff08 74% 76%, transparent 76%),
+    radial-gradient(ellipse at 0 0, #205069, transparent 68%),
+    linear-gradient(128deg, #162d49, #08172d);
+  border: 1px solid #d4ac69;
+  border-radius: 18px 6px;
+  color: #e2eff8;
+  box-shadow:
+    inset 0 0 0 2px #061429,
+    inset 0 0 0 3px #96774688;
+  text-align: left;
+}
+.turn-report :is(.report-head, .report-command, .report-route, .report-lane, .report-power) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.turn-report .report-emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: none;
+  aspect-ratio: 1;
+  background: url('../../assets/seal-skill.svg') center/contain no-repeat;
+  color: #ffe49e;
+}
+.turn-report h3 {
+  color: #ffe5a6;
+  margin-top: 3px;
+  font: 700 clamp(18px, 3vw, 24px) / 1.25 var(--serif);
+}
+.turn-report small {
+  color: #b7d9e7;
+  font-weight: 700;
+  font-size: 13px;
+}
+.turn-report p {
+  font:
+    600 15px/1.4 Nunito,
+    sans-serif;
+}
+.turn-report .report-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 7px;
+}
+.turn-report :is(.report-route, .report-lane, .report-command) {
+  background: #07172bd9;
+  border: 1px solid #8bafc853;
+  border-radius: 11px 4px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.turn-report .report-lane strong {
+  color: #fff1cf;
+}
+.turn-report .report-gem {
+  flex: none;
+  margin-inline: 2px;
+}
+.turn-report .report-power {
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+  color: #ffe191;
+  font-weight: 800;
+}
+.turn-report .report-command {
+  color: #aceadd;
+  font-weight: 700;
+}
+.turn-report .report-route b {
+  color: #ffd892;
+  font: 700 19px var(--serif);
+}
+.turn-report .report-route.marked {
+  border-color: #7ddcc5;
+  background: #0c3e47;
+  color: #c6fff2;
+}
+.turn-report .report-route .ic {
+  margin-left: auto;
+  flex: none;
+}
+body.in-match dialog .report-return {
+  justify-self: center;
+  min-height: 42px;
+  min-width: 132px;
+  border: 1px solid #ffdfa0;
+  border-radius: 13px 5px;
+  background: linear-gradient(165deg, #fff1bf, #deab59);
+  color: #2c1e13;
+}

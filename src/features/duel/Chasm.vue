@@ -7,6 +7,7 @@ import type { Action, State } from '../../core/model'
 type Move = Extract<Action, { kind: 'move' }>
 const props = defineProps<{
   me: number
+  farewell?: boolean
   cue?: Cue
   men: State['men']
   steps: Move[]
@@ -47,29 +48,67 @@ const showDrops = computed(() => slots.value.some((c) => c.move || c.forecast.le
     </svg>
     <div v-if="showDrops" class="drop-grid" role="group" aria-label="Vực">
       <div v-for="slot in slots" :key="slot.index" class="drop-slot">
-        <button
-          v-if="slot.move"
-          type="button"
+        <component
+          v-if="slot.move || slot.forecast.length"
+          :is="slot.move ? 'button' : 'span'"
+          :type="slot.move ? 'button' : undefined"
           class="edge-drop"
           :class="{
+            'drop-preview': !slot.move,
+            'last-drop': farewell && slot.move,
             'study-glow':
-              cue?.cell === 5 && cue.lanes.includes(slot.move.i) && cue.action?.n === slot.move.n,
+              cue?.cell === 5 &&
+              (!slot.move || (cue.lanes.includes(slot.move.i) && cue.action?.n === slot.move.n)),
           }"
-          :data-drop="slot.move.i"
-          :aria-label="label(slot.move.i) + ' · +' + slot.move.n + ' Rơi xuống Vực'"
-          :aria-pressed="slot.forecast.includes(slot.move.i)"
-          @click="$emit('step', slot.move.i, slot.move.n)"
+          :data-drop="slot.move?.i"
+          :aria-label="
+            !slot.move
+              ? slot.forecast.map(label).join(', ') + ' · Dự kiến rơi xuống Vực'
+              : farewell
+                ? 'Tiễn Vua · ' + label(slot.move.i)
+                : label(slot.move.i) + ' · +' + slot.move.n + ' Rơi xuống Vực'
+          "
+          :aria-pressed="slot.move && slot.forecast.includes(slot.move.i)"
+          @click="slot.move && $emit('step', slot.move.i, slot.move.n)"
         >
-          +{{ slot.move.n }} Rơi
-        </button>
-        <span
-          v-else-if="slot.forecast.length"
-          class="edge-drop drop-preview"
-          :class="{ 'study-glow': cue?.cell === 5 }"
-          :aria-label="slot.forecast.map(label).join(', ') + ' · Dự kiến rơi xuống Vực'"
-        >
-          {{ cue?.action?.kind === 'move' ? '+' + cue.action.n + ' Rơi' : 'Rơi' }}
-        </span>
+          <svg class="rift-mark" viewBox="0 0 28 28" aria-hidden="true" fill="none">
+            <g v-if="farewell && slot.move" fill="currentColor">
+              <path d="M2 7L9 12L14 3L19 12L26 7L22 20H6ZM6 22H22L21 24H7Z" />
+              <path d="M14 11L17 15L14 19L11 15Z" fill="var(--rift-gem)" />
+            </g>
+            <g v-else>
+              <path
+                d="M1 5L9 9L6 12L10 22L1 15ZM27 5L19 9L22 12L18 22L27 15Z"
+                fill="currentColor"
+                opacity=".28"
+              />
+              <path
+                d="M1 5L9 9L6 12L10 22M27 5L19 9L22 12L18 22"
+                stroke="currentColor"
+                stroke-width="1.55"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 1L18.3 7.5L14 14L9.7 7.5Z"
+                fill="var(--rift-gem)"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path d="M9 14L14 17L19 14L14 22ZM11 22L14 24L17 22L14 27Z" fill="currentColor" />
+            </g>
+          </svg>
+          <span class="rift-word">
+            {{
+              slot.move
+                ? farewell
+                  ? 'Tiễn Vua'
+                  : '+' + slot.move.n + ' Rơi'
+                : cue?.action?.kind === 'move'
+                  ? '+' + cue.action.n + ' Rơi'
+                  : 'Rơi'
+            }}
+          </span>
+        </component>
       </div>
     </div>
     <slot v-else />

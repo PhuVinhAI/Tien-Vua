@@ -12,8 +12,10 @@ import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
 const E = createArena(books)
 const B = createStrategists(E)
-const { init, legal, step, visible, actionKey, cards } = E
-const stock = books.slice(0, 3).map((c) => c.members.map((u) => u.id))
+const { init, legal, step, visible, cards } = E
+const stock = profiles.map((id) =>
+  books.find((c) => c.kind === 'deck' && c.id === id)!.members.map((u) => u.id),
+)
 let seed = 935,
   rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296
 const roll = (n: number) => Math.floor(rand() * n),
@@ -93,7 +95,10 @@ console.log(
   'tested; missing',
   all.filter((x) => !coverage[x]),
 )
-assert.equal(all.length, 70)
+assert.equal(new Set(all).size, all.length)
+// Retain the original 70 and require every newly registered skill as well.
+assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 70)
+assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.deepEqual(Object.keys(coverage).sort(), all.sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],
@@ -176,7 +181,7 @@ s = act(s, 'LT-C:0', (a) => a.a?.[0] === 2)
 s = act(s, 'allow')
 s = act(s, 'pass')
 assert(legal(s).some((a) => a.code === 'LT-C:0L'))
-for (let p = 0; p < 3; p++) {
+for (let p = 0; p < profiles.length; p++) {
   const a = base(p, 1),
     b = base(p, 1)
   ;[b.men[4], b.men[7]] = [b.men[7], b.men[4]]

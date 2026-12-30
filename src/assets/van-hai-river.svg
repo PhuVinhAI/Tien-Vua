@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="94" viewBox="0 0 680 94" preserveAspectRatio="none">
+  <title>Vân Hải · Đêm trăng trên tám cầu</title>
+  <defs>
+    <linearGradient id="horizon" x2="0" y2="1">
+      <stop stop-color="#102039"/><stop offset=".62" stop-color="#416889"/><stop offset=".68" stop-color="#477b92"/><stop offset="1" stop-color="#0b1d36"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe6ac" stop-opacity=".84"/><stop offset="1" stop-color="#ffdc9b" stop-opacity="0"/></radialGradient>
+    <g id="spire">
+      <path d="M0 0v11m-24 5q12 1 24-10 11 11 24 10l-8 5h-32zm-5 17q14-1 29-12 12 10 29 12l-9 5h-40zm-5 16q21 0 34-13 10 10 34 13l-9 6h-50Z" fill="#08162a" stroke="#08162a" stroke-width="2"/>
+      <path d="M-12 20h24v10h-24zm-4 15h32v11h-32zm-6 17h44v13h-44Z" fill="#061326"/>
+      <path d="M-8 22v5m5-5v5m6-5v5m5-5v5m-20 11v4m5-4v4m5-4v4m5-4v4m5-4v4m5-4v4m-30 14v4m6-4v4m5-4v4m6-4v4m7-4v4m5-4v4" stroke="#ffbc68" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#horizon)" d="M0 0h680v94H0z"/>
+  <ellipse cx="159" cy="32" rx="78" ry="65" fill="url(#glow)"/>
+  <circle cx="159" cy="32" r="18" fill="#ffdfa2"/>
+  <path fill="#26425e" d="M0 68V7l43 23 14-5 54 19 20-7 29 14 38-19 36 13 33-21 33 8 51 20 39-31 25 9 27-11 44 23 35-19 65 20 30-24 61 23 32-18v44Z"/>
+  <path fill="#132c47" d="m0 62 85-34 68 35 51-12 54-16 69 26 51-20 34 17 76-29 46 18 40-12 49-14 57 15v32H0Z"/>
+  <use xlink:href="#spire" x="84" y="5"/>
+  <use xlink:href="#spire" x="555" y="7"/>
+  <use xlink:href="#spire" transform="translate(607 18) scale(.75)"/>
+  <path fill="#081729" d="M0 22 58 53l29 5 55 13-45 6-12 10 43 7H0Zm680 1-48 31-96 9-60 13 98 4-22 14h128Z"/>
+  <path d="M131 70h61m-52 4h35m-26 4h31m-38 3h20m-15 4h21m-7 4h-12" stroke="#ffdb86" opacity=".74" stroke-width="1.8"/>
+  <path d="M224 74h102m34 9h86m-100-6h43m-201 8h71m203-9h-32m-9 12h-18" stroke="#9bd5e8" opacity=".48"/>
+  <path d="M214 18q5-2 9 2 3-6 10-6m-9 12q4-2 7 1 3-4 7-4m215-8q5-3 10 3 5-6 10-5" fill="none" stroke="#091731" stroke-width="1.8"/>
+</svg>

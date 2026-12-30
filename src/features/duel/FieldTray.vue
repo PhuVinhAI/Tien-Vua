@@ -2,12 +2,15 @@
 import type { Cue } from '../learn/player'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import type { State, Action } from '../../core/model'
-import { by, inks, bname, costText, types, orderLabel } from '../../domain/catalog'
+import { by, inks, bname, costText, types } from '../../domain/catalog'
 import { formsOf, formById } from '../../core/promotion'
-import { choiceSide, nextCommand } from '../../core/orders'
+import { forecastMove, lockHint } from './prompts'
 import { glyph } from '../../ui/skillGlyph'
 import Icon from '../../ui/Icon.vue'
-import { activeUnit, skillOf, caption, titles } from './match'
+import Commands from './Commands.vue'
+import OrderPreview from './OrderPreview.vue'
+import { quickSkills } from './quickSkills'
+import { activeUnit, caption, titles } from './match'
 const p = defineProps<{
   s: State
   guide?: Cue['action']
@@ -20,37 +23,30 @@ const p = defineProps<{
   path: number[]
   hint: string
   anchor: number
+  docked?: boolean
+  fixed?: boolean
 }>()
 defineEmits<{
   select: [a: Action]
   play: [a: Action]
   info: [i: number, b?: number]
   cancel: []
+  undo: []
+  detail: []
   tv: [branch?: string]
   distance: [n: number]
 }>()
 const unit = computed(() => activeUnit(p.s, p.source))
 const m = computed(() => p.s.men[p.source])
 const quick = computed(() =>
-  unit.value.skills.map((r, b) => {
-    const a = p.choices.find(
-      (x) =>
-        x.kind === 'cast' && x.b === b && (x.i === p.source || (x.i === -1 && unit.value.king)),
-    )
-    return { r: a ? skillOf(a) : r, b, a }
-  }),
-)
-const branching = ref(false)
-const branches = computed(() =>
-  formsOf(m.value.id).map((form) => ({
-    form,
-    action: p.choices.find((a) => a.kind === 'promote' && a.i === p.source && a.form === form.id),
+  quickSkills(p.s, p.source, p.choices).map(({ r, b, a }) => ({
+    r,
+    b,
+    a,
+    off: a ? '' : lockHint(p.s, p.source, b, true),
   })),
 )
-const tv = computed(() => branches.value.some((b) => b.action))
-watch([() => p.source, () => p.chosen], () => {
-  branching.value = false
-})
+const tv = computed(() => p.choices.some((a) => a.kind === 'promote' && a.i === p.source))
 const extras = computed(() =>
   p.choices.filter((a) => a.i === p.source && ['banish', 'reset'].includes(a.kind)),
 )
@@ -71,23 +67,29 @@ const commit = computed(() => {
           ? 'Tiễn tướng'
           : 'Xác nhận'
 })
+const move = computed(() =>
+  p.complete?.kind === 'move' ? forecastMove(p.s, p.me, p.complete) : null,
+)
+const lastSeal = computed(
+  () => ['reset', 'decree'].includes(p.chosen?.kind ?? '') && p.s.seals[p.me] === 1,
+)
+const stepOptions = computed(() =>
+  p.docked && p.chosen?.kind === 'move'
+    ? p.exact.filter(
+        (a): a is Extract<Action, { kind: 'move' }> => a.kind === 'move' && a.i === p.chosen?.i,
+      )
+    : [],
+)
+const fallingStep = computed(() =>
+  stepOptions.value.find((a) => forecastMove(p.s, p.me, a).color == null),
+)
+// Course exercises keep their own compact palette and instructions.
 const preview = computed(() => {
   const x = p.complete
   if (!x) return p.hint
   if (x.kind === 'promote') return formById(x.form)!.name + ' · Mất ' + p.s.men[x.i].n + ' Lực'
-  if (x.kind === 'move') {
-    const end = p.s.men[x.i].p + x.n,
-      cmd = nextCommand(p.s.who, x.i, x.n, end)
-    if (end <= 4) return 'Ô ' + end + ' · Lệnh sau ' + orderLabel(cmd)
-    const side = x.i >> 2
-    const next = choiceSide(cmd) === 0 ? 'P' : 'Q'
-    if (p.s.men[x.i].form) {
-      return p.s.seals[side]
-        ? '−1 Ấn · Thoái vị về TV0 · Giữ ' + p.s.men[x.i].n + ' Lực · Lượt sau chọn màu phe ' + next
-        : 'Hết Ấn · Vua rơi, phe ' + (side === 0 ? 'P' : 'Q') + ' thua'
-    }
-    return 'Rơi · Lượt sau chọn màu phe ' + next
-  }
+  if (move.value)
+    return [move.value.destination, move.value.detail, move.value.next].filter(Boolean).join(' · ')
   if (x.kind === 'decree')
     return p.s.seals[p.me] === 1
       ? 'Ấn cuối · Vua rơi sẽ thua'
@@ -98,19 +100,27 @@ const preview = computed(() => {
       (by(p.s.men[x.i].id).king ? 'TV0 · Ẩn, 0 Lực · Hồi lệnh và VU' : 'Về gốc, ẩn, 0 Lực')
     )
   if (x.kind === 'pick') return caption(p.s, p.me, x) + ' chịu đẩy'
+  if (x.kind === 'cast' && p.fixed && x.a.length === 1) return 'Đã chọn · ' + caption(p.s, p.me, x)
   return caption(p.s, p.me, x) || p.hint
 })
 
 // Geometry is read only when a palette opens, its target changes or the board resizes.
 // No layout reads occur during playback. Legal moves still come from the engine.
 const panel = ref<HTMLElement>()
-const point = ref<Record<string, string>>({})
+let measured = ''
 let observer: ResizeObserver | undefined
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max))
-function place() {
+function place(resized = false) {
+  if (p.docked) return
   const el = panel.value,
     board = el?.parentElement
   if (!board || !el) return
+  const w = el.offsetWidth,
+    h = el.offsetHeight
+  const size = [w, h, board.offsetWidth, board.offsetHeight].join('/')
+  // ResizeObserver reports the initial size too. Don't rescan the same targets twice.
+  if (resized && measured === size) return
+  measured = size
   const lane = board.querySelector('[data-lane="' + p.anchor + '"]')
   const piece = lane?.querySelector('.dv-man, .dv-out:not([hidden])') ?? lane
   const zone = board.querySelector('.dv-field')
@@ -123,9 +133,7 @@ function place() {
         board.querySelector('[data-drop="' + p.anchor + '"][aria-pressed="true"]'))
       : undefined
   const r = (lead ?? piece).getBoundingClientRect()
-  const w = el.offsetWidth,
-    h = el.offsetHeight,
-    x = (r.left + r.right) / 2,
+  const x = (r.left + r.right) / 2,
     y = (r.top + r.bottom) / 2
   const left = box.left + 8,
     right = box.right - 8 - w,
@@ -136,11 +144,12 @@ function place() {
   // Reserve the visible landing squares, drop buttons and other possible targets.
   const protectedRects = Array.from(
     board.querySelectorAll(
-      '.dv-step.has-step,.edge-drop,.dd-valid .dv-man,.ghost-step,.rift-actions,.dd-valid .dv-out:not([hidden]),.dd-source .dv-man',
+      '.fixed-command .dv-color,.dv-step.has-step,.edge-drop,.dd-valid .dv-man,.ghost-step,.rift-actions,.dd-valid .dv-out:not([hidden]),.dd-source .dv-man',
     ),
     (e) => e.getBoundingClientRect(),
   )
   // Keep the name buttons usable without displacing a possible move or target.
+  const pin = board.querySelector('.fixed-command .dv-color')?.getBoundingClientRect()
   const names = Array.from(board.querySelectorAll('.dv-unit strong'), (el) =>
     el.getBoundingClientRect(),
   )
@@ -176,17 +185,19 @@ function place() {
         Math.abs(a - c.x - c.dx) +
         Math.abs(b - c.y - c.dy) +
         overlaps(a, b, r) * 10 +
+        (pin ? overlaps(a, b, pin) * 80 : 0) +
         protectedRects.reduce((sum, t) => sum + overlaps(a, b, t), 0) +
         names.reduce((sum, t) => sum + overlaps(a, b, t) * 0.12, 0)
       return { a, b, cost, side: c.side }
     })
     .sort((a, b) => a.cost - b.cost)[0]
-  point.value = {
-    left: Math.round(winner.a - box.left - board.clientLeft) + 'px',
-    top: Math.round(winner.b - box.top - board.clientTop) + 'px',
-    '--point-x': clamp(x - winner.a, 18, w - 18) + 'px',
-    '--point-y': clamp(y - winner.b, 18, h - 18) + 'px',
-  }
+  // These coordinates belong to this element only. No second Vue render for positioning.
+  const leftPx = Math.round(winner.a - box.left - board.clientLeft)
+  const topPx = Math.round(winner.b - box.top - board.clientTop)
+  el.style.left = leftPx + 'px'
+  el.style.top = topPx + 'px'
+  el.style.setProperty('--point-x', clamp(x - winner.a, 18, w - 18) + 'px')
+  el.style.setProperty('--point-y', clamp(y - winner.b, 18, h - 18) + 'px')
   // Only point to the anchor if it really is on that side.
   const facing =
     winner.b + h <= r.top
@@ -198,40 +209,103 @@ function place() {
           : winner.a + w <= r.left
             ? 'right'
             : ''
-  el.dataset.side = facing
+  if (el.dataset.side !== facing) el.dataset.side = facing
 }
+const reposition = () => place()
 onMounted(() => {
+  if (p.docked) return
   place()
   if (typeof ResizeObserver === 'function' && panel.value) {
-    observer = new ResizeObserver(place)
+    observer = new ResizeObserver(() => place(true))
     observer.observe(panel.value)
     if (panel.value.parentElement) observer.observe(panel.value.parentElement)
   }
-  window.addEventListener('resize', place)
+  window.addEventListener('resize', reposition)
 })
-watch(() => [p.anchor, p.complete, p.chosen, p.path, branching.value], place, { flush: 'post' })
+// Arena keys dock and free palette separately. The dock never measures the board.
+if (!p.docked)
+  watch(() => [p.anchor, p.complete, p.chosen, p.path], reposition, {
+    flush: 'post',
+  })
 onBeforeUnmount(() => {
   observer?.disconnect()
-  window.removeEventListener('resize', place)
+  window.removeEventListener('resize', reposition)
 })
 </script>
 <template>
   <section
     ref="panel"
     class="field-pop"
-    :class="{ 'field-confirm': chosen }"
-    :style="point"
+    :class="{
+      'skill-menu': !chosen,
+      'field-confirm': chosen && exact.length,
+      'action-dock': docked,
+      'has-spell': docked && !!chosen,
+      'last-seal': lastSeal,
+    }"
     :aria-label="chosen ? 'Xác nhận nước đi' : 'Lệnh của ' + unit.name"
   >
     <template v-if="chosen">
-      <div class="pop-heading">
+      <Commands
+        v-if="docked && chosen.kind === 'cast'"
+        :s="s"
+        :me="me"
+        :action="complete?.kind === 'cast' ? complete : chosen"
+        :draft="{ path, ready: !!complete, hint }"
+        :description="hint"
+        @details="$emit('detail')"
+      />
+      <OrderPreview
+        v-else-if="docked && chosen.kind !== 'cast'"
+        :s="s"
+        :me="me"
+        :chosen="chosen"
+        :complete="complete"
+        :steps="stepOptions"
+        :hint="hint"
+        @details="$emit('detail')"
+      />
+      <div v-else class="pop-heading">
         <span class="tray-outcome" aria-live="polite">{{ preview }}</span>
         <button class="pop-close" aria-label="Hủy thao tác" @click="$emit('cancel')">
           <Icon name="close" :size="17" />
         </button>
       </div>
       <div class="pop-choices">
-        <template v-if="exact.length > 1 && chosen.kind === 'cast'">
+        <template v-if="docked">
+          <button
+            v-if="chosen.kind === 'cast'"
+            class="tray-back"
+            :disabled="fixed || !path.length"
+            @click="$emit('undo')"
+          >
+            <Icon name="back" :size="16" />
+            Lùi đích
+          </button>
+          <button class="tray-close pop-close" aria-label="Hủy chọn" @click="$emit('cancel')">
+            Hủy
+          </button>
+        </template>
+        <template v-if="stepOptions.length > 1">
+          <button
+            v-for="a in stepOptions"
+            type="button"
+            class="distance move-option"
+            :key="a.n"
+            :aria-label="
+              'Chọn đẩy ' + a.n + ' bước' + (a === fallingStep ? ' · Rơi xuống Vực' : '')
+            "
+            :aria-pressed="a === complete"
+            :class="{
+              'fall-step': a === fallingStep,
+              'study-glow': guide?.kind === 'move' && guide.i === a.i && guide.n === a.n,
+            }"
+            @click="$emit('distance', a.n)"
+          >
+            +{{ a.n }}
+          </button>
+        </template>
+        <template v-else-if="exact.length > 1 && chosen.kind === 'cast'">
           <button
             v-for="a in exact"
             :key="a.distance"
@@ -263,6 +337,9 @@ onBeforeUnmount(() => {
           <Icon name="check" :size="17" />
           {{ commit }}
         </button>
+        <button v-else-if="docked" class="wait-target" disabled>
+          {{ chosen.kind === 'move' ? 'Chọn bước' : exact.length > 1 ? 'Chọn cự ly' : 'Thi triển' }}
+        </button>
         <span v-else-if="chosen.kind === 'move'" class="select-distance">
           Chạm +1 hoặc +2 trên cầu
         </span>
@@ -276,83 +353,60 @@ onBeforeUnmount(() => {
           <Icon name="eye" :size="17" />
         </button>
         <span class="pop-force">
-          <Icon name="bolt" :size="14" />
+          <i class="charge-gems" aria-hidden="true">
+            <i v-for="n in 3" :key="n" :class="{ charged: m.n >= n }"></i>
+          </i>
           {{ m.n }} Lực
         </span>
         <button class="pop-close" aria-label="Đóng lệnh" @click="$emit('cancel')">
           <Icon name="close" />
         </button>
       </div>
-      <template v-if="branching">
-        <div class="branch-pair">
-          <button
-            v-for="{ form, action } in branches"
-            :key="form.id"
-            :class="{
-              available: action,
-              'study-glow': guide?.kind === 'promote' && guide.form === form.id,
-            }"
-            :data-form="form.id"
-            @click="action ? $emit('select', action) : $emit('tv', form.id)"
-          >
-            <span>
-              <Icon :name="action ? 'tree' : 'lock'" :size="17" />
-              {{ form.tag }}
-            </span>
-            <b>{{ form.name }}</b>
-            <small>{{ action ? 'Chọn nhánh' : 'Điều kiện' }}</small>
-          </button>
-        </div>
-        <div class="piece-rites">
-          <button @click="branching = false">
-            <Icon name="back" :size="15" />
-            Chiêu
-          </button>
-          <button class="compare-tv" @click="$emit('tv')">
-            <Icon name="eye" :size="16" />
-            Xem hai nhánh
-          </button>
-        </div>
-      </template>
-      <template v-else>
-        <div class="piece-skills">
-          <button
-            v-for="{ a, b, r } in quick"
-            :key="b"
-            class="quick-rune"
-            :class="{ usable: a, royal: b === 4, 'study-glow': a && guide?.code === a.code }"
-            :aria-label="bname(b) + ' · ' + r.name + (a ? ' · Chọn đích' : ' · Xem chi tiết')"
-            :title="types[r.type][0] + ' · ' + costText(r) + ' · ' + r.text"
-            @click="a ? $emit('select', a) : $emit('info', source, b)"
-          >
-            <span class="rune-symbol">
-              <Icon :name="a ? glyph(r, b) : 'lock'" :size="19" />
-              <b>{{ bname(b) }}</b>
-            </span>
-            <span>{{ r.name }}</span>
-          </button>
-        </div>
-        <div v-if="extras.length || (unit.king && formsOf(m.id).length)" class="piece-rites">
-          <button
-            v-if="unit.king && formsOf(m.id).length"
-            class="piece-tv"
-            :class="{ available: tv, 'study-glow': tv && guide?.kind === 'promote' }"
-            @click="tv ? (branching = true) : $emit('tv')"
-          >
-            <Icon name="tree" :size="17" />
-            Thăng Vị
-          </button>
-          <button
-            v-for="a in extras"
-            :class="{ 'study-glow': guide?.kind === a.kind && guide.i === a.i }"
-            :key="a.kind"
-            @click="$emit('select', a)"
-          >
-            <Icon :name="a.kind === 'reset' ? 'qn' : 'wave'" :size="16" />
-            {{ a.kind === 'reset' ? 'QN · 1 Ấn' : titles[a.kind] }}
-          </button>
-        </div>
-      </template>
+      <div class="piece-skills">
+        <button
+          v-for="{ a, b, r, off } in quick"
+          :key="b"
+          class="quick-rune"
+          :class="{
+            usable: a,
+            decree: r.type === 'I',
+            royal: b === 4,
+            'study-glow': a && guide?.code === a.code,
+          }"
+          :aria-label="
+            bname(b, r) + ' · ' + r.name + (a ? ' · Chọn đích' : ' · ' + off + ' · Xem chi tiết')
+          "
+          :title="types[r.type][0] + ' · ' + costText(r) + ' · ' + r.text"
+          @click="a ? $emit('select', a) : $emit('info', source, b)"
+        >
+          <span class="rune-symbol">
+            <Icon :name="a ? glyph(r, b) : 'lock'" :size="19" />
+            <b>{{ bname(b, r) }}</b>
+          </span>
+          <span>{{ r.name }}</span>
+          <small :class="a ? 'rune-cost' : 'rune-lock'">{{ off || costText(r) }}</small>
+        </button>
+      </div>
+      <div v-if="extras.length || (unit.king && formsOf(m.id).length)" class="piece-rites">
+        <button
+          v-if="unit.king && formsOf(m.id).length"
+          class="piece-tv"
+          :class="{ available: tv, 'study-glow': tv && guide?.kind === 'promote' }"
+          @click="$emit('tv', guide?.kind === 'promote' ? guide.form : undefined)"
+        >
+          <Icon name="tree" :size="17" />
+          Thăng Vị
+        </button>
+        <button
+          v-for="a in extras"
+          :class="{ 'study-glow': guide?.kind === a.kind && guide.i === a.i }"
+          :key="a.kind"
+          @click="$emit('select', a)"
+        >
+          <Icon :name="a.kind === 'reset' ? 'qn' : 'wave'" :size="16" />
+          {{ a.kind === 'reset' ? 'QN · 1 Ấn' : titles[a.kind] }}
+        </button>
+      </div>
     </template>
   </section>
 </template>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 152" fill="none">
+<defs>
+ <linearGradient id="glint" x2=".12" y2="1"><stop stop-color="#fffce1"/><stop offset=".34" stop-color="#ffe097"/><stop offset=".66" stop-color="#ce6735"/><stop offset=".84" stop-color="#ffe48e"/><stop offset="1" stop-color="#98562b"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#ffdaa1" stop-opacity="0"/><stop offset=".57" stop-color="#ffaa40" stop-opacity=".26"/><stop offset="1" stop-color="#ffa229" stop-opacity="0"/></radialGradient>
+ <g id="plume" fill="url(#glint)">
+   <path d="M68 126C25 107 10 90 2 50L33 70 16 41 3 9Q29 43 63 56C44 69 44 102 68 126Z" stroke="#612716" stroke-width="1"/>
+   <path d="M49 76 22 49 47 67ZM48 88 13 68 49 82ZM55 104 26 87 51 98Z" fill="#7e3921"/>
+   <path d="M58 121 22 104 49 131 44 121 80 137ZM65 47 46 11 63 32Z"/>
+   <path d="M26 5V36M12 20H40" stroke="#fff2bc" stroke-width="1.5"/>
+   <path d="m26 8 3 9 8 3-8 3-3 10-3-10-9-3 9-3Z" fill="#fff9dd"/>
+ </g>
+</defs>
+<circle cx="100" cy="83" r="73" fill="url(#light)"/>
+<circle cx="100" cy="83" r="56" stroke="url(#glint)" stroke-width="3"/>
+<circle cx="100" cy="83" r="49" stroke="#fff0a5" stroke-dasharray="9 4 2 4"/>
+<use href="#plume"/><use href="#plume" transform="translate(200 0) scale(-1 1)"/>
+<path d="M68 11 87 23 100 2 113 23 132 11 124 40H76Z" fill="url(#glint)" stroke="#5b3416" stroke-width="2"/>
+<path d="m100 11 7 13-7 10-7-10Z" fill="#c82233" stroke="#fff3ba"/>
+<path d="M69 133Q100 140 131 133L100 150Z" fill="url(#glint)"/>
+</svg>

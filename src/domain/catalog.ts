@@ -1,5 +1,7 @@
-import { branches, formById } from '../core/promotion'
-import { computed, ref } from 'vue'
+import { bname, checkSet } from './bookRules'
+export { bname, checkSet, modes } from './bookRules'
+import { branches } from '../core/promotion'
+import { computed, ref, shallowRef, shallowReactive } from 'vue'
 import { choiceSide, fixedBridge } from '../core/orders.ts'
 import catalog from '../data/catalog.json'
 import rules from '../data/rulesData.json'
@@ -29,7 +31,8 @@ export const squad = (b: Book) =>
 // Four officers give four playable trios. Keep the original three first.
 export const reserves = (b: Book) =>
   squad(b) && b.members.length === 4 ? b.members.map((u) => u.id).reverse() : ['']
-export const books = ref<Book[]>(catalog)
+// Imported packs replace the list. The immutable units need no nested proxies.
+export const books = shallowRef<Book[]>(shallowReactive([...catalog]))
 export const units = computed<Unit[]>(() =>
   books.value.flatMap((b) => b.members.map((m) => ({ ...m, set: b.id }))),
 )
@@ -51,12 +54,32 @@ export const skills = computed(() =>
 )
 export const norm = (x: string) =>
   x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd').trim()
-export const hit = (value: string, q: string) =>
-  norm(q)
-    .split(/\s+/)
-    .every((w) => norm(value).includes(w))
+// Build the accent-insensitive text only on the first search. A replaced pack
+// invalidates the computed index. Each form is a separate searchable document.
+export function searchable<T>(
+  rows: () => T[],
+  describe: (item: T) => string | string[],
+  query: () => string,
+) {
+  const documents = computed(() =>
+    rows().map((row) => {
+      const text = describe(row)
+      return (Array.isArray(text) ? text : [text]).map(norm)
+    }),
+  )
+  return computed(() => {
+    const q = norm(query())
+    if (!q) return rows()
+    const words = q.split(/\s+/)
+    const index = documents.value
+    return rows().filter((_, i) =>
+      index[i].some((text) => words.every((word) => text.includes(word))),
+    )
+  })
+}
 export const recall = ref('')
-export const bname = (b: number) => (b === 4 ? 'VU' : 'L' + b)
+export const rankColor = (b: number, r: Skill) =>
+  r.type === 'I' ? 'decree' : b === 4 ? 'gold' : 'jade'
 export const costText = (r: Skill) =>
   r.type === 'I'
     ? 'Miễn phí'
@@ -96,100 +119,6 @@ const timings: Record<string, string> = {
 }
 export function whenText(r: Skill) {
   return timings[r.type] + (r.when ? '. ' + r.when : '')
-}
-export const modes = {
-  rush: 'Song kiếm',
-  link: 'Liên kết',
-  wall: 'Khiên',
-  wave: 'Sóng',
-  leaf: 'Lá',
-  moon: 'Trăng',
-}
-// Catalog format: a deck is playable by itself. Packs feed the same unit index.
-export function checkSet(c: Book, existing: Book[]) {
-  const require = (ok: unknown, msg: string) => {
-      if (!ok) throw Error(msg)
-    },
-    validText = (v: unknown) => typeof v === 'string' && v.trim().length > 0,
-    code = (v: string) => validText(v) && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(v)
-  require(c && ['deck', 'pack'].includes(c.kind), 'Chọn loại bộ hoặc pack.')
-  require(code(c.id) &&
-    validText(
-      c.name,
-    ), 'Cần tên và mã bộ. Dùng chữ Latin không dấu, số, gạch nối, gạch dưới hoặc dấu chấm cho mã.')
-  require(!existing.some((b) => b.id === c.id), 'Trùng mã bộ ' +
-    c.id +
-    '. Dữ liệu cũ được giữ nguyên.')
-  require(Array.isArray(c.members) && c.members.length, 'Cần có ít nhất 1 quân.')
-  if (full(c))
-    require(c.members.length === 4 &&
-      c.members.filter((u) => u.king === true).length ===
-        1, 'Bộ hoàn chỉnh phải có đúng 1 Vua và 3 tướng.')
-  if (typeof c.style !== 'string' || !Object.hasOwn(modes, c.style)) c.style = 'wave'
-  if (c.plays !== undefined)
-    require(Array.isArray(c.plays) &&
-      c.plays.every(validText), 'Mục plays phải là danh sách cách đánh.')
-  if (c.matchups !== undefined)
-    require(Array.isArray(c.matchups) &&
-      c.matchups.every(
-        (m) => code(m.target) && [m.title, m.play, m.reply, m.why].every(validText),
-      ), 'Thiếu thông tin kèo đối đầu.')
-  let ids = new Set(existing.flatMap((b) => b.members.map((u) => u.id)))
-  for (const u of c.members) {
-    require(code(
-      u.id,
-    ), 'Kiểm tra mã quân. Dùng chữ Latin không dấu hoặc số, không có khoảng trắng.')
-    require(!formById(u.id) && !ids.has(u.id), 'Trùng mã quân ' +
-      u.id +
-      '. Đặt mã mới để giữ riêng hai hồ sơ.')
-    ids.add(u.id)
-    require(validText(u.name) && validText(u.role) && typeof u.king === 'boolean', 'Quân ' +
-      u.id +
-      ' cần tên, vai và sở trường.')
-    require(Array.isArray(u.skills) &&
-      (u.skills.length === 4 || (u.king && u.skills.length === 5)), 'Nhập L0–L3 cho ' +
-      u.id +
-      '. Chỉ Vua có thể có Vương Uy.')
-    u.skills.forEach((s, b) => {
-      const prefix = u.id + ' · ' + bname(b) + ' · ',
-        ok =
-          b === 4
-            ? ['B']
-            : b === 0
-              ? u.king
-                ? ['I']
-                : ['A', 'S', 'N', 'L']
-              : ['X', 'U', 'C', 'V', 'R']
-      require(s && ok.includes(s.type), prefix + 'Loại chiêu không đúng vị trí trong bộ kỹ năng.')
-      if (s.reveal !== undefined) {
-        const e = s.reveal
-        require(b === 0 &&
-          !u.king &&
-          'ASN'.includes(s.type) &&
-          e &&
-          e.type === 'L' &&
-          e.cost === 0 &&
-          validText(e.name) &&
-          validText(e.text) &&
-          e.reveal === undefined &&
-          !e.blocksBP &&
-          (!e.trigger || ['one', 'two', 'ahead', 'last'].includes(e.trigger)), prefix +
-          'Chỉ Sân L0 được ghép thêm một chiêu Lộ có tên, hiệu ứng và phí 0.')
-      }
-      require(validText(s.name) && validText(s.text), prefix + 'Cần tên và hiệu ứng.')
-      require(Number.isInteger(s.cost) &&
-        s.cost >= 0 &&
-        s.cost <= Math.min(3, b) &&
-        (b !== 4 || s.cost === 3) &&
-        (s.type !== 'V' || s.cost === 0), prefix + 'Phí Lực không hợp lệ.')
-      require(!s.trigger || ['one', 'two', 'ahead', 'last'].includes(s.trigger), prefix +
-        'Điều kiện cú chính không hợp lệ.')
-      require(s.blocksBP === undefined ||
-        (typeof s.blocksBP === 'boolean' && (!s.blocksBP || 'NC'.includes(s.type))), prefix +
-        'Chỉ chiêu Chặn được đánh dấu khắc chế Vương Uy.')
-    })
-  }
-  return c
 }
 const download = (n: string, s: string, m: string) => {
   let a = document.createElement('a'),
@@ -234,7 +163,7 @@ export function csv(a: typeof skills.value) {
       u.name,
       u.king ? 'Vua' : 'Tướng',
       u.role,
-      bname(b),
+      bname(b, r),
       r.name,
       types[r.type][0],
       Math.min(3, b),
@@ -267,7 +196,7 @@ export function csv(a: typeof skills.value) {
 export function register(list: Book[]) {
   const updated = [...books.value]
   for (const item of list) updated.push(checkSet(item, updated))
-  if (store('additions', updated.slice(catalog.length))) books.value = updated
+  if (store('additions', updated.slice(catalog.length))) books.value = shallowReactive(updated)
   else throw Error('Không lưu được bộ quân mới.')
 }
 const savedAdditions = read<Book[]>('additions', [])

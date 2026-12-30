@@ -55,8 +55,8 @@
 .dv-unit .dv-pos:empty{display:none}
 @media(max-width:980px){
  .dv-call{display:inline-flex}
- body:has(.dv-arena) #app>header{display:none}
- main:has(.dv-arena){padding-bottom:12px}
+ body.in-match #app>header{display:none}
+ body.in-match main{padding-bottom:12px}
  .dv-exit{display:inline-flex}
  .dv-matchtitle>h1,.dv-matchtitle>.ic{display:none}
  .dv-bar{margin:0 2px 5px;justify-content:space-between}

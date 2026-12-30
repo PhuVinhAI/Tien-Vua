@@ -1,14 +1,23 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { onMounted, onBeforeUnmount, provide, ref, useId, watch } from 'vue'
+import { createSkyView, skyViewKey } from './skyView'
+import PageTurns from './PageTurns.vue'
 import Icon from './Icon.vue'
-const props = defineProps<{ title: string; wide?: boolean; previous?: boolean }>()
+const props = defineProps<{ title: string; wide?: boolean; atlas?: boolean; previous?: boolean }>()
 const emit = defineEmits<{ close: []; back: [] }>()
+const view = createSkyView()
+provide(skyViewKey, view)
+const { mode, full } = view
+function cancel() {
+  if (!props.atlas || !view.back()) emit('close')
+}
 const id = useId(),
   dialog = ref<HTMLDialogElement>(),
   panel = ref<HTMLElement>()
 watch(
-  () => props.title,
+  () => [props.title, props.atlas] as const,
   () => {
+    mode.value = 'split'
     if (panel.value) panel.value.scrollTop = 0
   },
 )
@@ -24,9 +33,14 @@ function outside(e: MouseEvent) {
   <Teleport to="body">
     <dialog
       ref="dialog"
-      :class="{ wide }"
+      :class="{
+        wide,
+        'sky-window': atlas,
+        'sky-reading': atlas && mode === 'read',
+        'sky-full': atlas && full,
+      }"
       :aria-labelledby="id"
-      @cancel.prevent="emit('close')"
+      @cancel.prevent="cancel"
       @click.self="outside"
     >
       <div class="mbar">
@@ -34,8 +48,32 @@ function outside(e: MouseEvent) {
           <button class="mini" v-if="previous" aria-label="Trở lại" @click="emit('back')">
             <Icon name="back" />
           </button>
+          <Icon v-if="atlas" :name="title === 'Thăng Vị' ? 'tree' : 'pawn'" :size="22" />
           {{ title }}
         </div>
+        <button v-if="atlas && full" class="sky-return" type="button" @click="mode = 'split'">
+          <Icon name="collapse" :size="17" />
+          Thu gọn
+        </button>
+        <button
+          v-else-if="atlas"
+          class="sky-toggle"
+          type="button"
+          :aria-controls="view.mapId"
+          :aria-label="
+            (mode === 'read' ? 'Hiện ' : 'Ẩn ') +
+            (title === 'Thăng Vị' ? 'cây Thăng Vị' : 'sơ đồ chiêu')
+          "
+          :aria-expanded="mode !== 'read'"
+          @click="mode = mode === 'read' ? 'split' : 'read'"
+        >
+          <Icon :name="mode === 'read' ? 'eye' : 'hide'" :size="17" />
+          {{ mode === 'read' ? 'Hiện' : 'Ẩn' }}
+          <span>{{ title === 'Thăng Vị' ? 'Thăng Vị' : 'sơ đồ' }}</span>
+        </button>
+        <button v-if="atlas && previous" class="mini" aria-label="Trở lại" @click="emit('back')">
+          <Icon name="back" />
+        </button>
         <button class="modal-close" aria-label="Đóng" @click="emit('close')">
           <Icon name="close" :size="20" />
         </button>
@@ -43,6 +81,7 @@ function outside(e: MouseEvent) {
       <div ref="panel" class="mp" tabindex="0" role="region" :aria-labelledby="id">
         <div class="stack"><slot /></div>
       </div>
+      <PageTurns v-if="!atlas" label="Lật nội dung" />
     </dialog>
   </Teleport>
 </template>

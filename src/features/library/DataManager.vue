@@ -94,7 +94,7 @@ function commit(list: Book[]) {
   try {
     register(list)
     if (editing.value) draft.value = undefined
-    go('home')
+    go('library')
     say('Đã thêm vào thư viện.')
   } catch (e) {
     error.value = String(e)
@@ -145,8 +145,8 @@ async function readFile() {
       <button @click="csv(skills)">Xuất CSV</button>
     </div>
     <small>
-      Bộ tự tạo dùng trong thư viện, Ghép đội và Bàn ghi. Đấu máy cần lập trình hiệu ứng riêng. JSON
-      lưu bộ quân và pack, không chứa màu kín hay ván chơi.
+      Bộ tự tạo dùng trong Thư viện và Đội hình. Để vào trận cần lập trình hiệu ứng riêng. JSON lưu
+      bộ quân và pack, không chứa màu kín hay ván chơi.
     </small>
     <section v-if="legacy.length" class="hint">
       <p>
@@ -167,7 +167,7 @@ async function readFile() {
       <p>
         Tải JSON từng bộ bên dưới để lấy mẫu. Có thể nhập một bộ, danh sách bộ hoặc trường
         collections. Đổi mã bộ và mã quân để tránh trùng. L0–L3 là ngưỡng Lực, cost là lượng Lực
-        thực trả. L0 của Vua gốc là Vương Lệnh (I). Từ TV1, L0 là chiêu thường. L0 tướng là Sân (A,
+        thực trả. VL là Vương Lệnh (I) của Vua gốc. Từ TV1, L0 là chiêu thường. L0 tướng là Sân (A,
         S, N) hoặc Lộ (L). Với L0 kép, thêm trường reveal chứa chiêu Lộ phí 0 bên trong chiêu Sân.
         Chỉ đánh dấu blocksBP cho chiêu chuyên chặn Vương Uy.
       </p>
@@ -207,6 +207,7 @@ async function readFile() {
             Loại
             <Picker
               label="Loại"
+              kind="team"
               :model-value="draft.kind"
               @update:model-value="kind"
               :options="[
@@ -217,7 +218,12 @@ async function readFile() {
           </label>
           <label>
             Huy hiệu
-            <Picker label="Huy hiệu" v-model="draft.style" :options="Object.entries(modes)" />
+            <Picker
+              label="Huy hiệu"
+              kind="style"
+              v-model="draft.style"
+              :options="Object.entries(modes)"
+            />
           </label>
           <label>
             Mã bộ / pack
@@ -260,7 +266,9 @@ async function readFile() {
           <button v-if="draft.members.length > 1" @click="removeUnit">Bỏ quân này</button>
         </div>
         <div class="ability form" v-for="(s, b) in u.skills" :key="b">
-          <h4>{{ bname(b) }} · Cần {{ Math.min(3, b) }} Lực</h4>
+          <h4 :class="{ decree: s.type === 'I' }">
+            {{ bname(b, s) }} · Cần {{ Math.min(3, b) }} Lực
+          </h4>
           <label>
             Tên chiêu
             <input v-model="s.name" />
@@ -270,6 +278,7 @@ async function readFile() {
               Loại chiêu
               <Picker
                 label="Loại chiêu"
+                kind="skill"
                 :model-value="s.type"
                 @update:model-value="changeType(s, $event)"
                 :options="
@@ -283,6 +292,7 @@ async function readFile() {
               Phí Lực
               <Picker
                 label="Phí Lực"
+                kind="fee"
                 :model-value="String(s.cost)"
                 @update:model-value="s.cost = +$event"
                 :options="Array.from({ length: b + 1 }, (_, i) => [String(i), i + ' Lực'])"
@@ -295,6 +305,7 @@ async function readFile() {
           </label>
           <Picker
             label="Cú chính"
+            kind="push"
             :model-value="s.trigger || ''"
             @update:model-value="s.trigger = $event || undefined"
             :options="[

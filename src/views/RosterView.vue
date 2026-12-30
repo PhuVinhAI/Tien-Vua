@@ -1,41 +1,47 @@
 <script setup lang="ts">
+import OriginFilter from '../ui/OriginFilter.vue'
+import { useFolio } from '../ui/useFolio'
+import Folio from '../ui/Folio.vue'
 import { roster as f, sets, rosterRows as rows, reset } from '../features/library/useFilters'
-import { group, units, sides, levels, bname, types, costText } from '../domain/catalog'
-import { star, desk, add } from '../domain/desk'
+import { group, units, levels, bname, types, costText } from '../domain/catalog'
+import { star, desk } from '../domain/desk'
 import { show } from '../domain/navigation'
-import { branches } from '../core/promotion'
+import { createFromUnit } from '../features/formation/formation'
 import Icon from '../ui/Icon.vue'
 import Picker from '../ui/Picker.vue'
 import Finder from '../ui/Finder.vue'
 import Ability from '../ui/Ability.vue'
+import Insignia from '../ui/Insignia.vue'
+import { ref } from 'vue'
+const gallery = ref(!f.table)
+function chooseView(mode: 'cards' | 'base' | 'table') {
+  gallery.value = mode === 'cards'
+  f.table = mode === 'table'
+}
+const filtersShown = ref(false)
+const { sheet, total, visible, turn, swipe } = useFolio(rows, () => 4)
 </script>
 <template>
-  <div class="between heading">
-    <div>
-      <h1>Sổ quân</h1>
-      <p>Tra theo tên, mã, sở trường hoặc chiêu. Vương Lệnh giữ kín màu Vua.</p>
-    </div>
+  <div class="between heading index-actions" :class="{ 'filters-open': filtersShown }">
+    <button
+      class="filter-toggle"
+      :aria-expanded="filtersShown"
+      aria-controls="filter-tray"
+      @click="filtersShown = !filtersShown"
+    >
+      <Icon name="filters" :size="17" />
+      {{ filtersShown ? 'Thu gọn' : 'Bộ lọc' }}
+      <span v-if="[f.set, f.kind, f.fav, f.origin].some(Boolean)">
+        {{ [f.set, f.kind, f.fav, f.origin].filter(Boolean).length }}
+      </span>
+    </button>
+    <Finder v-model="f.q" label="Tìm quân hoặc chiêu…" />
     <button @click="show('compare', units[0].id)">
       <Icon name="compare" />
       So sánh
     </button>
   </div>
-  <details class="hint roster-forms">
-    <summary>
-      <b>Thăng Vị · {{ branches.length }} dạng Vua</b>
-    </summary>
-    <div class="form-choices">
-      <p>Chọn một dạng để xem điều kiện và năm chiêu. Chỉ ghép Vua gốc vào đội.</p>
-      <div class="c2">
-        <button v-for="f in branches" :key="f.id" class="between" @click="show('card', f.id)">
-          <span>{{ f.tag }} · {{ f.name }}</span>
-          <span class="chip gold">{{ f.min }} Lực</span>
-        </button>
-      </div>
-    </div>
-  </details>
-  <div class="tools">
-    <Finder v-model="f.q" label="Tìm quân hoặc chiêu…" />
+  <div class="tools" id="filter-tray">
     <Picker label="Mọi bộ và pack" kind="set" v-model="f.set" :options="sets" />
     <Picker
       label="Vai trò"
@@ -47,20 +53,29 @@ import Ability from '../ui/Ability.vue'
         ['0', 'Tướng'],
       ]"
     />
-    <button class="filter" :class="{ chosen: f.fav }" @click="f.fav = !f.fav">
+    <button class="filter" :aria-pressed="f.fav" :class="{ chosen: f.fav }" @click="f.fav = !f.fav">
       <Icon name="star" :filled="f.fav" />
       Yêu thích
     </button>
-    <button class="textbtn" @click="reset(f)">Đặt lại</button>
+    <OriginFilter v-model="f.origin" />
+    <button class="textbtn filter-reset" @click="reset(f)">
+      <Icon name="rotateKey" :size="16" />
+      Đặt lại
+    </button>
   </div>
   <div class="between sep">
     <b>{{ rows.length }} / {{ units.length }} quân</b>
+    <Folio v-if="gallery" :sheet="sheet" :total="total" @turn="turn" />
     <div class="seg">
+      <button :aria-pressed="gallery" :class="{ chosen: gallery }" @click="chooseView('cards')">
+        Thẻ quân
+      </button>
       <button
         v-for="(n, i) in ['Chiêu gốc', 'Bảng chiêu']"
         :key="n"
-        :class="{ chosen: f.table === !!i }"
-        @click="f.table = !!i"
+        :aria-pressed="!gallery && f.table === !!i"
+        :class="{ chosen: !gallery && f.table === !!i }"
+        @click="chooseView(i ? 'table' : 'base')"
       >
         {{ n }}
       </button>
@@ -70,12 +85,41 @@ import Ability from '../ui/Ability.vue'
     Không có kết quả phù hợp.
     <button @click="reset(f)">Xóa bộ lọc</button>
   </div>
+  <div v-else-if="gallery" class="collect-grid" v-on="swipe">
+    <article
+      v-for="u in visible"
+      :key="u.id"
+      :class="['char', 'collect-card', group(u.set).style, { 'king-card': u.king }]"
+    >
+      <button class="collect-open" :aria-label="'Hồ sơ ' + u.name" @click="show('card', u.id)">
+        <small>{{ u.id }}</small>
+        <Insignia :id="u.id" :king="u.king" />
+        <strong>{{ u.name }}</strong>
+        <span>{{ u.role }}</span>
+        <small class="collect-family">
+          {{ group(u.set).name }} · {{ u.king ? 'Vua' : 'Tướng' }}
+        </small>
+      </button>
+      <button
+        aria-label="Yêu thích"
+        :title="desk.fav.includes(u.id) ? 'Bỏ yêu thích' : 'Yêu thích'"
+        :aria-pressed="desk.fav.includes(u.id)"
+        @click="star(u.id)"
+      >
+        <Icon name="star" :size="17" :filled="desk.fav.includes(u.id)" />
+      </button>
+      <button class="collect-add" @click="createFromUnit(u.id)">
+        <Icon name="plus" :size="15" />
+        Tạo đội
+      </button>
+    </article>
+  </div>
   <div v-else-if="f.table" class="scroll">
     <table class="levels">
       <thead>
         <tr>
           <th>Quân</th>
-          <th v-for="b in levels" :key="b">{{ bname(b) }}</th>
+          <th v-for="b in levels" :key="b">{{ b === 0 ? 'VL / L0' : bname(b) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -86,6 +130,7 @@ import Ability from '../ui/Ability.vue'
           </th>
           <td v-for="b in levels" :key="b">
             <button class="textbtn" v-if="u.skills[b]" @click="show('skill', u.id, b)">
+              <span v-if="u.skills[b].type === 'I'" class="chip decree">VL</span>
               {{ u.skills[b].name }}{{ u.skills[b].reveal ? ' + ' + u.skills[b].reveal?.name : '' }}
               <small>
                 {{ types[u.skills[b].type][0] }}{{ u.skills[b].reveal ? ' + Lộ' : '' }} ·
@@ -107,9 +152,7 @@ import Ability from '../ui/Ability.vue'
     >
       <div class="between">
         <div class="row">
-          <span class="emblem" :class="group(u.set).style">
-            <Icon :name="group(u.set).style" :size="23" />
-          </span>
+          <Insignia :id="u.id" :king="u.king" />
           <div>
             <small>{{ u.id }} · {{ u.king ? 'Vua' : 'Tướng' }} · {{ group(u.set).name }}</small>
             <h3>{{ u.name }}</h3>
@@ -126,21 +169,21 @@ import Ability from '../ui/Ability.vue'
       </div>
       <p>
         <b>{{ u.role }}</b>
-        <span v-if="u.description">· {{ u.description }}</span>
       </p>
       <div class="grow"><Ability :r="u.skills[0]" :b="0" /></div>
       <div class="between">
         <button class="textbtn" @click="show('card', u.id)">
-          Hồ sơ
+          {{ u.king ? 'Hồ sơ & Thăng Vị' : 'Hồ sơ' }}
           <Icon name="more" :size="15" />
         </button>
-        <div class="row tight">
-          <button class="sm" v-for="(s, t) in sides" :key="s" @click="add(u.id, t)">
-            + {{ s }}
-          </button>
-        </div>
+        <button class="sm" @click="createFromUnit(u.id)">
+          <Icon name="plus" :size="15" />
+          Tạo đội
+        </button>
       </div>
     </article>
   </div>
-  <div id="more"><button v-if="rows.length > f.limit" @click="f.limit += 36">Xem thêm</button></div>
+  <div v-if="!gallery" id="more">
+    <button v-if="rows.length > f.limit" @click="f.limit += 36">Xem thêm</button>
+  </div>
 </template>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="wood"><stop stop-color="#100f21"/><stop offset=".47" stop-color="#261624"/><stop offset=".75" stop-color="#64342a"/><stop offset=".95" stop-color="#362333"/><stop offset="1" stop-color="#b37241"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#77442e"/><stop offset=".25" stop-color="#c5803f"/><stop offset=".65" stop-color="#ffda82"/><stop offset="1" stop-color="#8e5131"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffdf6e" stop-opacity=".85"/><stop offset=".36" stop-color="#ff9230" stop-opacity=".4"/><stop offset="1" stop-color="#ff8c23" stop-opacity="0"/></radialGradient>
+ <radialGradient id="light"><stop stop-color="#fff2a1"/><stop offset=".65" stop-color="#ff8938"/><stop offset="1" stop-color="#bb3021"/></radialGradient>
+ <pattern id="tiles" width="47" height="32" patternUnits="userSpaceOnUse" patternTransform="skewX(-24)">
+  <path fill="#111d31" d="M0 0h47v32H0Z"/><path d="M6 0v32m27-32v32" stroke="#34425a"/><path d="M0 1h43" stroke="#08132a" stroke-width="3"/>
+ </pattern>
+ <pattern id="rails" width="87" height="65" patternUnits="userSpaceOnUse">
+  <path d="M0 0h87v65H0Z" fill="#0c1e31" opacity=".75"/><path d="M6 0v65M13 0v65M57 0v65M64 0v65M20 32l15-24 15 24-15 24Z" fill="none" stroke="#512c25" stroke-width="4"/><path d="M6 0v65M58 0v65" stroke="#d6924c"/>
+ </pattern>
+ <g id="lamp">
+  <path d="M0-220V117" stroke="#ffcd83" stroke-width="2"/>
+  <circle r="110" fill="url(#glow)"/>
+  <path d="M0 52v14m-5 4v32m10-32v36" stroke="#bd4224" stroke-width="4"/>
+  <ellipse rx="29" ry="40" fill="url(#light)" stroke="#a83e1d" stroke-width="2.5"/>
+  <ellipse rx="19" ry="39" fill="none" stroke="#9b381c" stroke-width="1.7"/>
+  <path d="M-15-42h30v9h-30ZM-15 33h30v9h-30Z" fill="#45191b" stroke="#ffdd88"/>
+  <path d="M-29-11h58m-58 22h58M0 48l5 7-5 7-5-7Z" stroke="#ffe491" fill="#c53020"/>
+  <path d="m0-16 12 16-12 16-12-16Z" fill="#fffbc6" stroke="#d96528" stroke-width="3"/>
+ </g>
+ <g id="half">
+  <path d="M0 115Q78 44 480 0H0Z" fill="url(#tiles)" stroke="#130e1b" stroke-width="8"/>
+  <path d="M0 95Q180 20 520 0M0 112Q190 27 507 0" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M0 60h52V820H0Z" fill="url(#wood)"/>
+  <path d="M0 80h80v22l-16 7v22H0ZM0 770h66v46H0Z" fill="#261c28" stroke="#b27347" stroke-width="2"/>
+  <path d="M0 130h58v11H0ZM0 155h54v5H0ZM0 674h54v8H0ZM0 693h58v15H0Z" fill="url(#gold)"/>
+  <path d="M8 205l17-16 17 16-17 20Zm0 400 17-16 17 16-17 20ZM25 225v365" stroke="#b37d4c" stroke-width="2" fill="none"/>
+  <use href="#lamp" transform="translate(97 194)scale(.89)"/>
+  <use href="#lamp" transform="translate(158 130)scale(.52)"/>
+  <g transform="translate(0 637)skewY(12)">
+    <path d="M0 0H790V65H0Z" fill="url(#rails)"/>
+    <path d="M0 0H790M0 64H790" stroke="#261c28" stroke-width="14"/><path d="M0-6H790M0 60H790" stroke="#ffc66e" stroke-width="2"/>
+  </g>
+  <path d="M0 696 720 816v6H0Z" fill="url(#tiles)"/>
+  <path d="M0 696 720 816M0 749 480 820" stroke="#b77a44" stroke-width="2"/>
+ </g>
+</defs>
+<use href="#half"/><use href="#half" transform="translate(1440)scale(-1 1)"/>
+</svg>

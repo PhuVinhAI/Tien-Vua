@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import { scrollStage, stageY } from '../domain/navigation'
 import { computed, ref, nextTick, onMounted, onBeforeUnmount, watchPostEffect } from 'vue'
 import { course, chapters } from '../features/learn'
 import { useProgress } from '../features/learn/progress'
 import type { Mode } from '../features/learn/player'
-import { prepare, type Lesson } from '../features/learn/course'
+import { lessonHints, type Lesson } from '../features/learn/course'
 import LessonRoom from '../features/learn/LessonRoom.vue'
 import Icon from '../ui/Icon.vue'
 import Finder from '../ui/Finder.vue'
-import { hit } from '../domain/catalog'
+import { searchable } from '../domain/catalog'
 import { E, list } from '../features/duel/match'
 import { go, lessonId } from '../domain/navigation'
 import '../css/learn.css'
@@ -18,7 +19,7 @@ const done = (l: Lesson) => record(l).practiced === l.steps.length
 const finished = computed(() => course.filter(done).length)
 function nextChapter() {
   chapter.value++
-  window.scrollTo(0, 0)
+  scrollStage()
 }
 const nextLesson = computed(
   () =>
@@ -34,10 +35,13 @@ const chapter = ref(
 const selected = computed(() => chapters[chapter.value])
 const query = ref('')
 const number = (l: Lesson) => course.indexOf(l) + 1
-const aim = computed(() =>
-  selected.value.lessons.includes(nextLesson.value)
-    ? nextLesson.value
-    : (selected.value.lessons.find((l) => !done(l)) ?? selected.value.lessons[0]),
+const focusLesson = ref('')
+const aim = computed(
+  () =>
+    selected.value.lessons.find((l) => l.id === focusLesson.value) ??
+    (selected.value.lessons.includes(nextLesson.value)
+      ? nextLesson.value
+      : (selected.value.lessons.find((l) => !done(l)) ?? selected.value.lessons[0])),
 )
 const rail = ref<HTMLElement>()
 watchPostEffect(() => {
@@ -49,43 +53,41 @@ watchPostEffect(() => {
     el.getBoundingClientRect().left -
     (el.clientWidth - btn.offsetWidth) / 2
 })
-const hints = computed(() =>
-  course.map((l) =>
-    prepare(l)
-      .rounds.map((r) => r.hint)
-      .join(' '),
-  ),
+const matching = searchable(
+  () => course,
+  (l) =>
+    [
+      l.name,
+      l.objective,
+      lessonHints(l),
+      ...l.steps.flatMap((s) => [s.goal, s.note]),
+      ...[l.setup.p ?? 'XP', l.setup.q ?? 'LT'].flatMap((t) =>
+        (Array.isArray(t) ? t : list(t)).map((i) => E.cards[i].name),
+      ),
+    ].join(' '),
+  () => query.value,
 )
-const rows = computed(() =>
-  query.value.trim()
-    ? course.filter((l, i) =>
-        hit(
-          [
-            l.name,
-            l.objective,
-            hints.value[i],
-            ...l.steps.flatMap((s) => [s.goal, s.note]),
-            ...[l.setup.p ?? 'XP', l.setup.q ?? 'LT'].flatMap((t) =>
-              (Array.isArray(t) ? t : list(t)).map((i) => E.cards[i].name),
-            ),
-          ].join(' '),
-          query.value,
-        ),
-      )
-    : selected.value.lessons,
-)
+const rows = computed(() => (query.value.trim() ? matching.value : selected.value.lessons))
 let scrollY = 0
+function pickLesson(l: Lesson) {
+  if (query.value.trim()) return open(l)
+  focusLesson.value = l.id
+  void nextTick(() =>
+    document.querySelector('.study-banner')?.scrollIntoView?.({ block: 'nearest' }),
+  )
+}
 function open(l: Lesson, mode: Mode = 'watch') {
-  if (!current.value) scrollY = window.scrollY
+  if (!current.value) scrollY = stageY()
+  focusLesson.value = l.id
   initialMode.value = mode
   go('learn', false, l.id)
   chapter.value = chapters.findIndex((c) => c.lessons.includes(l))
-  window.scrollTo(0, 0)
+  scrollStage()
 }
 function leave() {
   if (current.value) chapter.value = chapters.findIndex((c) => c.lessons.includes(current.value!))
   go('learn')
-  nextTick(() => window.scrollTo(0, scrollY))
+  nextTick(() => scrollStage(scrollY))
 }
 function key(e: KeyboardEvent) {
   if (
@@ -112,7 +114,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
   />
   <div v-else class="academy">
     <div class="study-heading">
-      <h1>Học chơi</h1>
+      <h2>Hành trình luyện cờ</h2>
+
       <div class="study-score">
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15" />
@@ -167,8 +170,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
           <svg class="study-art" viewBox="0 0 380 220" aria-hidden="true">
             <defs>
               <linearGradient id="course-cliff" x2="0" y2="1">
-                <stop stop-color="#324f4c" />
-                <stop offset="1" stop-color="#092026" />
+                <stop stop-color="#396583" />
+                <stop offset="1" stop-color="#0e2543" />
               </linearGradient>
               <linearGradient id="course-road" x2="0" y2="1">
                 <stop stop-color="#e1be76" />
@@ -179,7 +182,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
                 <ellipse cx="0" cy="-5" rx="24" ry="8" fill="#e5be79" />
                 <path d="M-21-6Q-9-20-14-38H14Q9-20 21-6Q0 3-21-6" fill="url(#course-road)" />
                 <path d="m-22-49 22-12 22 12v24L0-13l-22-12Z" fill="url(#course-road)" />
-                <path d="m-18-47 18-10 18 10v20L0-17l-18-10Z" fill="#103339" stroke="#f6dfa1" />
+                <path d="m-18-47 18-10 18 10v20L0-17l-18-10Z" fill="#113960" stroke="#f6dfa1" />
                 <path d="m-11-41 6 5 5-9 5 9 6-5-3 13H-8z" stroke="none" fill="#ffe2a0" />
               </g>
             </defs>
@@ -189,7 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
               d="m0 119 48-27 22 7 61-64 14 12 8-5 38 49 32-24 26 28 50-51 18 12 28-33 35 22v175H0Z"
               fill="url(#course-cliff)"
             />
-            <path d="m0 103 61-21 52 59 36-23 44 36L289 84l18 9 73-62v189H0Z" fill="#0c282b" />
+            <path d="m0 103 61-21 52 59 36-23 44 36L289 84l18 9 73-62v189H0Z" fill="#0b2038" />
             <g fill="none" stroke="#fff1be" stroke-linecap="round" opacity=".6">
               <path
                 d="M60 63h67m-22-6h49m128 18h64m-14 6h39M199 39q6-4 11 1 4-6 11-6M222 53q5-4 8 0 3-4 8-4"
@@ -248,9 +251,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
           <h2>{{ query.trim() ? 'Kết quả · ' + rows.length : selected.name }}</h2>
           <Finder v-model="query" label="Tìm luật, quân hoặc chiêu" />
         </div>
-        <div class="study-list">
-          <article v-for="l in rows" :key="l.id">
-            <button class="study-open" @click="open(l)">
+        <div class="study-list" :class="{ 'quest-line': !query.trim() }">
+          <article
+            v-for="l in rows"
+            :key="l.id"
+            :class="{ 'study-marked': !query.trim() && l.id === aim.id }"
+          >
+            <button
+              class="study-open"
+              :aria-pressed="query.trim() ? undefined : l.id === aim.id"
+              @click="pickLesson(l)"
+            >
               <span class="study-n" :class="{ complete: done(l) }">
                 <Icon v-if="done(l)" name="check" />
                 {{ number(l) }}

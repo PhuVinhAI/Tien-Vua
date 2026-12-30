@@ -12,30 +12,35 @@
     "skills": [
       {
         "name": "Truy dấu",
+        "brief": "Địch ẩn bị ép lộ và đẩy 1 · Đã lộ thì đẩy 2",
         "type": "X",
         "cost": 0,
         "text": "Chọn quân dẫn đầu ở trước Vua. Nếu đang ẩn, ép lộ rồi đẩy 1 bước. Nếu đã lộ, đẩy 2 bước. Vua nhận 1 Lực. Nếu đích không vượt mép, đặt Vua vào hàng mới của nó."
       },
       {
         "name": "Kề gót",
+        "brief": "Vua bám sau địch · Cướp tối đa 1 Lực",
         "type": "U",
         "cost": 0,
         "text": "Khi một địch đã lộ vừa bị đẩy, còn trên cầu và chưa dịch chuyển thêm, đặt Vua ngay sau nó rồi cướp 1 Lực nếu có thể. Vua phải đổi ô."
       },
       {
         "name": "Cắt viện",
+        "brief": "Đẩy bằng số Lực cướp được, tối đa 2",
         "type": "X",
         "cost": 1,
         "text": "Chọn quân dẫn đầu đã lộ và một địch có Lực đứng sau nó. Sau khi trả phí, cướp tối đa 2 Lực từ quân sau cho Vua, không vượt 3 Lực. Đẩy quân dẫn đầu số bước bằng lượng thực nhận."
       },
       {
         "name": "Tuyệt lộ",
+        "brief": "Chặn lùi · Đẩy 3 và có thể đẩy nguồn 2",
         "type": "C",
         "cost": 2,
         "text": "Chặn chiêu có một đoạn làm địch đã lộ lùi, kể cả sau đòn có thể kết thúc ván. Đẩy quân định lùi 3 bước. Nếu nguồn là quân khác đã lộ trên cầu, đẩy nguồn 2 bước. Không đẩy nguồn Vương Lệnh."
       },
       {
         "name": "Thiên lý truy sát",
+        "brief": "Đẩy Vua địch vượt mép và đẩy các địch khác",
         "type": "B",
         "cost": 3,
         "text": "Khi Vua địch đã lộ, dẫn đầu và đứng ngay trước Vua nhà, đẩy Vua địch vừa đủ vượt mép. Đẩy mỗi địch khác số bước bằng ô cũ của Vua địch."
@@ -55,30 +60,35 @@
     "skills": [
       {
         "name": "Tách trận",
+        "brief": "Lùi 1, đẩy 1 · Vua nhận 1 hoặc 2 Lực",
         "type": "X",
         "cost": 0,
         "text": "Chọn hai địch cùng hàng ngoài gốc. Cho một quân lùi 1 bước, đẩy quân kia 1 bước. Vua nhận 1 Lực, hoặc 2 nếu quân bị đẩy vượt mép hay đến hàng có địch khác."
       },
       {
         "name": "Dẫn chấn",
+        "brief": "Đẩy địch cùng hàng 2 bước · Vua +1 Lực",
         "type": "U",
         "cost": 0,
         "text": "Chọn một địch vừa bị đẩy trong đợt này và chưa di chuyển thêm. Đẩy một địch khác hiện cùng hàng với nó 2 bước, kể cả quân mới nhập hàng. Vua nhận 1 Lực."
       },
       {
         "name": "Xung chấn",
+        "brief": "Đẩy 1 và 2 · Vượt mép thì Vua hồi 1 Lực",
         "type": "X",
         "cost": 1,
         "text": "Chọn hai địch cách nhau đúng 1 hàng. Đẩy quân sau 1 bước và quân trước 2 bước. Nếu có quân vượt mép vì chiêu này, Vua nhận lại 1 Lực."
       },
       {
         "name": "Dư chấn",
+        "brief": "Mỗi địch bị đẩy số bước bằng số địch trong hàng",
         "type": "U",
         "cost": 2,
-        "text": "Khi tướng địch vừa rơi và còn trong Vực, chọn một hàng có ít nhất hai địch. Đẩy mỗi địch ở hàng đó số bước bằng số địch trong hàng lúc khai cộng 1."
+        "text": "Khi tướng địch vừa rơi và còn trong Vực, chọn một hàng có ít nhất hai địch. Đẩy mỗi địch ở hàng đó số bước bằng số địch trong hàng lúc khai."
       },
       {
         "name": "Thiên băng địa liệt",
+        "brief": "Vua về gốc · Đẩy địch ở ô 1–3 vượt mép",
         "type": "B",
         "cost": 3,
         "text": "Khi Vua ở ô 4 và có địch ở đủ các ô 1, 2, 3, đưa Vua về gốc. Đẩy mọi địch ở ba hàng đó vừa đủ vượt mép."
@@ -98,30 +108,35 @@
     "skills": [
       {
         "name": "Song hành",
+        "brief": "Cả cặp tiến 1 · Vua và đồng minh +1 Lực",
         "type": "X",
         "cost": 0,
         "text": "Chọn một cặp ngang ở ô 0–3. Cho cả hai tiến 1 bước. Vua nhận 1 Lực. Nếu quân nhà trong cặp là đồng minh, nó cũng nhận 1 Lực."
       },
       {
         "name": "Hoán kính",
+        "brief": "Đổi chỗ · Cặp mới ép lộ địch và cấp Lực",
         "type": "X",
         "cost": 0,
         "text": "Đổi chỗ hai quân nhà khác hàng để tạo ít nhất một cặp ngang mới. Với mỗi cặp mới, ép lộ địch và cho quân nhà trong cặp 1 Lực."
       },
       {
         "name": "Kính phản",
+        "brief": "Chặn chiêu · Đẩy trả địch đối diện 2 bước",
         "type": "C",
         "cost": 1,
         "text": "Chặn toàn bộ chiêu đẩy nhắm ít nhất một quân nhà thuộc cặp ngang. Với mỗi đích nhà thuộc cặp ngang, đẩy địch đối diện nó 2 bước."
       },
       {
         "name": "Phân ảnh",
+        "brief": "Quân nhà về gốc · Đẩy theo quãng lùi cặp kia",
         "type": "X",
         "cost": 2,
         "text": "Chọn hai cặp ngang ngoài gốc. Đưa hai quân nhà về gốc. Đẩy mỗi địch số bước bằng quãng lùi của quân nhà ở cặp kia."
       },
       {
         "name": "Vạn kính quy nhất",
+        "brief": "Quân nhà về gốc · Đẩy theo ô cao nhất cộng 1",
         "type": "B",
         "cost": 3,
         "text": "Chọn ba cặp ngang ngoài gốc. Đưa ba quân nhà về gốc. Đẩy mỗi địch tương ứng số bước bằng ô cao nhất trong ba cặp lúc khai cộng 1."
@@ -141,30 +156,35 @@
     "skills": [
       {
         "name": "Sinh ảnh",
+        "brief": "Tạo cặp nghịch · Vua nhận 1 hoặc 2 Lực",
         "type": "U",
         "cost": 0,
         "text": "Khi một địch vừa tiến và chưa thuộc cặp nghịch, đặt quân nhà đối diện vào ô tạo cặp nghịch. Vua nhận 1 Lực, hoặc 2 nếu quân nhà lùi ít nhất 2 bước."
       },
       {
         "name": "Bù trừ",
+        "brief": "Quân nhà lùi bao nhiêu, địch tiến bấy nhiêu",
         "type": "X",
         "cost": 0,
         "text": "Chọn một cặp nghịch. Lùi quân nhà 1 hoặc 2 bước trong giới hạn cầu. Cho địch tiến đúng số bước đó. Nếu quân nhà về gốc, cướp 1 Lực từ địch cho Vua nếu có thể."
       },
       {
         "name": "Lật gương",
+        "brief": "Ép lộ · Đặt từ ô 0 sang 4 hoặc từ ô 1 sang 3",
         "type": "X",
         "cost": 1,
         "text": "Ép lộ một địch ở ô 0 hoặc 1 rồi đặt vào ô 4 hoặc 3 tương ứng. Nếu tạo cặp nghịch, Vua nhận lại 1 Lực."
       },
       {
         "name": "Nghịch sát",
+        "brief": "Rút sạch Lực, đẩy vượt mép · Quân nhà về gốc",
         "type": "X",
         "cost": 2,
         "text": "Chọn một cặp nghịch. Rút sạch Lực của địch rồi đẩy nó vừa đủ vượt mép. Đưa quân nhà trong cặp về gốc."
       },
       {
         "name": "Thiên địa đảo nghịch",
+        "brief": "Đảo ô mọi địch rồi đẩy mỗi quân 2 bước",
         "type": "B",
         "cost": 3,
         "text": "Khi có ba cặp nghịch với ba quân nhà khác hàng, đặt từng địch trên cầu vào ô 4 trừ ô cũ của nó. Đặt xong toàn bộ mới đẩy mỗi địch 2 bước."
@@ -184,30 +204,35 @@
     "skills": [
       {
         "name": "Gánh thay",
+        "brief": "Chặn chiêu · Đồng minh về gốc, Vua tự đẩy 1",
         "type": "C",
         "cost": 0,
         "text": "Chọn một đồng minh ở trước Vua bị chiêu địch nhắm đẩy. Chặn cả chiêu. Đưa đồng minh đó về gốc, tự đẩy Vua 1 bước rồi cho Vua 2 Lực."
       },
       {
         "name": "Thân chinh",
+        "brief": "Đổi chỗ · Đồng minh nhận tối đa 2 Lực",
         "type": "X",
         "cost": 0,
         "text": "Đổi chỗ với một đồng minh ở trước Vua. Cho đồng minh đó 1 Lực mỗi ô vừa lùi, tối đa 2 Lực."
       },
       {
         "name": "Thu quân",
+        "brief": "Vua lùi bao nhiêu, đẩy địch bấy nhiêu",
         "type": "U",
         "cost": 1,
         "text": "Khi một đồng minh vừa lùi và ở sau Vua, chọn một địch đối diện Vua hoặc đồng minh ấy. Lùi Vua về cùng hàng với đồng minh rồi đẩy địch đã chọn bằng số ô Vua vừa lùi."
       },
       {
         "name": "Phản kích",
+        "brief": "Đẩy theo khoảng cách từ đồng minh đến Vua",
         "type": "X",
         "cost": 2,
         "text": "Chọn từ một đến ba đồng minh ở sau Vua có địch đối diện. Đẩy mỗi địch tương ứng số bước bằng khoảng cách giữa đồng minh đó và Vua."
       },
       {
         "name": "Nhất phu đương quan",
+        "brief": "Đẩy một địch vượt mép, các địch khác 2 bước",
         "type": "B",
         "cost": 3,
         "text": "Khi Vua ở ô 4 và ít nhất hai đồng minh ở gốc, đưa Vua về gốc. Đẩy một địch vừa đủ vượt mép, mỗi địch khác 2 bước. Cho mỗi đồng minh ở gốc 1 Lực."
@@ -227,34 +252,135 @@
     "skills": [
       {
         "name": "Độc hành",
+        "brief": "Đặt Vua và nhận Lực theo số cầu trống",
         "type": "X",
         "cost": 0,
         "text": "Khi Vua có 0 Lực và ít nhất một cầu nhà trống, đặt Vua vào ô bằng số cầu trống rồi nhận từng ấy Lực, kể cả khi đã ở đúng ô."
       },
       {
         "name": "Di chí",
+        "brief": "Vua lùi 1 hoặc về gốc · Rút tối đa 1 Lực",
         "type": "U",
         "cost": 0,
         "text": "Khi một địch vừa tiến trên màu cầu trống và Vua ngoài gốc, lùi Vua 1 bước. Nếu ít nhất hai tướng nhà đã trục xuất, đưa Vua về gốc thay thế. Rút 1 Lực của địch ấy nếu có."
       },
       {
         "name": "Tàn quân",
+        "brief": "Đẩy bằng Lực của tướng cộng 1 rồi trục xuất",
         "type": "X",
         "cost": 1,
         "text": "Chọn một tướng nhà trong Vực và một địch. Đẩy địch số bước bằng Lực của tướng cộng 1, rồi trục xuất tướng đó. Trao Lực thưởng như thường. Bị chặn thì tướng vẫn ở Vực."
       },
       {
         "name": "Báo thù",
+        "brief": "Đẩy theo số cầu trống · Thêm 1 nếu đối diện trống",
         "type": "X",
         "cost": 2,
         "text": "Đẩy một địch số bước bằng số cầu trống, cần ít nhất một. Nếu nó đối diện cầu trống, rút sạch Lực của nó trước khi đẩy và cộng 1 bước đẩy."
       },
       {
         "name": "Độc vương thiên hạ",
+        "brief": "Vua về gốc · Đẩy mọi địch 3, có thể hồi 1 Ấn",
         "type": "B",
         "cost": 3,
         "text": "Khi phe hết Ấn, có ba cầu trống và ít nhất hai tướng đã trục xuất, đưa Vua về gốc rồi đẩy mọi địch 3 bước. Nếu có địch vượt mép, kể cả Vua được Hộ Giá, và ván còn tiếp, hồi đúng 1 Ấn."
       }
     ]
+  },
+  {
+    "id": "TS-A",
+    "name": "Tụ Kỳ Vương",
+    "king": true,
+    "role": "Tập kích một màu ô",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Hội cờ",
+        "brief": "Vua và bạn cùng màu ô nhận 1 Lực",
+        "cost": 0,
+        "text": "Chọn một đồng minh đứng cùng màu ô với Vua. Vua và đồng minh đó mỗi quân nhận 1 Lực."
+      },
+      {
+        "type": "X",
+        "name": "Dồn màu",
+        "brief": "Đẩy vào màu ô của Vua · Hoàn 1 Lực",
+        "cost": 1,
+        "text": "Chọn một địch có thể tiến 1 bước trên cầu tới màu ô của Vua. Đẩy địch đó 1 bước rồi Vua nhận lại 1 Lực."
+      },
+      {
+        "type": "X",
+        "name": "Vòng vây",
+        "brief": "Đẩy theo số quân nhà cùng màu, tối đa 3",
+        "cost": 1,
+        "text": "Khi có đồng minh cùng màu ô với Vua, chọn một địch cũng đứng trên màu ô đó. Đẩy địch số bước bằng số quân nhà trên màu này, tính cả Vua, tối đa 3 bước."
+      },
+      {
+        "type": "X",
+        "name": "Cuốn cờ",
+        "brief": "Mọi địch cùng màu ô mất 1 Lực và bị đẩy 2",
+        "cost": 2,
+        "text": "Khi có ít nhất hai địch đứng cùng màu ô với Vua, rút 1 Lực nếu có từ mỗi địch trên màu ô đó rồi đẩy mỗi địch ấy 2 bước."
+      },
+      {
+        "type": "B",
+        "name": "Tam kỳ phá lũy",
+        "brief": "Vua về gốc · Ba địch đối diện bị đẩy 3",
+        "cost": 3,
+        "text": "Chọn hai đồng minh cùng màu ô với Vua. Cả ba quân nhà phải có địch đối diện. Đưa Vua về gốc rồi đẩy ba địch đối diện 3 bước mỗi quân."
+      }
+    ],
+    "base": "TS-V",
+    "set": "TS",
+    "tag": "TV1-A",
+    "min": 2,
+    "condition": "Vua, ít nhất một đồng minh và ít nhất một địch cùng đứng trên một màu ô."
+  },
+  {
+    "id": "TS-B",
+    "name": "Tán Kỳ Vương",
+    "king": true,
+    "role": "Trải quân nhiều màu ô",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Mở phổ",
+        "brief": "Ba màu +1 Lực · Bốn màu +2 Lực",
+        "cost": 0,
+        "text": "Khi quân nhà trên cầu chiếm ít nhất ba màu ô khác nhau, Vua nhận 1 Lực. Nếu đủ bốn màu, nhận 2 Lực thay thế."
+      },
+      {
+        "type": "X",
+        "name": "Vá sắc",
+        "brief": "Bạn lùi vào màu còn thiếu và nhận 1 Lực",
+        "cost": 0,
+        "text": "Chọn một đồng minh có thể lùi 1 bước tới màu ô chưa có quân nhà đứng. Cho họ lùi 1 bước rồi nhận 1 Lực."
+      },
+      {
+        "type": "C",
+        "name": "Giữ sắc",
+        "brief": "Chặn chiêu nhắm màu ô duy nhất",
+        "cost": 1,
+        "text": "Chọn một quân nhà bị chiêu địch nhắm đẩy, kể cả Vua. Nếu không có quân nhà nào khác trên màu ô của quân đó, chặn toàn bộ chiêu."
+      },
+      {
+        "type": "X",
+        "name": "Tam tuyến",
+        "brief": "Ba màu khác nhau · Đẩy mỗi địch 2",
+        "cost": 2,
+        "text": "Chọn ba địch đứng trên ba màu ô khác nhau. Mỗi màu đó phải có quân nhà đứng trên cầu. Đẩy mỗi địch đã chọn 2 bước."
+      },
+      {
+        "type": "B",
+        "name": "Tứ phương hợp kích",
+        "brief": "Đủ bốn màu ngoài gốc · Đẩy mọi địch 3",
+        "cost": 3,
+        "text": "Khi cả bốn quân nhà đều ngoài gốc và đứng trên bốn màu ô khác nhau, đẩy mọi địch trên cầu 3 bước."
+      }
+    ],
+    "base": "TS-V",
+    "set": "TS",
+    "tag": "TV1-B",
+    "min": 3,
+    "condition": "Bốn quân nhà đứng trên bốn màu ô khác nhau và ít nhất hai quân nhà ngoài gốc."
   }
 ]

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="48" viewBox="0 0 180 48" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="trim" x2="0" y2="1">
+   <stop stop-color="#fff5c8"/><stop offset=".2" stop-color="#daa362"/><stop offset=".48" stop-color="#fff2b5"/><stop offset=".8" stop-color="#b47a4c"/><stop offset="1" stop-color="#ffda8a"/>
+  </linearGradient>
+  <g id="edge" fill="url(#trim)">
+   <path d="M0 0H29L16 2H9L2 9V16L0 20ZM0 48H29L16 46H9L2 39V32L0 28Z"/>
+   <path d="M3 24 6 19 9 24 6 29Z"/>
+  </g>
+ </defs>
+ <path d="M3 17V10L10 3H170L177 10V17M3 31V38L10 45H170L177 38V31" fill="none" stroke="url(#trim)" stroke-width=".8" opacity=".58" vector-effect="non-scaling-stroke"/>
+ <use href="#edge"/><use href="#edge" transform="translate(180 0) scale(-1 1)"/>
+</svg>
+

@@ -1,16 +1,359 @@
 <!doctype html>
-<html lang="vi" data-mode="auto">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#103e39">
-  <meta name="description" content="Tiễn Vua — ghép đội, giấu màu, tranh quyền trên tám cây cầu và đấu với ba đối thủ máy.">
-  <link rel="icon" href="/src/assets/crown.svg" type="image/svg+xml">
-  <title>Tiễn Vua</title>
-</head>
-<body>
-  <div id="app"></div>
-  <noscript>Hãy bật JavaScript để chơi Tiễn Vua.</noscript>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+<html id="tv-page" lang="vi" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#09172d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tiễn Vua" />
+    <link rel="preload" href="/src/assets/van-hai-map.svg" as="image" fetchpriority="low" />
+    <link rel="manifest" href="./tien-vua.webmanifest" />
+    <link rel="apple-touch-icon" href="./crown-180.png" />
+    <meta
+      name="description"
+      content="Tiễn Vua — xếp đội hình, giấu màu, tranh quyền trên tám cây cầu và đấu với ba đối thủ máy."
+    />
+    <link rel="icon" href="/src/assets/crown.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/src/assets/imperial-valley.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/Lora-700.woff2" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/src/assets/Nunito-700.woff2"
+    />
+    <title>Tiễn Vua</title>
+    <!-- First paint must work before the application, fonts and arena arrive. -->
+    <style>
+      .tv-dawn {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        text-align: center;
+        color: #ffdea3;
+        background:
+          linear-gradient(#0611298f, #061529d6),
+          url('/src/assets/imperial-valley.svg') 65% center/cover no-repeat,
+          #07142b;
+        font:
+          500 15px/1.5 Nunito,
+          system-ui,
+          sans-serif;
+      }
+      .tv-dawn:before,
+      .tv-dawn:after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 46%;
+        z-index: -1;
+        clip-path: polygon(
+          0 2%,
+          9% 19%,
+          16% 14%,
+          26% 45%,
+          39% 63%,
+          47% 75%,
+          56% 72%,
+          63% 55%,
+          70% 52%,
+          79% 28%,
+          82% 34%,
+          95% 2%,
+          100% 21%,
+          100% 100%,
+          0 100%
+        );
+        background: linear-gradient(#44999c54, #08243900);
+      }
+      .tv-dawn:after {
+        transform: scaleX(-1);
+        height: 34%;
+        background: linear-gradient(#030c1cbc, #040c1e);
+      }
+      .tv-dawn .regalia {
+        width: clamp(106px, 23vmin, 230px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        position: relative;
+        border-radius: 50%;
+        border: 1px solid #efd9a15c;
+        background:
+          radial-gradient(#66ead729 25%, transparent 72%),
+          repeating-conic-gradient(#cfeceb56 0 1deg, transparent 1deg 10deg);
+        box-shadow:
+          0 0 0 6px #0c2834a8,
+          0 0 0 7px #e7c47a61,
+          0 0 54px #52d4b52c;
+      }
+      .regalia:before,
+      .regalia:after {
+        content: '';
+        position: absolute;
+        border: 1px solid #f1d79b;
+        inset: 8%;
+        background: radial-gradient(#1f5657, #091c2e);
+        border-radius: 50%;
+      }
+      .regalia:after {
+        inset: 11%;
+        transform: rotate(45deg);
+        background: none;
+        border-radius: 8%;
+        box-shadow: inset 0 0 0 4px #d7b4631a;
+      }
+      .tv-dawn .regalia svg {
+        width: 55%;
+        position: relative;
+        z-index: 1;
+      }
+      .tv-dawn .regalia i {
+        position: absolute;
+        inset: -11%;
+        transform: rotate(45deg);
+        border-radius: 50%;
+        border: 2px solid transparent;
+        border-block-color: #ffdfa4;
+        animation: orbit-tv 6s linear infinite;
+      }
+      @keyframes orbit-tv {
+        to {
+          transform: rotate(405deg);
+        }
+      }
+      .tv-dawn .game-title {
+        font:
+          700 clamp(40px, 7vmin, 86px) / 1.2 Lora,
+          Georgia,
+          serif;
+        letter-spacing: 0.035em;
+        margin: clamp(22px, 5vmin, 58px) 0 0;
+        text-shadow: 0 3px 8px #020820;
+      }
+      .tv-dawn .lights {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin: clamp(15px, 3vmin, 30px) 0 13px;
+      }
+      .tv-dawn .lights:before,
+      .tv-dawn .lights:after {
+        content: '';
+        width: clamp(44px, 11vmin, 130px);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #ffdd93);
+      }
+      .tv-dawn .lights:after {
+        transform: rotate(180deg);
+      }
+      .tv-dawn .lights i {
+        width: 9px;
+        height: 9px;
+        color: #f4c05b;
+        background: currentColor;
+        transform: rotate(45deg);
+        animation: light-tv 1.7s ease-in-out infinite;
+      }
+      .tv-dawn .lights i:nth-child(2) {
+        color: #63a4ff;
+        animation-delay: 0.18s;
+      }
+      .tv-dawn .lights i:nth-child(3) {
+        color: #89e8e0;
+        animation-delay: 0.36s;
+      }
+      .tv-dawn .lights i:nth-child(4) {
+        color: #ff9bc4;
+        animation-delay: 0.54s;
+      }
+      @keyframes light-tv {
+        0%,
+        70%,
+        100% {
+          opacity: 0.48;
+        }
+        32% {
+          opacity: 1;
+          box-shadow: 0 0 10px currentColor;
+        }
+      }
+      .tv-dawn small {
+        font-size: 14px;
+        letter-spacing: 0.055em;
+        color: #dceeee;
+      }
+      #tv-boot {
+        padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        box-sizing: border-box;
+      }
+      .boot-meter {
+        width: min(83vw, 426px);
+        max-width: 100%;
+        margin-top: clamp(7px, 1.6vh, 24px);
+      }
+      .boot-rail {
+        position: relative;
+        display: block;
+        height: 12px;
+        padding: 3px 6px;
+        box-sizing: border-box;
+        background: linear-gradient(#ffd782, #a57136, #ffdc8f);
+        clip-path: polygon(
+          0 50%,
+          7px 0,
+          calc(100% - 7px) 0,
+          100% 50%,
+          calc(100% - 7px) 100%,
+          7px 100%
+        );
+      }
+      .boot-rail::before {
+        content: '';
+        position: absolute;
+        inset: 1px 2px;
+        clip-path: inherit;
+        background: #061930;
+      }
+      .boot-rail i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        transform: scaleX(0);
+        transform-origin: left;
+        background: linear-gradient(90deg, #409aa4, #92ebd6 62%, #fff0ac);
+        box-shadow: 0 0 8px #9bf6d285;
+      }
+      .boot-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 10px 4px 0;
+        color: #dfedf6;
+        font-size: clamp(14px, 3.6vw, 16px);
+        text-align: left;
+      }
+      .boot-percent {
+        color: #ffdd96;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-height: 465px) {
+        #tv-boot .regalia {
+          width: clamp(60px, 22dvh, 94px);
+        }
+        #tv-boot .game-title {
+          font-size: clamp(28px, 9dvh, 42px);
+          margin-top: 16px;
+        }
+        #tv-boot .lights {
+          margin: 10px 0;
+        }
+        #tv-boot .boot-row {
+          margin-top: 5px;
+        }
+      }
+      .tv-dawn .restore-link {
+        display: none;
+        color: #ffdb8b;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .tv-dawn.stalled .restore-link {
+        display: block;
+        margin-top: 1em;
+      }
+      .tv-dawn.entry {
+        pointer-events: none;
+        animation: lift-tv 0.32s ease-out forwards;
+      }
+      @keyframes lift-tv {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tv-dawn i,
+        .tv-dawn .lights i {
+          animation: none;
+        }
+        .tv-dawn.entry {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body id="tv-game">
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+      <symbol id="dawn-crown" viewBox="0 0 100 100">
+        <path fill="#ffda91" d="M9 27 34 44 50 12 66 44 91 27 78 73H22ZM23 78H77V84H23Z" />
+        <path fill="#102d40" d="M50 34 59 53 50 65 41 53Z" />
+        <path fill="#9dfbdf" d="M50 40 55 52 50 60 45 52Z" />
+        <path stroke="#ab6c36" fill="none" d="M21 49 28 68H72L79 49" />
+      </symbol>
+    </svg>
+    <div id="app"></div>
+    <div id="tv-boot" class="tv-dawn">
+      <div aria-hidden="true" class="regalia">
+        <i></i>
+        <svg viewBox="0 0 100 100"><use href="#dawn-crown" /></svg>
+      </div>
+      <strong class="game-title">Tiễn Vua</strong>
+      <div class="lights" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div class="boot-meter">
+        <div
+          class="boot-rail"
+          role="progressbar"
+          aria-label="Tải Tiễn Vua"
+          aria-valuenow="0"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <i></i>
+        </div>
+        <div class="boot-row">
+          <span class="boot-status" role="status">Đang tải trò chơi</span>
+          <strong class="boot-percent" aria-hidden="true">0%</strong>
+        </div>
+      </div>
+      <a class="restore-link" href="">Tải lại trang</a>
+    </div>
+    <script>
+      setTimeout(function () {
+        var el = document.querySelector('.tv-dawn:not(.entry)')
+        if (el) {
+          el.classList.add('stalled')
+          el.querySelector('.restore-link').onclick = function () {
+            location.reload()
+            return false
+          }
+        }
+      }, 12000)
+    </script>
+    <noscript>
+      <style>
+        .tv-dawn {
+          display: none;
+        }
+      </style>
+      Hãy bật JavaScript để chơi Tiễn Vua.
+    </noscript>
+    <script type="module" src="/src/boot.ts"></script>
+  </body>
 </html>

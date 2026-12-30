@@ -5,9 +5,9 @@ import { desk, restore, gameForSeat } from '../../src/domain/desk'
 import { teamCode } from '../../src/domain/codes'
 import { E, sealedBot, start, list, type Setup } from '../../src/features/duel/match'
 import DuelSetup from '../../src/features/duel/DuelSetup.vue'
-import ManualView from '../../src/views/ManualView.vue'
-import BlindBoard from '../../src/features/manual/BlindBoard.vue'
-import { manual } from '../../src/features/manual/manual'
+import ManualView from '../legacy/views/ManualView.vue'
+import BlindBoard from '../legacy/manual/BlindBoard.vue'
+import { manual } from '../legacy/manual/manual'
 import { course } from '../../src/features/learn'
 import { prepare } from '../../src/features/learn/course'
 import { branches } from '../../src/core/promotion'
@@ -46,7 +46,8 @@ it('Máy rút cả đội Kho, bỏ đội không hợp lệ và giữ bản ch�
   expect(pick).toEqual({ bot: 'custom', opponent: { name: 'Đội A', ids: aa } })
   expect(sealedBot([], () => 0.01).bot).toBe('XP')
   expect(sealedBot([], () => 0.45).bot).toBe('LT')
-  expect(sealedBot([], () => 0.95).bot).toBe('TC')
+  expect(sealedBot([], () => 0.65).bot).toBe('TC')
+  expect(sealedBot([], () => 0.95).bot).toBe('TS')
 })
 it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới đổi màu', async (t) => {
   const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
@@ -54,7 +55,6 @@ it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới 
   desk.pairs = [{ name: 'Đội tuyệt mật', ids: aa.slice() }]
   app = createApp(DuelSetup, {
     match: null,
-    fromDesk: false,
     onStart: (x: Setup) => selected.push(x),
   })
   app.mount('#app')
@@ -134,7 +134,7 @@ it.each([0, 1])('Hai mã cùng ghi P, chỉ xác định phe khi bốc · A = %s
   expect(g.turn).toBe(1)
 })
 it('Có thể bỏ chọn kín giữa chừng mà vẫn còn ván trước', async () => {
-  const { newGame } = await import('../../src/features/manual/manual')
+  const { newGame } = await import('../legacy/manual/manual')
   newGame()
   desk.G!.seat = -1
   const saved = JSON.stringify(desk.G)
@@ -184,7 +184,7 @@ it('Cùng thế có thể chuyển nhánh hoặc dùng VU, không cộng dồn 3
   expect(E.legal(after).some((a) => a.kind === 'promote')).toBe(true)
 })
 it('Bàn ghi giữ Lực, VU và cho đổi nhánh hoặc dùng VU ngay sau cú chính', async () => {
-  const { newGame } = await import('../../src/features/manual/manual')
+  const { newGame } = await import('../legacy/manual/manual')
   for (const promote of [true, false]) {
     desk.G = null
     desk.slots[0] = list('XP')

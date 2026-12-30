@@ -12,19 +12,20 @@ target.mkdir(parents=True, exist_ok=True)
 archive = target / ('Tien-Vua-Project-' + tag + '.zip')
 prefix = 'Tien-Vua-' + tag + '/'
 paths = [p.strip() for p in (root/'tools/files.txt').read_text(encoding='utf-8').splitlines() if p.strip()]
-dist = root / 'dist'
-for asset in dist.rglob('*'):
-    if asset.is_symlink():
-        sys.exit('Liên kết không hợp lệ ' + str(asset))
-    if asset.is_file():
-        name = asset.relative_to(root).as_posix()
-        if name not in ('dist/index.html', 'dist/THIRD-PARTY.txt') and not re.fullmatch(
-            r'dist/assets/[-a-zA-Z0-9_.]+[.](?:js|css|svg|ttf|png|webp|woff2)', name
-        ):
-            sys.exit('Xét duyệt tệp web mới ' + name)
-        paths.append(name)
+paths.append('dist/server/index.js')
 if len(set(paths)) != len(paths):
     sys.exit('Danh sách tệp bị trùng.')
+# Catch new modules left out of the handoff. Never include an unreviewed file automatically.
+required = {'.ts', '.vue', '.json', '.css', '.svg', '.sql', '.py', '.mts', '.md', '.html', '.png', '.webp', '.ttf', '.woff2', '.webmanifest'}
+manifest = set(paths)
+missing = sorted(
+    p.relative_to(root).as_posix()
+    for folder in ('src', 'server', 'studio', 'tests', 'tools', 'docs', 'drizzle', 'public')
+    for p in (root / folder).rglob('*')
+    if p.is_file() and p.suffix in required and p.relative_to(root).as_posix() not in manifest
+)
+if missing:
+    sys.exit('Kiểm tra tệp nguồn ngoài tools/files.txt trước khi đóng gói.\n' + '\n'.join(missing))
 payload = {}
 for name in sorted(paths):
     src = root / name
@@ -33,11 +34,24 @@ for name in sorted(paths):
     if any(p in {'.git','.openai','node_modules','.env','artifacts','.build'} or p.startswith('.env.') for p in Path(name).parts):
         sys.exit('Tệp riêng tư hoặc thư mục tạm ' + name)
     payload[name] = src.read_bytes()
-html = payload['dist/index.html'].decode()
+web = root / '.build' / 'web'
+for asset in web.rglob('*'):
+    if asset.is_symlink():
+        sys.exit('Liên kết không hợp lệ ' + str(asset))
+    if asset.is_file():
+        name = 'dist/client/'+asset.relative_to(web).as_posix()
+        if name not in ('dist/client/index.html','dist/client/THIRD-PARTY.txt',
+                         'dist/client/tien-vua.webmanifest', 'dist/client/crown-180.png',
+                         'dist/client/crown-192.png', 'dist/client/crown-512.png') and not re.fullmatch(
+            r'dist/client/assets/[-a-zA-Z0-9_.]+[.](?:js|css|svg|ttf|png|webp|woff2)', name
+        ):
+            sys.exit('Xét duyệt tệp web mới ' + name)
+        payload[name] = asset.read_bytes()
+html = payload['dist/client/index.html'].decode()
 refs = re.findall(r'(?:href|src)="[.]/(assets/[^"]+)"', html)
-if not refs or any('dist/' + ref not in payload for ref in refs):
+if not refs or any('dist/client/' + ref not in payload for ref in refs):
     sys.exit('Thiếu tệp của ứng dụng web.')
-if not any(k.startswith('dist/assets/bot.worker-') for k in payload):
+if not any(k.startswith('dist/client/assets/bot.worker-') for k in payload):
     sys.exit('Thiếu Web Worker.')
 digest = lambda b: hashlib.sha256(b).hexdigest()
 payload['SHA256SUMS'] = ''.join(digest(data)+'  '+key+'\n' for key,data in payload.items()).encode()

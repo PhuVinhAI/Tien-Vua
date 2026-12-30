@@ -1,0 +1,354 @@
+{
+  "XP-V": {
+    "realName": "Aurelius",
+    "country": "Fulminia",
+    "bio": "Hoàng đế luôn tìm kiếm điểm yếu giữa những đội quân tưởng chừng bất khả xâm phạm.",
+    "mark": "M5 7l5 11h12L27 7l-7 5-4-9-4 9zM10 23h12M16 12v3",
+    "needs": [
+      "Thiếu đích hợp lệ",
+      "Đích ở ô 1–3",
+      "Cần cặp địch ngang hàng",
+      "Địch ngoài gốc",
+      "Cần 2 cặp ngang ngoài gốc"
+    ]
+  },
+  "XP-K": {
+    "realName": "Cassian",
+    "country": "Fulminia",
+    "bio": "Kỵ sĩ chưa từng để con mồi thoát khỏi tầm truy đuổi.",
+    "mark": "M6 27h20l-2-3c5-10-1-18-8-18l-2-4-2 6-8 7 3 5 8-3-2 4zM13 12h1M18 10q6 3 3 10",
+    "emblem": "M23 77Q22 61 44 45L28 52 14 43 34 20 35 9 46 17Q77 17 77 76ZM55 22Q69 40 57 61M36 32h3M19 46l5-7M17 84H82M68 23l11 3-6 5 10 7-5 4 7 9",
+    "needs": [
+      "Chờ cú chính đẩy địch",
+      "Địch vừa đẩy phải ở trước",
+      "Chờ đẩy địch +2",
+      "Chờ cú chính đẩy địch"
+    ]
+  },
+  "XP-G": {
+    "realName": "Valeria",
+    "country": "Fulminia",
+    "bio": "Nữ chiến binh sở hữu ngọn thương xuyên thủng mọi lớp phòng ngự.",
+    "mark": "M7 27 21 13m-6 1 4-8 9-3-3 10-7 4m-8-4 10 10M5 22l6 6M10 9l-3-4",
+    "emblem": "M13 84 65 32M57 23 84 11 72 39 55 41ZM48 35 61 48M58 49Q62 64 79 62L70 73Q52 70 49 55M21 68l8 8M29 61l7 7",
+    "needs": [
+      "Cần địch ẩn hoặc thiếu Lực",
+      "Trống cầu đối diện",
+      "Trống cầu đối diện",
+      "Trống cầu đối diện"
+    ]
+  },
+  "XP-T": {
+    "realName": "Silvius",
+    "country": "Fulminia",
+    "bio": "Trinh sát thiên tài có thể thay đổi cục diện chiến trường bằng một hiệu lệnh.",
+    "mark": "M2 16q14-18 28 0Q16 34 2 16Zm9 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0M4 7l4 2m20-2-4 2",
+    "emblem": "M31 83V11M25 83h23M32 19Q47 9 62 18T85 15L73 33 85 48Q73 55 59 48T31 48M43 25l13 8-13 8M10 39h13M15 52h8M8 65h15",
+    "needs": [
+      "Cần cặp lệch hàng",
+      "Cặp ngang ngoài gốc",
+      "Cần 2 quân khác hàng",
+      "Cần đích để đặt hoặc cấp Lực"
+    ],
+    "revealNeed": "Cặp ngang thiếu Lực"
+  },
+  "LT-V": {
+    "realName": "Lunaria",
+    "country": "Vitrea",
+    "bio": "Nữ vương nhìn thấy chiến trường qua hàng nghìn mặt gương.",
+    "mark": "M16 2 27 11 23 24l-7 6-7-6-4-13zM16 8l5 6-5 9-5-9zm0-5v5m0 15v6",
+    "needs": [
+      "Cần cặp nhà ngoài gốc và 2 địch",
+      "Địch ngang Vua",
+      "Địch ngang Vua và 1 địch khác",
+      "Cặp nhà ngoài gốc và 2 địch",
+      "2 địch ngang Vua ngoài gốc"
+    ]
+  },
+  "LT-C": {
+    "realName": "Caelius",
+    "country": "Vitrea",
+    "bio": "Kiến trúc sư có khả năng kiến tạo những con đường giữa không trung.",
+    "mark": "M4 24V11m24 13V11M4 14q12-13 24 0M4 21q12-13 24 0M10 10v6m12-6v6M3 27q6-4 13-1t13-1",
+    "emblem": "M10 68Q48 6 86 68M10 77Q48 19 86 77M25 49v10M71 49v10M48 36v8M7 68h11M78 68h11M25 75q8-6 16 0t16 0 16 0M48 9l7 10-7 10-7-10Z",
+    "needs": [
+      "Cần quân nhà ngoài ô 2",
+      "Hai phe cùng có ô 2",
+      "Cần bạn để đặt hoặc cấp Lực",
+      "Cần địch ngoài ô 2"
+    ],
+    "revealNeed": "Địch ngoài ô 2"
+  },
+  "LT-H": {
+    "realName": "Rosalia",
+    "country": "Vitrea",
+    "bio": "Thiếu nữ biến những nét cọ của mình thành hiện thực.",
+    "mark": "M9 19 23 3l5 4-14 16Zm0 0q-4 1-6 9 10 0 11-5m4-12 5 5M18 28h10",
+    "emblem": "M39 55 74 12Q88 6 84 21L48 63ZM39 55Q24 53 22 69 21 80 10 82 49 92 48 63M47 46l10 9M20 33Q22 9 46 16M25 44Q33 32 39 44",
+    "needs": [
+      "Cần bạn khác hàng",
+      "Ngoài gốc, cạnh bạn đối địch ẩn",
+      "Cần bạn khác hàng",
+      "Cặp nhà thiếu Lực"
+    ]
+  },
+  "LT-P": {
+    "realName": "Severus",
+    "country": "Vitrea",
+    "bio": "Người thi hành phán quyết của hoàng gia bằng ma thuật liên đới.",
+    "mark": "M16 3v24M9 28h14M4 8h24M7 9l-5 11h10zm18 0-5 11h10zM3 20q4 6 8 0m10 0q4 6 8 0",
+    "emblem": "M48 11V77M33 78H63M25 85H71M13 30 48 20 83 30M22 28 9 58H35ZM74 28 61 58H87ZM9 58Q22 79 35 58M61 58Q74 79 87 58M43 16l5-7 5 7",
+    "needs": [
+      "Cần cặp địch để xử án",
+      "Cặp địch có Lực",
+      "Cần cặp địch",
+      "Cần cặp địch"
+    ]
+  },
+  "TC-V": {
+    "realName": "Lucian",
+    "country": "Vigilia",
+    "bio": "Vị vua sẵn sàng từ bỏ ngai vàng để đưa thần dân trở về.",
+    "mark": "M16 27S0 20 4 10Q9 1 16 10 23 1 28 10q4 10-12 17zm-9-11h5l3-4 3 8 2-4h5",
+    "needs": [
+      "Cần quân nhà ngoài gốc",
+      "Bạn vừa lùi về gốc",
+      "Cần bạn ở ô 3–4",
+      "2 quân nhà ngoài gốc",
+      "Vua ở gốc, 2 bạn ở mép"
+    ]
+  },
+  "TC-L": {
+    "realName": "Titus",
+    "country": "Vigilia",
+    "bio": "Hiệp sĩ mang chiếc khiên khắc tên những người mình từng bảo vệ.",
+    "mark": "M6 27h20L23 14l4-3V5h-5v4h-4V5h-4v4h-4V5H5v6l4 3zM9 14h14M14 26v-6q2-3 4 0v6",
+    "emblem": "M48 10 81 23V44Q81 72 48 87 15 72 15 44V23ZM48 20 70 30V45Q70 62 48 75 26 62 26 45V30ZM48 23V73M29 45H67",
+    "needs": [
+      "Chỉ chặn 1 đích",
+      "Bạn bị nhắm ở ô 3–4",
+      "Chỉ chặn 1 đích",
+      "Chỉ chặn 1 đích"
+    ]
+  },
+  "TC-C": {
+    "realName": "Diana",
+    "country": "Vigilia",
+    "bio": "Nữ cung thủ luôn chờ đợi khoảnh khắc kẻ địch sơ hở khi truy kích.",
+    "mark": "M4 9q18-2 19 18zM5 27 28 4m-8 1 8-1-1 8M5 22v5h5",
+    "emblem": "M17 22Q82 12 73 79L17 22ZM74 78l5 5M17 22l-5-5M13 84 81 16M63 20 82 14 76 33M28 66 17 66 9 75 20 75 20 86 30 77Z",
+    "needs": [
+      "Chờ lùi, địch ngoài gốc",
+      "Chờ lùi đối diện địch ẩn",
+      "Cần địch ở xa gốc hơn",
+      "Lùi về gốc có bạn, địch ngoài gốc"
+    ]
+  },
+  "TC-S": {
+    "realName": "Seraphina",
+    "country": "Vigilia",
+    "bio": "Sứ giả hoàng gia có khả năng hoán đổi vị trí giữa những người được ban phước.",
+    "mark": "M5 8h22v17H5zm0 1 11 10L27 9M5 24l7-8m15 8-7-8",
+    "emblem": "M15 28H81V73H15ZM16 30 41 51M80 30 55 51M15 72 34 51M81 72 62 51M48 44l9 11-9 11-9-11ZM8 16H45M4 44h4M6 56h2",
+    "needs": [
+      "Cần 2 quân khác hàng",
+      "Bạn vừa đổi chỗ và thiếu Lực",
+      "Cần bạn ở phía trước",
+      "Cần 2 quân khác hàng"
+    ]
+  },
+  "HB1-QS": {
+    "realName": "Octavius",
+    "country": "Vitrea",
+    "bio": "Quân sư chuyên dẫn dụ đối phương vào những thế trận đã sắp đặt.",
+    "mark": "M16 26 2 13l6-4 3-5 5 3 5-3 3 5 6 4L16 26Zm-5-20 5 20 5-20M8 10l8 16 8-16",
+    "emblem": "M48 80Q34 57 7 37L20 21 37 15 48 10 59 15 76 21 89 37Q62 57 48 80ZM48 80 20 21M48 80V10M48 80 76 21M25 52Q48 34 71 52M42 86 55 71M54 86 41 71",
+    "needs": [
+      "Cần 2 địch cách 1 ô",
+      "Cặp địch lộ có Lực ngoài gốc",
+      "Địch vừa bị đánh, có quân sau",
+      "Cặp địch ngoài gốc"
+    ],
+    "revealNeed": "Cặp địch ẩn ngoài gốc"
+  },
+  "HB1-HV": {
+    "realName": "Helena",
+    "country": "Vigilia",
+    "bio": "Nữ hộ vệ luôn đứng giữa đồng đội và hiểm nguy.",
+    "mark": "M16 3 27 8v8q0 7-11 13Q5 23 5 16V8zM16 9v13m-6-7h12",
+    "emblem": "M48 32Q33 37 13 21V47Q13 69 48 85 83 69 83 47V21Q63 37 48 32ZM48 42V71M33 56H63M36 20l12-12 12 12-12 6Z",
+    "needs": [
+      "Bạn ở trước 2 ô",
+      "Ngoài gốc, bạn ngang thiếu Lực",
+      "Bị nhắm cùng bạn ngang",
+      "Cần bạn ngang ngoài gốc"
+    ]
+  },
+  "HB1-DK": {
+    "realName": "Corvinus",
+    "country": "Fulminia",
+    "bio": "Chiến binh du kích chuyên tập kích và cướp đoạt tiếp tế của địch.",
+    "mark": "M4 28 16 16m-6-4 10 10M13 15 23 4l5-1-1 6-10 10M4 16l6 5m1 1 5 6",
+    "emblem": "M10 66 73 19 84 15 81 27 30 76ZM30 76 69 34M14 57 39 83M51 23H15M36 35H6M20 47H9M56 66H79M46 78H65",
+    "needs": [
+      "Chờ đẩy địch +2, bạn ngoài gốc",
+      "Đẩy địch +1, bạn khác hàng",
+      "Bạn vừa lùi đối địch có Lực",
+      "Cần bạn vừa lùi và 2 đích"
+    ]
+  },
+  "HB1-CK": {
+    "realName": "Iris",
+    "country": "Vexillia",
+    "bio": "Thiếu nữ điều khiển dòng chảy ma lực thông qua những lá cờ sắc màu.",
+    "mark": "M7 3v26M8 6c6-6 12 5 20 0l-3 6 3 6c-8 5-14-6-20 0zM4 29h7",
+    "emblem": "M22 85V11M15 14h14M23 22Q39 13 55 23T84 18L77 38 85 59Q67 69 54 59T23 59M47 32l10 11-10 11-10-11ZM17 84h11",
+    "needs": [
+      "Bạn đứng khác màu ô",
+      "Ngoài gốc, bạn cùng màu thiếu Lực",
+      "Địch cùng màu ô có Lực",
+      "Cần 3 cặp cùng màu ô nhà"
+    ]
+  },
+  "XP-A": {
+    "formName": "Aurelius Venator",
+    "emblem": "M15 72 70 17 82 14 79 27 24 82 28 68ZM23 26Q87 10 73 73M20 26 73 77M25 36 22 23 35 24M60 73 74 76 74 62M43 44 24 40M53 54l4 19",
+    "needs": [
+      "Một địch dẫn đầu ở trước",
+      "Địch lộ vừa bị đẩy",
+      "Địch đầu đàn lộ, sau có Lực",
+      "Địch lộ sắp lùi",
+      "Vua địch lộ dẫn trước 1 ô"
+    ]
+  },
+  "XP-B": {
+    "formName": "Aurelius Tonans",
+    "emblem": "M59 9 21 53H43L33 87 77 39 54 42ZM12 20 25 31 29 20 35 32M8 64 20 65 14 78 26 74M65 68 77 60 78 73 88 70",
+    "needs": [
+      "Cặp địch ngang ngoài gốc",
+      "Địch vừa bị đẩy có bạn ngang",
+      "Địch cách nhau 1 ô",
+      "Địch vừa rơi và còn cặp",
+      "Vua ở mép, địch đủ ô 1–3"
+    ]
+  },
+  "LT-A": {
+    "formName": "Lunaria Gemina",
+    "emblem": "M47 23 28 12 8 48 28 84 47 73ZM49 23 68 12 88 48 68 84 49 73ZM29 30 19 48 29 66 39 48ZM67 30 57 48 67 66 77 48ZM48 9V87",
+    "needs": [
+      "Cặp ngang trước mép",
+      "Đổi tạo cặp ngang",
+      "Cặp ngang bị nhắm",
+      "2 cặp ngang ngoài gốc",
+      "3 cặp ngang ngoài gốc"
+    ]
+  },
+  "LT-B": {
+    "formName": "Lunaria Inversa",
+    "emblem": "M48 10A38 38 0 1 0 48 86 38 38 0 1 0 48 10ZM48 10C22 20 25 48 48 48S74 76 48 86M24 36 36 49 21 54M72 60 60 47 75 42M50 26l5 5-5 5-5-5ZM46 60l5 5-5 5-5-5Z",
+    "needs": [
+      "Chờ địch đi lệch tổng 4",
+      "Cặp tổng 4 ngoài gốc",
+      "Địch ở ô 0–1",
+      "Cần cặp tổng 4",
+      "3 hàng có cặp tổng 4"
+    ]
+  },
+  "TC-A": {
+    "formName": "Lucian Custos",
+    "emblem": "M48 10Q68 23 83 20L79 54Q73 74 48 88 23 74 17 54L13 20Q28 23 48 10ZM28 38V58H68V38H59V46H52V34H44V46H37V38ZM36 64 48 73 60 64",
+    "needs": [
+      "Bạn phía trước bị nhắm",
+      "Cần bạn phía trước",
+      "Bạn vừa lùi về sau Vua",
+      "Bạn phía sau có địch đối",
+      "Vua ở mép, 2 bạn ở gốc"
+    ]
+  },
+  "TC-B": {
+    "formName": "Lucian Solus",
+    "emblem": "M63 14A37 37 0 1 0 81 70 35 35 0 0 1 63 14ZM49 38 59 45 67 32 75 45 85 38 80 57H54ZM55 63H80",
+    "needs": [
+      "0 Lực, thiếu quân trên cầu",
+      "Ngoài gốc, địch vừa đi cầu trống",
+      "Cần tướng ở Vực",
+      "Cần cầu nhà trống",
+      "Hết Ấn, Vua đơn độc, 2 trục xuất"
+    ]
+  },
+  "TS-V": {
+    "realName": "Vexilius",
+    "bio": "Vị vua dùng bốn dải lụa thay tiếng trống, chỉ một lần phất cờ đã đổi thế cả đoàn quân.",
+    "country": "Vexillia",
+    "mark": "M5 26h22M8 22l-4-12 8 5 4-11 4 11 8-5-4 12zM16 13l3 4-3 4-3-4z",
+    "emblem": "M16 72L9 30l24 14L48 12l15 32 24-14-7 42zM19 82h58M48 34L62 53 48 68 34 53ZM48 35v32M35 53h26",
+    "needs": [
+      "Tiến 1 sẽ trùng màu ô với quân nhà khác",
+      "Địch cùng màu ô với Vua",
+      "Đồng minh và địch cùng màu ô với Vua",
+      "Hai màu ô khác nhau đều có quân hai phe",
+      "Đủ 4 màu ô nhà, ít nhất 2 quân ngoài gốc"
+    ]
+  },
+  "TS-D": {
+    "realName": "Serica",
+    "bio": "Cô thợ dệt từng vá lá cờ đầu tiên của Iris và dạy nàng nối những dải màu từ hai bờ cầu.",
+    "country": "Vexillia",
+    "mark": "M4 10l12-6 12 6-12 6zM4 16l12 6 12-6M4 22l12 6 12-6M16 4v12",
+    "emblem": "M12 27L48 9l36 18-36 18zM12 44l36 18 36-18M12 61l36 18 36-18M48 9v36M28 20l38 18M70 20L31 38",
+    "needs": [
+      "Đồng minh khác màu ô với Thợ dệt",
+      "Bạn cùng màu ô, ngoài gốc và thiếu Lực",
+      "Bạn tiến 1 đến màu phe nhà chưa có",
+      "Hai quân nhà cùng màu ô, đều ngoài gốc"
+    ]
+  },
+  "TS-X": {
+    "realName": "Sagitta",
+    "bio": "Người xạ thủ chỉ giương cung khi đoán được màu ô mà đối thủ sắp đặt chân tới.",
+    "country": "Vexillia",
+    "mark": "M5 27L26 6M17 6h9v9M6 7q18 1 19 19L6 7zM5 21v6h6",
+    "emblem": "M14 82L80 16M55 16h25v25M16 19Q71 23 77 80ZM14 63v19h19M23 54v19h19",
+    "needs": [
+      "Địch vừa bị đẩy đến cùng màu ô",
+      "Địch khác màu ô với Xạ kỳ",
+      "Địch cùng màu ô với Xạ kỳ",
+      "Địch cùng màu ô ở 0–2 và địch ở màu đáp"
+    ]
+  },
+  "TS-H": {
+    "realName": "Custos",
+    "bio": "Người giữ cờ cuối đoàn luôn dành một chỗ bên mình cho đồng đội vừa bị đẩy lùi.",
+    "country": "Vexillia",
+    "mark": "M16 3L28 8v7q0 8-12 14Q4 23 4 15V8zM16 8v15M9 13h14M10 19l6-6 6 6",
+    "emblem": "M48 8L82 23v23Q82 69 48 87Q14 69 14 46V23ZM48 21v51M26 38h44M29 56l19-18 19 18",
+    "needs": [
+      "Đồng minh cùng màu ô bị nhắm đẩy",
+      "Tiến 1 sẽ trùng màu ô với bạn thiếu Lực",
+      "Đẩy đơn nhắm bạn khác màu ô",
+      "Bạn vừa bị đẩy tới cùng màu ô, có địch đối diện"
+    ]
+  },
+  "TS-A": {
+    "formName": "Vexilius Concordis",
+    "emblem": "M48 8v80M20 16l28 11 28-11v34L48 62 20 50ZM9 29v32l29 12M87 29v32L58 73M39 87h18M48 27L36 43l12 18 12-18Z",
+    "needs": [
+      "Bạn đứng cùng màu ô với Vua",
+      "Địch tiến 1 tới màu ô của Vua",
+      "Địch và đồng minh cùng màu ô với Vua",
+      "Ít nhất 2 địch cùng màu ô với Vua",
+      "Vua và 2 bạn cùng màu ô, đủ 3 địch đối diện"
+    ]
+  },
+  "TS-B": {
+    "formName": "Vexilius Versicolor",
+    "emblem": "M48 7L62 29 48 43 34 29ZM89 48L67 62 53 48 67 34ZM48 89L34 67 48 53 62 67ZM7 48L29 34 43 48 29 62ZM48 8v20M88 48H68M48 88V68M8 48h20",
+    "needs": [
+      "Phe nhà đứng trên ít nhất 3 màu ô",
+      "Đồng minh lùi 1 đến màu phe nhà chưa có",
+      "Đẩy nhắm quân nhà đứng riêng một màu ô",
+      "Ba màu ô khác nhau đều có quân hai phe",
+      "Bốn quân nhà ngoài gốc, đủ 4 màu ô"
+    ]
+  }
+}

@@ -5,7 +5,6 @@ import {
   decks,
   presets,
   scenario,
-  lane,
   where,
   describe,
   side,
@@ -63,7 +62,7 @@ const hand = computed(() =>
 )
 function reset() {
   const f = formById(preset.value)
-  if (f) left.value = f.base.slice(0, 2) as Profile
+  if (f) left.value = f.set as Profile
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
   if (preset.value === 'block') right.value = 'TC'
   current.value = scenario(preset.value, left.value, right.value)

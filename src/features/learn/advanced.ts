@@ -1,4 +1,4 @@
-import { type Chapter, action, allow, pass, push, use, doStep as step } from './course'
+import { type Chapter, action, allow, promote, push, use, doStep as step } from './course'
 const trio = ['LT-V', 'HB1-HV', 'HB1-QS', 'HB1-DK']
 const teamSetup = {
   p: trio,
@@ -250,6 +250,39 @@ export const advanced: Chapter[] = [
     name: 'Combo nâng cao',
     icon: 'king',
     lessons: [
+      {
+        id: 'tan-ky',
+        name: 'Tứ Sắc · Dệt đủ bốn màu',
+        objective: 'Từ hai quân trùng màu, mở Tán Kỳ Vương rồi hồi 2 Lực.',
+        setup: {
+          p: 'TS',
+          q: 'XP',
+          pos: [0, 0, 1, 1, 0, 0, 0, 0],
+          force: { 0: 1, 1: 2 },
+        },
+        steps: [
+          step(
+            use('TS-V:0', 0),
+            'Dùng Phất hiệu cho quân P ở cầu Vàng tiến 1 bước tới màu ô của Thợ dệt.',
+            'Kỳ Vương nhận 1 Lực, lên 2. Quân nhà đang thiếu ô xanh dương. Thợ dệt có thể giúp Vua tới đúng màu ấy.',
+          ),
+          step(
+            use('TS-D:2', 0),
+            'Dùng Dệt lối của Thợ dệt lên Kỳ Vương.',
+            'Vua tiến đến ô 2 và nhận Lực thứ ba. Từ trái qua phải, bốn màu ô của P là xanh dương, xanh nhạt, hồng, vàng. Ba quân đã ra khỏi gốc.',
+          ),
+          step(
+            promote('TS-B'),
+            'Mở cây của Kỳ Vương và chọn Tán Kỳ Vương.',
+            'Vua đã dùng hết Lực. Đối phương có quyền phá thế trước. Trong bài này họ nhường, nên bốn màu vẫn còn đủ.',
+          ),
+          step(
+            use('TS-B:0'),
+            'Khai Mở phổ để tính số màu dưới chân quân nhà.',
+            'Bốn màu giúp Vua nhận 2 Lực. Nếu chỉ còn ba màu, chiêu cấp 1 Lực. Muốn khai Tứ phương hợp kích, cả bốn quân phải ra khỏi gốc và Vua phải đủ 3 Lực.',
+          ),
+        ],
+      },
       {
         id: 'cuop-luong',
         name: 'Lấy Lực của địch',

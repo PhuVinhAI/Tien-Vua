@@ -2,13 +2,25 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createApp, nextTick, type App } from 'vue'
 import Game from '../../src/App.vue'
+import { profileOf, realms } from '../../src/domain/origins'
+import { branches } from '../../src/core/promotion'
+import { roster, search, reset, rosterRows, skillRows } from '../../src/features/library/useFilters'
 import { desk, loadDesk, restore, teamKey } from '../../src/domain/desk'
 import { go } from '../../src/domain/navigation'
 import { teamCode } from '../../src/domain/codes'
 import { books } from '../../src/domain/catalog'
+import official from '../../src/data/catalog.json'
 import { prefix } from '../../src/domain/storage'
 import { updateSaved } from '../../src/features/formation/savedTeams'
 
+const rosterBase = official.flatMap((c) => c.members)
+const kingCount = rosterBase.filter((u) => u.king).length
+const countSkills = (group: { skills: { type: string }[] }[]) =>
+  group.reduce(
+    (n, u) => n + u.skills.length + u.skills.filter((s) => 'reveal' in s && s.reveal).length,
+    0,
+  )
+const skillTotal = countSkills([...rosterBase, ...branches])
 let app: App
 const all = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector))
 async function click(text: string, selector = 'button') {
@@ -23,10 +35,21 @@ async function at(selector: string, i = 0) {
   el.click()
   await nextTick()
 }
+async function navigate(name: string) {
+  if (
+    all('.game-menu').length &&
+    ['Đấu máy', 'Đấu người', 'Học chơi', 'Máy đấu máy'].includes(name)
+  )
+    return click(name, '.game-menu button')
+  await at('.open-chart')
+  await click(name, '.chart .islet')
+}
 beforeEach(() => {
   document.body.innerHTML = '<div id="app"></div>'
   localStorage.clear()
   Object.assign(desk, restore({}))
+  reset(roster)
+  reset(search)
   go('home')
   app = createApp(Game)
   app.mount('#app')
@@ -35,29 +58,51 @@ afterEach(() => {
   app.unmount()
   document.body.replaceChildren()
 })
-it('Tám màn hình Vue dùng chung menu, không đưa bộ điều khiển lên window', async () => {
+it('Tám mục điều hướng Vue, không đưa bộ điều khiển lên window', async () => {
   const main = document.querySelector('main')
-  expect(all('#nav button')).toHaveLength(8)
+  expect(all('#nav.game-menu button')).toHaveLength(5)
+  expect(all('.relic-strip')).toHaveLength(0)
+  expect(all('#shelf')).toHaveLength(0)
+  await navigate('Thư viện')
+  expect(all('.open-chart')).toHaveLength(1)
   for (const name of [
     'Học chơi',
-    'Ghép đội',
+    'Đội hình',
     'Tra chiêu',
     'Đấu máy',
     'Sổ quân',
-    'Bàn ghi',
     'Luật chơi',
     'Thư viện',
   ]) {
-    await click(name, '#nav button')
-    await vi.waitFor(() => expect(main?.textContent?.length).toBeGreaterThan(45))
+    await navigate(name)
+    // Allow Vite to compile the first lazy screen on a cold CI worker.
+    await vi.waitFor(
+      () => {
+        expect(main?.querySelector('.tv-dawn:not(.entry)'), name).toBeNull()
+        expect(main?.textContent?.length, name).toBeGreaterThan(45)
+      },
+      { timeout: 5000 },
+    )
     expect(document.querySelector('main')).toBe(main)
-    expect(document.querySelector('#nav [aria-current]')?.textContent?.trim()).toBe(name)
+    expect(all('.hud-title')[0].textContent?.trim()).toBe(
+      name === 'Đội hình' ? 'Quản lý đội hình' : name,
+    )
     expect(all('[onclick],[oninput],[onchange],[role=alert]')).toHaveLength(0)
   }
+  await navigate('Đấu người')
+  await vi.waitFor(() => expect(main?.querySelector('.wharf')).toBeTruthy(), { timeout: 6000 })
+  expect(main?.textContent).toContain('Tạo phòng riêng')
+  await click('Xem đấu', '.net-tabs button')
+  expect(main?.textContent).toContain('Vào khán đài')
+  expect(main?.querySelectorAll('.wharf form input')).toHaveLength(1)
+  await click('Nhập mã', '.net-tabs button')
+  expect(main?.querySelectorAll('.wharf form input')).toHaveLength(2)
+  await navigate('Thư viện')
   for (const name of ['Duel', 'chooseID', 'mixMeters', 'card', 'teamCode', 'G'])
     expect(name in window).toBe(false)
 })
 it('Lọc Hợp Binh, mở các tướng và giữ thẻ pack để tra cứu', async () => {
+  await navigate('Thư viện')
   await click('Pack', '.shelfbar .seg button')
   expect(all('#shelf .book')).toHaveLength(1)
   expect(all('#shelf .book > .cover h3')[0].textContent).toBe('Hợp Binh')
@@ -72,9 +117,10 @@ it('Lọc Hợp Binh, mở các tướng và giữ thẻ pack để tra cứu', 
   await at('dialog .modal-close')
   expect(document.body.textContent).not.toMatch(/Thế phối hợp|Kèo đối đầu/)
   await click('Tất cả', '.shelfbar .seg button')
-  expect(all('#shelf .book > .cover')).toHaveLength(4)
+  expect(all('#shelf .book > .cover')).toHaveLength(window.innerWidth >= 1110 ? 4 : 3)
 })
 it('Hộp thoại cuộn riêng bên dưới tiêu đề và giữ vị trí khi quay lại', async () => {
+  await navigate('Thư viện')
   await at('.book .cover')
   const panel = all('dialog[open] > .mp')[0]
   expect(panel.tabIndex).toBe(0)
@@ -92,6 +138,7 @@ it('Hộp thoại cuộn riêng bên dưới tiêu đề và giữ vị trí khi
   expect(all('dialog[open]')).toHaveLength(0)
 })
 it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chiêu', async () => {
+  await navigate('Thư viện')
   await at('.book .cover')
   await at('dialog .unitline')
   expect(all('dialog .ability').length).toBeGreaterThanOrEqual(4)
@@ -105,65 +152,76 @@ it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chi
   ).toBe(true)
   await click('So sánh', 'dialog button')
   await at('dialog .compare .picker')
-  expect(all('[role=option]')).toHaveLength(16)
+  expect(all('[role=option]')).toHaveLength(rosterBase.length)
   await at('[role=option]', 2)
   await at('dialog .modal-close', 2)
-  await click('Sổ quân', '#nav button')
+  await navigate('Sổ quân')
   await click('Bảng chiêu')
-  expect(all('.levels tbody tr')).toHaveLength(16)
-  await click('Tra chiêu', '#nav button')
-  await click('Xem thêm')
-  await click('Xem thêm')
-  expect(all('.record')).toHaveLength(100)
+  expect(all('.levels tbody tr')).toHaveLength(rosterBase.length)
+  await navigate('Tra chiêu')
+  let count = 0
+  const firstRecord = all('.record')[0].textContent
+  for (let i = 0; i < skillTotal; i++) {
+    count += all('.record').length
+    await at('.folio button', 1)
+    if (all('.record')[0].textContent === firstRecord) break
+  }
+  expect(count).toBe(skillTotal)
+  await at('.filter-toggle')
   await click('Nhánh A', '.skill-scopes button')
   await click('VU', '.skill-scopes button')
-  expect(all('.record')).toHaveLength(3)
+  expect(all('.record')).toHaveLength(4)
   await click('Đặt lại', '.tools button')
   expect(all('.skill-scopes button[aria-pressed=true]')[0].textContent).toContain('Tất cả')
 })
-it('Thay ID mang theo đèn và màu, lưu được bàn, lật số và hoàn tác', async () => {
-  await click('Ghép đội', '#nav button')
-  expect(all('.tv-switch')).toHaveLength(30)
-  await at('.tv-force .tv-switch')
-  await at('.tv-court .tv-switch')
-  await at('.tv-hue')
-  await at('dialog .tv-option')
-  await at('.tv-id')
-  await at('dialog .tv-option', 2)
-  expect(desk.marks[0][2]).toBe(0)
-  expect(desk.mixMeters[0].force[2]).toBe(1)
-  await at('.tv-team:last-child .tv-hue')
-  await at('dialog .tv-option', 1)
-  expect(desk.observed[1][0]).toBe(2)
-  expect(desk.marks[1]).toEqual([-1, -1, -1, -1])
-  await click('Bắt đầu ván')
-  await click('Vàng', '.boardTop button')
-  await click('Lật số', '.lane button')
-  await click('Mở ID đã gán')
-  await click('Bị ép lộ hoặc khai chiêu cần Lực')
-  expect(desk.G?.show[0]).toBe(3)
-  await click('Hoàn tác')
-  expect(desk.G?.show[0]).toBe(0)
-  const before = JSON.stringify(desk.G)
-  await click('Ghép đội', '#nav button')
-  await click('Đổi bên')
-  expect(JSON.stringify(desk.G)).toBe(before)
-  expect(JSON.parse(localStorage.getItem('TienVua.hub.v1./.desk')!).slots).toEqual(desk.slots)
+it('Sổ quân mở từng cây tại hồ sơ và chỉ gắn VL cho Vương Lệnh gốc', async () => {
+  await navigate('Sổ quân')
+  const cards = new Set<string>()
+  let kings = 0
+  for (let i = 0; i < rosterBase.length; i += 4) {
+    expect(all('.collect-open .insignia')).toHaveLength(Math.min(4, rosterBase.length - i))
+    for (const unit of all('.collect-open')) cards.add(unit.getAttribute('aria-label')!)
+    kings += all('.collect-card.king-card').length
+    await at('.folio button', 1)
+  }
+  expect(cards.size).toBe(rosterBase.length)
+  expect(kings).toBe(kingCount)
+  await at('.collect-open')
+  expect(all('.sky-node')).toHaveLength(3)
+  await at('.modal-close')
+  await click('Chiêu gốc')
+  expect(all('.roster-forms')).toHaveLength(0)
+  expect(all('.char .chip.decree')).toHaveLength(kingCount)
+  expect(all('.char .chip.decree').every((el) => el.textContent === 'VL')).toBe(true)
+  await at('.char .textbtn')
+  expect(all('.sky-node')).toHaveLength(3)
+  expect(all('.rune-row button')[0].textContent).toContain('VL')
+  await at('[data-form="XP-A"]')
+  expect(all('.rune-row button')[0].textContent).toContain('L0')
+  expect(all('.rune-row button.decree')).toHaveLength(0)
+  await at('.modal-close')
+  await navigate('Tra chiêu')
+  await click('VL', '.skill-scopes button')
+  expect(all('.record')).toHaveLength(4)
+  expect(all('.record .chip.decree')).toHaveLength(4)
+  await click('L0', '.skill-scopes button')
+  expect(all('.record .chip.decree')).toHaveLength(0)
+  expect(all('.record').length).toBeGreaterThan(0)
+  expect(all('.folio')).toHaveLength(1)
+  await click('Đặt lại', '.tools button')
 })
-it('Chủ trò nhập cả hai mã theo thứ tự Q rồi P', async () => {
-  await click('Ghép đội', '#nav button')
-  await click('Chủ trò')
-  const [a, b] = desk.slots.map((x) => x.slice().reverse())
-  await click('Nhập mã P và Q')
-  const field = document.querySelector<HTMLTextAreaElement>('#teamInput')!
-  field.value = teamCode(1, b) + ' ' + teamCode(0, a)
-  field.dispatchEvent(new Event('input', { bubbles: true }))
-  await nextTick()
-  await click('Xếp đội')
-  expect(desk.slots).toEqual([a, b])
-  expect(all('.tv-hue')).toHaveLength(8)
+it('Tạo đội từ Sổ quân mở bản nháp, chỉ lưu sau khi xác nhận', async () => {
+  await navigate('Sổ quân')
+  await click('Tạo đội', '.char:nth-child(2) button')
+  expect(location.hash).toBe('#doi-hinh')
+  expect(all('.draft-slots button')[1].textContent).toContain('Kỵ binh')
+  expect(all('.muster .draft-socket')).toHaveLength(4)
+  expect(all('.draft-vacant')).toHaveLength(3)
+  await at('[aria-label="Hủy xếp đội"]')
+  expect(desk.pairs).toEqual([])
+  expect(all('.team-manager')).toHaveLength(1)
 })
-it('Mở trình soạn pack và thay đổi giao diện', async () => {
+it('Mở trình soạn pack từ sảnh và bản đồ, không còn mục đổi sáng tối', async () => {
   await at('#dataBtn')
   await click('Thêm bộ hoặc pack', 'dialog button')
   await at('dialog .picker')
@@ -178,34 +236,40 @@ it('Mở trình soạn pack và thay đổi giao diện', async () => {
   await click('Bỏ quân này', 'dialog button')
   expect(all('dialog .ability')).toHaveLength(0)
   await at('.modal-close')
-  await at('#themeBtn')
-  await click('Tối', 'dialog button')
-  expect(document.documentElement.dataset.mode).toBe('dark')
+  expect(all('#themeBtn,[data-appearance]')).toHaveLength(0)
+  await navigate('Sổ quân')
+  await at('.open-chart')
+  expect(all('.chart footer button')).toHaveLength(2)
+  await click('Dữ liệu', '.chart footer button')
+  expect(all('.chart')).toHaveLength(0)
+  expect(all('dialog[open]')).toHaveLength(1)
 })
 it('Đấu máy giữ khung riêng từ lúc tải đến khi vào sân và trả lại thanh chính khi rời', async () => {
-  await click('Đấu máy', '#nav button')
+  await navigate('Đấu máy')
   expect(all('#app > header.duel-nav + main.duel-page')).toHaveLength(1)
-  await vi.waitFor(() => expect(all('.duel-page .dd-enterbar')).toHaveLength(1))
+  expect(all('#app > header .toptools .screen-toggle')).toHaveLength(1)
+  await vi.waitFor(() => expect(all('#main.duel-page > .heading')).toHaveLength(1))
+  expect(all('.game-hud h1')[0].textContent?.trim()).toBe('Đấu máy')
   await click('Đấu tập', '.choose-format button')
   await click('Đi sau · Q')
   await at('.dv-enter')
   expect(all('.duel-page > .dv-arena .battle-crown')).toHaveLength(1)
   await at('button[aria-label="Tùy chọn trận"]')
   await click('Ván mới', 'dialog button')
-  expect(all('.duel-page .dd-enterbar')).toHaveLength(1)
-  await at('.dd-enterbar button[aria-label="Trở lại trận"]')
+  expect(all('#main.duel-page > .heading')).toHaveLength(1)
+  await at('#main.duel-page > .heading button[aria-label="Trở lại trận"]')
   expect(all('.duel-page .dv-board')).toHaveLength(1)
   await at('button[aria-label="Tùy chọn trận"]')
   await click('Rời sân', 'dialog button')
   expect(all('.duel-nav, .duel-page')).toHaveLength(0)
-  expect(all('#app > header #nav')).toHaveLength(1)
+  expect(all('#main #nav.game-menu')).toHaveLength(1)
 })
 
 it('Chọn Q, vào trận và chọn màu mở màn từ bàn cờ', async () => {
-  await click('Đấu máy', '#nav button')
+  await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
   await click('Đấu tập', '.choose-format button')
-  await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(3))
+  await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(4))
   expect(all('.dv-level-pick [aria-pressed=true]')[0].textContent?.trim()).toBe('Vừa')
   expect(all('.dv-pick input[type=checkbox]')).toHaveLength(0)
   await click('Dễ', '.dv-level-pick button')
@@ -228,77 +292,29 @@ it('Chọn Q, vào trận và chọn màu mở màn từ bàn cờ', async () =>
 })
 
 async function searchTeam(value: string) {
-  const input = document.querySelector<HTMLInputElement>('.formation input')!
+  const input = document.querySelector<HTMLInputElement>('.formation .finder input')!
   input.value = value
   input.dispatchEvent(new Event('input'))
   await nextTick()
 }
-it('Xếp thử liên tiếp, đọc chiêu, hoàn tác và hủy mà không sửa màu hay đội', async () => {
-  await click('Ghép đội', '#nav button')
-  desk.marks[0] = [1, 0, 3, 2]
-  desk.mixMeters[0] = { seals: 3, force: [1, 2, 4, 7] }
-  const snapshot = JSON.stringify(desk)
-  await at('.tv-team .tv-choose', 1)
-  expect(all('.draft-piece')).toHaveLength(13)
+it('Tìm tướng bằng tên chiêu, đọc hồ sơ, đổi chỗ và hoàn tác trong bản nháp', async () => {
+  await navigate('Đội hình')
+  await at('.team-presets button')
+  await at('.draft-slots button', 1)
   await searchTeam('du binh')
   expect(all('.draft-piece')).toHaveLength(1)
   await at('.draft-info')
-  expect(all('dialog[open]')).toHaveLength(2)
   expect(all('.codex-title h2')[0].textContent).toBe('Quân sư')
   await at('dialog .mp button.primary')
   expect(all('.draft-slots button')[1].textContent).toContain('Quân sư')
-  await at('.draft-slots button', 0)
-  expect(all('.draft-piece')).toHaveLength(3)
-  await at('.draft-info')
-  expect(all('.branch-tabs button')).toHaveLength(3)
-  await at('.modal-close')
-  await at('.draft-pick', 2)
-  expect(all('.draft-slots button')[0].textContent).toContain('Nhân Vương')
   await at('button[aria-label="Hoàn tác"]')
-  expect(all('.draft-slots button')[0].textContent).toContain('Bá Vương')
-  expect(all('.draft-slots button')[1].textContent).toContain('Quân sư')
+  expect(all('.draft-slots button')[1].textContent).toContain('Kỵ binh')
+  await searchTeam('')
+  await at('.draft-pick[aria-label="Đổi chỗ với Giáo úy"]')
+  expect(all('.draft-slots button')[2].textContent).toContain('Kỵ binh')
   await at('button[aria-label="Hủy xếp đội"]')
-  expect(JSON.stringify(desk)).toBe(snapshot)
-  expect(all('dialog')).toHaveLength(0)
+  expect(desk.pairs).toEqual([])
 })
-
-it('Giữ màu theo quân khi đổi chỗ, bỏ dấu quan sát cho quân mới, giữ Ấn', async () => {
-  await click('Ghép đội', '#nav button')
-  desk.observed[1] = [0, 1, 2, 3]
-  desk.mixMeters[1] = { seals: 5, force: [1, 2, 4, 7] }
-  desk.fav = ['HB1-HV']
-  await at('.tv-team:last-child .tv-choose', 1)
-  await at('.draft-pick[aria-label="Đổi chỗ với Họa sư"]')
-  await at('.draft-slots button', 3)
-  await click('Yêu thích', '.draft-filters button')
-  expect(all('.draft-piece')).toHaveLength(1)
-  await at('.draft-pick')
-  await at('.draft-apply')
-  expect(desk.slots[1]).toEqual(['LT-V', 'LT-H', 'LT-C', 'HB1-HV'])
-  expect(desk.observed[1]).toEqual([0, 2, 1, -1])
-  expect(desk.mixMeters[1]).toEqual({ seals: 5, force: [1, 4, 2, 0] })
-  expect(desk.marks[1]).toEqual([-1, -1, -1, -1])
-})
-
-it('Pack giữ ID Vua kể cả khi Vua không ở số 1, đội lưu xếp đúng thứ tự', async () => {
-  await click('Ghép đội', '#nav button')
-  desk.slots[0] = ['XP-K', 'XP-T', 'XP-V', 'XP-G']
-  desk.marks[0] = [0, 3, 1, 2]
-  desk.pairs = [{ ids: desk.slots[1].slice(), name: 'Cặp thủ' }]
-  await at('.lineup-launch')
-  await click('Pack', '.draft-filters button')
-  await at('.draft-deck button')
-  await at('.draft-apply')
-  expect(desk.slots[0]).toEqual(['HB1-QS', 'HB1-HV', 'XP-V', 'HB1-DK'])
-  expect(desk.marks[0]).toEqual([-1, -1, 1, -1])
-  await at('.lineup-launch')
-  await click('Đã lưu', '.draft-filters button')
-  await searchTeam('cap thu')
-  await at('.draft-deck button')
-  await at('.draft-apply')
-  expect(desk.slots[0]).toEqual(desk.slots[1])
-})
-
 it('Danh mục lớn tải theo đợt, tìm xuyên các đợt. Đấu máy chỉ xếp quân có hiệu ứng', async () => {
   const n = books.value.length
   try {
@@ -316,8 +332,9 @@ it('Danh mục lớn tải theo đợt, tìm xuyên các đợt. Đấu máy ch�
     })
     desk.slots[1][2] = 'NEW-64'
     desk.pairs = [{ name: 'Đội tự tạo', ids: desk.slots[1].slice() }]
-    await click('Ghép đội', '#nav button')
-    await at('.tv-choose', 2)
+    await navigate('Đội hình')
+    await at('.team-presets button')
+    await at('.draft-slots button', 2)
     expect(all('.draft-piece')).toHaveLength(24)
     await at('.draft-more')
     expect(all('.draft-piece')).toHaveLength(48)
@@ -327,52 +344,61 @@ it('Danh mục lớn tải theo đợt, tìm xuyên các đợt. Đấu máy ch�
     await click('Xóa bộ lọc', '.draft-empty button')
     expect(all('.draft-piece')).toHaveLength(24)
     await at('button[aria-label="Hủy xếp đội"]')
-    await click('Đấu máy', '#nav button')
+    await navigate('Đấu máy')
     await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
     await click('Đấu tập', '.choose-format button')
-    await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(3))
+    await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(4))
     await at('.bot-vault')
     expect((all('.vault-use button')[0] as HTMLButtonElement).disabled).toBe(true)
     await at('button[aria-label="Đóng kho đội"]')
     await at('.lineup-launch')
-    expect(all('.draft-deck')).toHaveLength(8)
-    expect(all('.formation')[0].textContent).not.toContain('Đội tự tạo')
-    await at('.draft-slots button', 2)
-    expect(all('.draft-piece')).toHaveLength(13)
-    await at('button[aria-label="Hủy xếp đội"]')
+    expect(all('.vault-defaults button')).toHaveLength(4)
+    expect(all('.draft-piece,.vault-actions,.new-team')).toHaveLength(0)
+    expect((all('.vault-use button')[0] as HTMLButtonElement).disabled).toBe(true)
+    await at('button[aria-label="Đóng kho đội"]')
   } finally {
     books.value.splice(n)
   }
 })
-it('Đấu máy lấy đội Ghép đội, cho sửa riêng, giữ độ khó và cầu của chủ đội', async () => {
-  desk.seat = 2
-  desk.marks[1] = [0, 1, 2, 3]
-  const snapshot = JSON.stringify(desk)
-  await click('Đấu máy', '#nav button')
+it('Đấu máy chỉ chọn đội, giữ nguyên độ khó, phe và màu khi quản lý rồi quay lại', async () => {
+  await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
   await click('Đấu tập', '.choose-format button')
-  await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(3))
+  await click('Đi sau · Q')
   await click('Khó', '.dv-level-pick button')
+  const before = all('.tv-hue').map((el) => el.textContent)
+  const setup = all('.dv-config')[0]
   await at('.lineup-launch')
-  await click('Ghép đội', '.draft-filters button')
-  await at('.draft-deck button', 1)
-  await at('.draft-slots button', 2)
-  await click('Hợp Binh', '.draft-filters button')
-  await at('.draft-pick')
+  expect(all('.vault-actions,.new-team,.draft-apply,.save-team')).toHaveLength(0)
+  await at('.vault-defaults button', 1)
+  expect(all('.duel-change')[0].textContent).toContain('Vua Gương')
+  await at('.config-tools .manage-roster')
+  expect(location.hash).toBe('#doi-hinh')
+  await at('.back-to-setup')
+  expect(all('.duel-change')[0].textContent).toContain('Vua Gương')
+  await at('.lineup-launch')
+  await at('.vault .manage-roster')
+  await at('.team-presets button', 2)
+  await fillValue('.draft-edit-name input', 'Đội thử')
   await at('.draft-apply')
-  expect(all('.dv-player-row .tv-hue').map((b) => b.textContent?.trim())).toEqual([
-    'Vàng',
-    'Xanh nhạt',
-    'Xanh dương',
-    'Hồng',
-  ])
-  expect(all('.duel-change')[2].textContent).toContain('Quân sư')
-  expect(all('.dv-enter')[0].textContent).toContain('Khó')
-  expect(JSON.stringify(desk)).toBe(snapshot)
+  await at('.team-manager .vault-use button')
+  expect(location.hash).toBe('#dau-may')
+  expect(all('.dv-config')[0]).toBe(setup)
+  expect(all('.lineup-launch strong')[0].textContent).toBe('Đội thử')
+  expect(all('.dv-level-pick [aria-pressed=true]')[0].textContent?.trim()).toBe('Khó')
+  expect(all('.tv-hue').map((el) => el.textContent)).toEqual(before)
+  expect(
+    all('.dv-config [aria-pressed=true]').some((el) => el.textContent?.includes('Đi sau')),
+  ).toBe(true)
+  await at('.bot-vault')
+  await at('.vault .manage-roster')
+  await at('.team-manager .vault-use button')
+  expect(all('.bot-vault strong')[0].textContent).toBe('Đội thử')
+  expect(all('.lineup-launch strong')[0].textContent).toBe('Đội thử')
 })
 it('Tìm theo Vương Uy của nhánh mở đúng chiêu nhưng đội vẫn dùng ID gốc', async () => {
-  await click('Ghép đội', '#nav button')
-  await at('.tv-team:last-child .tv-choose')
+  await navigate('Đội hình')
+  await at('.team-presets button', 1)
   await searchTeam('thien bang dia liet')
   expect(all('.draft-piece')).toHaveLength(1)
   expect(all('.draft-piece')[0].textContent).toContain('Thiên băng địa liệt')
@@ -381,111 +407,29 @@ it('Tìm theo Vương Uy của nhánh mở đúng chiêu nhưng đội vẫn dù
   expect(all('.rune-row button[aria-pressed=true]')[0].textContent).toContain('Thiên băng địa liệt')
   await at('dialog .mp button.primary')
   await at('.draft-apply')
-  expect(desk.slots[1][0]).toBe('XP-V')
+  expect(desk.pairs[0].ids[0]).toBe('XP-V')
 })
-it('Đổi tướng nhiều lần rồi ghép lại vẫn tôn trọng màu riêng và không tạo màu trùng', async () => {
-  await click('Ghép đội', '#nav button')
-  desk.marks[0] = [0, 1, 2, 3]
-  desk.mixMeters[0].force = [1, 6, 3, 7]
-  await at('.tv-choose', 1)
-  await at('.draft-pick[aria-label="Chọn Hộ vệ"]')
-  await at('.draft-slots button', 2)
-  await at('.draft-pick[aria-label="Chọn Kỵ binh"]')
+it('Đổi tên trùng bị chặn. Xóa cần xác nhận và chỉ ảnh hưởng bản đã chọn', async () => {
+  await navigate('Đội hình')
+  for (const name of ['Bộ A', 'Bộ B']) {
+    await at('.team-presets button')
+    await fillValue('.draft-edit-name input', name)
+    await at('.draft-apply')
+  }
+  await at('[aria-label="Sửa Bộ B"]')
+  await fillValue('.draft-edit-name input', 'bộ a')
   await at('.draft-apply')
-  expect(desk.slots[0]).toEqual(['XP-V', 'HB1-HV', 'XP-K', 'XP-T'])
-  expect(desk.marks[0]).toEqual([0, -1, 1, 3])
-  expect(desk.mixMeters[0].force).toEqual([1, 0, 6, 7])
-})
-
-async function inputName(value: string) {
-  const field = all('.save-team-form input')[0] as HTMLInputElement
-  field.value = value
-  field.dispatchEvent(new Event('input'))
-  await nextTick()
-}
-async function loadSavedTeam() {
-  await click('Đã lưu', '.draft-filters button')
-  await at('.draft-deck .draft-load')
+  expect(document.body.textContent).toContain('Tên này đã dùng')
+  await at('.modal-close')
+  await fillValue('.draft-edit-name input', 'Đổi tên')
   await at('.draft-apply')
-}
-it('Lưu bản xếp thử ở Đấu máy, dùng cho P hoặc Q đúng thứ tự mà không áp dụng lên ván', async () => {
-  const slots = desk.slots.map((a) => a.slice())
-  await click('Đấu máy', '#nav button')
-  await vi.waitFor(() => expect(all('.config-tools')).toHaveLength(1))
-  await at('.duel-change', 2)
-  await at('.draft-pick[aria-label="Chọn Hộ vệ"]')
-  await at('.draft-bar .save-team')
-  await inputName('  Hộ   giá   ')
-  await at('.save-team-form button[type="submit"]')
-  const saved = [{ name: 'Hộ giá', ids: ['XP-V', 'XP-K', 'HB1-HV', 'XP-T'] }]
-  expect(desk.pairs).toEqual(saved)
-  expect(JSON.parse(localStorage.getItem(prefix + teamKey)!)).toEqual(saved)
-  expect(loadDesk().pairs).toEqual(saved)
-  await at('button[aria-label="Hủy xếp đội"]')
-  expect(all('.duel-change')[2].textContent).toContain('Giáo úy')
-  expect(desk.slots).toEqual(slots)
-  await click('Ghép đội', '#nav button')
-  await at('.lineup-launch', 1)
-  await loadSavedTeam()
-  expect(desk.slots[1]).toEqual(saved[0].ids)
-  expect(desk.slots[0]).toEqual(slots[0])
-  expect(all('.lineup-launch strong')[1].textContent).toBe('Hộ giá')
-  await at('.open-vault')
-  await click('Xếp P', '.vault-use button')
-  expect(desk.slots[0]).toEqual(saved[0].ids)
-})
-it('Lưu từ Ghép đội, nạp lại trong Đấu máy, đổi tên và xác nhận bỏ lưu độc lập với hai phe', async () => {
-  desk.marks[0] = [1, 2, 3, 0]
-  desk.mixMeters[0].force = [1, 2, 4, 7]
-  desk.slots[0] = ['XP-K', 'XP-V', 'HB1-DK', 'LT-C']
-  const ids = desk.slots[0].slice()
-  await click('Ghép đội', '#nav button')
-  await at('.tv-team .save-team')
-  await inputName('Cặp đổi chéo')
-  await at('.save-team-form button[type="submit"]')
-  expect(JSON.parse(localStorage.getItem(prefix + teamKey)!)).toEqual([
-    { ids, name: 'Cặp đổi chéo' },
-  ])
-  desk.slots[0] = desk.slots[1].slice()
-  await click('Đấu máy', '#nav button')
-  await vi.waitFor(() => expect(all('.config-tools')).toHaveLength(1))
-  await at('.lineup-launch')
-  await loadSavedTeam()
-  expect(all('.duel-change')[1].textContent).toContain('Bá Vương')
-  expect(all('.duel-change')[0].textContent).toContain('Kỵ binh')
-  await at('.config-tools .save-team')
-  await inputName('Đổi tên từ máy')
-  await click('Đổi tên', '.save-actions button')
-  expect(loadDesk().pairs).toEqual([{ name: 'Đổi tên từ máy', ids }])
-  await click('Ghép đội', '#nav button')
-  await at('.lineup-launch')
-  await click('Đã lưu', '.draft-filters button')
-  await at('.draft-deck .save-team')
-  await click('Bỏ lưu', '.save-actions button')
-  await click('Quay lại', '.save-actions button')
-  expect(desk.pairs).toHaveLength(1)
-  await click('Bỏ lưu', '.save-actions button')
-  await click('Xác nhận bỏ lưu', '.save-actions button')
-  expect(desk.pairs).toEqual([])
-  expect(loadDesk().pairs).toEqual([])
-  expect(desk.slots[0]).toEqual(desk.slots[1])
-  expect(desk.mixMeters[0].force).toEqual([1, 2, 4, 7])
-  expect(desk.marks[0]).toEqual([1, 2, 3, 0])
-})
-it('Cùng tên phải so sánh và chốt thay. Cùng bốn ID không nhân đôi, đổi thứ tự được lưu riêng', async () => {
-  await click('Ghép đội', '#nav button')
-  await at('.tv-team .save-team')
-  await inputName('Thế trận')
-  await click('Lưu đội', '.save-actions button')
-  await at('.tv-team:last-child .save-team')
-  await inputName('Thế trận')
-  await click('So sánh', '.save-actions button')
-  expect(loadDesk().pairs[0].ids).toEqual(desk.slots[0])
-  await click('Thay đội', '.save-actions button')
-  expect(loadDesk().pairs).toEqual([{ name: 'Thế trận', ids: desk.slots[1] }])
-  expect(updateSaved(undefined, { name: 'Khác tên', ids: desk.slots[1] })).toContain('đã được lưu')
-  expect(updateSaved(undefined, { name: 'Đổi số', ids: desk.slots[1].slice().reverse() })).toBe('')
+  expect(loadDesk().pairs.map((t) => t.name)).toEqual(['Đổi tên', 'Bộ A'])
+  await at('.vault-actions .red')
+  await at('.save-actions button')
   expect(desk.pairs).toHaveLength(2)
+  await at('.vault-actions .red')
+  await at('.save-actions button.red')
+  expect(loadDesk().pairs.map((t) => t.name)).toEqual(['Bộ A'])
 })
 it('Đội lưu v39 vẫn đọc được, cập nhật kho ở tab khác chỉ đồng bộ tên và ID, không ghi đè bàn', async () => {
   await nextTick()
@@ -541,13 +485,13 @@ async function fillValue(selector: string, value: string) {
   field.dispatchEvent(new Event('input'))
   await nextTick()
 }
-it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và xếp cho Q', async () => {
+it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi Đấu máy', async () => {
   const before = desk.slots.map((a) => a.slice())
-  await click('Ghép đội', '#nav button')
-  await at('.open-vault')
+  await navigate('Đội hình')
+  expect(all('.game-hud h1')[0].textContent?.trim()).toBe('Quản lý đội hình')
   await at('.new-team')
   expect(all('.draft-vacant')).toHaveLength(4)
-  expect(all('.draft-pick')).toHaveLength(3)
+  expect(all('.draft-pick')).toHaveLength(4)
   expect(all('.draft-apply:disabled')).toHaveLength(1)
   await fillValue('.draft-edit-name input', 'Đội gốc')
   for (const unit of ['Nhân Vương', 'Kỵ binh', 'Quân sư', 'Cung thủ']) {
@@ -573,62 +517,16 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và xếp cho
   expect(loadDesk().pairs[1]).toEqual({ name: 'Đội gốc', ids })
   await fillValue('.vault-tools input', 'bien the')
   expect(all('.vault-card')).toHaveLength(1)
-  await click('Xếp Q', '.vault-use button')
-  expect(desk.slots[1]).toEqual(['TC-V', 'LT-H', 'HB1-QS', 'TC-C'])
-  expect(desk.slots[0]).toEqual(before[0])
+  await at('.team-manager .vault-use button')
+  await vi.waitFor(() => expect(all('.lineup-launch strong')[0]?.textContent).toBe('Biến thể'))
+  expect(all('.duel-change')[1].textContent).toContain('Họa sư')
+  expect(desk.slots).toEqual(before)
 })
-it('Tạo từ bộ trong Đấu máy, quản lý bản lưu không tự thay đội hay độ khó, xóa cần chốt', async () => {
-  await click('Đấu máy', '#nav button')
-  await vi.waitFor(() => expect(all('.dv-pick .open-vault')).toHaveLength(1))
-  await click('Khó', '.dv-level-pick button')
-  await at('.open-vault')
-  await at('.new-team')
-  await click('Đội hình', '.draft-tabs button')
-  expect(all('.draft-deck')).toHaveLength(3)
-  await at('.draft-deck .draft-load', 1)
-  await at('.draft-apply')
-  expect(all('.duel-change')[0].textContent).toContain('Bá Vương')
-  expect(desk.pairs).toHaveLength(1)
-  await at('.vault-use button')
-  expect(all('.duel-change')[0].textContent).toContain('Vua Gương')
-  expect(all('.dv-enter')[0].textContent).toContain('Khó')
-  await at('.open-vault')
-  await at('.vault-actions .red')
-  await click('Hủy', '.save-actions button')
-  expect(desk.pairs).toHaveLength(1)
-  await at('.vault-actions .red')
-  await click('Xóa đội', '.save-actions button')
-  expect(desk.pairs).toHaveLength(0)
-  expect(loadDesk().pairs).toHaveLength(0)
-  expect(all('.duel-change')[0].textContent).toContain('Vua Gương')
-})
-it('Hai bản trùng bốn quân vẫn đổi tên và chọn độc lập ở cả hai màn hình', async () => {
-  const ids = desk.slots[0].slice()
-  updateSaved(undefined, { name: 'Thứ nhất', ids })
-  updateSaved(undefined, { name: 'Thứ hai', ids }, true)
-  await click('Ghép đội', '#nav button')
-  await at('.open-vault')
-  await at('.vault-card .vault-use button', 2)
-  expect(all('.lineup-launch strong')[0].textContent).toBe('Thứ nhất')
-  await at('.tv-team .save-team')
-  expect((all('.save-team-form input')[0] as HTMLInputElement).value).toBe('Thứ nhất')
-  await at('dialog .modal-close')
-  await click('Đấu máy', '#nav button')
-  await vi.waitFor(() => expect(all('.dv-pick .open-vault')).toHaveLength(1))
-  await at('.open-vault')
-  await at('.vault-card .vault-use button', 1)
-  expect(all('.lineup-launch strong')[0].textContent).toBe('Thứ nhất')
-  await at('.config-tools .save-team')
-  await inputName('Đã đổi')
-  await click('Đổi tên', '.save-actions button')
-  expect(desk.pairs.map((p) => p.name)).toEqual(['Đã đổi', 'Thứ hai'])
-})
-
 it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xóa đội trong kho', async () => {
   const team = { name: 'Rút nhanh', ids: ['TC-C', 'XP-T', 'LT-V', 'HB1-DK'] }
   const manual = JSON.stringify(desk.slots)
   updateSaved(undefined, team)
-  await click('Đấu máy', '#nav button')
+  await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
   await click('Đấu tập', '.choose-format button')
   await vi.waitFor(() => expect(all('.bot-vault')).toHaveLength(1))
@@ -648,7 +546,7 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   expect(all('.dv-enter')[0].textContent).toContain('Thủ Thành')
   await at('.bot-vault')
   await click('Cho máy dùng', '.vault-use button')
-  await at('.open-vault')
+  await at('.lineup-launch')
   await click('Dùng đội này', '.vault-use button')
   expect(all('.dv-enter')[0].textContent).toContain('Rút nhanh · Khó')
   await at('.dv-enter')
@@ -659,10 +557,11 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   expect(match).toMatchObject({ bot: 'custom', botName: team.name, me: 1, difficulty: 'hard' })
   expect(match.s.teams).toEqual([team.ids, team.ids])
   expect(updateSaved(team, undefined)).toBe('')
-  await click('Ghép đội', '#nav button')
+  go('teams')
+  await nextTick()
   match.s.won = 1
   localStorage.setItem(prefix + 'duel.v1', JSON.stringify(match))
-  await click('Đấu máy', '#nav button')
+  await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.field-result')).toHaveLength(1))
   await click('Đấu lại')
   expect(save().s.teams).toEqual([team.ids, team.ids])
@@ -672,74 +571,79 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   expect(JSON.stringify(desk.slots)).toBe(manual)
 })
 
-it('Trên màn nhỏ, Thêm mở bốn mục phụ, giữ mục hiện tại và đóng khi đổi sang PC', async () => {
+it('Bản đồ mở đủ chín điểm đến trên điện thoại, chỉ vị trí, hỗ trợ phím và đóng bằng Esc', async () => {
   const viewport = (
     window as unknown as {
       happyDOM: { setViewport: (size: { width: number; height: number }) => void }
     }
   ).happyDOM
   const initial = { width: window.innerWidth, height: window.innerHeight }
-  const primary = ['Thư viện', 'Học chơi', 'Ghép đội', 'Đấu máy', 'Thêm']
-  const extras = ['Sổ quân', 'Tra chiêu', 'Bàn ghi', 'Luật chơi']
-  const names = (selector: string) => all(selector + ' button').map((el) => el.textContent?.trim())
   try {
     viewport.setViewport({ width: 320, height: 568 })
+    await navigate('Thư viện')
+    await at('.open-chart')
+    expect(all('.chart[open] .islet')).toHaveLength(9)
+    expect(all('.chart [aria-current]')[0].textContent?.trim()).toBe('Thư viện')
+    expect(all('.open-chart')[0].getAttribute('aria-expanded')).toBe('true')
+    expect(new Set(all('.terrain .islet').map((b) => b.style.left)).size).toBe(9)
+    expect(new Set(all('.terrain .islet').map((b) => b.style.top)).size).toBe(9)
+    const initialWidth = parseFloat(all('.terrain')[0].style.width)
+    await at('[aria-label="Phóng to bản đồ"]')
+    expect(parseFloat(all('.terrain')[0].style.width)).toBe(initialWidth)
+    expect(all('.terrain')[0].style.transform).toContain('scale(1.25)')
+    await at('[aria-label="Vị trí hiện tại"]')
+    expect(parseFloat(all('.terrain')[0].style.width)).toBe(initialWidth)
+    await click('Sổ quân', '.islet')
+    expect(all('dialog[open]')).toHaveLength(0)
+    const finder = all('.finder input')[0]
+    finder.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }))
     await nextTick()
-    expect(names('#nav')).toEqual(primary)
-    for (const name of extras) {
-      await click('Thêm', '#nav button')
-      expect(names('dialog[open] .nav-extras')).toEqual(extras)
-      expect(document.querySelector('#nav .nav-more')?.getAttribute('aria-expanded')).toBe('true')
-      await click(name, '.nav-extras button')
-      expect(all('dialog[open]')).toHaveLength(0)
-      expect(all('#nav .chosen')[0].textContent?.trim()).toBe('Thêm')
-      await click('Thêm', '#nav button')
-      expect(all('.nav-extras [aria-current="page"]')[0].textContent?.trim()).toBe(name)
-      await at('.modal-close')
-    }
+    expect(all('dialog[open]')).toHaveLength(0)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'm' }))
+    await nextTick()
+    await nextTick()
+    const here = all('.islet[aria-current]')[0]
+    expect(here.textContent?.trim()).toBe('Sổ quân')
+    here.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    expect(document.activeElement?.textContent?.trim()).toBe('Đội hình')
     viewport.setViewport({ width: 844, height: 390 })
-    await nextTick()
-    expect(names('#nav')).toEqual(primary)
-    await at('#nav .nav-more')
-    document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }))
+    expect(all('.chart[open] .islet')).toHaveLength(9)
+    all('.chart')[0].dispatchEvent(new Event('cancel', { cancelable: true }))
     await nextTick()
     expect(all('dialog[open]')).toHaveLength(0)
-    await at('#nav .nav-more')
-    viewport.setViewport({ width: 1024, height: 768 })
-    await nextTick()
-    expect(all('dialog[open]')).toHaveLength(0)
-    expect(names('#nav')).toHaveLength(8)
-    expect(all('#nav [aria-current]')[0].textContent?.trim()).toBe('Luật chơi')
+    await navigate('Đấu người')
+    await vi.waitFor(() => expect(all('.wharf')).toHaveLength(1), { timeout: 6000 })
+    await navigate('Máy đấu máy')
+    expect(location.hash).toBe('#may-dau-may')
   } finally {
     viewport.setViewport(initial)
-    await nextTick()
   }
 })
-
-it('Chọn bộ ba có Chưởng kỳ, giữ màu và vị trí Vua, hiện mã mới', async () => {
-  await click('Ghép đội', '#nav button')
-  desk.slots[0] = ['XP-K', 'XP-V', 'XP-T', 'XP-G']
-  desk.marks[0] = [2, 1, 3, 0]
-  await at('.lineup-launch')
-  await click('Pack', '.draft-filters button')
-  expect(all('.draft-deck')).toHaveLength(4)
-  await at('.draft-load[aria-label*="Dự bị · Du kích"]')
+it('Tạo đội từ pack giữ ba tướng sau khi chọn dự bị, chỉ cần thêm Vua', async () => {
+  await navigate('Thư viện')
+  await click('Pack', '.shelfbar .seg button')
+  await click('Xem pack', '#shelf .bookbar button')
+  await at('dialog .picker')
+  await at('[role=option]', 1)
+  await click('Tạo đội', 'dialog button')
+  expect(all('.draft-vacant')).toHaveLength(1)
+  await at('.draft-pick[aria-label="Chọn Bá Vương"]')
   await at('.draft-apply')
-  expect(desk.slots[0]).toEqual(['HB1-QS', 'XP-V', 'HB1-HV', 'HB1-CK'])
-  expect(desk.marks[0]).toEqual([-1, 1, -1, -1])
-  const code = teamCode(0, desk.slots[0])
-  expect(code).toHaveLength(4)
-  expect(all('.tv-code-key').some((el) => el.textContent === code)).toBe(true)
+  expect(desk.pairs[0].ids).toEqual(['XP-V', 'HB1-QS', 'HB1-HV', 'HB1-CK'])
+  expect(teamCode(0, desk.pairs[0].ids)).toHaveLength(4)
 })
-
 it('TV★ trong Tra luật và Ý tưởng chỉ xét thắng khi chiêu duy nhất có hiệu lực', async () => {
-  await click('Luật chơi', '#nav button')
+  await navigate('Luật chơi')
   const field = document.querySelector<HTMLInputElement>('input[aria-label="Tìm trong luật"]')!
   field.value = 'toi thuong'
   field.dispatchEvent(new Event('input'))
   await nextTick()
-  const rule = all('#rulelist details[open]').find((row) =>
-    row.querySelector('summary')?.textContent?.includes('TV★'),
+  const chapter = all('.law-index button').find((tab) => tab.textContent?.includes('TV★'))
+  expect(chapter).toBeDefined()
+  chapter!.click()
+  await nextTick()
+  const rule = all('#rulelist article').find((row) =>
+    row.querySelector('h2')?.textContent?.includes('TV★'),
   )
   expect(rule?.textContent).toContain('Chưa áp dụng')
   expect(rule?.textContent).toContain('Đạt TV★ chưa kết thúc ván')
@@ -759,4 +663,460 @@ it('TV★ trong Tra luật và Ý tưởng chỉ xét thắng khi chiêu duy nh�
     expect(entry?.textContent).toContain('chỉ thắng khi Thiên Mệnh có hiệu lực')
     expect(entry?.textContent).not.toContain('0 Lực')
   }
+})
+
+it('Mở bìa bộ quân vẫn giữ riêng từng hình trên bến Vân Hải', async () => {
+  expect(all('.valley-moon + .throne')).toHaveLength(1)
+  expect(all('.menu-duels button').map((el) => el.textContent?.trim())).toEqual([
+    'Đấu người',
+    'Đấu máy',
+    'Học chơi',
+  ])
+  expect(all('.watch-match')[0].textContent?.trim()).toBe('Máy đấu máy')
+  await navigate('Thư viện')
+  await at('.book .cover')
+  const images = all('.book-art').map((el) => el.getAttribute('src'))
+  expect(images).toHaveLength(window.innerWidth >= 1110 ? 5 : 4)
+  expect(new Set(images).size).toBe(images.length - 1)
+  expect(images.at(-1)).toEqual(images[0])
+})
+
+it('Tra chiêu dựng và tháo phần chi tiết cùng thao tác mở thẻ', async () => {
+  await navigate('Tra chiêu')
+  const row = all('.record')[0] as HTMLDetailsElement
+  expect(row.querySelector('.ability')).toBeNull()
+  for (const open of [true, false]) {
+    row.open = open
+    row.dispatchEvent(new Event('toggle'))
+    await nextTick()
+    expect(!!row.querySelector('.ability')).toBe(open)
+  }
+})
+
+it('Sảnh chính dùng phím mũi tên, vào Sổ quân, lọc yêu thích rồi về sảnh', async () => {
+  const items = all('#nav.game-menu button')
+  items[0].focus()
+  items[0].dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }),
+  )
+  expect(document.activeElement).toBe(items.at(-1))
+  await navigate('Sổ quân')
+  expect(location.hash).toBe('#so-quan')
+  await at('.filter-toggle')
+  expect(all('.filter-toggle')[0].getAttribute('aria-expanded')).toBe('true')
+  await at('.collect-card [aria-label="Yêu thích"]')
+  await at('.tools .filter')
+  expect(all('.collect-card')).toHaveLength(1)
+  await at('.filter-toggle')
+  expect(all('.filter-toggle span')[0].textContent?.trim()).toBe('1')
+  await at('.hud-return')
+  expect(location.hash).toBe('')
+  expect(all('.game-menu')).toHaveLength(1)
+})
+it('Vào Máy đấu máy từ sảnh và hiển thị phù hiệu của hai đội', async () => {
+  await at('.watch-match')
+  await vi.waitFor(() => expect(all('.watch-roster .insignia')).toHaveLength(8), { timeout: 6000 })
+  expect(all('.hud-title')[0].textContent?.trim()).toBe('Máy đấu máy')
+  expect(location.hash).toBe('#may-dau-may')
+  const initial = all('.machine h2').map((el) => el.textContent)
+  await at('.machine-switch button:nth-child(2)')
+  expect(all('.watch-pair')[0].getAttribute('data-editing')).toBe('Q')
+  expect(all('.machine-switch b').map((el) => el.textContent)).toEqual(initial)
+  await at('.watch-guide')
+  expect(all('dialog[open] .mp')[0].textContent).toContain('P đi trước')
+  await at('dialog[open] .modal-close')
+  await click('Đổi phe', '.watch-foot button')
+  expect(all('.machine h2').map((el) => el.textContent)).toEqual(initial.slice().reverse())
+  expect(all('.machine-switch b').map((el) => el.textContent)).toEqual(initial.slice().reverse())
+  await at('.machine .watch-level button')
+  expect(all('.machine .watch-level button')[0].getAttribute('aria-pressed')).toBe('true')
+})
+it('Đấu máy chỉ dựng hướng dẫn khi mở và dùng lại sau khi gấp', async () => {
+  await navigate('Đấu máy')
+  await vi.waitFor(() => expect(all('.dv-help summary')).toHaveLength(1))
+  expect(all('.field-guide')).toHaveLength(0)
+  await at('.dv-help > summary')
+  const guide = all('.field-guide')[0]
+  expect(guide.textContent).toContain('Đọc sân và chọn đích')
+  await at('.dv-help > summary')
+  expect(all('.field-guide')[0]).toBe(guide)
+})
+
+it('Quân sư có thể bật từ PvP, không chọn hộ và cho phép đi khác gợi ý trong Đấu máy', async () => {
+  await navigate('Đấu người')
+  await vi.waitFor(() => expect(all('.wharf .tutor-switch')).toHaveLength(1))
+  expect(all('.quay-rules .relic')).toHaveLength(1)
+  await at('.quay-rules')
+  expect(all('dialog[open] .mt')[0].textContent).toContain('Luật phòng')
+  await at('dialog[open] .modal-close')
+  expect(all('.tutor-switch')[0].getAttribute('aria-checked')).toBe('false')
+  await at('.tutor-switch')
+  expect(localStorage.getItem(prefix + 'duel-advisor')).toBe('true')
+  await navigate('Đấu máy')
+  await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
+  expect(all('.tutor-switch')[0].getAttribute('aria-checked')).toBe('true')
+  await click('Đấu tập', '.choose-format button')
+  await click('Đi sau · Q')
+  await at('.dv-enter')
+  await vi.waitFor(() => expect(all('.advisor-line')).toHaveLength(1))
+  const before = localStorage.getItem(prefix + 'duel.v1')
+  expect(all('.dv-bot .lesson-lane')).toHaveLength(1)
+  expect(all('.tray-commit')).toHaveLength(0)
+  await at('.advisor-line')
+  expect(all('.strategy-note')[0].textContent).toContain('mở màn')
+  await click('Về sân', 'dialog button')
+  expect(localStorage.getItem(prefix + 'duel.v1')).toBe(before)
+  await at('button[aria-label="Tùy chọn trận"]')
+  await at('dialog .tutor-switch')
+  expect(all('.advisor-line,.lesson-lane')).toHaveLength(0)
+  await at('dialog .tutor-switch')
+  await at('dialog [aria-label="Đóng"]')
+  await vi.waitFor(() => expect(all('.advisor-line')).toHaveLength(1))
+  const others = all('.dv-bot .dv-bridge:not(.lesson-lane) .dv-road')
+  expect(others).toHaveLength(3)
+  const i = all('.dv-bot .dv-road').indexOf(others[0])
+  others[0].click()
+  await nextTick()
+  expect(all('.tray-commit')).toHaveLength(1)
+  expect(all('.advisor-line,.lesson-lane')).toHaveLength(0)
+  await at('.tray-commit')
+  expect(JSON.parse(localStorage.getItem(prefix + 'duel.v1')!).playing).toMatchObject({
+    kind: 'open',
+    i: 3 - i,
+  })
+  await at('button[aria-label="Tùy chọn trận"]')
+  await at('dialog .tutor-switch')
+  expect(localStorage.getItem(prefix + 'duel-advisor')).toBe('false')
+})
+
+it('Tìm không dấu chỉ lập lại chỉ mục khi dữ liệu thay đổi', async () => {
+  const { searchable } = await import('../../src/domain/catalog')
+  const { ref } = await import('vue')
+  const pool = ref(['Chấm son', 'Họa sư', 'Tách trận'])
+  const q = ref('')
+  const describe = vi.fn((name: string) => name)
+  const results = searchable(
+    () => pool.value,
+    describe,
+    () => q.value,
+  )
+  expect(results.value).toHaveLength(3)
+  expect(describe).not.toHaveBeenCalled()
+  q.value = 'ch'
+  expect(results.value).toEqual(['Chấm son', 'Tách trận'])
+  for (const value of ['cha', 'cham', 'chấm', 'SON cham']) {
+    q.value = value
+    expect(results.value).toEqual(['Chấm son'])
+  }
+  expect(describe).toHaveBeenCalledTimes(3)
+  pool.value = ['Chấm son mới', 'Đổi đích']
+  expect(results.value).toEqual(['Chấm son mới'])
+  q.value = 'doi'
+  expect(results.value).toEqual(['Đổi đích'])
+  expect(describe).toHaveBeenCalledTimes(5)
+})
+
+it('Bản đồ và hồ sơ quân dùng lại các lớp SVG khi đổi trang, mở lại và vuốt thẻ', async () => {
+  const defs = document.getElementById('tv-piece-base')
+  expect(defs).toBeTruthy()
+  await at('.open-chart')
+  const links = all('.chart .islet use')
+  expect(links).toHaveLength(9)
+  for (const use of links) expect(document.querySelector(use.getAttribute('href')!)).toBeTruthy()
+  await click('Sổ quân', '.chart .islet')
+  const first = all('.collect-open')[0].getAttribute('aria-label')
+  expect(all('.collect-open .insignia defs')).toHaveLength(0)
+  expect(all('.collect-open .insignia use[href="#tv-piece-base"]')).toHaveLength(4)
+  const rail = all('.collect-grid')[0]
+  function swipe(type: string, x: number) {
+    const touch = { clientX: x, clientY: 60 }
+    rail.dispatchEvent(
+      Object.assign(new Event(type), {
+        touches: type === 'touchstart' ? [touch] : [],
+        changedTouches: [touch],
+      }),
+    )
+  }
+  swipe('touchstart', 210)
+  swipe('touchend', 85)
+  await nextTick()
+  expect(all('.collect-open')[0].getAttribute('aria-label')).not.toBe(first)
+  for (let i = 0; i < 2; i++) {
+    await at('.collect-open')
+    expect(all('.sky-world use')).toHaveLength(2)
+    expect(all('#tv-profile-stars circle')).toHaveLength(74)
+    expect(all('#tv-profile-orbit path')).toHaveLength(24)
+    await at('.modal-close')
+  }
+  expect(document.getElementById('tv-piece-base')).toBe(defs)
+})
+
+it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ mọi chiêu', () => {
+  const groups = {
+    Fulminia: ['Bá Vương', 'Kỵ binh', 'Giáo úy', 'Thám mã', 'Du kích'],
+    Vitrea: ['Vua Gương', 'Người vẽ cầu', 'Họa sư', 'Phán quan', 'Quân sư'],
+    Vexillia: ['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ', 'Chưởng kỳ'],
+    Vigilia: ['Nhân Vương', 'Lính gác', 'Cung thủ', 'Sứ thần', 'Hộ vệ'],
+  }
+  expect(branches.map((x) => x.name).slice(0, 6)).toEqual([
+    'Liệp Vương',
+    'Chấn Vương',
+    'Đồng Kính Vương',
+    'Nghịch Kính Vương',
+    'Trấn Vương',
+    'Cô Vương',
+  ])
+  for (const branch of branches) expect(profileOf(branch.id)).toBe(profileOf(branch.base))
+  for (const land of realms.flatMap((w) => [w.name, ...w.regions.map((r) => r.name)])) {
+    roster.origin = search.origin = land
+    const matches = rosterBase.filter((u) => profileOf(u.id)?.path.includes(land))
+    expect(rosterRows.value.map((u) => u.id)).toEqual(matches.map((u) => u.id))
+    expect(skillRows.value).toHaveLength(
+      countSkills([...matches, ...branches.filter((f) => matches.some((u) => u.id === f.base))]),
+    )
+    expect(rosterRows.value.every((u) => profileOf(u.id)?.bio)).toBe(true)
+  }
+  const keys = new Set<string>()
+  for (const [land, names] of Object.entries(groups)) {
+    roster.origin = search.origin = land
+    expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
+    expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(10)
+  }
+  for (const country of realms.flatMap((w) => w.regions.flatMap((r) => r.countries))) {
+    search.origin = country.name
+    for (const { u, r, b } of skillRows.value) {
+      expect(profileOf(u.id)?.country.name).toBe(country.name)
+      keys.add(u.id + '/' + b + '/' + r.type)
+    }
+  }
+  expect(keys.size).toBe(skillTotal)
+  search.origin = 'Vitrea'
+  search.set = 'HB1'
+  expect(new Set(skillRows.value.map(({ u }) => u.name))).toEqual(new Set(['Quân sư']))
+  search.origin = 'Vexillia'
+  expect(new Set(skillRows.value.map(({ u }) => u.name))).toEqual(new Set(['Chưởng kỳ']))
+  roster.origin = ''
+  roster.q = 'solus'
+  expect(rosterRows.value.map((x) => x.name)).toEqual(['Nhân Vương'])
+})
+it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ', async () => {
+  await navigate('Sổ quân')
+  await at('.filter-toggle')
+  await at('.origin-filter')
+  expect(all('.realm-parents b').map((e) => e.textContent)).toEqual(['Aetheria', 'Valdoria'])
+  await at('[data-land="Vitrea"]')
+  expect(roster.origin).toBe('Vitrea')
+  expect(all('.filter-toggle span')[0].textContent?.trim()).toBe('1')
+  const bio = profileOf('LT-V')!.bio
+  expect(document.body.textContent).not.toContain(bio)
+  expect(document.body.textContent).not.toContain('Lunaria')
+  await at('[aria-label="Hồ sơ Vua Gương"]')
+  await at('.branch-tabs button', 1)
+  expect(all('.codex-title h2')[0].textContent).toBe('Đồng Kính Vương')
+  expect(all('.unit-origin')).toHaveLength(0)
+  expect(all('.profile-tabs [aria-selected=true]')[0].textContent?.trim()).toBe('Kỹ năng')
+  await at('.rune-row button', 2)
+  await click('Mô tả', '.profile-tabs button')
+  expect(all('.rune-row')).toHaveLength(0)
+  const plate = all('.unit-origin')[0]
+  expect(all('.origin-real strong')[0].textContent).toBe('Lunaria')
+  expect(all('.origin-form')[0].textContent).toContain('Lunaria Gemina')
+  for (const text of [bio, 'Aetheria', 'Valdoria', 'Vitrea'])
+    expect(plate.textContent).toContain(text)
+  await click('Kỹ năng', '.profile-tabs button')
+  expect(document.body.textContent).not.toContain('Lunaria')
+  expect(all('.rune-row button')[2].getAttribute('aria-pressed')).toBe('true')
+  expect(all('.codex-title h2')[0].textContent).toBe('Đồng Kính Vương')
+  expect(all('.unit-origin')).toHaveLength(0)
+  await click('Mô tả', '.profile-tabs button')
+  await at('.branch-tabs button', 0)
+  expect(all('.profile-tabs [aria-selected=true]')[0].textContent?.trim()).toBe('Kỹ năng')
+  await at('.modal-close')
+  await click('Bảng chiêu', '.seg button')
+  await at('table.levels tbody td button')
+  expect(all('.unit-origin')).toHaveLength(0)
+  expect(document.body.textContent).not.toContain(bio)
+  await at('.modal-close')
+  await click('Đặt lại', '#filter-tray button')
+  expect(rosterRows.value).toHaveLength(rosterBase.length)
+  await navigate('Tra chiêu')
+  await at('.filter-toggle')
+  await at('.origin-filter')
+  await at('[data-land="Vigilia"]')
+  await click('Thăng Vị', '.skill-scopes button')
+  expect(skillRows.value).toHaveLength(10)
+  expect(
+    skillRows.value.every(({ u }) => branches.some((f) => f.id === u.id && f.base === 'TC-V')),
+  ).toBe(true)
+})
+it('Tìm bộ và từng quân xuyên quốc gia trong Hợp Binh', async () => {
+  await navigate('Thư viện')
+  await at('.origin-filter')
+  await at('[data-land="Fulminia"]')
+  expect(all('.book .cover h3').map((e) => e.textContent)).toEqual(['Xung Phong', 'Hợp Binh'])
+  await navigate('Đội hình')
+  await at('.team-presets button')
+  await at('.draft-slots button', 1)
+  await at('.draft-tools .origin-filter')
+  await at('[data-land="Vexillia"]')
+  await click('Hợp Binh', '.draft-filters button')
+  expect(all('.draft-piece')).toHaveLength(1)
+  await searchTeam('iris')
+  expect(all('.draft-piece')).toHaveLength(1)
+  await at('.draft-info')
+  expect(all('.profile-tabs button')).toHaveLength(2)
+  expect(all('.unit-origin')).toHaveLength(0)
+  expect(all('.rune-row button')).toHaveLength(4)
+  await click('Mô tả', '.profile-tabs button')
+  expect(all('.unit-origin')[0].textContent).toContain('Vexillia')
+  expect(all('.unit-origin')[0].textContent).toContain('lá cờ sắc màu')
+  const tab = all('.profile-tabs [aria-selected=true]')[0]
+  tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  await nextTick()
+  expect(document.activeElement).toBe(all('.profile-tabs [aria-selected=true]')[0])
+  expect(all('.rune-row button')).toHaveLength(4)
+  await click('Mô tả', '.profile-tabs button')
+  await at('dialog.sky-window .modal-close')
+  await at('.draft-info')
+  expect(all('.unit-origin')).toHaveLength(0)
+  expect(all('.profile-tabs [aria-selected=true]')[0].textContent?.trim()).toBe('Kỹ năng')
+})
+
+it('Bộ lọc cũ có huy hiệu từng bộ, giữ xuất thân và thao tác được bằng phím', async () => {
+  await navigate('Sổ quân')
+  await at('.filter-toggle')
+  await at('.origin-filter')
+  await at('[data-land="Vitrea"]')
+  await at('.picker[data-kind="set"]')
+  expect(all('.pickMenu .dv-crest')).toHaveLength(official.length)
+  expect(all('.pickMenu [aria-selected=true] .pname')[0].textContent).toBe('Mọi bộ và pack')
+  const el = all('.picker[data-kind="set"]')[0]
+  const key = async (key: string) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await nextTick()
+  }
+  await key('End')
+  expect(all('.pickItem.pactive .pname')[0].textContent).toBe(official.at(-1)!.name)
+  await key('Escape')
+  expect(all('.pickMenu')).toHaveLength(0)
+  expect(roster.set).toBe('')
+  await key('ArrowDown')
+  await key('End')
+  for (let i = official.length - 1; i > official.findIndex((c) => c.id === 'HB1'); i--)
+    await key('ArrowUp')
+  await key('Enter')
+  expect(roster.origin).toBe('Vitrea')
+  expect(rosterRows.value.map((u) => u.name)).toEqual(['Quân sư'])
+  await at('.picker[data-kind="role"]')
+  await at('.pickItem', 2)
+  expect(roster.kind).toBe('0')
+  await at('.filter-reset')
+  expect(rosterRows.value).toHaveLength(rosterBase.length)
+})
+it('Đổi loại, phí và bậc chiêu rồi xóa nội dung tìm kiếm mà không mất bộ lọc', async () => {
+  await navigate('Tra chiêu')
+  await at('.filter-toggle')
+  await at('.picker[data-kind=skill]')
+  expect(all('.pickItem')).toHaveLength(12)
+  await click('Chủ động', '.pickItem')
+  await at('.picker[data-kind=fee]')
+  await click('2 Lực', '.pickItem')
+  await click('L2', '.scope-levels button')
+  const input = all('.index-actions .finder input')[0] as HTMLInputElement
+  input.value = 'khongcochuoinay'
+  input.dispatchEvent(new Event('input'))
+  await nextTick()
+  expect(skillRows.value).toHaveLength(0)
+  await at('.index-actions .finder-clear')
+  expect(document.activeElement).toBe(input)
+  expect(search.q).toBe('')
+  expect(skillRows.value.length).toBeGreaterThan(0)
+  expect(skillRows.value.every(({ r, b }) => r.type === 'X' && r.cost === 2 && b === 2)).toBe(true)
+  await at('.filter-reset')
+  expect(skillRows.value).toHaveLength(skillTotal)
+})
+
+it('Xuất thân dùng chung địa danh, xem từng nơi và đóng về đúng tab', async () => {
+  const xp = profileOf('XP-V')!,
+    iris = profileOf('HB1-CK')!
+  expect(iris.places[0].place).toBe(xp.places[0].place)
+  expect(iris.places[1].place).toBe(xp.places[1].place)
+  expect(iris.places[2].place).toBe(profileOf('TS-A')!.country)
+  for (const world of realms)
+    for (const region of world.regions) {
+      for (const country of region.countries) expect(country.bio.length).toBeGreaterThan(20)
+    }
+  await navigate('Sổ quân')
+  await at('[aria-label="Hồ sơ Bá Vương"]')
+  await click('Mô tả', '.profile-tabs button')
+  expect(all('.origin-link')).toHaveLength(3)
+  const map = all('dialog .sky-map')[0]
+  expect(all('.sky-toggle')[0].getAttribute('aria-controls')).toBe(map.id)
+  await at('.sky-toggle')
+  expect(map.style.display).toBe('none')
+  expect(all('.sky-toggle')[0].getAttribute('aria-expanded')).toBe('false')
+  for (const [i, { place }] of xp.places.entries()) {
+    expect(document.body.textContent).not.toContain(place.bio)
+    await at('.origin-link', i)
+    expect(all('.place-description h3')[0].textContent).toBe(place.name)
+    expect(all('.place-description p')[0].textContent).toBe(place.bio)
+    await at('dialog[open] .modal-close', 1)
+    expect(all('.place-description')).toHaveLength(0)
+    expect(all('.profile-tabs [aria-selected=true]')[0].textContent?.trim()).toBe('Mô tả')
+    expect(map.style.display).toBe('none')
+  }
+  await at('.sky-toggle')
+  expect(map.style.display).not.toBe('none')
+  expect(all('.origin-bio')[0].textContent).toBe(xp.bio)
+})
+it('Ẩn cây khi đối chiếu vẫn giữ bậc, hiển thị điều kiện, phí và đầy đủ hiệu ứng', async () => {
+  await navigate('Sổ quân')
+  await at('[aria-label="Hồ sơ Bá Vương"]')
+  await at('.branch-tabs button', 1)
+  await at('.condition-toggle')
+  expect(all('.condition-body')[0].style.display).toBe('none')
+  await at('.condition-toggle')
+  expect(all('.condition-body')[0].style.display).not.toBe('none')
+  await at('.rune-row button', 4)
+  await click('Đối chiếu', '.profile-tabs button')
+  await at('.sky-toggle')
+  const rows = all('.codex-compare article')
+  expect(rows).toHaveLength(3)
+  expect(rows[0].textContent).toContain('Có 2 cặp đối diện ngang hàng ngoài gốc.')
+  expect(rows[0].querySelector('.form-cost strong')?.textContent).toBe('3 Lực')
+  expect(rows[0].querySelector('dl div:last-child dd')?.textContent).toBe(
+    books.value[0].members[0].skills[4].text,
+  )
+  expect(rows[1].classList.contains('form-selected')).toBe(true)
+  await at('.form-link', 2)
+  expect(all('.codex-title h2')[0].textContent).toBe('Chấn Vương')
+  expect(all('.rune-row button')[4].getAttribute('aria-pressed')).toBe('true')
+  await at('.sky-toggle')
+  expect(all('.sky-map [data-form="XP-B"]')[0].getAttribute('aria-pressed')).toBe('true')
+})
+
+it('Thanh lật nổi giữ cả hai mũi tên và ẩn ở cuối, hiện lại khi kéo lên', async () => {
+  await navigate('Sổ quân')
+  const stage = all('main')[0]
+  const rail = all('.page-turns.stage-turns')[0]
+  Object.defineProperties(stage, {
+    clientHeight: { value: 460, configurable: true },
+    scrollHeight: { value: 1100, configurable: true },
+  })
+  stage.append(document.createElement('div'))
+  await vi.waitFor(() => expect(rail.style.display).not.toBe('none'))
+  expect(rail.querySelectorAll('button')).toHaveLength(2)
+  expect(rail.querySelectorAll('span i')).toHaveLength(3)
+  const scroll = async (y: number) => {
+    stage.scrollTop = y
+    stage.dispatchEvent(new Event('scroll'))
+    await nextTick()
+  }
+  await scroll(640)
+  expect(rail.style.display).toBe('none')
+  expect(stage.classList.contains('has-turns')).toBe(true)
+  await scroll(320)
+  expect(rail.style.display).not.toBe('none')
+  expect(rail.querySelectorAll('span i')[1].classList.contains('lit')).toBe(true)
+  await vi.waitFor(() => expect(rail.classList.contains('is-moving')).toBe(false))
 })

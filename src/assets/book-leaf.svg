@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 154" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none">
+<defs>
+<linearGradient id="art-sky" x2="0" y2="1">
+<stop stop-color="#1a3635">
+</stop>
+<stop offset=".65" stop-color="#adc477">
+</stop>
+<stop offset="1" stop-color="#1a3635">
+</stop>
+</linearGradient>
+<radialGradient id="art-glow">
+<stop stop-color="#faf3ba">
+</stop>
+<stop offset=".37" stop-color="#faf3ba" stop-opacity=".38">
+</stop>
+<stop offset="1" stop-color="#faf3ba" stop-opacity="0">
+</stop>
+</radialGradient>
+<g id="art-fir">
+<path fill="currentColor" d="M0 -46q-1 14-8 18l5-1-9 9 6-1-5 4h6l-11 9 10-2-5 6 10-3v9h3v-9l9 3-4-6 10 2-12-10 7 2-7-6 8 2-10-11 6 3Z">
+</path>
+</g>
+<g id="art-keep">
+<path d="M-22 0v-21l-9-9q14 3 31-12 17 15 31 12l-9 9V0Z" fill="#0c1e31">
+</path>
+<path d="M-29-29Q-14-27 0-41q14 14 29 12m-51 8h44" stroke="#ebbf7e">
+</path>
+<path d="M-17-14h34" stroke="#ffcf7e" stroke-width="6" stroke-dasharray="2 4">
+</path>
+</g>
+</defs>
+<path fill="url(#art-sky)" d="M0 0H320V154H0Z">
+</path>
+<circle cx="229" cy="48" r="95" fill="url(#art-glow)">
+</circle>
+<circle cx="229" cy="48" r="28" fill="#faf3ba">
+</circle>
+<path d="M28 41h128l30 5H89ZM169 53h74l-31 3h-66zM256 39l29-5h48v5Z" fill="#fff7dd" opacity=".4">
+</path>
+<path d="M0 59 43 29 74 53 86 50 134 71 150 66 177 47 182 51 189 47 218 70 246 60 251 64 279 40 300 62 320 51V104H0Z" fill="#1a3635" opacity=".43">
+</path>
+<path d="M0 58 56 66 64 57 78 59 121 84 160 72 184 70 203 85 224 80 248 83 301 65 320 74V94H0Z" fill="#1a3635" opacity=".69">
+</path>
+<path d="M0 92H320V154H0Z" fill="#1a3635" opacity=".52">
+</path>
+<path stroke="#faf3ba" opacity=".62" d="M208 95h34m-25 4h21m-27 4h27m-29 6h41m-20 7h12m-26 7h29m-38 6h46">
+</path>
+<path d="M0 35 44 40 68 61 89 65 104 80 159 91 208 124 242 154H0Z" fill="#102237">
+</path>
+<g>
+<path d="m175 99 15 11h57l14-14-43 5Z" fill="#0c152c" stroke="#d89571">
+</path>
+<path d="m216 100V42q-12 17-28 47l28-3m6 12V54q24 19 27 39l-27-4" fill="#693964" stroke="#ffcb96">
+</path>
+<path d="m215 54-8 8 7-1m-15 14 15-2m11-10 7 5-8-2m1 11 16 4" stroke="#301c43" stroke-width="2">
+</path>
+<path d="M193 99h43" stroke="#ffc670" stroke-width="3" stroke-dasharray="3 4">
+</path>
+</g>
+<path d="M320 58 298 76 294 88 281 86 273 91 269 92 259 103 244 107 232 122 210 125 180 154H320Z" fill="#091932">
+</path>
+<g color="#0b1b2b">
+<use href="#art-fir" transform="translate(308 84) scale(1.55 1.4)">
+</use>
+<use href="#art-fir" transform="translate(290 96) scale(.75)">
+</use>
+<use href="#art-fir" transform="translate(103 83)">
+</use>
+<use href="#art-fir" transform="translate(116 88) scale(.65)">
+</use>
+<use href="#art-fir" transform="translate(82 80) scale(1.6)">
+</use>
+</g>
+<path d="M142 28q6-1 9 4 4-6 9-6m-30 11q3 0 6 3 3-5 7-5m33-16q4 0 6 2 3-4 7-4" fill="none" stroke="#112538" stroke-width="1.4">
+</path>
+</svg>

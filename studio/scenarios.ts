@@ -1,4 +1,4 @@
-import { formById } from '../src/core/promotion.ts'
+import { branches, formById } from '../src/core/promotion.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
 import { castSkill } from '../src/core/model.ts'
 import sets from '../src/data/catalog.json'
@@ -9,12 +9,7 @@ export const engine = createArena(sets)
 export const decks = sets.filter((c) => c.kind === 'deck')
 export const presets = [
   { id: 'open', name: 'Mở màn' },
-  { id: 'XP-A', name: 'TV · Liệp Vương' },
-  { id: 'XP-B', name: 'TV · Chấn Vương' },
-  { id: 'LT-A', name: 'TV · Đồng Kính' },
-  { id: 'LT-B', name: 'TV · Nghịch Kính' },
-  { id: 'TC-A', name: 'TV · Trấn Vương' },
-  { id: 'TC-B', name: 'TV · Cô Vương' },
+  ...branches.map(({ id, name }) => ({ id, name: 'TV · ' + name })),
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
@@ -29,7 +24,7 @@ export function initial(p: Profile = 'XP', q: Profile = 'LT') {
 }
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
   const f = formById(id)
-  const s = initial(f ? (f.base.slice(0, 2) as Profile) : p, q)
+  const s = initial(f ? (f.set as Profile) : p, q)
   if (id === 'open') return s
   s.at = 0
   s.cmd = 0
@@ -42,7 +37,10 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       'LT-B': [1, 2, 3, 0, 3, 2, 1, 1],
       'TC-A': [1, 2, 4, 0, 2, 3, 0, 0],
       'TC-B': [2, 5, 6, 0, 1, 2, 1, 0],
+      'TS-A': [1, 0, 3, 0, 1, 1, 2, 3],
+      'TS-B': [1, 1, 1, 1, 0, 1, 2, 3],
     }
+    if (!setups[id]) throw Error('Thiếu thế Thăng Vị trong studio/scenarios.ts cho ' + id)
     setups[id].forEach((pos, i) => {
       s.men[i].p = pos
       if (pos >= 5) s.men[i].f = s.men[i].known = true

@@ -1,0 +1,628 @@
+/* One fixed reading area above the bridges and one action area below. */
+.dv-arena:not(.study-arena) {
+  --crown-h: clamp(64px, 8dvh, 78px);
+  --caption-h: clamp(70px, 9dvh, 94px);
+}
+.dv-arena .battle-crown {
+  grid-template-columns: 1fr auto 1fr;
+}
+.battle-crown .turn-seal {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  text-align: center;
+  align-content: center;
+}
+.battle-crown .turn-seal:before,
+.battle-crown .turn-seal:after {
+  display: none;
+}
+.turn-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.turn-meta strong {
+  font:
+    800 15px/1.2 Nunito,
+    sans-serif;
+  color: var(--jade);
+}
+.turn-meta span {
+  font:
+    700 14px/1.2 Nunito,
+    sans-serif;
+  color: #c8d8d0;
+  font-variant-numeric: tabular-nums;
+}
+.turn-command {
+  color: var(--sun);
+  font: 700 clamp(17px, 1.55vw, 23px) / 1.18 var(--serif);
+}
+.dv-arena .dv-field .dv-bridge.fixed-command .dv-color {
+  font-weight: 850;
+  color: var(--sun);
+  gap: 3px;
+  white-space: nowrap;
+  display: flex;
+}
+.fixed-command .dv-color svg {
+  filter: drop-shadow(0 0 3px #ffcf8266);
+}
+.dv-arena.dd-aim .dv-field .dv-bridge.fixed-command:not(.dd-valid):not(.dd-source) {
+  opacity: 1;
+  border-color: #e6be73;
+}
+.dv-arena .dv-field .dv-bridge.fixed-command .dv-unit:after {
+  display: none;
+}
+.dv-arena .dv-chasm .tray-pass[data-pass='give'] {
+  background: linear-gradient(165deg, #245853, #1a403d);
+  color: #c4ffea;
+  border-color: #76bbab;
+  box-shadow:
+    inset 0 0 0 2px #14312b,
+    0 2px 0 #061a1a;
+}
+.dv-arena .dv-chasm .tray-pass[data-pass='post'] {
+  background: linear-gradient(165deg, #f8d6b0, #efa26f);
+}
+.dv-arena .lane-role {
+  position: absolute;
+  pointer-events: none;
+  z-index: 8;
+  left: 5%;
+  top: -11px;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: #ffdc92;
+  color: #1e241e;
+  box-shadow:
+    0 0 0 2px #0b2528,
+    0 3px 8px #03131691;
+  font:
+    900 13px/1.2 Nunito,
+    sans-serif;
+  white-space: nowrap;
+}
+.dv-bot .lane-role {
+  left: auto;
+  right: 5%;
+}
+.lane-role.suggested {
+  background: #143e37;
+  color: #adfada;
+  box-shadow: 0 0 0 1px #73c4ae;
+}
+/* The pointer extends past the frame. Only the list can scroll as a
+   fallback for large system text, never the pointer or the two action rows. */
+.dv-arena .field-pop:not(.action-dock, .field-confirm) {
+  width: min(390px, calc(100% - 20px));
+  max-height: calc(100% - 120px);
+  overflow: visible;
+}
+.dv-arena:not(.study-arena) .field-pop.skill-menu {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100% - var(--crown-h) - var(--crown-inset, 0px) - var(--caption-h) - 12px);
+}
+.field-pop.skill-menu .piece-skills {
+  min-height: 0;
+  overflow: auto;
+  grid-auto-rows: max-content;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #729189 #0e292a;
+}
+.field-pop .piece-skills {
+  display: grid;
+  gap: 4px;
+}
+.field-pop .piece-skills button.quick-rune {
+  display: grid;
+  grid-template-columns: 51px minmax(0, 1fr) minmax(0, 1.35fr);
+  width: 100%;
+  min-height: 41px;
+  gap: 6px;
+  padding: 5px 8px;
+  text-align: left;
+  font-size: 14px;
+  color: #ccd9d4;
+  align-items: center;
+  justify-items: start;
+}
+.field-pop .piece-skills .quick-rune.usable {
+  color: #c4ffdc;
+}
+.field-pop .piece-skills .quick-rune.royal.usable {
+  color: #ffdf99;
+}
+.field-pop .piece-skills .rune-symbol {
+  gap: 6px;
+  font-size: 12px;
+}
+.field-pop .quick-rune small {
+  margin: 0;
+  justify-self: end;
+  text-align: right;
+  font:
+    650 13px/1.2 Nunito,
+    sans-serif;
+  white-space: normal;
+}
+.rune-lock {
+  color: #b9cac8;
+}
+.rune-cost {
+  color: inherit;
+}
+.dv-arena .field-pop.action-dock,
+.dv-arena .dv-caption.response-bar {
+  position: relative;
+  display: grid;
+  flex: 0 0 var(--caption-h);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 6px clamp(12px, 2vw, 29px);
+  min-height: 0;
+  background: linear-gradient(90deg, #081d21, #123333, #081d21);
+  border-radius: 0 0 10px 10px;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+.action-dock .pop-choices {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dv-arena .action-dock .pop-choices button,
+.reply-choices button {
+  min-height: 44px;
+  padding: 6px 13px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.dv-arena .action-dock .pop-choices button:is(.tray-close, .tray-back, .wait-target) {
+  background: #1c4041;
+  color: #daeee8;
+}
+.action-dock .tray-commit,
+.action-dock .wait-target {
+  min-width: 130px;
+  flex: 1 1 130px;
+}
+.dv-arena .action-dock.last-seal .tray-commit {
+  color: #381409;
+  background: linear-gradient(#ffd09f, #ee936c);
+}
+.reply-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 55vw;
+}
+.reply-choices button {
+  margin: 0;
+  gap: 5px;
+  background: #193739;
+  color: var(--ivory);
+  border: 1px solid #60807b;
+  box-shadow: none;
+}
+.reply-choices .tray-stop {
+  color: #ffe2a3;
+  background: #533525;
+  border-color: #a87b48;
+}
+.reply-choices .reply-guard {
+  color: #bfffe3;
+  background: #174b40;
+  border-color: #509a80;
+}
+.dv-arena .dv-caption.response-bar {
+  flex-basis: auto;
+  min-height: var(--caption-h);
+  align-content: center;
+  overflow: visible;
+  background: #101f23;
+}
+.dv-arena .response-bar .incoming-spell {
+  min-height: 42px;
+  min-width: 0;
+  height: auto;
+  justify-content: start;
+  gap: 10px;
+  padding: 5px 10px;
+}
+.dv-arena .response-bar .incoming-spell > span {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+  font-size: 14px;
+}
+.dv-arena .response-bar .incoming-spell > svg:last-child {
+  margin-left: auto;
+}
+.dv-arena .response-bar .incoming-spell b {
+  font-size: 15px;
+  max-width: 42%;
+}
+.dv-arena .dv-caption .board-note:not(.incoming-spell) > span {
+  -webkit-line-clamp: 3;
+}
+.dv-arena .battle-tools .exit-review {
+  color: #f5c783;
+}
+.dv-arena .field-result button {
+  min-height: 40px;
+}
+@media (hover: hover) {
+  .reply-choices button:hover:not(:disabled),
+  .dv-arena .battle-tools .quick-sound:hover {
+    filter: brightness(1.3);
+    color: white;
+  }
+}
+@media (max-width: 980px) {
+  .battle-crown .turn-meta strong {
+    font-size: 14px;
+  }
+  .turn-command {
+    font-size: 16px;
+  }
+  .dv-arena .action-dock .pop-choices button,
+  .reply-choices button {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .dv-arena .action-dock .pop-choices {
+    gap: 6px;
+  }
+  .dv-arena .response-bar .incoming-spell > span,
+  .dv-arena .response-bar .incoming-spell b {
+    font-size: 13px;
+  }
+  .dv-arena .dv-field .dv-bridge.fixed-command .dv-color {
+    gap: 2px;
+    font-size: clamp(10px, 2.7vw, 13px);
+  }
+  .dv-arena .field-pop .quick-rune small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 980px) and (orientation: portrait), (max-width: 499px) {
+  .dv-arena:not(.study-arena) {
+    --caption-h: clamp(86px, 11dvh, 100px);
+    --crown-h: 68px;
+  }
+  .dv-arena .battle-crown {
+    /* Reserve both flanks even while the undo/pause group becomes a single X. */
+    --tool-width: clamp(32px, 9.25vw, 38px);
+    --flank: calc(3 * var(--tool-width) + 14px);
+    grid-template-columns: var(--flank) minmax(0, 1fr) var(--flank);
+    padding-inline: 5px;
+    align-content: start;
+    grid-template-rows: minmax(44px, auto) auto;
+    min-height: min-content;
+  }
+  .battle-crown .turn-seal {
+    display: contents;
+  }
+  .battle-crown .turn-meta {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+  }
+  .battle-crown .turn-meta span {
+    font-size: 12px;
+  }
+  .battle-crown .turn-meta strong {
+    text-wrap: balance;
+    line-height: 1.12;
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  .battle-crown .turn-command {
+    grid-row: 2;
+    grid-column: 1/-1;
+    align-self: center;
+    justify-self: center;
+    font:
+      800 clamp(13px, 3.8vw, 17px) / 1.3 Nunito,
+      sans-serif;
+    white-space: normal;
+  }
+  .dv-arena .dv-board .battle-crown .battle-tools button {
+    width: var(--tool-width);
+    min-width: var(--tool-width);
+    padding-inline: 2px;
+  }
+  .dv-arena .dv-board .battle-crown .battle-tools button.battle-speed {
+    white-space: nowrap;
+    padding-inline: 0;
+    font-size: clamp(11px, 3.2vw, 13px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .dv-arena .dv-board .battle-crown .battle-tools {
+    gap: 5px;
+  }
+  .battle-crown .battle-tools {
+    grid-row: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+  .battle-crown .battle-tools:last-child {
+    grid-column: 3;
+  }
+  .battle-crown .battle-tools button {
+    height: 36px;
+    min-width: 35px;
+    min-height: 35px;
+  }
+  .dv-arena .field-pop.action-dock,
+  .dv-arena .dv-caption.response-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    gap: 3px;
+    padding: 3px 6px 5px;
+  }
+  .dv-arena .action-dock .pop-choices {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .dv-arena .action-dock .pop-choices button {
+    min-height: 41px;
+    font-size: 14px;
+  }
+  .dv-arena .action-dock .pop-choices .tray-commit,
+  .dv-arena .action-dock .pop-choices .wait-target {
+    min-width: 0;
+    flex: 1 1 38%;
+  }
+  .dv-arena .action-dock .pop-choices .tray-close {
+    min-width: 58px;
+  }
+  .dv-arena .action-dock .distance {
+    min-width: 36px;
+  }
+  .dv-arena .dv-caption.response-bar {
+    grid-template-rows: auto auto;
+  }
+  .dv-arena .response-bar .incoming-spell {
+    gap: 6px;
+    padding: 4px 5px;
+    min-height: 36px;
+  }
+  .dv-arena .response-bar .incoming-spell small {
+    margin-top: 1px;
+    font-size: 11px;
+  }
+  .reply-choices {
+    max-width: none;
+    gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(83px, 1fr));
+  }
+  .reply-choices button {
+    white-space: normal;
+    min-width: 0;
+    min-height: 41px;
+    gap: 3px;
+    padding: 3px;
+  }
+  .reply-choices button svg {
+    display: none;
+  }
+  .reply-choices:has(> button:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dv-arena .action-dock .pop-choices:has(.distance) {
+    gap: 4px;
+  }
+  .dv-arena .action-dock .pop-choices:has(.distance) button {
+    padding-inline: 5px;
+  }
+  .dv-arena .action-dock .pop-choices:has(.distance) button svg {
+    display: none;
+  }
+  .dv-arena .lane-role,
+  .dv-arena .dv-bot .lane-role {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: -5px;
+    padding: 2px 4px;
+    font-size: clamp(10px, 2.9vw, 13px);
+  }
+  .dv-arena .dv-bot .lane-role {
+    bottom: auto;
+    top: -5px;
+  }
+  .dv-arena .dv-caption .board-note:not(.incoming-spell) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 6px;
+    align-content: center;
+    text-align: center;
+  }
+  .dv-arena .dv-caption .board-note:not(.incoming-spell) b {
+    max-width: 100%;
+  }
+  .dv-arena .dv-caption .board-note:not(.incoming-spell) > svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+@media (max-width: 370px) {
+  .battle-crown .battle-tools {
+    min-width: 0;
+  }
+  .battle-crown .battle-tools button {
+    min-width: 32px;
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .dv-arena .action-dock .pop-choices button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .dv-arena .action-dock .pop-choices .tray-back svg {
+    display: none;
+  }
+  .dv-arena .fixed-command .dv-color svg {
+    display: none;
+  }
+  .field-pop .piece-skills button.quick-rune {
+    font-size: 13px;
+    padding: 4px;
+    gap: 4px;
+  }
+}
+@media (max-width: 980px) and (min-width: 500px) and (orientation: landscape) {
+  .dv-arena:not(.study-arena) {
+    --crown-h: 42px;
+    --caption-h: 54px;
+  }
+  .dv-arena .turn-seal {
+    display: grid;
+    gap: 0;
+  }
+  .turn-command {
+    font:
+      800 13px/1.2 Nunito,
+      sans-serif;
+  }
+  .battle-crown .turn-meta strong,
+  .turn-meta span {
+    font-size: 12px;
+  }
+  .dv-arena .action-dock .pop-choices button,
+  .reply-choices button {
+    min-height: 37px;
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .dv-arena .field-pop.action-dock,
+  .dv-arena .dv-caption.response-bar {
+    gap: 5px;
+    padding: 3px 5px;
+  }
+  .dv-arena .response-bar .incoming-spell > svg {
+    display: none;
+  }
+  .dv-arena .dv-field .dv-bridge.fixed-command .dv-color {
+    font-size: 10px;
+  }
+  .dv-arena .dv-field .dv-bridge.fixed-command .dv-color svg {
+    display: none;
+  }
+  .dv-arena .lane-role {
+    top: -4px;
+    font-size: 10px;
+    padding: 2px 3px;
+  }
+}
+
+/* Short screens keep all five skills in three rows, including the King's VL
+   and VU. Confirmation and target selection still use their own dock. */
+@media (min-width: 500px) and (max-height: 540px) {
+  .dv-arena:not(.study-arena) .field-pop.skill-menu {
+    width: min(556px, calc(100% - 20px));
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px 10px;
+    padding: 7px 9px 9px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .pop-heading {
+    display: contents;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-name {
+    min-width: 0;
+    justify-self: start;
+    gap: 4px;
+    text-align: left;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-name b {
+    font-size: 16px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .pop-force {
+    align-self: center;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-rites {
+    grid-area: 1 / 3;
+    gap: 6px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-rites button {
+    flex: auto;
+    white-space: nowrap;
+    padding: 4px 8px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .pop-close {
+    grid-area: 1 / 4;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-skills {
+    grid-area: 2 / 1 / 3 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 7px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-skills .quick-rune {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1px 8px;
+    font-size: 13px;
+    min-height: 42px;
+    padding: 5px 8px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .quick-rune .rune-symbol {
+    grid-row: 1 / 3;
+    gap: 5px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .quick-rune small {
+    text-align: left;
+    justify-self: start;
+    font-size: 12px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .quick-rune:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .quick-rune:last-child:nth-child(odd) .rune-symbol {
+    grid-row: auto;
+  }
+}
+@media (max-width: 575px) and (max-height: 540px) {
+  .dv-arena:not(.study-arena) .field-pop.skill-menu {
+    gap: 5px;
+  }
+  .dv-arena:not(.study-arena) .skill-menu .piece-rites button {
+    padding-inline: 5px;
+  }
+}
+
+@media (min-width: 461px) and (max-width: 980px) and (orientation: portrait),
+  (min-width: 461px) and (max-width: 499px) {
+  .dv-arena .battle-crown {
+    --flank: calc(4 * var(--tool-width) + 22px);
+  }
+}
+@media (max-width: 360px) {
+  .dv-arena .battle-crown {
+    --flank: 106px;
+    padding-inline: 4px;
+  }
+  .dv-arena .dv-board .battle-crown .battle-tools {
+    gap: 3px;
+  }
+}

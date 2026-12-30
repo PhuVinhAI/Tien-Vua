@@ -50,5 +50,7 @@ for (const king of kings)
         }
         rosters++
       }
-assert.equal(rosters, 858)
+const n = allies.length
+assert.equal(rosters, (kings.length * n * (n - 1) * (n - 2)) / 6)
+assert.equal(decisions, rosters * difficulties.length)
 console.log(JSON.stringify({ rosters, decisions, maxNodes }))

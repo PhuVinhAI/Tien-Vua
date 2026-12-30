@@ -1,8 +1,7 @@
 import { afterFall } from '../core/orders.ts'
 import { reactive, watch } from 'vue'
-import { books, by, four, full, group, sides, squad, reserves, orderLabel } from './catalog'
+import { books, by, four, full, sides, orderLabel } from './catalog'
 import { prefix, read, store } from './storage'
-import { close, go, say, show } from './navigation'
 import type { Desk, Meter, Book, ManualGame, SavedTeam } from './types'
 export const HOST = 2
 export const validSeat = (r: number) => [0, 1, 2].includes(r)
@@ -173,52 +172,6 @@ export function resetTeam(t: number, ids: string[], keep = false) {
   d.marks[t] = ids.map((id) => (keep ? (d.marks[t][old.indexOf(id)] ?? -1) : -1))
   if (!keep || d.marks[t].every((c) => c === -1)) d.openMarks[t] = true
   d.slots[t] = ids.slice()
-}
-export function choose(id: string, t: number, reserve?: string) {
-  if (!id) return
-  if (id.startsWith('#')) return resetTeam(t, desk.pairs[+id.slice(1)].ids)
-  const c = group(id.replace(/^@/, ''))
-  if (squad(c)) {
-    const bench = reserve ?? reserves(c)[0]
-    const officers = c.members.filter((u) => u.id !== bench)
-    if (officers.length !== 3) return
-    let j = 0
-    const king = desk.slots[t].findIndex((id) => by(id).king),
-      color = desk.marks[t][king]
-    resetTeam(
-      t,
-      desk.slots[t].map((id, i) => (i === king ? id : officers[j++].id)),
-    )
-    desk.marks[t][king] = color
-  } else if (full(c)) {
-    const a = setup(c)
-    if (!valid(a)) return say('Đội chưa hợp lệ.')
-    resetTeam(t, a)
-  }
-  go('mix')
-}
-export function replace(id: string, t: number, k: number) {
-  const a = desk.slots[t],
-    j = a.indexOf(id)
-  if (j >= 0) swap(t, k, j)
-  else if (by(a[k]).king === by(id).king) {
-    a[k] = id
-    desk.observed[t][k] = -1
-    desk.mixMeters[t].force[k] = 0
-  }
-  close()
-}
-export function add(id: string, t: number) {
-  const a = desk.slots[t]
-  if (a.includes(id)) return say('Phe ' + sides[t] + ' đã có ' + by(id).name)
-  if (by(id).king) {
-    replace(
-      id,
-      t,
-      a.findIndex((id) => by(id).king),
-    )
-    go('mix')
-  } else show('duo', id, t)
 }
 export function star(id: string) {
   desk.fav = desk.fav.includes(id) ? desk.fav.filter((x) => x !== id) : desk.fav.concat(id)

@@ -179,7 +179,21 @@ function gesture(a: Action, s: State, me: Side) {
 }
 // One step = one decision by the student, followed by explicit scripted replies.
 // The engine supplies every action, intermediate snapshot and final position.
-export function prepare(lesson: Lesson): Exercise {
+const hints = new WeakMap<Lesson, string>()
+export function lessonHints(lesson: Lesson) {
+  let text = hints.get(lesson)
+  if (text == null) {
+    text = simulate(lesson, false)
+      .rounds.map((r) => r.hint)
+      .join(' ')
+    hints.set(lesson, text)
+  }
+  return text
+}
+export function prepare(lesson: Lesson) {
+  return simulate(lesson, true)
+}
+function simulate(lesson: Lesson, record: boolean): Exercise {
   const { setup } = lesson,
     me = setup.me ?? 0
   let s = initial(setup)
@@ -199,14 +213,19 @@ export function prepare(lesson: Lesson): Exercise {
       action = getAction(s, choose, id),
       frames: Frame[] = []
     function apply(a: Action) {
+      if (!record) {
+        s = E.step(s, a)
+        return
+      }
       const state = s
-      s = E.step(s, a, undefined, (snapshot, text, fx, targets, from) => {
+      s = E.step(s, a, undefined, (snapshot, text, fx, targets, from, detail) => {
         frames.push({
           state: snapshot,
           text,
           fx,
+          detail,
           targets,
-          from,
+          from: a.kind === 'reset' ? state.men[a.i].p : from,
           actor: a.kind === 'allow' ? 1 - state.at : state.at,
           action: a.kind === 'allow' ? state.pending : a,
         })

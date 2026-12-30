@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import AdvisorToggle from './AdvisorToggle.vue'
+import Insignia from '../../ui/Insignia.vue'
+import { scrollStage } from '../../domain/navigation'
+import { useScreenFlag } from './useCourt'
+useScreenFlag('in-lobby')
 import { computed, reactive, ref } from 'vue'
 import { difficulties, defaultDifficulty, levelNames, levelHints } from '../../core/difficulty'
 import { isProfile } from '../../core/strategies'
 import { by, four, group, inks, colors, swatches } from '../../domain/catalog'
-import { desk, exchange, mayMark } from '../../domain/desk'
-import { go, say, show } from '../../domain/navigation'
+import { desk, exchange } from '../../domain/desk'
+import { say, show, spectate, manageTeams, teamReturn } from '../../domain/navigation'
 import SecretColors from '../formation/SecretColors.vue'
 import SealedLineups from '../formation/SealedLineups.vue'
 import {
@@ -23,13 +28,10 @@ import Modal from '../../ui/Modal.vue'
 import TeamVault from '../formation/TeamVault.vue'
 import type { SavedTeam } from '../../domain/types'
 import { snapshot } from '../formation/savedTeams'
-import SaveTeam from '../formation/SaveTeam.vue'
-import TeamDraft from '../formation/TeamDraft.vue'
 import TeamLaunch from '../formation/TeamLaunch.vue'
-import { type Draft, remember, labelOf } from '../formation/formation'
-import Crest from '../../ui/Crest.vue'
+import { remember } from '../formation/formation'
 import DuelHelp from './DuelHelp.vue'
-const props = defineProps<{ match: Match | null; fromDesk: boolean }>()
+const props = defineProps<{ match: Match | null; requested?: SavedTeam }>()
 const emit = defineEmits<{ start: [x: Setup]; resume: [] }>()
 const vault = ref<false | 'player' | 'bot'>(false)
 function useTeam(team: SavedTeam) {
@@ -45,8 +47,13 @@ function useTeam(team: SavedTeam) {
   vault.value = false
   say('Đã chọn ' + team.name + '.')
 }
-const slot = ref<number>()
+const guideLoaded = ref(false)
 const blind = ref(true)
+const formatTip = computed(() =>
+  blind.value
+    ? 'Chốt đội kín, mở hai danh sách rồi bốc thăm thứ tự.'
+    : 'Chủ động chọn đội của máy, phe và màu để luyện tập.',
+)
 const hidden = ref(sealedBot(desk.pairs))
 const sealed = ref<Setup>()
 const drawn = ref(false)
@@ -66,7 +73,7 @@ function lock() {
     hues: [],
   }
   drawn.value = false
-  window.scrollTo(0, 0)
+  scrollStage()
 }
 function draw(first: 0 | 1) {
   if (!sealed.value || drawn.value) return
@@ -81,30 +88,18 @@ function restart() {
 }
 const playable = (id: string) => Object.hasOwn(E.cards, id)
 const x = reactive<Setup>({
-  me: desk.seat === 1 ? 1 : 0,
+  me: 0,
   bot: 'XP',
-  ids: list('LT'),
+  ids: list('XP'),
   hues: shuffle(four),
   difficulty: defaultDifficulty,
-  origin: 'LT',
+  origin: 'XP',
 })
 const rival = computed(() => (x.bot === 'custom' ? x.opponent : undefined))
 const pick = ref(-1),
   confirming = ref(false)
-function sideColors(t: number) {
-  const h = shuffle(four)
-  if (!mayMark(desk.seat, t)) return h
-  const free = h.filter((c) => !desk.marks[t].includes(c))
-  return desk.marks[t].map((c) => (c < 0 ? free.pop()! : c))
-}
-function apply(d: Draft) {
-  if (!recognised(d.ids)) return
-  x.ids = remember(d.ids.slice(), labelOf(d.ids))
-  if (d.side !== undefined) x.hues = sideColors(d.side)
-  x.origin = d.side === undefined ? 'custom' : 'side' + d.side
-  slot.value = undefined
-}
-if (props.match && !props.fromDesk) {
+if (props.requested) useTeam(props.requested)
+else if (props.match) {
   const { me, s, bot } = props.match
   Object.assign(x, {
     me,
@@ -115,11 +110,7 @@ if (props.match && !props.fromDesk) {
     difficulty: defaultDifficulty,
     origin: 'custom',
   })
-} else if (recognised(desk.slots[x.me])) {
-  x.ids = desk.slots[x.me].slice()
-  x.hues = sideColors(x.me)
-  x.origin = 'side' + x.me
-} else if (props.fromDesk) say('Quân tự tạo chưa dùng được với máy. Chọn một đội đã có hiệu ứng.')
+}
 function begin() {
   if (blind.value && (!sealed.value || !drawn.value)) return
   if (props.match && props.match.s.won < 0 && !confirming.value) {
@@ -130,28 +121,14 @@ function begin() {
 }
 </script>
 <template>
-  <div class="between heading">
+  <div class="between heading duel-intro">
     <div>
-      <h1>Đấu máy</h1>
-      <p>
-        {{
-          blind
-            ? 'Chốt đội kín, mở hai danh sách rồi bốc thăm thứ tự.'
-            : 'Chủ động chọn đội của máy, phe và màu để luyện tập.'
-        }}
-      </p>
+      <p>{{ formatTip }}</p>
     </div>
-    <button class="sm" v-if="match" @click="emit('resume')">Trở lại trận</button>
-  </div>
-  <div class="dd-enterbar">
-    <button class="dd-icon" aria-label="Về trang chính" @click="go('home')">
-      <Icon name="back" />
-    </button>
-    <h1>Đấu máy</h1>
-    <button class="dd-icon" v-if="match" aria-label="Trở lại trận" @click="emit('resume')">
+    <button v-if="match" class="sm resume-duel" aria-label="Trở lại trận" @click="emit('resume')">
       <Icon name="duel" />
+      Trở lại trận
     </button>
-    <i v-else></i>
   </div>
   <section v-if="sealed" class="dv-pick locked-game">
     <div class="box stack">
@@ -194,23 +171,29 @@ function begin() {
   </section>
   <section v-else class="dv-pick" :class="{ 'blind-game': blind }">
     <div>
-      <div class="tv-tabs choose-format" role="group" aria-label="Cách chọn đội">
-        <button
-          class="tv-tab"
-          :class="{ chosen: blind }"
-          :aria-pressed="blind"
-          @click="blind = true"
-        >
-          <Icon name="lock" />
-          Chọn kín
-        </button>
-        <button
-          class="tv-tab"
-          :class="{ chosen: !blind }"
-          :aria-pressed="!blind"
-          @click="blind = false"
-        >
-          Đấu tập
+      <div class="mode-row">
+        <div class="tv-tabs choose-format" role="group" aria-label="Cách chọn đội">
+          <button
+            class="tv-tab"
+            :class="{ chosen: blind }"
+            :aria-pressed="blind"
+            @click="blind = true"
+          >
+            <Icon name="lock" />
+            Chọn kín
+          </button>
+          <button
+            class="tv-tab"
+            :class="{ chosen: !blind }"
+            :aria-pressed="!blind"
+            @click="blind = false"
+          >
+            Đấu tập
+          </button>
+        </div>
+        <button class="spectate-link" @click="spectate">
+          <Icon name="eye" :size="17" />
+          Máy đấu máy
         </button>
       </div>
       <div v-if="blind" class="sealed-bot">
@@ -220,8 +203,8 @@ function begin() {
         <div>
           <h2>Máy đã chốt đội</h2>
           <p>
-            Máy rút kín từ ba bộ gốc và các đội chơi được trong Kho. Chốt đội của bạn để mở cả hai
-            cùng lúc.
+            Máy rút kín từ các bộ chính thức và các đội chơi được trong Kho. Chốt đội của bạn để mở
+            cả hai cùng lúc.
           </p>
         </div>
       </div>
@@ -236,7 +219,7 @@ function begin() {
             :aria-pressed="x.bot === c.id"
             @click="isProfile(c.id) && (x.bot = c.id)"
           >
-            <Crest :kind="c.style" />
+            <Insignia :id="c.members[0].id" king />
             <span>
               <span class="between">
                 <strong>{{ c.name }}</strong>
@@ -309,21 +292,26 @@ function begin() {
         </div>
         <small aria-live="polite">{{ levelHints[x.difficulty] }}</small>
       </div>
+      <AdvisorToggle />
     </div>
     <div class="box stack dv-config">
       <div class="between config-tools">
         <h2>Đội của bạn</h2>
         <div class="row tight">
-          <SaveTeam :ids="x.ids" />
-          <button class="sm open-vault" @click="vault = 'player'">
+          <button class="sm manage-roster" @click="manageTeams(useTeam)">
             <Icon name="decks" />
-            Kho đội
+            Quản lý đội hình
           </button>
         </div>
       </div>
-      <TeamLaunch label="Xếp đội của bạn" :ids="x.ids" @click="slot = -1" />
-      <div>
-        <div v-for="(id, k) in x.ids" :key="k" class="dv-player-row">
+      <TeamLaunch label="Chọn đội của bạn" :ids="x.ids" @click="vault = 'player'" />
+      <div class="war-band">
+        <div
+          v-for="(id, k) in x.ids"
+          :key="k"
+          class="dv-player-row"
+          :class="group(by(id).set).style"
+        >
           <button
             class="tv-id"
             :class="group(by(id).set).style"
@@ -334,14 +322,15 @@ function begin() {
           </button>
           <button
             class="duel-change"
-            :aria-label="'Đổi ID ' + (k + 1) + ' · ' + by(id).name"
-            @click="slot = k"
+            :aria-label="'Xem hồ sơ ID ' + (k + 1) + ' · ' + by(id).name"
+            @click="show('card', id)"
           >
+            <Insignia :id="id" :king="by(id).king" :class="group(by(id).set).style" />
             <span>
               {{ by(id).name }}
               <small>{{ by(id).role }}</small>
             </span>
-            <Icon name="compare" :size="17" />
+            <Icon name="more" :size="17" />
           </button>
           <button
             v-if="!blind"
@@ -353,12 +342,9 @@ function begin() {
             {{ colors[x.hues[k]] }}
           </button>
         </div>
-        <small v-if="blind">
-          Chạm số để tra chiêu, chạm tên để đổi quân. Gán màu sau khi bốc P/Q.
-        </small>
+        <small v-if="blind">Chạm quân để tra chiêu. Gán màu sau khi bốc P/Q.</small>
         <small v-else>
-          Chạm số để tra chiêu, tên để đổi quân, màu để đổi cầu. Máy chỉ biết danh sách quân và màu
-          đã lộ.
+          Chạm quân để tra chiêu, chạm màu để đổi cầu. Máy chỉ biết danh sách quân và màu đã lộ.
         </small>
       </div>
       <button v-if="blind" class="primary dv-enter lock-roster" @click="lock">
@@ -393,27 +379,20 @@ function begin() {
       </template>
     </div>
   </section>
-  <details class="dv-help">
-    <summary>Cách đánh với máy</summary>
-    <DuelHelp />
+  <details class="dv-help" @toggle="guideLoaded = true">
+    <summary @click="guideLoaded = true">Cách đánh với máy</summary>
+    <p v-if="!match" class="guide-format">{{ formatTip }}</p>
+    <DuelHelp v-if="guideLoaded" />
   </details>
   <TeamVault
-    v-if="vault"
+    v-if="vault && !teamReturn"
     :playable="playable"
     :current="vault === 'bot' ? rival?.ids : x.ids"
     :opponent="vault === 'bot'"
     :current-name="vault === 'bot' ? rival?.name : undefined"
     @close="vault = false"
     @use="useTeam"
-  />
-  <TeamDraft
-    v-if="slot !== undefined"
-    :slot="slot"
-    :ids="x.ids"
-    context="Đấu máy"
-    :playable="playable"
-    @cancel="slot = undefined"
-    @apply="apply"
+    @manage="manageTeams(useTeam)"
   />
   <Modal v-if="pick >= 0" :title="'Màu bí mật · ID ' + (pick + 1)" @close="pick = -1">
     <p>Chọn cầu cho {{ by(x.ids[pick]).name }}. Hai quân đổi màu cho nhau.</p>
@@ -436,7 +415,7 @@ function begin() {
     </div>
   </Modal>
   <Modal v-if="confirming && match" title="Bắt đầu trận mới?" @close="confirming = false">
-    <p>Thay trận lượt {{ match.s.turn }} bằng trận mới? Ghép đội và Bàn ghi vẫn giữ nguyên.</p>
+    <p>Thay trận lượt {{ match.s.turn }} bằng trận mới? Các đội đã lưu vẫn giữ nguyên.</p>
     <div class="between">
       <button @click="confirming = false">Hủy</button>
       <button class="primary" @click="begin">Thay trận</button>
@@ -445,6 +424,41 @@ function begin() {
 </template>
 
 <style scoped>
+.mode-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mode-row .choose-format {
+  flex: 2;
+  margin: 0;
+}
+.mode-row .spectate-link {
+  flex: 1;
+  gap: 6px;
+  background: var(--paper);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 800;
+  white-space: nowrap;
+  padding: 6px;
+}
+@media (max-width: 520px) {
+  .mode-row {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mode-row button {
+    padding-inline: 6px;
+    font-size: clamp(12px, 3.55vw, 15px);
+    gap: 3px;
+  }
+  .mode-row .ic {
+    display: none;
+  }
+}
+
 .choose-format {
   display: flex;
   margin: 0 0 14px;
@@ -498,7 +512,7 @@ function begin() {
     display: flex;
     gap: 12px;
     text-align: left;
-    padding: 3px 4px 5px;
+    padding: 9px 10px;
   }
   .sealed-bot h2 {
     font-size: 17px;
@@ -506,7 +520,7 @@ function begin() {
   .sealed-bot p {
     font-size: 13px;
     line-height: 1.35;
-    margin-top: 3px;
+    margin-top: 6px;
   }
   .sealed-back {
     gap: 0;

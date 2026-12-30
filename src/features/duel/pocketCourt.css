@@ -1,0 +1,96 @@
+/* Compact baseline, also usable while the Vân Hải kit loads or when
+   the player selects the classic court. */
+@media (max-width: 980px) {
+  body.in-match main#main,
+  body.in-match,
+  body.in-lobby {
+    background: #061022;
+  }
+  body.in-match .dv-arena .dv-board {
+    background: linear-gradient(#11243e, #0c2037 28%, #1d4055 49%, #0c2037 69%, #0a1b30);
+    border-color: #c59f63;
+    box-shadow:
+      inset 0 0 0 3px #081327,
+      0 2px 0 #70553e;
+  }
+  .dv-arena .dv-board:before {
+    display: none;
+  }
+  .dv-arena .dv-board .battle-crown,
+  .dv-arena .dv-board .dv-caption,
+  .dv-arena .dv-board .action-dock {
+    background: linear-gradient(105deg, #08172b, #16334d 50%, #08172b);
+  }
+  .dv-arena .dv-board .turn-meta span {
+    color: #c2d9ed;
+  }
+  .dv-arena .dv-board .turn-meta strong {
+    color: #a4f0e5;
+  }
+  .dv-arena .dv-board .turn-command {
+    color: #ffe0a2;
+  }
+  .dv-arena .dv-board .dv-bankhead {
+    background: linear-gradient(90deg, #19494e88, transparent 78%);
+    border-radius: 6px;
+  }
+  .dv-arena .dv-board .dv-bot .dv-bankhead {
+    background: linear-gradient(90deg, #6b2b3b7a, transparent 78%);
+  }
+  .dv-arena .dv-board .dv-mini {
+    color: #c5d4e1;
+  }
+  .dv-arena .dv-board .dv-bridge .dv-road {
+    background: #0a142b;
+    box-shadow:
+      0 0 0 1px #d6b170,
+      0 2px 0 #55332b;
+  }
+  .dv-arena .dv-board .dv-step {
+    background: color-mix(in srgb, var(--tile) 37%, #0c1d38);
+    border-color: color-mix(in srgb, var(--tile) 64%, #203142);
+  }
+  .dv-arena .dv-board .dv-step:after {
+    background: var(--tile);
+  }
+  .dv-arena .dv-board .dv-chasm {
+    background: linear-gradient(135deg, #12263a, #315775, #0e2037);
+    box-shadow: inset 0 0 0 1px #edc0884f;
+    border-color: #998363;
+  }
+  .dv-arena .dv-board .dv-chasm > b {
+    background: #061531ed;
+    color: #ffe6b8;
+  }
+  .dv-arena .dv-board .dv-chasm:before,
+  .dv-arena .dv-board .dv-chasm > svg {
+    display: none;
+  }
+  .dv-arena .dv-board .dv-chasm:has(.drop-grid) {
+    box-shadow: inset 0 0 0 1px #edc08873;
+  }
+  .dv-arena .dv-board .field-pop:not(.action-dock) {
+    background: #10273f;
+    border-color: #c6a26e;
+  }
+  body.in-lobby .duel-page {
+    --paper: #10273b;
+    --paper2: #1a344a;
+    --line: #314861;
+    --edge: #395770;
+    --mint: #16404a;
+  }
+  body.in-lobby .duel-page :is(.watch-options, .dv-config) {
+    background: #0d2135;
+  }
+}
+@media (max-width: 980px) and (orientation: portrait), (max-width: 499px) {
+  .dv-arena .dv-board .dv-chasm {
+    background: #102940 url('../../assets/van-hai-river.svg') center/100% 100% no-repeat;
+  }
+  .dv-arena .dv-board .dv-chasm:has(.drop-grid):before {
+    display: block;
+    background: #020c21a1;
+    pointer-events: none;
+  }
+}

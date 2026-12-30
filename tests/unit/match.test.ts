@@ -4,8 +4,8 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { useMatch, restoreMatch } from '../../src/features/duel/useMatch'
 import { E, start, type Match } from '../../src/features/duel/match'
 import { scenario } from '../../studio/scenarios'
-import type { Action, Side } from '../../src/core/engine.ts'
-import type { BotProfile } from '../../src/core/ai.ts'
+import type { Side } from '../../src/core/engine.ts'
+import { profiles } from '../../src/core/strategies'
 import { store } from '../../src/domain/storage'
 import Arena from '../../src/features/duel/Arena.vue'
 import previous from '../fixtures/v24-duel.json'
@@ -98,7 +98,7 @@ it('Phản ứng Kháng Chỉ ở giao diện dọc không bỏ qua bước ch�
   expect(m.playing?.kind).toBe('decree')
 })
 for (const me of [0, 1] as Side[])
-  for (const bot of ['XP', 'LT', 'TC', 'custom'] as BotProfile[]) {
+  for (const bot of [...profiles, 'custom'] as const) {
     it(
       'Hoàn tất trận Hợp Binh với ' + bot + ' khi ngồi phe ' + me,
       async () => {
@@ -117,8 +117,12 @@ for (const me of [0, 1] as Side[])
         })
         if (bot === 'custom') m.s = E.init(m.s.teams, m.s.teams.flat())
         const game = mount(m)
-        let rounds = 0
-        while (m.s.won === -1 && rounds++ < 1500) {
+        // The fallback search yields every 5 ms. Count transitions independently
+        // of CPU load, with a separate limit if a single action stops progressing.
+        let rounds = 0,
+          waiting = 0
+        while (m.s.won === -1 && rounds < 1500) {
+          const beforeStep = m.s
           if (game.canAct.value) {
             const usable = game.choices.value.filter((a) => !['reset', 'decree'].includes(a.kind))
             const choice =
@@ -131,6 +135,10 @@ for (const me of [0, 1] as Side[])
             if (game.pause.value) throw Error('Máy không ra được nước')
             await vi.advanceTimersToNextTimerAsync()
           }
+          if (m.s !== beforeStep) {
+            rounds++
+            waiting = 0
+          } else if (++waiting >= 1500) throw Error('Quá lâu không có nước đi ở lượt ' + m.s.turn)
         }
         expect(m.s.won).not.toBe(-1)
         expect(JSON.stringify(desk)).toBe(before)
@@ -147,6 +155,7 @@ it('Ván v24 giữa phản đòn tiếp tục ở Khó, giữ phí và trạng t
   snapshot.s.ult[0] = true
   store('duel.v1', snapshot)
   const old = restoreMatch()!
+  expect(old.history[0].text).toContain('Bá Vương khai Phá thế')
   expect(old.difficulty).toBe('hard')
   expect(old.s).not.toHaveProperty('vu')
   expect(old.s.ult).toEqual([true, false])
@@ -190,7 +199,9 @@ it('Màn hình dọc mở nhánh TV, xem trước đủ năm chiêu rồi mới 
   }
   await click('[data-lane="0"]')
   await click('.piece-tv.available')
-  await click('.compare-tv')
+  expect(
+    document.querySelector('.sky-window [data-form="XP-B"]')?.getAttribute('aria-pressed'),
+  ).toBe('true')
   expect(document.querySelector('dialog .tv-tree')?.textContent).toContain('Thiên băng địa liệt')
   expect(m.s.men[0].form).toBeUndefined()
   await click('dialog .tv-info .primary')
@@ -226,7 +237,9 @@ function onBoard(m: Match) {
     host.remove()
   }
   return async (selector: string) => {
-    const el = host.querySelector<HTMLElement>(selector)
+    const el = (
+      document.querySelector('dialog.sky-window[open]') ?? host
+    ).querySelector<HTMLElement>(selector)
     expect(el, selector).toBeTruthy()
     el!.click()
     await nextTick()
@@ -442,14 +455,18 @@ it('Chạm Vua rồi Thăng Vị ngay tại quân, có thể hủy và đổi nh
   await tap('[data-lane="0"] .dv-here')
   await tap('.piece-tv')
   await tap('[data-form="XP-B"]')
-  expect(document.querySelector('.dv-board .tray-outcome')?.textContent).toContain('Chấn Vương')
-  expect(document.querySelector('dialog')).toBeNull()
-  await tap('.tray-close')
+  expect(document.querySelector('dialog .codex-title h2')?.textContent).toContain('Chấn Vương')
+  expect(document.querySelector('.sky-commit')?.textContent).toContain('3 Lực')
+  await tap('[data-form="XP-A"]')
+  expect(document.querySelector('.sky-commit button:disabled')).toBeTruthy()
+  expect(document.querySelector('.sky-condition')?.textContent).toContain('quân dẫn đầu')
+  await tap('.sky-window .modal-close')
   expect(m.playing).toBeUndefined()
-  await tap('[data-lane="0"]')
+  expect(m.s.men[0].n).toBe(3)
   await tap('.piece-tv')
   await tap('[data-form="XP-B"]')
-  await tap('.tray-commit')
+  await tap('.sky-commit button')
+  expect(document.querySelector('dialog')).toBeNull()
   expect(m.playing).toMatchObject({ kind: 'promote', form: 'XP-B' })
 })
 it('Chạm cầu trục xuất để Quy Nguyên ngay trên sân, không tiêu Ấn khi hủy', async () => {
@@ -457,10 +474,14 @@ it('Chạm cầu trục xuất để Quy Nguyên ngay trên sân, không tiêu �
   const tap = onBoard(m)
   await nextTick()
   const seals = m.s.seals[0]
+  expect(document.querySelector('[data-lane="1"].in-exile .dv-out .zone-mark')).toBeTruthy()
   await tap('[data-lane="1"] .dv-out')
   await tap('.piece-rites button')
   expect(document.querySelector('.tray-commit')?.textContent).toContain('QN')
+  expect(document.querySelector('[data-lane="1"] .dv-out')).toBeNull()
+  expect(document.querySelector('[data-lane="1"] .ghost-step')).toBeTruthy()
   await tap('.pop-close')
+  expect(document.querySelector('[data-lane="1"].in-exile .dv-out')).toBeTruthy()
   expect(m.s.seals[0]).toBe(seals)
   await tap('[data-lane="1"] .dv-out')
   await tap('.piece-rites button')
@@ -471,6 +492,8 @@ it('Từ Vực chọn Tiễn tướng. Nhường vẫn nằm ngay trong Vực sa
   const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('missing'), history: [] }
   const tap = onBoard(m)
   await nextTick()
+  expect(document.querySelector('[data-lane="1"].at-rift .dv-out .zone-mark')).toBeTruthy()
+  expect(document.querySelector('[data-lane="1"] .dv-out')?.textContent).toContain('Vực')
   await tap('[data-lane="1"] .dv-out')
   expect(document.querySelector('.piece-rites')?.textContent).toContain('Tiễn tướng')
   await tap('.pop-close')

@@ -1,0 +1,140 @@
+/* One paint per drawing. Their motion uses only transform and opacity. */
+.dv-field .ritual-fx {
+  position: absolute;
+  pointer-events: none;
+  display: block;
+  z-index: 14;
+  background: center / contain no-repeat;
+  contain: strict;
+}
+.ritual-fx.undertow {
+  background-image: url('../../assets/whirlpool.svg');
+}
+.ritual-fx.origin {
+  background-image: url('../../assets/origin.svg');
+}
+.ritual-fx.edict {
+  background-image: url('../../assets/edict.svg');
+}
+.ritual-fx.ascend {
+  background-image: url('../../assets/ascend.svg');
+}
+.ritual-fx.rays {
+  background: repeating-conic-gradient(#ffdf8cbb 0deg 3deg, transparent 4deg 15deg);
+  mask-image: radial-gradient(circle, transparent 24%, black 39%, transparent 70%);
+}
+.ritual-fx.chain {
+  background:
+    repeating-linear-gradient(90deg, #a13633 0 2px, transparent 2px 13px) center / 100% 9px
+      no-repeat,
+    linear-gradient(
+        #673031,
+        #ffdf87 28%,
+        #dd7842 40%,
+        #421525 46% 60%,
+        #f0bd71 70%,
+        #ffe798 82%,
+        #7b2c25
+      )
+      center / 100% 9px no-repeat;
+}
+.ritual-fx.surface {
+  border-radius: 50%;
+  border: 2px solid #b5fff5;
+  box-shadow: inset 0 0 0 4px #43bacc69;
+}
+.dv-arena .dv-impact.coronation {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 9px 36px;
+  width: max-content;
+  max-width: 94%;
+  text-align: center;
+  color: #ffe5a3;
+  font: 700 clamp(21px, 3.1vw, 43px) / 1.25 var(--serif);
+  background: linear-gradient(100deg, transparent, #1d1832ed 17% 83%, transparent);
+}
+.dv-impact.coronation:before,
+.dv-impact.coronation:after {
+  content: '';
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f0bb70, #fff3bd, #f0bb70, transparent);
+  margin-block: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual-fx {
+    display: none;
+  }
+}
+
+/* translate(-50%, -50%) on the token places local (0,0) at the cell centre. */
+.dv-arena .dv-field .dv-man,
+.dv-arena .dv-impact.coronation {
+  transform-origin: 0 0;
+}
+
+.ritual-fx.fx-aegis {
+  background-image: url('../../assets/fx-aegis.svg');
+}
+.ritual-fx.fx-counter {
+  background-image: url('../../assets/fx-counter.svg');
+}
+.ritual-fx.fx-unveil {
+  background-image: url('../../assets/fx-unveil.svg');
+}
+.ritual-fx.fx-lance {
+  background-image: url('../../assets/fx-lance.svg');
+}
+.ritual-fx.fx-focus {
+  background-image: url('../../assets/fx-focus.svg');
+}
+.ritual-fx.fx-restore {
+  background-image: url('../../assets/fx-restore.svg');
+}
+.ritual-fx.fx-flare {
+  background-image: url('../../assets/fx-flare.svg');
+}
+.ritual-fx.fx-frost {
+  background-image: url('../../assets/fx-frost.svg');
+}
+.ritual-fx.fx-swap {
+  background-image: url('../../assets/fx-swap.svg');
+}
+.ritual-fx.fx-step {
+  background-image: url('../../assets/fx-step.svg');
+}
+.ritual-fx.fx-crest {
+  background-image: url('../../assets/fx-crest.svg');
+}
+.dv-field .route-mark {
+  opacity: 0;
+  --retrace: url('../../assets/fx-back.svg');
+}
+.ritual-fx.fx-wave {
+  border-radius: 50%;
+  border: 2px solid var(--lit);
+  box-shadow:
+    inset 0 0 0 3px #19132266,
+    inset 0 0 0 4px var(--lit);
+}
+.dv-arena .dv-board .dv-impact.coronation {
+  background: linear-gradient(100deg, transparent, #101b30f7 17% 83%, transparent);
+}
+.dv-arena .dv-board .dv-impact.sever {
+  color: #ffe8ba;
+  background: linear-gradient(100deg, transparent, #5a1b28f5 17% 83%, transparent);
+}
+
+.ritual-fx.departing {
+  z-index: 16;
+}
+.ritual-fx.last-rays {
+  background: repeating-conic-gradient(currentColor 0deg 4deg, transparent 5deg 18deg);
+}
+.ritual-fx.last-dusk {
+  filter: hue-rotate(164deg);
+}
+.ritual-fx.last-dawn {
+  filter: hue-rotate(216deg);
+}

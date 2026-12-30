@@ -1,0 +1,2214 @@
+/* The tree uses the existing modal so Escape, back, focus and suspended
+   matches still belong to the caller. Only the skill panel scrolls. */
+body dialog.sky-window[open] {
+  --paper: #0b1a31;
+  --paper2: #122943;
+  --line: #354d66;
+  --edge: #4b6177;
+  --ink: #f6f4ed;
+  --soft: #bfd2e4;
+  --mint: #143d45;
+  --accent: #a1ebdf;
+  --sea: #a1ebdf;
+  --guild: #ffdea0;
+  --brass: #edc381;
+  --gold: #463627;
+  --brand: #f6ce87;
+  --onbrand: #1e160b;
+  --red: #ffb5ab;
+  --rose: #4c2135;
+  --tint: #2b3444;
+  --rail-pad: clamp(16px, 2vw, 32px);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: #071325;
+  color: var(--ink);
+  color-scheme: dark;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+body dialog.sky-window[open] .mbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 8px clamp(12px, 2.4vw, 48px);
+  background: linear-gradient(100deg, #112a44, #08172a 50%, #11263c);
+  border: 0;
+  border-bottom: 1px solid #be9756b3;
+  min-height: 0;
+  box-shadow: none;
+}
+body dialog.sky-window[open] .mbar .mt {
+  color: var(--guild);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 clamp(21px, 2.3vw, 30px) / 1.24 var(--serif);
+}
+body dialog.sky-window[open] .mbar .mt:after {
+  content: none;
+}
+body dialog.sky-window[open] .mbar button {
+  height: 42px;
+  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #08172b;
+  color: var(--guild);
+  border: 1px solid #ac9368;
+  border-radius: 50%;
+}
+body dialog.sky-window[open] .mbar button:hover {
+  filter: brightness(1.14);
+  border-color: #fff0b8;
+}
+body dialog.sky-window[open] > .mp {
+  display: flex;
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  outline: 0;
+  padding: 0;
+}
+body dialog.sky-window[open] > .mp > .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+body dialog.sky-window[open] > .mp > .stack > :is(.row, .lane-details) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #0d2036;
+  color: #f4dbab;
+  padding: 9px 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+body dialog.sky-window[open] > .mp > .stack > .lane-details {
+  font-size: 15px;
+  padding: 6px 14px;
+}
+body dialog.sky-window[open] .lane-details span {
+  margin: 0;
+}
+.sky-window .sky-actions > button {
+  align-self: center;
+  margin: 10px;
+  min-height: 42px;
+}
+.sky-window .sky-actions > .row button {
+  min-height: 40px;
+}
+.sky-window .sky-colors button[aria-pressed='true'] {
+  background: var(--guild);
+  color: #181b28;
+}
+.sky-book {
+  display: grid;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(430px, 39%, 650px);
+  grid-template-rows: minmax(0, 1fr);
+  background: #061326;
+  isolation: isolate;
+}
+.sky-map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background: #0c203b;
+}
+.sky-world,
+.sky-land,
+.sky-ways,
+.sky-stars,
+.sky-map .branch-tabs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky-world,
+.sky-ways {
+  pointer-events: none;
+}
+.sky-land {
+  background:
+    linear-gradient(180deg, #050e20b5, #0c263c77 31%, #102842aa 45%, #101c3370 68%, #02091abf),
+    url('../assets/van-hai.svg') center bottom / auto 100% no-repeat;
+}
+.sky-world:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 36%, transparent 34%, #030d2577 92%),
+    linear-gradient(90deg, transparent 93%, #06142766);
+}
+.sky-orbit {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(94cqw, 103cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.32;
+}
+.sky-ways path {
+  vector-effect: non-scaling-stroke;
+}
+.sky-node-0 {
+  --glint: #ffda89;
+  --aura: #ffb945;
+  --stone: #573126;
+}
+.sky-node-1 {
+  --glint: #93f3e7;
+  --aura: #37eacb;
+  --stone: #134d57;
+}
+.sky-node-2 {
+  --glint: #ffc288;
+  --aura: #ff833e;
+  --stone: #743026;
+}
+.sky-way {
+  color: var(--glint);
+  opacity: 0.58;
+}
+.sky-way.blocked {
+  color: #b8c5da;
+  opacity: 0.58;
+}
+.sky-way.traced {
+  opacity: 1;
+}
+.sky-ink {
+  stroke-dasharray: 1;
+  animation: trace-royal 0.55s ease-out;
+}
+@keyframes trace-royal {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sky-map .branch-tabs {
+  display: block;
+  pointer-events: none;
+}
+body dialog.sky-window .sky-map .branch-tabs .sky-node {
+  --size: clamp(80px, min(19cqw, 23cqh), 190px);
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44%;
+  height: var(--size);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  appearance: none;
+  isolation: isolate;
+  gap: 0;
+  margin: 0;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--glint);
+  border-radius: 0;
+  transition: none;
+  outline-offset: 0;
+  touch-action: none;
+}
+
+body dialog.sky-window .sky-map .branch-tabs .sky-node:focus-visible {
+  outline: none;
+}
+.sky-map .branch-tabs .sky-node.blocked {
+  --stone: #222f45;
+  --aura: #8296bf;
+  --glint: #c2d0df;
+}
+body dialog.sky-window .sky-map .sky-node .sky-disc {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(
+    circle at center,
+    var(--stone) 5%,
+    #081728 49%,
+    #152235 50%,
+    #040d20 60%,
+    transparent 61%
+  );
+  color: var(--glint);
+  transition: transform 0.16s ease;
+  pointer-events: none;
+}
+.sky-disc > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sky-disc:after {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px #030a1eaa;
+  z-index: -1;
+}
+.sky-node[aria-pressed='true'] .sky-disc:after,
+.sky-node.study-glow .sky-disc:after {
+  outline: 2px solid #ffe5a7;
+  outline-offset: 5px;
+  box-shadow:
+    0 0 13px var(--aura),
+    0 0 46px var(--aura);
+}
+.sky-node[aria-pressed='true'] .sky-disc:before {
+  content: '';
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  border: 1px dashed var(--glint);
+  animation: royal-choice 0.55s ease-out;
+}
+@keyframes royal-choice {
+  from {
+    transform: rotate(-38deg) scale(1.14);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sky-map .sky-node:focus-visible .sky-disc {
+  outline: 3px solid white;
+  outline-offset: 5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sky-node:hover .sky-disc {
+    transform: scale(1.055);
+  }
+}
+body dialog.sky-window .sky-map .sky-node .sky-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: max-content;
+  min-width: min(180px, 39cqw);
+  max-width: 100%;
+  padding: 7px clamp(10px, 1.6cqw, 24px);
+  background: linear-gradient(110deg, #07192ce8, #091629fa);
+  color: #fff1d5;
+  border: 1px solid #8fa0ae96;
+  border-radius: 5px 15px;
+  box-shadow: 0 4px 12px #040d1c73;
+}
+body dialog.sky-window .sky-map .sky-node[aria-pressed='true'] .sky-tag {
+  border-color: #ffe393;
+  background: linear-gradient(#42382f, #151c30);
+  color: #fff0c6;
+  box-shadow:
+    inset 0 0 0 3px #162539,
+    inset 0 0 0 4px #e1ba6459;
+}
+.sky-map .sky-tag b {
+  font: 700 clamp(16px, 2.65cqw, 28px) / 1.25 var(--serif);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body dialog.sky-window .sky-map .sky-tag small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  color: var(--glint);
+  font:
+    700 clamp(12px, 1.8cqw, 16px) / 1.3 Nunito,
+    sans-serif;
+  letter-spacing: 0.2px;
+  text-transform: none;
+}
+.sky-node.can .sky-tag small:before {
+  content: none;
+}
+.sky-map .sky-node.can .sky-tag .ic {
+  color: var(--sea);
+}
+@container (max-height:490px) {
+  body dialog.sky-window .sky-map .branch-tabs .sky-node {
+    --size: min(19cqw, 21cqh);
+  }
+  body dialog.sky-window .sky-map .sky-node .sky-tag {
+    padding: 4px 7px;
+    top: 100%;
+    gap: 0;
+  }
+  .sky-map .sky-tag b {
+    font-size: clamp(14px, 2.5cqw, 18px);
+  }
+  body dialog.sky-window .sky-map .sky-tag small {
+    font-size: 12px;
+  }
+}
+@container (max-height:285px) {
+  body dialog.sky-window .sky-map .sky-node .sky-tag {
+    top: 94%;
+    padding: 3px 4px;
+  }
+  body dialog.sky-window .sky-map .sky-tag small {
+    line-height: 1.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-ink,
+  .sky-node[aria-pressed='true'] .sky-disc:before {
+    animation: none;
+  }
+  body dialog.sky-window .sky-map .sky-node .sky-disc {
+    transition: none;
+  }
+}
+/* Detail rail. Reserve the bottom action area even while reading a long VU. */
+.sky-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: linear-gradient(148deg, #172e47 0%, #0a1d32 32%, #0a1629 85%, #102339);
+  box-shadow: -8px 0 28px #030c1e55;
+}
+.sky-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: clamp(12px, 2.5vh, 32px) var(--rail-pad) 14px;
+  background:
+    linear-gradient(140deg, #15364e88, #091729cc),
+    url('../assets/harbor-eaves.svg') right center / auto 100% no-repeat;
+}
+.sky-heading .codex-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+body dialog.sky-window .sky-book .codex-title h2 {
+  color: #ffe1a9;
+  line-height: 1.2;
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 36px);
+  text-wrap: balance;
+}
+body dialog.sky-window .sky-book .codex-title small {
+  font:
+    700 13px/1.35 Nunito,
+    sans-serif;
+  letter-spacing: 0.05em;
+  color: #a4e8d8;
+}
+body dialog.sky-window .sky-book .codex-title span {
+  color: #dfebf8;
+  font-size: 15px;
+}
+body dialog.sky-window .sky-book .codex-title small span {
+  color: inherit;
+  font: inherit;
+}
+.sky-heading .codex-fuel {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 42px;
+}
+.sky-heading .codex-fuel small {
+  color: var(--guild);
+  font-size: 14px;
+}
+body dialog.sky-window .sky-heading button {
+  min-height: 40px;
+  padding: 8px 10px;
+  gap: 6px;
+  background: #0a162bcc;
+  border-color: #668195;
+  color: #deefef;
+}
+body dialog.sky-window .sky-heading button[aria-pressed='true'],
+body dialog.sky-window .sky-heading button:hover {
+  color: var(--guild);
+  border-color: var(--brass);
+}
+.sky-scroll {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #729ba6 #0a192f;
+  padding: clamp(12px, 2.25vh, 28px) var(--rail-pad) 24px;
+}
+.sky-scroll:focus-visible {
+  outline: 1px solid #8ad6d68a;
+  outline-offset: -2px;
+}
+.sky-condition,
+.sky-book .codex-desc {
+  color: #e2eff8;
+  font:
+    400 16px/1.46 Nunito,
+    sans-serif;
+  margin: 0 0 18px;
+}
+
+/* Branch rules always use the engine's condition and requirement. */
+.sky-condition {
+  --seal: #f3d093;
+  border: 1px solid #88734d;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at top right, #d6953d14, transparent 68%),
+    linear-gradient(120deg, #193249, #0e2137 86%);
+  padding: 14px 17px 16px;
+  box-shadow: 0 4px 16px #030e1f33;
+  display: grid;
+  gap: 11px;
+}
+.sky-condition.ready {
+  --seal: #9af2d9;
+  border-color: #57998d;
+  background: linear-gradient(135deg, #143e47, #0c2436 85%);
+}
+.sky-condition.locked {
+  --seal: #ffce98;
+}
+.condition-body {
+  display: grid;
+  gap: inherit;
+}
+body#tv-game dialog.sky-window[open] .sky-condition button.condition-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  min-height: 35px;
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+}
+.condition-toggle > .ic {
+  margin-left: auto;
+  flex: none;
+  transform: rotate(90deg);
+}
+.condition-toggle[aria-expanded='true'] > .ic {
+  transform: rotate(-90deg);
+}
+.condition-title,
+.condition-force,
+.condition-force span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.condition-title {
+  color: var(--seal);
+  line-height: 1.25;
+  gap: 10px;
+}
+.condition-title > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 32px;
+  background: #0c2134;
+  border: 1px solid currentColor;
+  border-radius: 7px 7px 14px 14px;
+}
+.condition-title b {
+  color: var(--seal);
+  font: 700 20px/1.24 var(--serif);
+}
+.condition-title em {
+  font:
+    800 13px/1.3 Nunito,
+    sans-serif;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.condition-force {
+  justify-content: space-between;
+  border-block: 1px solid #91c9ce38;
+  padding: 9px 0;
+  color: #d4e5f3;
+  font-weight: 700;
+  font-size: 15px;
+}
+.condition-force span {
+  gap: 6px;
+}
+.condition-force strong,
+.condition-force .ic {
+  color: #9eeede;
+}
+.condition-force .force-marks {
+  padding-right: 4px;
+  gap: 9px;
+}
+.force-marks i {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: #0b1c30;
+  border: 1px solid #8eb7bc;
+}
+.force-marks i.required {
+  background: linear-gradient(135deg, #e3fff6, #47c7b0);
+  border-color: #a8fbe4;
+  box-shadow: 0 0 8px #54e0bf57;
+}
+body dialog.sky-window .sky-condition p {
+  margin: 0;
+  line-height: 1.5;
+  color: #f3f6fa;
+  text-wrap: pretty;
+}
+body dialog.sky-window .sky-condition small {
+  color: #bdd1e4;
+  font-size: 14px;
+  line-height: 1.4;
+}
+body dialog.sky-window .sky-book .rune-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+}
+body dialog.sky-window .sky-book .rune-row button {
+  min-width: 0;
+  min-height: 52px;
+  height: auto;
+  padding: 9px 2px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid #36516c;
+  border-radius: 9px;
+  background: #07172a;
+  color: #c1d6e9;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+body dialog.sky-window .sky-book .rune-row button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+}
+body dialog.sky-window .sky-book .rune-row button small {
+  color: inherit;
+  font:
+    700 13px/1.22 Nunito,
+    sans-serif;
+}
+body dialog.sky-window .sky-book .rune-row button.ultimate {
+  color: #ffd092;
+}
+body dialog.sky-window .sky-book .rune-row button[aria-pressed='true'] {
+  border-color: #7bcfcb;
+  background: linear-gradient(#204653, #143344);
+  color: #e4ffef;
+  box-shadow: inset 0 -3px #88e1cf;
+}
+body dialog.sky-window .sky-book .rune-row button.ultimate[aria-pressed='true'] {
+  border-color: #ffd99a;
+  background: linear-gradient(#53392f, #332332);
+  color: #ffecb9;
+  box-shadow: inset 0 -3px #ffd99a;
+}
+body dialog.sky-window .sky-book .rune-row button:hover {
+  border-color: #fad7a0;
+}
+body dialog.sky-window .sky-book .codex-read .ability {
+  background: none;
+  box-shadow: none;
+  padding: 8px 0;
+  color: var(--ink);
+  border: none;
+}
+body dialog.sky-window .sky-book .ability h4 {
+  color: #ffe4b4;
+  font-size: 22px;
+}
+body dialog.sky-window .sky-book .ability .costs {
+  background: #122c44;
+  color: #e6f6ff;
+  gap: 7px;
+  font-size: 14px;
+}
+body dialog.sky-window .sky-book .ability dl {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.42;
+}
+body dialog.sky-window .sky-book .ability dt {
+  color: var(--sea);
+  font-size: 14px;
+}
+body dialog.sky-window .sky-book .ability dd {
+  margin: 0;
+  color: #f4f5f5;
+}
+.sky-commit {
+  flex: none;
+  background: #0e2337;
+  box-shadow: 0 -6px 20px #030e20a3;
+  padding: 12px var(--rail-pad) 18px;
+  display: grid;
+  gap: 9px;
+}
+.sky-commit p {
+  font-size: 14px;
+  text-align: center;
+  color: #dce9f4;
+  line-height: 1.35;
+  margin: 0;
+}
+body dialog.sky-window .mp .sky-commit button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font: 700 18px/1.25 var(--serif);
+  color: #29190e;
+  background: linear-gradient(#ffedbb, #eabb70);
+  border: 1px solid #ffdfaa;
+  box-shadow:
+    inset 0 0 0 3px #eec583,
+    inset 0 0 0 4px #b9793f,
+    0 3px 0 #754329;
+  border-radius: 6px 16px;
+  min-height: 54px;
+  padding: 10px 14px;
+}
+body dialog.sky-window .mp .sky-commit button:disabled {
+  color: #becede;
+  background: #1a2b3e;
+  box-shadow: none;
+  border-color: #475c73;
+  opacity: 1;
+}
+body dialog.sky-window .mp .sky-commit button:enabled:hover {
+  filter: brightness(1.14);
+}
+body dialog.sky-window .mp .sky-commit button.study-glow {
+  outline: 3px solid #84f4e3;
+  outline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .sky-book {
+    grid-template-columns: minmax(0, 1fr) min(48%, 470px);
+  }
+  body dialog.sky-window[open] {
+    --rail-pad: 16px;
+  }
+  .sky-heading {
+    gap: 8px;
+  }
+  .sky-heading .sm .ic {
+    display: none;
+  }
+  body dialog.sky-window .sky-book .rune-row button small {
+    display: none;
+  }
+  body dialog.sky-window .sky-book .codex-title h2 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
+  .sky-book {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(214px, 35dvh, 42%) minmax(0, 1fr);
+  }
+  .sky-land {
+    background-size: cover, cover;
+  }
+}
+@media (max-width: 760px), (max-height: 610px), (orientation: portrait) and (max-width: 1024px) {
+  body dialog.sky-window[open] {
+    --rail-pad: 13px;
+  }
+  body dialog.sky-window[open] .mbar {
+    padding: 9px 14px;
+    gap: 10px;
+  }
+  body dialog.sky-window[open] .mbar .mt {
+    gap: 9px;
+    font-size: 20px;
+  }
+  body dialog.sky-window[open] .mbar button {
+    height: 38px;
+    width: 38px;
+  }
+  body dialog.sky-window[open] > .mp > .stack > .row {
+    padding: 10px 9px;
+    gap: 8px;
+  }
+  body dialog.sky-window[open] .sky-actions .row button {
+    padding: 5px 9px;
+    min-height: 38px;
+    font-size: 14px;
+  }
+  body dialog.sky-window[open] > .mp > .stack > .lane-details {
+    font-size: 13px;
+    padding: 3px;
+    gap: 6px;
+  }
+  body dialog.sky-window[open] .lane-details span {
+    font-size: 13px;
+  }
+  .sky-window .sky-actions > button {
+    margin: 4px;
+  }
+  .sky-heading {
+    padding: 9px var(--rail-pad);
+    gap: 6px;
+  }
+  .sky-heading .codex-title {
+    gap: 2px;
+  }
+  body dialog.sky-window .sky-book .codex-title h2 {
+    font-size: clamp(18px, 5.5vw, 23px);
+  }
+  body dialog.sky-window .sky-book .codex-title span {
+    font-size: 14px;
+  }
+  body dialog.sky-window .sky-heading button {
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+  body dialog.sky-window .sky-heading .codex-title small {
+    display: none;
+  }
+  .sky-scroll {
+    padding-top: 10px;
+  }
+  .sky-condition,
+  .sky-compare-intro,
+  .sky-book .codex-desc {
+    margin-bottom: 11px;
+  }
+  .sky-condition {
+    font-size: 15px;
+    padding: 11px 13px;
+    gap: 8px;
+  }
+  .condition-force {
+    padding: 7px 0;
+    font-size: 14px;
+  }
+  .condition-title b {
+    font-size: 18px;
+  }
+  .condition-title > span {
+    width: 26px;
+    height: 28px;
+  }
+  .condition-title {
+    gap: 8px;
+  }
+  body dialog.sky-window .sky-book .rune-row {
+    gap: 7px;
+    margin-bottom: 11px;
+  }
+  body dialog.sky-window .sky-book .rune-row button {
+    min-height: 43px;
+    padding-block: 6px;
+  }
+  body dialog.sky-window .sky-book .rune-row button > span {
+    gap: 3px;
+    font-size: 14px;
+  }
+  body dialog.sky-window .sky-book .rune-row button > span .ic {
+    width: 17px;
+  }
+  body dialog.sky-window .sky-book .ability h4 {
+    font-size: 19px;
+  }
+  body dialog.sky-window .sky-book .ability dl {
+    font-size: 15px;
+    grid-template-columns: 74px 1fr;
+    gap: 7px;
+  }
+  .sky-commit {
+    gap: 6px;
+    padding: 7px var(--rail-pad) 10px;
+  }
+  body dialog.sky-window .mp .sky-commit button {
+    min-height: 46px;
+    font-size: 16px;
+  }
+  .sky-commit p {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sky-book {
+    grid-template-columns: minmax(0, 1fr) minmax(315px, 49%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .sky-heading {
+    padding-block: 5px;
+  }
+  body dialog.sky-window .sky-book .sky-heading .codex-title span {
+    display: none;
+  }
+  body dialog.sky-window .sky-book .codex-title h2 {
+    font-size: 18px;
+  }
+  .sky-window .sky-commit {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 360px) {
+  body dialog.sky-window[open] .sky-actions .row button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .sky-book {
+    grid-template-rows: 205px minmax(0, 1fr);
+  }
+}
+@media (max-height: 550px) and (orientation: portrait),
+  (max-height: 335px) and (orientation: landscape) {
+  body dialog.sky-window[open] > .mp {
+    overflow: auto;
+  }
+  body dialog.sky-window[open] > .mp > .stack {
+    height: max-content;
+    min-height: 100%;
+  }
+  .sky-book {
+    min-height: 530px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 210px minmax(0, 1fr);
+  }
+}
+.sky-map {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: clip;
+  cursor: grab;
+  overscroll-behavior: contain;
+  -webkit-touch-callout: none;
+}
+.sky-plane {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+body dialog.sky-window .sky-map.panning .sky-node,
+.sky-map.panning {
+  cursor: grabbing;
+}
+.sky-map .sky-tools {
+  position: absolute;
+  bottom: clamp(14px, 3cqh, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: #07182df5;
+  border: 1px solid #b29869;
+  border-radius: 14px;
+  color: #f4dca4;
+  box-shadow: 0 4px 16px #07102270;
+  cursor: auto;
+}
+.sky-tools.zoom-tools {
+  left: clamp(14px, 3cqw, 32px);
+}
+.sky-tools.fit-tools {
+  right: clamp(14px, 3cqw, 32px);
+}
+.sky-tools span {
+  font:
+    700 14px/1.2 Nunito,
+    sans-serif;
+  width: 42px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+body dialog.sky-window .sky-tools button {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 13px;
+  touch-action: manipulation;
+}
+body dialog.sky-window .sky-tools button:is(:hover, :focus-visible) {
+  filter: brightness(1.14);
+}
+.sky-map .sky-hint {
+  position: absolute;
+  bottom: calc(clamp(14px, 3cqh, 36px) + 11px);
+  color: #e1e8ee;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-size: 14px;
+  text-shadow: 0 1px 5px #010c1f;
+}
+@container (max-height:660px) or (max-width:520px) {
+  .sky-hint {
+    display: none;
+  }
+}
+@container (max-height:430px) or (max-width:490px) {
+  .sky-map .sky-tools {
+    bottom: 7px;
+    border-radius: 12px;
+  }
+  .sky-tools.zoom-tools {
+    left: 8px;
+  }
+  .sky-tools.fit-tools {
+    right: 8px;
+  }
+  body dialog.sky-window .sky-tools button {
+    width: 39px;
+    height: 39px;
+  }
+}
+@container (max-width:360px) {
+  body dialog.sky-window .sky-tools button {
+    width: 34px;
+    height: 37px;
+  }
+  .sky-tools.zoom-tools {
+    left: 9px;
+  }
+  .sky-tools.fit-tools {
+    right: 9px;
+  }
+}
+@media (max-width: 360px) {
+  body dialog.sky-window .mp .sky-commit button {
+    font-size: 15px;
+    padding: 8px;
+  }
+  body dialog.sky-window .mp .sky-commit button .ic {
+    display: none;
+  }
+  body dialog.sky-window .sky-book .sky-condition div {
+    font-size: 14px;
+  }
+}
+@container (max-width:370px) and (max-height:275px) {
+  .sky-map .sky-tag b {
+    font-size: 13px;
+    letter-spacing: -0.1px;
+  }
+  body dialog.sky-window .sky-map .sky-node .sky-tag {
+    padding-inline: 2px;
+    top: 99%;
+  }
+}
+.sky-window .sky-colors b span {
+  display: none;
+}
+body#tv-game dialog.sky-window[open] .mbar button.sky-toggle {
+  display: inline-flex;
+  flex: none;
+  width: auto;
+  gap: 5px;
+  margin: 0 auto 0 0;
+  padding-inline: clamp(12px, 2vw, 23px);
+  font-size: clamp(14px, 1.25vw, 16px);
+}
+body#tv-game dialog.sky-window[open] .mbar .sky-toggle[aria-expanded='false'] {
+  background: var(--vh-gold);
+  color: #351f12;
+  text-shadow: none;
+}
+body#tv-game dialog.sky-window[open] .mbar .mini {
+  flex: none;
+  padding: 0;
+}
+body#tv-game dialog.sky-reading[open] .sky-book {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+body#tv-game dialog.sky-reading[open] > .mp > .stack {
+  height: 100%;
+}
+body#tv-game dialog.sky-reading[open] .sky-panel {
+  --rail-pad: max(13px, (100% - 1060px) / 2);
+}
+body#tv-game dialog.sky-reading[open] .sky-panel > .sky-scroll:not(.comparing) {
+  padding-inline: max(13px, (100% - 790px) / 2);
+}
+body#tv-game dialog.sky-reading[open] .sky-panel > .sky-scroll.comparing {
+  padding-inline: max(13px, (100% - 1240px) / 2);
+}
+@media (max-width: 575px) {
+  body#tv-game dialog.sky-window[open] .mbar button.sky-toggle {
+    height: 37px;
+    padding-inline: 13px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  body#tv-game dialog.sky-window[open] .mbar button.sky-toggle span {
+    display: none;
+  }
+  body#tv-game dialog.sky-window[open] .mbar {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  body#tv-game dialog.sky-window[open] .mbar .mt {
+    width: min(208px, calc(100% - 186px));
+    font-size: clamp(14px, 4.4vw, 18px);
+  }
+  body#tv-game dialog.sky-window[open] .mbar button.mini {
+    height: 36px;
+    width: 36px;
+  }
+}
+@media (max-width: 580px), (max-height: 540px) {
+  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .sky-window .sky-colors b {
+    display: grid;
+    min-width: 90px;
+    text-align: left;
+    line-height: 1.25;
+    font-size: 14px;
+  }
+  .sky-window .sky-colors b span {
+    display: block;
+    color: var(--soft);
+    font-size: 13px;
+  }
+  .sky-window .sky-colors button span {
+    display: none;
+  }
+  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 40px;
+    height: 38px;
+    background: #102137;
+    border-color: #476078;
+  }
+  .sky-window .sky-colors button .dot {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+  }
+  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors button[aria-pressed='true'] {
+    border-color: #ffe3a6;
+    background: #35475c;
+  }
+  .sky-window .sky-colors button[aria-pressed='true'] .dot {
+    outline: 2px solid #ffdf9b;
+    outline-offset: 3px;
+  }
+}
+@media (max-width: 360px) {
+  body dialog.sky-window[open] .mbar .mt {
+    font-size: 18px;
+    gap: 5px;
+  }
+  body dialog.sky-window[open] .mbar .sky-toggle {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  body dialog.sky-window .sky-book .rune-row button > span {
+    font-size: 13px;
+    gap: 2px;
+  }
+  body dialog.sky-window .sky-book .rune-row button > span .ic {
+    width: 14px;
+  }
+}
+
+/* Keep the entire profile, including its actions, in one reading surface. */
+body dialog.sky-window[open] .sky-actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  background: #10233a;
+  border-top: 1px solid #304259;
+  padding: 10px;
+}
+body dialog.sky-window[open] .sky-actions:not(:has(button)) {
+  display: none;
+}
+body dialog.sky-window .sky-actions > button {
+  margin: 0;
+  max-width: 100%;
+}
+body dialog.sky-window .sky-actions .card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+body dialog.sky-window .sky-actions .card-actions button {
+  padding: 7px 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+body dialog.sky-window[open] .mbar .sky-return,
+body dialog.sky-window[open] .sky-map .sky-tools .sky-expand,
+body dialog.sky-window .sky-map .sky-tools .sky-fit {
+  display: inline-flex;
+  width: auto;
+  padding: 0 14px;
+  gap: 8px;
+  font:
+    800 15px/1.2 Nunito,
+    sans-serif;
+  white-space: nowrap;
+  justify-content: center;
+  align-items: center;
+}
+body dialog.sky-window[open] .mbar .sky-return {
+  margin-left: auto;
+  flex: none;
+  border-radius: 12px;
+}
+body dialog.sky-window[open] .sky-map .sky-tools .sky-expand {
+  background: linear-gradient(145deg, #ffe8af, #e4b970);
+  color: #2e2117;
+}
+body dialog.sky-window[open] .sky-map .sky-tools .sky-expand:hover {
+  filter: brightness(1.14);
+}
+body dialog.sky-window .sky-map .sky-tools .sky-fit {
+  gap: 3px;
+  padding-inline: 10px;
+}
+body dialog.sky-window .sky-map .sky-tools .sky-fit span {
+  color: inherit;
+}
+body dialog.sky-window .sky-map .zoom-tools button + button {
+  position: relative;
+}
+.sky-map .zoom-tools button + button:before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  height: 45%;
+  width: 1px;
+  background: #f2d6a651;
+}
+.sky-map:focus {
+  outline: none;
+}
+.sky-map:focus-visible {
+  outline: 2px solid #8ecfcb;
+  outline-offset: -3px;
+}
+body dialog.sky-window .sky-map .branch-tabs .sky-node {
+  width: min(44%, max(216px, var(--size)));
+}
+.sky-map .sky-spokes {
+  color: #74aebd;
+}
+.sky-spokes .lit {
+  color: #a5ffeb;
+}
+body dialog.sky-window .sky-map .sky-skills .sky-skill {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 46px;
+  width: clamp(105px, 32%, 202px);
+  max-width: 38%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(125deg, #17344e, #08182de8);
+  border: 1px solid #739aa8;
+  border-radius: 6px 20px;
+  padding: clamp(9px, 1.8cqh, 17px) 6px;
+  box-shadow: 0 7px 16px #050e1a88;
+  color: #e4eef9;
+  touch-action: none;
+  transition: background 0.15s;
+}
+body
+  dialog.sky-window
+  .sky-map
+  .sky-skills
+  .sky-skill:is([aria-pressed='true'], :hover, :focus-visible) {
+  background: linear-gradient(125deg, #20525b, #0b253b);
+  border-color: #96f6e5;
+  box-shadow:
+    inset 0 0 0 3px #0c2432,
+    inset 0 0 0 4px #87e5d668,
+    0 0 24px #4de2b336;
+  color: #ffebbd;
+}
+.sky-skill b {
+  font: 700 clamp(16px, 2.7cqw, 23px) / 1.2 var(--serif);
+  overflow-wrap: anywhere;
+}
+body dialog.sky-window .sky-map .sky-skill span {
+  color: #a0efd9;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font:
+    bold 14px/1.2 Nunito,
+    sans-serif;
+}
+body dialog.sky-window .sky-single .branch-tabs .sky-node {
+  --size: clamp(80px, min(26cqw, 22cqh), 184px);
+}
+body dialog.sky-window .sky-single .branch-tabs .sky-node .sky-tag {
+  min-width: min(180px, 46cqw);
+  max-width: min(240px, 52cqw);
+}
+@container (max-height: 480px) {
+  body dialog.sky-window .sky-map .sky-skills .sky-skill {
+    padding: 7px;
+    gap: 2px;
+  }
+  .sky-skill b {
+    font-size: 16px;
+  }
+  body dialog.sky-window .sky-single .branch-tabs .sky-node {
+    --size: min(24cqw, 21cqh);
+  }
+}
+@container (max-height: 380px) {
+  .sky-book:not(.is-full) :is(.sky-skills, .sky-spokes) {
+    display: none;
+  }
+  body dialog.sky-window:not(.sky-full) .sky-single .branch-tabs .sky-node {
+    --size: min(32cqw, 36cqh);
+  }
+}
+@container (max-width: 510px) {
+  body dialog.sky-window[open] .sky-map .sky-tools .sky-expand {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  body dialog.sky-window .sky-map .sky-tools .sky-fit {
+    padding-inline: 6px;
+  }
+}
+@container (max-height: 400px) and (max-width: 540px) {
+  body dialog.sky-window:not(.sky-full) .sky-map .sky-tools .sky-fit span {
+    display: none;
+  }
+  body dialog.sky-window:not(.sky-full) .sky-map .sky-tools .sky-fit {
+    width: 38px;
+  }
+  body dialog.sky-window:not(.sky-full) .sky-map .sky-tools .sky-expand {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+  body dialog.sky-window .sky-map .sky-node .sky-tag {
+    top: calc(100% + 4px);
+  }
+}
+@container (max-height: 440px) and (max-width: 530px) {
+  body dialog.sky-window .sky-map .sky-tools .sky-expand span,
+  body dialog.sky-window:not(.sky-full) .sky-map .zoom-tools button + button {
+    display: none;
+  }
+}
+@container (max-height: 290px) {
+  body dialog.sky-window .sky-map .branch-tabs .sky-node {
+    --size: min(19cqw, 19cqh);
+  }
+  body dialog.sky-window .sky-map .sky-node .sky-tag {
+    top: calc(100% + 4px);
+  }
+  body dialog.sky-window .sky-map .sky-skills .sky-skill {
+    padding: 5px 7px;
+  }
+}
+@container (min-height: 500px) and (max-width: 650px) {
+  .is-full:not(.with-detail) .sky-map .sky-hint {
+    display: block;
+    bottom: auto;
+    top: clamp(15px, 5cqh, 40px);
+    white-space: nowrap;
+    font-size: 13px;
+    color: #cde4f1;
+  }
+}
+@container (max-height: 700px) {
+  .sky-map .sky-hint {
+    display: none;
+  }
+}
+
+/* Full view keeps the camera mounted. On wide screens only the map's right
+   edge moves to make room for details. On phones the sheet covers the map. */
+body dialog.sky-window.sky-full[open] > .mp {
+  overflow: hidden;
+}
+body dialog.sky-window.sky-full[open] > .mp > .stack {
+  height: auto;
+  min-height: 0;
+}
+.sky-book.is-full {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  background: #07162a;
+  overflow: hidden;
+}
+.is-full .sky-land {
+  background-size: cover, cover;
+}
+.is-full .sky-map {
+  grid-column: 1;
+  grid-row: 1;
+}
+.sky-book.with-detail {
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 39%, 570px);
+}
+.with-detail .sky-panel {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 12px 12px 12px 0;
+  border-radius: 18px;
+  border: 1px solid #827051;
+  box-shadow: 0 16px 48px #030a1d99;
+  overflow: hidden;
+  animation: show-dossier 0.2s ease-out;
+}
+.sky-grip,
+.sky-shade {
+  display: none;
+}
+body dialog.sky-window .sky-heading button.sky-dismiss {
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  flex: none;
+}
+@keyframes show-dossier {
+  from {
+    transform: translateX(36px);
+    opacity: 0.2;
+  }
+}
+@keyframes lift-dossier {
+  from {
+    transform: translateY(55%);
+    opacity: 0.55;
+  }
+}
+@media (max-width: 760px),
+  (orientation: portrait) and (max-width: 1024px),
+  (max-height: 540px) and (max-width: 1024px) {
+  .sky-book.with-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .with-detail .sky-panel {
+    position: absolute;
+    inset: auto 0 0;
+    height: min(78%, 780px);
+    margin: 0;
+    z-index: 3;
+    border-radius: 24px 24px 0 0;
+    border-width: 1px 0 0;
+    box-shadow: 0 -14px 48px #030a1d99;
+    animation: lift-dossier 0.21s ease-out;
+  }
+  .sky-grip {
+    display: grid;
+    place-items: center;
+    height: 24px;
+    flex: none;
+    cursor: grab;
+    background: #112942;
+    touch-action: none;
+  }
+  .sky-grip:before {
+    content: '';
+    width: 48px;
+    height: 5px;
+    border-radius: 5px;
+    background: #99b5c6;
+  }
+  .sky-shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #020a1d70;
+    z-index: 2;
+  }
+  .with-detail .sky-heading {
+    padding-top: 5px;
+  }
+  .with-detail .sky-panel {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  body dialog.sky-window[open] .mbar .sky-return {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 540px) and (max-width: 1024px) {
+  .with-detail .sky-panel {
+    height: 95%;
+    overflow: auto;
+  }
+  .with-detail .sky-scroll {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .with-detail .sky-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #112942;
+  }
+  .sky-grip {
+    height: 19px;
+  }
+}
+@media (max-width: 440px) {
+  body dialog.sky-window[open] .mbar .mt {
+    font-size: 18px;
+    min-width: 0;
+    gap: 6px;
+  }
+  body dialog.sky-window[open] .mbar .mt:has(button) > .ic {
+    display: none;
+  }
+  body dialog.sky-window .sky-actions .card-actions {
+    gap: 6px;
+  }
+  body dialog.sky-window[open] .sky-actions {
+    padding: 8px 6px;
+  }
+  body dialog.sky-window[open] .sky-actions .row button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  body dialog.sky-window[open] .mbar .sky-toggle {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 370px) {
+  body dialog.sky-window[open] .mbar {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  body dialog.sky-window[open] .mbar .mt > .ic,
+  body dialog.sky-window[open] .mbar .sky-return .ic {
+    display: none;
+  }
+  body dialog.sky-window[open] .mbar .mt {
+    font-size: 17px;
+  }
+  body dialog.sky-window .sky-actions .card-actions {
+    gap: 5px;
+  }
+  body dialog.sky-window[open] .sky-actions .row button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  body dialog.sky-window .sky-heading .sm {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .condition-title b {
+    font-size: 17px;
+  }
+  .condition-title em {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .with-detail .sky-panel {
+    animation: none;
+  }
+}
+body dialog.sky-window .sky-map .sky-tools .sky-expand span {
+  width: auto;
+  font: inherit;
+  color: inherit;
+  margin-right: -4px;
+}
+
+/* Keep the live skill picker and its cast button together above the reading area. */
+.sky-book .skill-choices {
+  display: contents;
+}
+.sky-book .live-cast .sky-scroll {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+.sky-book .live-cast .sky-scroll > * {
+  flex: none;
+}
+.sky-book .live-cast .skill-choices {
+  display: block;
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: 8px;
+  background: #0c1e33;
+}
+body dialog.sky-window .live-cast .skill-choices .rune-row {
+  margin-bottom: 8px;
+}
+.sky-book .live-cast .codex-live > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+@media (max-width: 760px), (max-height: 740px), (orientation: portrait) and (max-width: 1024px) {
+  body dialog.sky-window .live-cast .skill-choices .rune-row button {
+    min-height: 41px;
+    padding-block: 5px;
+  }
+  body dialog.sky-window .live-cast .skill-choices .rune-row button small {
+    display: none;
+  }
+  body dialog.sky-window .live-cast .sky-heading {
+    padding-block: 6px;
+  }
+  body dialog.sky-window .live-cast .sky-heading .codex-title > span,
+  body dialog.sky-window .live-cast .sky-heading .codex-title > small {
+    display: none;
+  }
+  body dialog.sky-window .live-cast .skill-choices {
+    padding-block: 6px;
+  }
+  body dialog.sky-window .live-cast .codex-read .ability {
+    padding-block: 4px;
+  }
+  body dialog.sky-window .live-cast .codex-read .ability dl {
+    margin-block: 8px 0;
+    gap: 6px;
+    font-size: 15px;
+    line-height: 1.36;
+  }
+  body dialog.sky-window .live-cast .codex-live .primary {
+    min-height: 40px;
+    padding: 6px;
+  }
+}
+@media (max-height: 540px) and (max-width: 1024px) {
+  .sky-book.with-detail .sky-panel.live-cast {
+    overflow: hidden;
+  }
+  .sky-book.with-detail .live-cast .sky-scroll {
+    overflow: auto;
+    flex: 1 1 0;
+  }
+}
+
+body dialog.sky-window .sky-heading .codex-title h2,
+body dialog.sky-window[open] .sky-map .sky-node .sky-tag b {
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.18;
+}
+/* Profile-only navigation. The live cast panel retains its own layout. */
+body dialog.sky-window[open] .profile-tabs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 9px var(--rail-pad) 0;
+  container-type: inline-size;
+}
+body dialog.sky-window[open] .profile-tabs button[role='tab'] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  gap: 5px;
+  padding: 7px 9px;
+  line-height: 1.2;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffe3a2;
+  background: var(--vh-tab);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #030d20;
+}
+body dialog.sky-window[open] .profile-tabs button[aria-selected='true'] {
+  color: #3b1d0a;
+  background: var(--vh-gold);
+  text-shadow: none;
+}
+body dialog.sky-window[open] .profile-tabs button:hover {
+  filter: brightness(1.14);
+}
+body dialog.sky-window[open] .profile-tabs button:focus-visible {
+  outline: 2px solid #93f7de;
+  outline-offset: 1px;
+}
+body dialog.sky-window[open] .profile-tabs + .sky-scroll {
+  padding-top: 10px;
+}
+.sky-book .sky-scroll.profile-skills {
+  display: flex;
+  flex-direction: column;
+}
+.sky-book .profile-skills > *,
+.sky-book .profile-skills .rune-row {
+  flex: none;
+}
+.sky-book .profile-skills .sky-condition {
+  order: 1;
+  margin: 12px 0 0;
+}
+@container (max-width: 380px) {
+  body dialog.sky-window[open] .profile-tabs button[role='tab'] {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  .profile-tabs:has(button:nth-child(3)) .ic {
+    display: none;
+  }
+}
+@media (max-width: 480px), (max-height: 540px) {
+  body dialog.sky-window[open] .profile-tabs {
+    padding-top: 6px;
+    gap: 4px;
+  }
+  body dialog.sky-window[open] .profile-tabs + .sky-scroll {
+    padding-top: 6px;
+  }
+  body dialog.sky-window[open] .profile-tabs button[role='tab'] {
+    min-height: 36px;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+
+/* The crest, introduction and three destinations share one reading axis. */
+.sky-book .sky-scroll.profile-bio {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+  container-type: size;
+}
+@media (max-height: 540px) and (max-width: 1024px) {
+  .sky-book.with-detail .sky-scroll.profile-bio {
+    container-type: inline-size;
+    flex: none;
+  }
+}
+body dialog.sky-window[open] .unit-origin {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 3.5cqh, 24px);
+  width: min(100%, 480px);
+  margin: auto;
+}
+.heritage-seal {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--paint) 46%, transparent),
+    transparent 69%
+  );
+  width: min(84%, 290px);
+  height: clamp(50px, 21cqh, 112px);
+  display: grid;
+  place-items: center;
+  color: #f3c278;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.heritage-seal > svg {
+  grid-area: 1/1;
+  width: 100%;
+  height: 100%;
+}
+.heritage-seal > svg.dv-crest {
+  height: 79%;
+  width: auto;
+  max-width: 73px;
+}
+body dialog.sky-window[open] .unit-origin .origin-person {
+  display: grid;
+  justify-items: center;
+  gap: clamp(4px, 1.3cqh, 9px);
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.origin-real {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: #9fdad4;
+  font-size: 14px;
+}
+body dialog.sky-window[open] .origin-real strong {
+  color: #ffdf96;
+  font: 700 clamp(19px, 4.5cqh, 25px) / 1.28 var(--serif);
+}
+.origin-form {
+  color: #bad9eb;
+  font-size: 14px;
+  line-height: 1.35;
+}
+body dialog.sky-window[open] .unit-origin p.origin-bio,
+body#tv-game dialog[open] .place-description p {
+  color: #f8f0db;
+  font: 500 clamp(16px, 3.6cqh, 19px) / 1.55 var(--serif);
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+  max-width: 40ch;
+  overflow-wrap: anywhere;
+}
+.origin-links {
+  display: grid;
+  gap: clamp(7px, 2.3cqh, 14px);
+  width: min(100%, 434px);
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link {
+  --tone: #283e75;
+  --glint: #bbd7ff;
+  --edge-shape: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 17px;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(50px, 14cqh, 68px);
+  padding: 6px clamp(10px, 4cqw, 20px);
+  gap: clamp(7px, 2.6cqw, 14px);
+  border: none;
+  border-radius: 0;
+  clip-path: var(--edge-shape);
+  color: #f0f5ff;
+  background: linear-gradient(115deg, #eac993, #80765e 34%, #716448 53%, #d9b374);
+  text-shadow: 0 1px 3px #040c22;
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 1.25;
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link[data-place='peaks'] {
+  --tone: #125059;
+  --glint: #94e8d5;
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link[data-place='banner'] {
+  --tone: color-mix(in srgb, var(--paint) 60%, #251f32);
+  --glint: #ffd88f;
+}
+.origin-link::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  clip-path: var(--edge-shape);
+  z-index: -2;
+  background:
+    linear-gradient(110deg, #071830 0%, transparent 38%, transparent 52%, #081a30 92%),
+    linear-gradient(180deg, var(--tone), #07192e 150%);
+  box-shadow:
+    inset 0 1px #fff1ce36,
+    inset 0 -2px #0003;
+}
+.origin-link .origin-scene {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  height: calc(100% - 2px);
+  width: 55%;
+  top: 1px;
+  left: 21%;
+  color: var(--glint);
+  opacity: 0.56;
+  mask-image: linear-gradient(90deg, transparent 1%, #000 37%, #000 57%, transparent 99%);
+}
+.origin-link .origin-medal {
+  display: grid;
+  place-items: center;
+  width: clamp(33px, 9cqh, 44px);
+  aspect-ratio: 1;
+  color: var(--glint);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--glint) 70%, #1a3044);
+  background: radial-gradient(circle at 50% 20%, var(--tone), #07142a 85%);
+  box-shadow:
+    inset 0 0 0 2px #021126,
+    0 0 8px #081325;
+}
+.origin-link .origin-medal .dv-crest {
+  width: 64%;
+  height: auto;
+}
+.origin-link .origin-label {
+  justify-self: start;
+  font-weight: 700;
+  color: #e2eef9;
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link strong {
+  font: 700 clamp(18px, 4.9cqh, 23px) / 1.25 var(--serif);
+  color: #ffe7af;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.origin-link > .ic {
+  color: #f4d893;
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link:focus-visible {
+  background: #9ffff0;
+}
+body#tv-game dialog.sky-window[open] .unit-origin .origin-link:active {
+  filter: brightness(0.89);
+}
+body#tv-game dialog.sky-window[open] :is(.origin-link, .form-link):is(:hover, :focus-visible) {
+  filter: brightness(1.18);
+  text-decoration: none;
+}
+body#tv-game dialog.sky-window[open] :is(.origin-link, .form-link, .sky-toggle):focus-visible {
+  outline: 2px solid #98f5dc;
+  outline-offset: 1px;
+}
+body#tv-game dialog[open] .place-description {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 12px 6px 22px;
+  color: #a9eadd;
+  background: radial-gradient(ellipse at 50% 18%, #32778d44, transparent 64%);
+}
+body#tv-game dialog[open] .place-description .dv-crest {
+  width: 54px;
+  height: auto;
+}
+body#tv-game dialog[open] .place-description h3 {
+  font: 700 27px / 1.16 var(--serif);
+  color: #ffdb97;
+  margin: 0;
+}
+body#tv-game dialog[open] .place-description p {
+  font-size: 18px;
+}
+@container (max-height: 310px) {
+  .heritage-seal {
+    height: 43px;
+  }
+  body dialog.sky-window[open] .unit-origin p.origin-bio {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+  body dialog.sky-window[open] .unit-origin {
+    gap: 7px;
+  }
+  body#tv-game dialog.sky-window[open] .unit-origin .origin-link {
+    min-height: 44px;
+    padding-block: 5px;
+  }
+}
+@container (max-height: 258px) {
+  .unit-origin .heritage-seal {
+    display: none;
+  }
+  .unit-origin .origin-links {
+    gap: 6px;
+  }
+}
+@media (max-height: 700px) {
+  .sky-book .sky-scroll.profile-bio {
+    padding-bottom: 5px;
+  }
+}
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 425px) {
+  /* Keep the tree and the reading panel beside each other on short phones. */
+  body dialog.sky-window[open]:has(.profile-tabs):not(.sky-full) > .mp > .stack {
+    height: 100%;
+    min-height: 0;
+  }
+  body dialog.sky-window[open]:not(.sky-reading, .sky-full) .sky-book:has(.profile-tabs) {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(315px, 49%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body dialog.sky-window[open] .sky-book:not(.is-full):has(.profile-tabs) .sky-actions {
+    padding: 4px 6px;
+  }
+  body dialog.sky-window[open] .sky-book:not(.is-full) .sky-panel:has(.profile-bio) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .sky-book:not(.is-full) .sky-scroll.profile-bio {
+    container-type: inline-size;
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .sky-book:not(.is-full) .unit-origin .heritage-seal {
+    display: none;
+  }
+  body dialog.sky-window[open] .sky-book:not(.is-full) .unit-origin {
+    gap: 6px;
+  }
+  body dialog.sky-window[open] .sky-book:not(.is-full) p.origin-bio {
+    font-size: 15px;
+    line-height: 1.28;
+  }
+  body#tv-game dialog.sky-window[open] .sky-book:not(.is-full) .unit-origin .origin-link {
+    min-height: 42px;
+    padding-block: 4px;
+  }
+  .sky-book:not(.is-full) .unit-origin .origin-links {
+    gap: 5px;
+  }
+}
+/* When the map is hidden all three forms can be read side by side. */
+.sky-book .sky-scroll.comparing {
+  container-type: inline-size;
+}
+.sky-book .compare-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  gap: 5px 14px;
+  margin: 0 auto 11px;
+  line-height: 1.4;
+  font-size: 14px;
+  color: #d6eaff;
+}
+.sky-book .compare-rule span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #ffe4a5;
+}
+body dialog.sky-window[open] .sky-book .codex-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+body dialog.sky-window[open] .sky-book .codex-compare article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  border: 1px solid #798ca585;
+  border-radius: 13px 5px;
+  padding: 9px 14px 14px;
+  color: #eaf3ff;
+  background: radial-gradient(ellipse at 50% 0, #1d405c99, transparent 70%), #07192ff5;
+  box-shadow:
+    inset 0 0 0 3px #07172a,
+    inset 0 0 0 4px #6286a229;
+}
+body dialog.sky-window[open] .sky-book .codex-compare article.form-selected {
+  border-color: #deb67b;
+  box-shadow:
+    inset 0 0 0 3px #081725,
+    inset 0 0 0 4px #d2a3624a;
+}
+body#tv-game dialog.sky-window[open] .codex-compare button.form-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  border: none;
+  border-radius: 0;
+  min-height: 41px;
+  padding: 7px 11%;
+  color: #ffe1a2;
+  font: 700 18px / 1.22 var(--serif);
+  background: var(--vh-tab);
+  box-shadow: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body#tv-game dialog.sky-window[open] .codex-compare button.form-link[aria-current] {
+  background: var(--vh-gold);
+  color: #38200a;
+  text-shadow: none;
+}
+.codex-compare .form-link span {
+  font:
+    800 13px / 1.1 Nunito,
+    sans-serif;
+}
+body dialog.sky-window[open] .codex-compare .form-skill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffe4a7;
+  font: 700 20px / 1.25 var(--serif);
+  margin: 0;
+}
+.codex-compare .form-skill .ic {
+  flex: none;
+  color: #f2bd6f;
+}
+.codex-compare .form-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 14px;
+  color: #c5d9ef;
+  line-height: 1.35;
+}
+.codex-compare .form-cost b {
+  color: #a4ecd8;
+  font-weight: 800;
+}
+/* app.css uses a 68px term column for flat dl elements. These definitions
+   are grouped in pairs, so each group needs the entire available line. */
+body dialog.sky-window[open] .codex-compare dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 7px;
+  margin: 0;
+}
+body dialog.sky-window[open] .codex-compare :is(dt, dd) {
+  display: inline;
+  margin: 0;
+  font:
+    500 16px / 1.48 Nunito,
+    sans-serif;
+  color: #eff6ff;
+  overflow-wrap: break-word;
+}
+body dialog.sky-window[open] .codex-compare dt {
+  display: inline-block;
+  white-space: nowrap;
+  margin-inline-end: 7px;
+  color: #9cc8ed;
+  font-size: 14px;
+  font-weight: 800;
+}
+body dialog.sky-window[open] .codex-compare dd strong,
+.codex-compare .form-cost strong {
+  font-weight: 800;
+  color: #ffe19d;
+}
+@container (min-width: 830px) {
+  body dialog.sky-window[open] .sky-book .codex-compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+  }
+}
+@container (max-width: 365px) {
+  body dialog.sky-window[open] .sky-book .codex-compare article {
+    padding: 8px 11px 12px;
+    gap: 6px;
+  }
+  body dialog.sky-window[open] .codex-compare dd {
+    font-size: 15px;
+  }
+  body#tv-game dialog.sky-window[open] .codex-compare button.form-link {
+    font-size: 16px;
+  }
+}

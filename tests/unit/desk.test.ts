@@ -3,9 +3,9 @@ import { beforeEach, expect, it } from 'vitest'
 import { desk, restore, assign, swap, cleanMeters, resetTeam } from '../../src/domain/desk'
 import { units, four } from '../../src/domain/catalog'
 import { teamCode, parseTeamCodes, importTeams, publicSheet } from '../../src/domain/codes'
-import { manual, newGame } from '../../src/features/manual/manual'
+import { manual, newGame } from '../legacy/manual/manual'
 beforeEach(() => Object.assign(desk, restore({})))
-it('41.184 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () => {
+it('107.520 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () => {
   const officers = units.value.filter((u) => !u.king).map((u) => u.id)
   const used = new Set<string>()
   for (const k of units.value.filter((u) => u.king))
@@ -18,7 +18,13 @@ it('41.184 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () 
               const ids = [a, b, c]
               ids.splice(i, 0, k.id)
               const code = teamCode(t, ids)
-              if (used.has(code) || code.length !== (ids.includes('HB1-CK') ? 4 : 3))
+              const long = ids.some((id) => id.startsWith('TS-'))
+              if (
+                used.has(code) ||
+                (long
+                  ? code !== ['TV1-' + (t ? 'Q' : 'P'), ...ids].join('/')
+                  : code.length !== (ids.includes('HB1-CK') ? 4 : 3))
+              )
                 throw Error(code)
               used.add(code)
               for (const r of [1 - t, 2]) {
@@ -27,7 +33,8 @@ it('41.184 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () 
               }
             }
         }
-  expect(used.size).toBe(41184)
+  expect(used.size).toBe(107520)
+  expect([...used].filter((code) => code.length <= 4)).toHaveLength(41184)
   expect([...used].filter((code) => code.length === 3)).toHaveLength(31680)
   const lineup = ['XP-V', 'HB1-CK', 'TC-C', 'HB1-HV']
   const p = teamCode(0, lineup),

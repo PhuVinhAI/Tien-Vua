@@ -1,24 +1,30 @@
 <script setup lang="ts">
-import { tileColor } from '../../core/orders.ts'
+import { fixedBridge, tileColor } from '../../core/orders.ts'
 import type { Cue } from '../learn/player'
 import { formById } from '../../core/promotion'
 import { levelNames } from '../../core/difficulty'
 import { computed } from 'vue'
 import type { Action, State } from '../../core/engine.ts'
 import { inks, levels, colors, by, label, sides } from '../../domain/catalog'
-import { E, botTitle, zones, identity, known, type Match } from './match'
+import { pilotAt } from './watch'
+import { ALL_PIECES, E, botTitle, zones, identity, known, type Match } from './match'
 import Icon from '../../ui/Icon.vue'
+import ZoneMark from '../../ui/ZoneMark.vue'
 import Pips from '../../ui/Pips.vue'
 import Seal from '../../ui/Seal.vue'
+import type { CourtKit } from './useCourt'
 import Figurine from './Figurine.vue'
 const p = defineProps<{
   t: number
+  art?: CourtKit
   cue?: Cue
+  viewer?: number
   match: Match
   s: State
   ready: number[]
   targets: number[]
   picks: number[]
+  badges: Map<number, string>
   landings: Map<number, number>
   steps: Extract<Action, { kind: 'move' }>[]
   hit: number[]
@@ -26,6 +32,7 @@ const p = defineProps<{
   source?: number
 }>()
 const emit = defineEmits<{
+  peek: [i?: number, pointer?: boolean]
   roster: [number]
   inspect: [number]
   info: [number]
@@ -47,7 +54,11 @@ function position(i: number, j: number) {
   else emit('inspect', i)
 }
 const rows = computed(() => (p.match.me === 0 ? E.indices[p.t] : E.indices[p.t].slice().reverse()))
-const ordered = computed(() => (p.s.phase === 'move' ? E.pushTargets(p.s) : [p.s.cmd]))
+const ordered = computed(() => (p.s.won < 0 && p.s.phase !== 'open' ? E.pushTargets(p.s) : []))
+const command = computed(() => (fixedBridge(E.currentOrder(p.s)) ? E.currentOrder(p.s) : -1))
+const pinned = (i: number) => command.value === i && ordered.value.includes(i)
+const marker = (i: number) => (p.s.phase === 'post' ? 'Kế' : 'Lệnh') + ' · ' + label(i)
+
 function loc(i: number) {
   const m = p.s.men[i]
   return m.p > 4
@@ -60,8 +71,9 @@ function loc(i: number) {
           ? 'Ẩn lại'
           : 'Ẩn'
 }
-const seen = (i: number) => known(p.s, p.match.me, i)
-const name = (i: number) => identity(p.s, p.match.me, i)
+const bot = computed(() => pilotAt(p.match, p.t))
+const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
+const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
 const infoLabel = (i: number) =>
   seen(i) ? 'Xem hồ sơ ' + name(i) : 'Xem đội hình phe ' + sides[p.t]
 </script>
@@ -74,21 +86,25 @@ const infoLabel = (i: number) =>
         @click="$emit('roster', t)"
       >
         <b>{{ sides[t] }}</b>
-        <span class="bank-name">{{ t === match.me ? 'Bạn' : botTitle(match) }}</span>
+        <span class="bank-name">{{ match.audience?.[t] ?? (bot ? botTitle(bot) : 'Bạn') }}</span>
         <Icon name="more" :size="16" />
       </button>
-      <span class="dv-level-tag" v-if="!cue && t !== match.me">
-        {{ levelNames[match.difficulty] }}
+      <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
+      <span class="dv-level-tag" v-else-if="!cue?.tag && bot">
+        {{ levelNames[bot.difficulty] }}
       </span>
       <span class="dd-rule"></span>
       <span
-        v-if="(t === match.me ? s.orders : (s.announced ?? s.orders))[t]"
+        v-if="
+          (viewer === ALL_PIECES || (!match.nearBot && t === match.me)
+            ? s.orders
+            : (s.announced ?? s.orders))[t]
+        "
         class="dv-order-mark"
         aria-label="Đã ra Vương Lệnh"
         title="Đã ra Vương Lệnh"
       >
-        <Icon name="king" :size="16" />
-        ✓
+        VL ✓
       </span>
       <span
         class="dv-seal"
@@ -105,6 +121,8 @@ const infoLabel = (i: number) =>
         :key="i"
         v-memo="[
           match.me,
+          viewer,
+          art,
           s.teams[t].indexOf(s.men[i].id),
           s.men[i].id,
           s.men[i].form,
@@ -114,6 +132,9 @@ const infoLabel = (i: number) =>
           s.men[i].known,
           s.won,
           ordered.includes(i),
+          pinned(i),
+          s.phase,
+          badges.get(i),
           ready.includes(i),
           targets.includes(i),
           picks.indexOf(i),
@@ -134,7 +155,10 @@ const infoLabel = (i: number) =>
           'lesson-power': cue?.power && cue.lanes.includes(i),
           'dv-order': ordered.includes(i) && s.men[i].p < 5 && s.won < 0,
           'dv-ready': ready.includes(i),
+          'fixed-command': pinned(i),
           'dv-gone': s.men[i].p >= 5,
+          'at-rift': s.men[i].p === 5,
+          'in-exile': s.men[i].p === 6,
           'dd-source': source === i,
           'dd-valid': targets.includes(i),
           'dd-focus': focus === i || picks.includes(i),
@@ -143,6 +167,10 @@ const infoLabel = (i: number) =>
           'field-landing': landings.has(i),
         }"
         :data-lane="i"
+        @mouseenter="art && $emit('peek', i, true)"
+        @mouseleave="art && $emit('peek')"
+        @focusin="art && $emit('peek', i)"
+        @focusout="art && $emit('peek')"
         :style="{ '--hue': inks[i % 4] }"
         @click.self.stop="$emit('inspect', i)"
       >
@@ -155,13 +183,13 @@ const infoLabel = (i: number) =>
           @click.stop="$emit('info', i)"
         >
           <span class="dv-color">
-            <Icon name="eye" :size="14" />
-            {{ colors[i % 4] }}
+            <Icon :name="pinned(i) ? 'target' : 'eye'" :size="14" />
+            {{ pinned(i) ? sides[t] + ' · ' + colors[i % 4] : colors[i % 4] }}
           </span>
           <strong>{{ name(i) }}</strong>
           <span class="dv-mini">
             <Pips :value="s.men[i].n" />
-            {{ loc(i) }}
+            {{ s.men[i].p >= 5 ? s.men[i].n + ' Lực' : loc(i) }}
           </span>
           <span class="dv-pos">{{ s.men[i].p <= 4 ? zones[s.men[i].p] : '' }}</span>
         </button>
@@ -171,11 +199,13 @@ const infoLabel = (i: number) =>
           :aria-label="
             [
               label(i),
+              pinned(i) ? marker(i) : '',
+              badges.get(i),
               name(i),
               zones[s.men[i].p],
               s.men[i].p < 5 ? 'Màu ô ' + colors[tileColor(i, s.men[i].p)] : '',
               s.men[i].n + ' Lực',
-              loc(i),
+              s.men[i].p < 5 ? loc(i) : '',
               picks.includes(i)
                 ? 'Đích ' + (picks.indexOf(i) + 1)
                 : targets.includes(i)
@@ -215,7 +245,8 @@ const infoLabel = (i: number) =>
               <Icon name="target" :size="17" />
               {{ j }}
             </span>
-            <Figurine
+            <component
+              :is="art?.Token ?? Figurine"
               v-if="s.men[i].p === j"
               :id="seen(i) ? s.teams[t].indexOf(s.men[i].id) + 1 : '?'"
               :is-king="seen(i) && by(s.men[i].id).king"
@@ -224,9 +255,25 @@ const infoLabel = (i: number) =>
           <span v-if="cue?.tag && cue.lanes.includes(i)" class="study-badge">
             {{ cue.action?.kind === 'cast' && cue.origin === i ? 'Ra chiêu' : cue.tag }}
           </span>
-          <span class="lane-count" v-if="picks.includes(i)">{{ picks.indexOf(i) + 1 }}</span>
-          <b class="dv-out" :hidden="s.men[i].p < 5">
-            {{ s.men[i].p >= 5 ? zones[s.men[i].p] : '' }}
+          <span
+            v-if="badges.has(i) && !cue?.tag"
+            class="lane-role"
+            :class="{ suggested: !picks.includes(i) }"
+          >
+            {{ badges.get(i) }}
+          </span>
+          <span class="lane-count" v-else-if="picks.includes(i)">{{ picks.indexOf(i) + 1 }}</span>
+          <b
+            v-if="s.men[i].p >= 5 && (landings.get(i) ?? 5) >= 5"
+            class="dv-out"
+            aria-hidden="true"
+          >
+            <i class="zone-end"></i>
+            <span class="zone-name">
+              <ZoneMark :position="s.men[i].p" />
+              <span>{{ zones[s.men[i].p] }}</span>
+            </span>
+            <i class="zone-end"></i>
           </b>
         </button>
       </div>

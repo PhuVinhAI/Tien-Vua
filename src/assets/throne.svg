@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760">
+<title>Vương lệnh trên bàn cờ</title>
+<defs>
+ <linearGradient id="brass"><stop offset="0.000" stop-color="#95522a"/><stop offset="0.143" stop-color="#ffde87"/><stop offset="0.286" stop-color="#fff8c6"/><stop offset="0.429" stop-color="#f6bc55"/><stop offset="0.571" stop-color="#c77935"/><stop offset="0.714" stop-color="#ffe397"/><stop offset="0.857" stop-color="#b3672c"/><stop offset="1.000" stop-color="#522619"/></linearGradient>
+ <linearGradient id="gilt" x1=".23" x2=".66" y2="1"><stop offset="0.000" stop-color="#fffad3"/><stop offset="0.250" stop-color="#ffdf7f"/><stop offset="0.500" stop-color="#e99938"/><stop offset="0.750" stop-color="#9d511e"/><stop offset="1.000" stop-color="#fce29a"/></linearGradient>
+ <linearGradient id="sun" x1=".15" y2="1" x2=".69"><stop offset="0.000" stop-color="#ffffee"/><stop offset="0.250" stop-color="#fff49b"/><stop offset="0.500" stop-color="#f1a231"/><stop offset="0.750" stop-color="#ffd374"/><stop offset="1.000" stop-color="#c55716"/></linearGradient>
+ <linearGradient id="jade"><stop offset="0.000" stop-color="#113e46"/><stop offset="0.143" stop-color="#55d7ac"/><stop offset="0.286" stop-color="#159888"/><stop offset="0.429" stop-color="#0b5e67"/><stop offset="0.571" stop-color="#084957"/><stop offset="0.714" stop-color="#06314b"/><stop offset="0.857" stop-color="#08203c"/><stop offset="1.000" stop-color="#1f8f8d"/></linearGradient>
+ <linearGradient id="wood" x2=".25" y2="1"><stop offset="0.000" stop-color="#345478"/><stop offset="0.200" stop-color="#24385a"/><stop offset="0.400" stop-color="#131d32"/><stop offset="0.600" stop-color="#1a243d"/><stop offset="0.800" stop-color="#11192b"/><stop offset="1.000" stop-color="#080e21"/></linearGradient>
+ <linearGradient id="dark"><stop offset="0.000" stop-color="#0b2037"/><stop offset="0.200" stop-color="#425982"/><stop offset="0.400" stop-color="#152744"/><stop offset="0.600" stop-color="#061128"/><stop offset="0.800" stop-color="#0c152d"/><stop offset="1.000" stop-color="#131c31"/></linearGradient>
+ <linearGradient id="red"><stop offset="0.000" stop-color="#611f2e"/><stop offset="0.143" stop-color="#f4784d"/><stop offset="0.286" stop-color="#b52d30"/><stop offset="0.429" stop-color="#841e2a"/><stop offset="0.571" stop-color="#681a34"/><stop offset="0.714" stop-color="#3b142a"/><stop offset="0.857" stop-color="#38152f"/><stop offset="1.000" stop-color="#ac4a38"/></linearGradient>
+ <radialGradient id="well" cx=".25" cy=".12" r=".96"><stop offset="0.000" stop-color="#77efd2"/><stop offset="0.250" stop-color="#0eaa96"/><stop offset="0.500" stop-color="#086059"/><stop offset="0.750" stop-color="#073449"/><stop offset="1.000" stop-color="#081d33"/></radialGradient>
+ <radialGradient id="ruby" cx=".34" cy=".14" r=".85"><stop offset="0.000" stop-color="#ffdc72"/><stop offset="0.250" stop-color="#f85f3c"/><stop offset="0.500" stop-color="#ba2340"/><stop offset="0.750" stop-color="#60132a"/><stop offset="1.000" stop-color="#320c23"/></radialGradient>
+ <radialGradient id="light"><stop stop-color="#fffadf"/><stop offset=".15" stop-color="#ffdb74" stop-opacity=".92"/><stop offset="1" stop-color="#ffbb49" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shade"><stop stop-color="#020611"/><stop offset=".6" stop-color="#020611" stop-opacity=".89"/><stop offset="1" stop-color="#020611" stop-opacity="0"/></radialGradient>
+ <radialGradient id="ripple"><stop stop-color="#74ffe5"/><stop offset=".38" stop-color="#36ffde" stop-opacity=".52"/><stop offset="1" stop-color="#2df0ee" stop-opacity="0"/></radialGradient>
+ <pattern id="inlay" width="210" height="84" patternUnits="userSpaceOnUse"><path d="M0 42 105 0l105 42-105 42Z" fill="#368389" fill-opacity=".07" stroke="#e8ad63" stroke-opacity=".56" stroke-width="1.4"/><path d="M0 35 88 0M122 0l88 35M0 49l88 35m34 0 88-35" stroke="#99d9de" opacity=".19"/><path d="m105 76 12 6-12 4-12-4zM0 35l16 7-16 7m210 0-16-7 16-7" fill="#daa458"/></pattern>
+ <clipPath id="rim"><path d="M0 664 560 437 1000 430V760H252Z"/></clipPath>
+ <g id="base">
+  <ellipse cy="8" rx="175" ry="40" fill="url(#shade)"/>
+  <path fill="url(#dark)" stroke="#070d21" stroke-width="3" d="M-126-27h252V0C118 48-118 48-126 0Z"/>
+  <path fill="url(#brass)" d="M-126-12c16 46 236 46 252 0v10c-13 49-239 49-252 0Z"/>
+  <ellipse cy="-26" rx="126" ry="33" fill="url(#brass)"/>
+  <ellipse cy="-28" rx="122" ry="30" fill="#11273a"/>
+  <path d="M-109-55h218v25c-9 34-209 34-218 0Z" fill="url(#brass)" stroke="#532714" stroke-width="2"/>
+  <path d="M-108-46c15 30 201 30 216 0v11c-16 32-200 32-216 0Z" fill="#542e22"/>
+  <path d="M-106-41c13 31 199 31 212 0" fill="none" stroke="#f8c362" stroke-width="5" stroke-dasharray="2 6"/>
+  <ellipse cy="-56" rx="109" ry="26" fill="url(#gilt)"/>
+  <ellipse cy="-58" rx="105" ry="23" fill="#291421"/>
+  <path d="M-56-165H56Q48-92 97-58c0 27-194 27-194 0q49-33 41-107Z" fill="inherit" stroke="#321b1a" stroke-width="3"/>
+  <path d="M-47-131q-4 42-28 67l19 6q17-48 9-73" fill="#fff" opacity=".18"/>
+  <path d="M-71-85q72 22 142 0l5 9q-76 22-152 0Z" fill="url(#brass)"/>
+  <path d="M-87-64q77 24 174 0" stroke="url(#brass)" fill="none" stroke-width="3"/>
+ </g>
+ <g id="arms">
+  <path d="M0-118-89-65-113-19-92 66 0 119 92 66 113-19 89-65Z" fill="url(#dark)" stroke="#26131f" stroke-width="7"/>
+  <path d="M0-127-87-71-113-29-93 60 0 110 93 60 113-29 87-71Z" fill="url(#brass)"/>
+  <path d="M0-117-80-66-105-27-86 54 0 102 86 54 105-27 80-66Z" fill="#38241c"/>
+  <path d="M0-109-77-61-98-25-80 49 0 94 80 49 98-25 77-61Z" fill="inherit" stroke="#ffdb83" stroke-width="3"/>
+  <circle cy="-9" r="78" fill="none" stroke="url(#gilt)" stroke-width="2"/>
+  <circle cy="-9" r="72" stroke="#fabe5a" stroke-width="3" stroke-dasharray="1 5.29" fill="none"/>
+  <path d="m-96 3 18 34 25 23-32-10zm192 0L78 37 53 60l32-10Z" fill="url(#brass)"/>
+ </g>
+ <g id="king">
+  <use href="#base"/>
+  <path d="M0-244 Q-93-168-165-218q37 109 138 103H27q101 6 138-103-72 50-165-26Z" fill="url(#gilt)" stroke="#5d2e16" stroke-width="6"/>
+  <path d="M-166-187q62 48 119 16l4 56q-84 7-123-72m332 0q-62 48-119 16l-4 56q84 7 123-72" fill="url(#gilt)" stroke="#49241b" stroke-width="4"/>
+  <path d="M-133-152q57 24 105-5l8 61q-74-5-113-56m266 0q-57 24-105-5l-8 61q74-5 113-56Z" fill="url(#gilt)" stroke="#542b15" stroke-width="3"/>
+  <g transform="translate(0 -208)scale(1.1)" fill="url(#well)"><use href="#arms"/></g>
+  <path d="m-77-252 37 27 40-61 40 61 37-27-17 72q-60 30-120 0Z" fill="#352117" stroke="#031a24" stroke-width="5"/>
+  <path d="m-73-256 38 26 35-56 35 56 38-26-17 66q-56 26-112 0Z" fill="url(#sun)" stroke="#ffe79f" stroke-width="2"/>
+  <path d="m-73-256 32 51-15 15zm38 26 13 22-19 3zm108-26-32 51 15 15zm-38 26-13 22 19 3M0-286l-23 78 23 25Z" fill="#ab541b"/>
+  <path d="M0-286v103l22-25zM-41-205l-32-51 38 26zm82 0 32-51-38 26z" fill="#fff7b8"/>
+  <path d="M-61-183q61 27 122 0l-4 12q-57 29-114 0Z" fill="url(#brass)" stroke="#542b10" stroke-width="2"/>
+  <path d="m0-241 17 28-17 22-17-22Z" fill="url(#ruby)" stroke="#ffec90" stroke-width="4"/>
+  <path d="m0-237-2 24-11 1Z" fill="#fff2b0"/>
+  <path d="M-58-284q-78 30-72-54 18 38 74 15L0-371l56 48q56 23 74-15 6 84-72 54l-58-34Z" fill="url(#sun)" stroke="#613014" stroke-width="4"/>
+  <path d="M-127-328q15 37 77 13L0-367l50 52q62 24 77-13-18 59-77 28L0-338l-50 38q-59 31-77-28Z" fill="url(#brass)"/>
+  <path d="M0-406l31 57L0-301l-31-48Z" fill="url(#sun)" stroke="#945122" stroke-width="3"/><path d="M0-384l18 34-18 31-18-31Z" fill="url(#well)" stroke="#723d17" stroke-width="3"/>
+  <path d="M0-378v28l-16 1Z" fill="#c6fff6"/>
+  <path d="m-111-199 22 11-5 21-19 39-11-48zm222 0-22 11 5 21 19 39 11-48Z" fill="url(#sun)" stroke="#582a16" stroke-width="3"/>
+  <path d="m0-134 21 24L0-82l-21-28Z" fill="url(#brass)" stroke="#512121" stroke-width="3"/><path d="m0-124 10 14L0-96l-10-14Z" fill="url(#well)"/>
+  <circle cx="-99" cy="-309" r="44" fill="url(#light)"/>
+ </g>
+ <g id="soldier">
+  <use href="#base"/>
+  <g transform="translate(0 -164)scale(.97 .92)" fill="url(#ruby)"><use href="#arms"/></g>
+  <path d="m0-228 24 36 33 5-36 16L0-129l-21-42-36-16 33-5Z" fill="url(#sun)" stroke="#661a0c" stroke-width="4"/>
+  <path d="m0-204 12 24-12 24-12-24Z" fill="#84162a"/>
+  <path d="m-41-152 41 30 41-30-41 44z" fill="url(#brass)"/>
+ </g>
+ <linearGradient id="mist" x2="0" y2="1">
+  <stop offset=".84" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+ </linearGradient>
+ <linearGradient id="horizon">
+  <stop stop-color="white" stop-opacity="0"/><stop offset=".05" stop-color="white"/>
+  <stop offset=".96" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+ </linearGradient>
+ <mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="760">
+  <rect width="1000" height="760" fill="url(#horizon)"/>
+ </mask>
+ <mask id="fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="760">
+  <rect width="1000" height="760" fill="url(#mist)" mask="url(#edge)"/>
+ </mask>
+</defs>
+<g mask="url(#fog)">
+<path d="M0 664 560 437 1000 430V760H247L0 694Z" fill="#050a17" stroke="#100b15" stroke-width="7"/>
+<path d="M0 664 560 437 1000 430V760H252Z" fill="url(#wood)" stroke="#e9b469" stroke-width="5"/>
+<g clip-path="url(#rim)">
+ <path d="M0 420h1000v350H0Z" fill="url(#inlay)"/>
+ <path d="m0 676 640-259M0 684l640-259M-13 649l332 120m-313-116 332 120" stroke="#deab66" stroke-width="2" opacity=".8"/>
+ <ellipse cx="566" cy="576" rx="425" ry="128" fill="url(#ripple)" opacity=".54"/>
+ <g fill="none" stroke="#efbd66" stroke-width="1.6">
+  <ellipse cx="558" cy="575" rx="224" ry="71"/>
+  <ellipse cx="558" cy="575" rx="217" ry="67" stroke-width="4" stroke-dasharray="2 8"/>
+  <ellipse cx="558" cy="575" rx="193" ry="61"/>
+ </g>
+</g>
+<use href="#soldier" transform="translate(774 498)scale(.54)" fill="url(#red)"/>
+<g fill="url(#red)"><use href="#soldier" transform="translate(306 504)scale(.51)"/></g>
+<g fill="url(#jade)"><use href="#king" transform="translate(558 569)scale(.94)"/></g>
+<ellipse cx="558" cy="599" rx="70" ry="10" fill="url(#light)" opacity=".65"/>
+<g fill="url(#red)"><use href="#soldier" transform="translate(852 686)scale(.87)"/></g>
+
+</g>
+</svg>

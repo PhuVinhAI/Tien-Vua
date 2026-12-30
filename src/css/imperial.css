@@ -1,0 +1,1883 @@
+/* Vân Hải • The compass is the only travel control in the title scene. */
+:root {
+  --vh-tab: url('../assets/tablet.svg') center / 100% 100% no-repeat;
+  --vh-gold: url('../assets/tablet-gold.svg') center / 100% 100% no-repeat;
+  --vh-crown: url('../assets/mantle.svg') center / 100% 100% no-repeat;
+  --vh-night: linear-gradient(160deg, #183650ee, #081831fa 74%);
+  --vh-rim: inset 0 0 0 3px #07162d, inset 0 0 0 4px #b1905d77, 0 5px 14px #02071870;
+  --vh-round: radial-gradient(ellipse at top, #2d5369, #081933 78%);
+}
+#app #nav.game-menu .open-chart {
+  display: grid;
+  justify-items: center;
+  position: absolute;
+  right: max(3.8vw, env(safe-area-inset-right));
+  bottom: max(5.5dvh, env(safe-area-inset-bottom));
+  z-index: 4;
+  border-radius: 0;
+  background: none;
+  min-width: 0;
+  overflow: visible;
+  isolation: isolate;
+}
+#app #nav.game-menu .open-chart svg {
+  width: clamp(75px, 8.2vw, 156px);
+  height: auto;
+  filter: drop-shadow(0 5px 6px #000a1d) drop-shadow(0 0 14px #ffca7152);
+}
+#app #nav.game-menu .open-chart span {
+  display: block;
+  position: relative;
+  margin-top: -10px;
+  background: var(--vh-tab);
+  padding: 0.64em 1.75em;
+  color: #ffeba8;
+  font: 700 clamp(16px, 1.44vw, 25px) / 1.18 var(--serif);
+  filter: drop-shadow(0 3px 4px #040d20ac);
+}
+#app #nav.game-menu .open-chart:focus-visible span,
+#app #nav.game-menu .open-chart:hover span {
+  color: #482305;
+  background: var(--vh-gold);
+  text-shadow: none;
+}
+@media (min-aspect-ratio: 4/5) {
+  .menu-core {
+    top: 49%;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  #app #nav.game-menu .open-chart {
+    top: max(1.7dvh, env(safe-area-inset-top));
+    bottom: auto;
+    right: auto;
+    left: max(2vw, env(safe-area-inset-left));
+  }
+  #app #nav.game-menu .open-chart svg {
+    width: clamp(50px, 14vw, 86px);
+  }
+  #app #nav.game-menu .open-chart span {
+    margin-top: -5px;
+    font-size: clamp(13px, 3.35vw, 18px);
+    padding: 0.68em 1.3em;
+  }
+  .menu-core {
+    bottom: calc(env(safe-area-inset-bottom) + 6.5dvh);
+  }
+  .menu-duels {
+    gap: 1.15dvh;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #app #nav.game-menu .open-chart {
+    right: 2.5vw;
+    bottom: max(3vh, env(safe-area-inset-bottom));
+  }
+  #app #nav.game-menu .open-chart svg {
+    width: clamp(42px, 14vh, 70px);
+  }
+  #app #nav.game-menu .open-chart span {
+    font-size: 14px;
+    padding: 0.6em 1.3em;
+    margin-top: -4px;
+  }
+}
+/* No blur or moving background under the full-screen world. */
+dialog.chart::backdrop,
+body dialog.sky-window::backdrop {
+  background: #07162d;
+  backdrop-filter: none;
+}
+/* Keep :has() away from universal descendants. Otherwise opening a
+   dialog invalidates every menu node, even when there is no match. */
+body:not(.in-match):has(> dialog:is(.chart, .sky-window, .formation)[open])
+  .sky-curtain :is(.sway, .fireflies),
+body.in-match:has(> dialog:is(.chart, .sky-window, .formation)[open]) #app {
+  animation-play-state: paused;
+}
+.sky-curtain .fireflies i,
+body.in-match #app *,
+body.in-match #app *::before,
+body.in-match #app *::after {
+  animation-play-state: inherit;
+}
+body:not(.in-match) .sky-stage {
+  contain: strict;
+  transform: translateZ(0);
+}
+@media (max-width: 980px) {
+  body:not(.in-match) #app #main.shell:not([data-page='home']) {
+    scrollbar-gutter: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) {
+    padding-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (max-width: 1040px) {
+  #app > header.game-hud:not(.in-title) {
+    padding-inline: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+/* Keep offscreen decks in the scroll model without painting the cards. */
+.vault-grid .vault-card {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 252px;
+}
+dialog.chart .terrain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../assets/van-hai-map.svg') center / 100% 100% no-repeat;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+dialog.chart .terrain button.islet span {
+  transform-origin: 50% 25%;
+  transition: none;
+}
+dialog.chart button.mini-terrain span {
+  outline: 1px solid #ffffc5;
+  outline-offset: -1px;
+  will-change: transform;
+}
+
+/* Formation stage, independent from the saved-team picker. */
+body#tv-game dialog.formation.muster,
+body#tv-game dialog.formation.vault {
+  background:
+    url('../assets/palace-gate.svg') center/100% 100% no-repeat,
+    linear-gradient(180deg, #020c20ac, #02132a42 36%, #03152abf 80%, #08162b),
+    url('../assets/imperial-valley.svg') center / cover;
+}
+/* The full-screen profile is a sibling in the top layer. Preserve the
+   draft, scroll position and controls while its contents are covered. */
+dialog.muster:has(~ dialog.sky-window[open]) > .draft-shell {
+  content-visibility: hidden;
+}
+body#tv-game dialog.muster .draft-shell {
+  width: min(96%, 1580px);
+  padding-bottom: 2.4vh;
+  min-width: 0;
+}
+body#tv-game dialog.muster .draft-bar {
+  padding: 7px 0 13px;
+  min-height: clamp(75px, 10vh, 119px);
+  position: relative;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.muster .draft-bar h2 {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  flex: none;
+  width: min(40%, 430px);
+  height: 90%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0.42em;
+  background: var(--vh-crown);
+  font: 700 clamp(22px, 2.2vw, 34px) / 1.16 var(--serif);
+  color: #ffe0a0;
+  text-shadow: 0 2px 3px #030b18;
+}
+.muster .draft-bar .draft-icon:first-child {
+  margin-right: auto;
+}
+body dialog.formation .draft-bar .draft-icon,
+body dialog.formation .draft-shift,
+body dialog.muster .draft-catalog .draft-info {
+  border: 1px solid #bb9354;
+  color: #ffdc90;
+  background: var(--vh-round);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px #0a162a,
+    0 2px 4px #0005;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+}
+body dialog.formation .draft-bar .draft-icon {
+  width: 44px;
+  height: 44px;
+}
+body dialog.muster .draft-bar .draft-apply {
+  border: 0;
+  border-radius: 0;
+  min-width: 148px;
+  min-height: 54px;
+  padding: 8px 25px;
+  font: 700 18px/1.2 var(--serif);
+  background: var(--vh-gold);
+  color: #45210e;
+  box-shadow: none;
+  text-shadow: none;
+}
+body dialog.muster .draft-bar .draft-apply:disabled {
+  filter: saturate(0.38);
+  opacity: 0.79;
+}
+.muster .draft-stage {
+  min-width: 0;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  gap: clamp(12px, 1.8vw, 38px);
+}
+.muster .draft-team {
+  min-width: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.9vh, 24px);
+  padding: 0;
+  overflow: visible;
+}
+.muster .draft-title,
+.muster .draft-edit-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: min(94%, 420px);
+  height: clamp(50px, 7.8vh, 76px);
+  padding: 0 13%;
+  background: var(--vh-tab);
+  color: #ffdb94;
+}
+.muster .draft-edit-name > .ic {
+  position: absolute;
+  left: 12%;
+  display: block;
+  width: 21px;
+  height: 21px;
+  pointer-events: none;
+}
+body dialog.muster .draft-edit-name input {
+  font: 700 clamp(18px, 1.75vw, 26px) var(--serif);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  line-height: 1.35;
+  padding: 4px;
+  background: transparent;
+  color: #fff1c5;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+.muster .draft-slots {
+  display: block;
+  flex: 0 1 auto;
+  position: relative;
+  width: 100%;
+  max-width: min(66vh, 735px);
+  aspect-ratio: 540/480;
+  min-height: 0;
+  container-type: inline-size;
+  background: url('../assets/dais.svg') center/100% 100% no-repeat;
+}
+body#tv-game dialog.muster .draft-slots button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 36%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  color: #eedfbf;
+  transition: transform 0.1s ease-out;
+}
+.muster .draft-slots button:nth-child(1) {
+  left: 50%;
+  top: 26%;
+}
+.muster .draft-slots button:nth-child(2) {
+  left: 17%;
+  top: 49%;
+}
+.muster .draft-slots button:nth-child(3) {
+  left: 50%;
+  top: 65%;
+}
+.muster .draft-slots button:nth-child(4) {
+  left: 83%;
+  top: 49%;
+}
+.muster .draft-slots .draft-socket {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 49%;
+  aspect-ratio: 1;
+  flex: none;
+  filter: drop-shadow(0 4px 4px #01061799);
+}
+.muster .draft-slots button:first-child .draft-socket {
+  width: 57%;
+}
+.muster .draft-socket .insignia {
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+.muster .draft-slots .empty-medal {
+  width: 86%;
+  height: 86%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--vh-night);
+  border: 2px solid #c7a765;
+  color: #e4c284;
+  box-shadow:
+    inset 0 0 0 4px #06152a,
+    inset 0 0 0 5px #bba478;
+}
+.empty-medal > .ic:first-child {
+  width: 55%;
+  height: auto;
+}
+.empty-medal > .ic:last-child {
+  position: absolute;
+  bottom: 0;
+  right: 3%;
+  padding: 2px;
+  width: 32%;
+  height: 32%;
+  min-width: 16px;
+  min-height: 16px;
+  background: #0d4b57;
+  border: 1px solid #ebcb7a;
+  color: #adfff0;
+  border-radius: 100%;
+}
+.muster .draft-slots .draft-number {
+  position: absolute;
+  left: -8%;
+  bottom: 1%;
+  min-height: 0;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #dcbe7e;
+  background: #122538;
+  color: #ffe3a0;
+  font-weight: 800;
+  font-size: clamp(12px, 3.3cqw, 20px);
+  box-shadow: 0 2px 3px #02122288;
+}
+body dialog.muster .draft-slots .draft-name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: 4px;
+  background: var(--vh-tab);
+  font: 700 clamp(14px, 3.15cqw, 21px) / 1.2 var(--serif);
+  padding: 0.7em 10%;
+  min-height: 2.5em;
+  overflow: visible;
+  white-space: normal;
+  text-wrap: balance;
+}
+body#tv-game dialog.muster .draft-slots button[aria-pressed='true'] {
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+body#tv-game dialog.muster .draft-slots button[aria-pressed='true'] .draft-name {
+  background: var(--vh-gold);
+  color: #45210e;
+}
+.muster .draft-slots button[aria-pressed='true'] .draft-socket {
+  filter: drop-shadow(0 0 10px #ffc250ba);
+}
+.muster .draft-slots button[aria-pressed='true'] .empty-medal {
+  border-color: #ffe5a2;
+  color: #ffdfa5;
+  background: radial-gradient(#286969, #102745);
+}
+.muster .draft-team p {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  color: #e2edf2;
+  text-shadow: 0 2px 3px #020a13;
+}
+.muster .draft-team p b {
+  font: 700 20px var(--serif);
+  margin-right: 12px;
+  color: #ffe19a;
+}
+.muster .draft-catalog,
+.formation.vault .vault-content {
+  min-width: 0;
+  background: linear-gradient(155deg, #122f49f2, #071426ed 80%);
+  box-shadow: var(--vh-rim);
+  border: 1px solid #b4945f;
+  border-radius: 22px;
+  padding: clamp(12px, 1.35vw, 22px);
+}
+.muster .draft-tools {
+  margin: 0 4px 8px;
+  gap: 10px;
+}
+.muster .draft-tabs {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+body dialog.muster .draft-tabs button,
+body dialog.formation .draft-bar .manage-roster {
+  padding: 9px clamp(18px, 1.7vw, 30px);
+  background: var(--vh-tab);
+  color: #ffe7b6;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 800;
+  font-size: 16px;
+  min-height: 46px;
+}
+body dialog.muster .draft-tabs button[aria-pressed='true'] {
+  background: var(--vh-gold);
+  color: #401e0f;
+  box-shadow: none;
+}
+.muster .draft-tabs button:after {
+  display: none;
+}
+body dialog.formation .finder {
+  border-radius: 23px;
+  box-shadow: inset 0 2px 5px #020b1caa;
+  border: 1px solid #b19361;
+  background: #071427;
+  color: #ffe5b7;
+}
+body dialog.muster .draft-filters button {
+  color: #d1e3ed;
+  min-height: 38px;
+  border: 1px solid #4c6881;
+  border-radius: 12px 4px;
+  background: linear-gradient(#1d3e55, #112441);
+  font-size: 14px;
+}
+body dialog.muster .draft-filters button[aria-pressed='true'] {
+  color: #b5ffe6;
+  background: linear-gradient(#236361, #104151);
+  border-color: #71d6bd;
+  box-shadow: inset 0 0 0 2px #07192e;
+}
+.muster .draft-state {
+  align-items: center;
+  margin: 6px 8px 9px;
+}
+.muster .draft-rail {
+  gap: 4px;
+}
+.muster .draft-track {
+  mask-image: linear-gradient(to right, transparent, #000 5px, #000 calc(100% - 5px), transparent);
+}
+.muster .draft-state strong {
+  color: #ffdc96;
+}
+.muster .draft-state:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  order: 1;
+  background: linear-gradient(90deg, #845f3930, #e6c2809e, #845f3920);
+}
+.muster .draft-state strong {
+  order: 2;
+}
+.muster .draft-grid {
+  gap: 14px;
+}
+.muster .draft-grid .draft-deck {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 208px;
+}
+.muster .draft-pieces .draft-piece {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 178px;
+}
+.muster .draft-pieces {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+body dialog.muster .draft-pieces .draft-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  isolation: isolate;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #9d815d;
+  border-radius: 18px 6px;
+  background:
+    radial-gradient(
+      ellipse at 48% 20%,
+      color-mix(in srgb, var(--paint) 80%, #355469),
+      transparent 68%
+    ),
+    linear-gradient(#133250, #09182d);
+  box-shadow: var(--vh-rim);
+}
+.draft-pieces .draft-piece:before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  opacity: 0.33;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('../assets/van-hai-river.svg') 54% 16% / cover;
+}
+body dialog.muster .draft-pieces .is-current {
+  border-color: #8bf8d5;
+  box-shadow:
+    inset 0 0 0 3px #081827,
+    inset 0 0 0 5px #69d2b7;
+}
+body dialog.muster .draft-pieces .draft-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  min-height: 145px;
+  color: #ffe2a7;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 13px 9px;
+}
+body dialog.muster .draft-pick .insignia {
+  width: clamp(58px, 10cqw, 81px);
+  height: auto;
+  filter: drop-shadow(0 4px 5px #030918);
+}
+.muster .draft-pick span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.muster .draft-pick span > strong {
+  order: -1;
+  font-size: clamp(17px, 2.7cqw, 22px);
+  margin: 0;
+  line-height: 1.28;
+}
+.muster .draft-pick span > small {
+  font-weight: 700;
+  color: #c0dedf;
+}
+.muster .draft-pick span > small:last-child {
+  color: #f2eee3;
+  font-size: 14px;
+}
+body dialog.muster .draft-catalog .draft-info {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  margin: 0;
+  width: 36px;
+  height: 36px;
+}
+body dialog.muster .sovereigns .draft-piece {
+  border-color: #eac078;
+}
+body dialog.muster .sovereigns .draft-piece:before {
+  background: url('../assets/imperial-valley.svg') 75% top / cover;
+  mask-image: linear-gradient(#000 5%, #000c 45%, transparent 90%);
+}
+body dialog.muster .sovereigns .draft-pick {
+  min-height: 185px;
+  padding: 20px 10px 12px;
+  gap: 14px;
+  justify-content: flex-start;
+}
+body dialog.muster .sovereigns .draft-pick .insignia {
+  width: clamp(78px, min(21cqw, 19dvh), 200px);
+}
+.muster .sovereigns .draft-pick span {
+  gap: 7px;
+}
+.muster .sovereigns .draft-pick span > strong {
+  font-size: clamp(18px, 3.5cqw, 28px);
+}
+.muster .sovereigns .draft-pick span > small {
+  font-size: 15px;
+}
+body dialog.muster .draft-catalog .sovereigns .draft-info {
+  position: relative;
+  inset: auto;
+  aspect-ratio: auto;
+  margin: 5px 0 20px;
+  background: var(--vh-tab);
+  color: #ffe4a1;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  width: 90%;
+  min-height: 46px;
+  gap: 5px;
+  font-size: 15px;
+}
+
+body dialog.formation .finder input {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  min-width: 0;
+}
+body dialog.formation .finder:focus-within {
+  border-color: #efc074;
+}
+body#tv-game dialog.muster .draft-grid .draft-deck {
+  border: 1px solid #ba925b;
+  border-radius: 17px 6px;
+  background: var(--vh-night);
+  box-shadow: var(--vh-rim);
+  overflow: hidden;
+}
+body#tv-game dialog.muster .draft-grid .draft-deck:is(.is-current, :focus-within, :hover) {
+  border-color: #96ffdf;
+  box-shadow: inset 0 0 0 2px #83ebd8;
+}
+body#tv-game dialog.muster .draft-grid .draft-deck .draft-load {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: 2;
+}
+body#tv-game dialog.muster .draft-deck .cover {
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.muster .draft-members .insignia {
+  width: 32px;
+  flex: none;
+}
+.muster .draft-members {
+  color: #fff0cf;
+}
+.muster .draft-team p {
+  background: linear-gradient(90deg, transparent, #07162bd6 16% 84%, transparent);
+  padding: 6px 10%;
+}
+
+@media (max-width: 1030px) and (min-width: 761px) {
+  .muster .draft-stage {
+    grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  }
+  .muster .draft-tools .ic,
+  .muster .draft-tabs .ic {
+    display: none;
+  }
+  .muster .draft-tools .finder input {
+    padding-left: 13px;
+  }
+  .muster .draft-tools .finder {
+    min-width: 0;
+  }
+  .muster .draft-tabs button {
+    min-width: 0;
+  }
+}
+@container (max-width:535px) {
+  .muster .draft-pieces:not(.sovereigns) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-info {
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .muster .sovereigns .draft-info .ic {
+    display: none;
+  }
+}
+@container (max-width:400px) {
+  .muster .draft-pieces.sovereigns {
+    grid-template-columns: 1fr;
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-piece {
+    flex-direction: row;
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-piece:before {
+    background: url(../assets/imperial-valley.svg) 50% 38% / cover;
+    opacity: 0.32;
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-pick {
+    display: flex;
+    flex-direction: row;
+    text-align: left;
+    padding: 12px 6px 12px 10px;
+    gap: 8px;
+    min-height: 98px;
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-pick .insignia {
+    width: 58px;
+  }
+  .muster .sovereigns .draft-pick span {
+    gap: 2px;
+  }
+  .muster .sovereigns .draft-pick span > small {
+    font-size: 13px;
+  }
+  body dialog.muster .draft-catalog .sovereigns .draft-info {
+    background: var(--vh-round);
+    width: 41px;
+    height: 41px;
+    min-height: 0;
+    margin: 0 12px 0 0;
+    border-radius: 50%;
+    border: 1px solid #caa45e;
+  }
+  .muster .sovereigns .draft-info span {
+    display: none;
+  }
+  .muster .sovereigns .draft-info .ic {
+    display: block;
+  }
+  body dialog.muster .draft-catalog .draft-pieces:not(.sovereigns) .draft-pick {
+    padding-top: 22px;
+  }
+  body dialog.muster .draft-catalog .draft-pieces:not(.sovereigns) .draft-info {
+    width: 32px;
+    height: 32px;
+    top: 6px;
+    right: 6px;
+  }
+}
+
+@media (max-width: 760px), (max-height: 580px) {
+  body#tv-game dialog.muster .draft-shell {
+    width: 97%;
+    padding-bottom: 6px;
+    max-width: none;
+  }
+  body#tv-game dialog.muster .draft-bar {
+    min-height: 52px;
+    padding: 4px;
+    gap: 5px;
+  }
+  .muster .draft-bar .draft-icon:first-child {
+    margin-right: 0;
+  }
+  .muster .draft-bar .draft-apply {
+    margin-left: auto;
+  }
+  .muster .draft-bar h2 {
+    font-size: clamp(16px, 4vw, 22px);
+    width: min(50%, calc(100% - 188px));
+    height: 95%;
+    white-space: nowrap;
+  }
+  body dialog.muster .draft-bar .draft-icon {
+    width: 36px;
+    height: 36px;
+  }
+  body dialog.muster .draft-bar .draft-apply {
+    font-size: 14px;
+    min-height: 38px;
+    min-width: 85px;
+    padding: 7px 13px;
+  }
+  body dialog.muster .draft-bar .draft-apply svg {
+    display: none;
+  }
+  .muster .draft-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .muster .draft-team {
+    gap: 4px;
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .muster .draft-team p,
+  .muster .draft-title {
+    display: none;
+  }
+  .muster .draft-edit-name {
+    justify-self: center;
+    width: min(74%, 340px);
+    height: 38px;
+    padding: 0 15%;
+  }
+  .muster .draft-edit-name > .ic {
+    width: 16px;
+  }
+  body dialog.muster .draft-edit-name input {
+    font-size: 16px;
+  }
+  .muster .draft-slots {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    aspect-ratio: auto;
+    background: none;
+  }
+  body#tv-game dialog.muster .draft-slots button {
+    position: relative;
+    inset: auto;
+    translate: none;
+    min-width: 0;
+    width: auto;
+    justify-content: start;
+    gap: 0;
+  }
+  .muster .draft-slots button .draft-socket,
+  .muster .draft-slots button:first-child .draft-socket {
+    width: clamp(45px, min(9.5vh, 16vw), 85px);
+  }
+  .muster .draft-slots .draft-number {
+    font-size: 12px;
+    width: 19px;
+  }
+  body dialog.muster .draft-slots .draft-name {
+    font-family: Nunito, sans-serif;
+    font-size: clamp(12px, 3.35vw, 16px);
+    font-weight: 800;
+    line-height: 1.12;
+    padding: 4px 12%;
+    margin-top: 3px;
+    letter-spacing: -0.02em;
+    min-height: 38px;
+  }
+  .muster .draft-catalog {
+    padding: 10px 6px 2px;
+    border-radius: 17px;
+  }
+  .muster .draft-tools {
+    gap: 6px;
+    margin: 0 4px 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .muster .draft-tabs {
+    gap: 3px;
+  }
+  .muster .draft-tools .finder {
+    min-width: 0;
+  }
+  body dialog.muster .draft-tabs button {
+    font-size: 15px;
+    min-width: 0;
+    min-height: 39px;
+    gap: 5px;
+    padding: 7px 16px;
+  }
+  body dialog.muster .draft-filters button {
+    font-size: 14px;
+    min-height: 35px;
+  }
+  .muster .draft-state {
+    margin: 3px 8px;
+    font-size: 13px;
+  }
+  .muster .draft-grid {
+    gap: 9px;
+  }
+}
+@media (max-width: 475px) {
+  .muster .draft-bar h2 {
+    width: calc(100% - 176px);
+    font-size: clamp(14px, 4.15vw, 19px);
+  }
+  body#tv-game dialog.muster .draft-bar {
+    padding-inline: 1px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  .muster .draft-team {
+    gap: 4px;
+  }
+  .muster .draft-slots button .draft-socket,
+  .muster .draft-slots button:first-child .draft-socket {
+    width: 42px;
+  }
+  .muster .draft-tools .finder input {
+    min-height: 35px;
+    padding-block: 6px;
+  }
+  .muster .draft-state {
+    margin-block: 0;
+  }
+  .muster .draft-filters {
+    padding-block: 4px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  body#tv-game dialog.muster .draft-bar {
+    min-height: 46px;
+  }
+  .muster .draft-bar h2 {
+    max-width: 270px;
+  }
+  .muster .draft-stage {
+    grid-template-columns: 31% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .muster .draft-team {
+    display: flex;
+    gap: 5px;
+    overflow: auto;
+  }
+  .muster .draft-edit-name {
+    width: 100%;
+    height: 34px;
+    min-height: 0;
+  }
+  .muster .draft-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  body dialog.muster .draft-slots .draft-name {
+    font-size: 12px;
+    min-height: 34px;
+    display: grid;
+  }
+  .muster .draft-slots button .draft-socket,
+  .muster .draft-slots button:first-child .draft-socket {
+    width: clamp(38px, 13vh, 65px);
+  }
+  .muster .draft-tabs .ic,
+  .muster .draft-tools .finder > .ic {
+    display: none;
+  }
+  .muster .draft-tools {
+    display: flex;
+  }
+  body dialog.muster .draft-tabs button {
+    font-size: 13px;
+    padding: 6px 12px;
+    min-height: 34px;
+  }
+  body dialog.muster .draft-tools .finder input {
+    min-height: 34px;
+    padding-block: 4px;
+    font-size: 14px;
+    padding-left: 8px;
+  }
+  .muster .draft-catalog {
+    padding-top: 6px;
+  }
+  .muster .draft-filters {
+    padding-block: 3px;
+  }
+  .muster .draft-state {
+    display: none;
+  }
+  .muster .draft-catalog {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+}
+
+/* Shared skill book used on the field, in the library and from a lineup. */
+body dialog.sky-window[open] .mbar {
+  background:
+    linear-gradient(180deg, #08132888, #09152ba6),
+    url('../assets/imperial-valley.svg') center 24% / cover;
+  position: relative;
+  isolation: isolate;
+  justify-content: flex-end;
+  min-height: 60px;
+  border-bottom: 1px solid #af8954;
+}
+body dialog.sky-window[open] .mbar .mt {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 0 10px;
+  margin: 0;
+  background: var(--vh-crown);
+  width: min(42%, 365px);
+  gap: 8px;
+  font: 700 clamp(20px, 2.1vw, 26px) / 1.15 var(--serif);
+  text-shadow: 0 2px 4px #061229;
+}
+body dialog.sky-window[open] .mbar .mt > .ic {
+  display: none;
+}
+body dialog.sky-window[open] .mbar .modal-close,
+body dialog.sky-window[open] .sky-heading .sky-dismiss {
+  background: var(--vh-round);
+  border: 1px solid #deb978;
+  box-shadow: inset 0 0 0 2px #091328;
+  color: #ffdfa1;
+}
+body dialog.sky-window[open] .mbar :is(button.sky-return, button.sky-toggle),
+body dialog.sky-window[open] .sky-heading button.sm,
+body dialog.sky-window[open] .sky-actions .card-actions button:not([aria-label]) {
+  color: #ffe3a2;
+  background: var(--vh-tab);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 20px;
+  font-weight: 800;
+}
+body dialog.sky-window[open] .mbar :is(button.sky-return, button.sky-toggle) {
+  margin-left: 0;
+  margin-right: auto;
+}
+body dialog.sky-window[open] .sky-panel {
+  background:
+    linear-gradient(175deg, #122d48f5 2%, #061429e8 64%, #0a1b34a6),
+    url('../assets/imperial-valley.svg') 70% bottom/auto 66% no-repeat,
+    #061629;
+  box-shadow:
+    0 0 0 1px #987e56,
+    0 0 22px #01061499;
+}
+body dialog.sky-window[open] .sky-heading {
+  background:
+    linear-gradient(90deg, #08182ed6 10%, #0b1b32ba 74%, #0a17333d),
+    url('../assets/harbor-eaves.svg') right/auto 115% no-repeat;
+  border-bottom: 1px solid #ac8b555c;
+}
+body dialog.sky-window .profile-badge {
+  position: relative;
+  flex: none;
+  width: clamp(58px, 5.5vw, 91px);
+}
+.profile-badge .insignia {
+  width: 100%;
+  filter: drop-shadow(0 0 9px #f2bb5155);
+}
+.profile-badge span {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  line-height: 1.75;
+  color: #402019;
+  font-weight: 800;
+  background: var(--vh-gold);
+  padding: 0 14px;
+  font-size: 12px;
+}
+body dialog.sky-window[open] .sky-heading button.sm {
+  padding-inline: 17px;
+  gap: 4px;
+}
+body dialog.sky-window[open] .sky-heading button.sm[aria-pressed='true'],
+body dialog.sky-window[open] .sky-actions .card-actions button:first-child:not([aria-label]),
+body dialog.sky-window[open] .sky-map .sky-tools button.sky-expand,
+body
+  dialog.sky-window[open]
+  .sky-panel
+  :is(.sky-actions > button, .codex-live .primary, .sky-commit button.primary) {
+  color: #3f1e0d;
+  background: var(--vh-gold);
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+  border-radius: 0;
+  text-shadow: none;
+}
+body
+  dialog.sky-window[open]
+  .sky-panel
+  :is(.sky-actions > button, .codex-live .primary, .sky-commit button.primary) {
+  padding-inline: clamp(26px, 3vw, 48px);
+  min-height: 44px;
+}
+body dialog.sky-window[open] .sky-map .sky-tools button.sky-expand {
+  padding-inline: 22px;
+}
+body dialog.sky-window[open] .sky-actions button[aria-label='Yêu thích'] {
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--vh-round);
+  border: 1px solid #ba9258;
+  color: #ffe5ac;
+}
+body dialog.sky-window[open] .sky-actions button[aria-label='Yêu thích'][aria-pressed='true'] {
+  color: #ffdf66;
+  background: #61422a;
+}
+body dialog.sky-window[open] .sky-actions,
+body dialog.sky-window[open] .sky-commit {
+  background: linear-gradient(90deg, #09172d, #152f47, #09172d);
+  border-top-color: #b29862aa;
+}
+body dialog.sky-window[open] .sky-map .sky-node .sky-tag {
+  background: var(--vh-tab);
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  color: #fff0c3;
+  padding-inline: max(13px, 9%);
+}
+body dialog.sky-window[open] .sky-map .sky-node[aria-pressed='true'] .sky-tag {
+  background: var(--vh-gold);
+  color: #3f230f;
+  text-shadow: none;
+}
+body dialog.sky-window[open] .sky-map .sky-node[aria-pressed='true'] .sky-tag :is(b, small) {
+  color: #43240e;
+  text-shadow: none;
+}
+body dialog.sky-window[open] .sky-map .sky-tools {
+  border-color: #cda970;
+  background: linear-gradient(165deg, #17354b, #06152c);
+  box-shadow: inset 0 0 0 2px #091628;
+}
+body dialog.sky-window[open] .sky-map .sky-tools.fit-tools:has(.sky-expand) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body dialog.sky-window[open] .sky-map .sky-tools button:not(.sky-expand) {
+  color: #ffe8ad;
+}
+body dialog.sky-window[open] .sky-map .sky-skill {
+  border-radius: 14px 5px;
+  background: var(--vh-night);
+  box-shadow: var(--vh-rim);
+  border-color: #ad9261;
+}
+body dialog.sky-window[open] .sky-map .sky-skill[aria-pressed='true'] {
+  border-color: #ffdd95;
+  color: #ffe0a2;
+  background: linear-gradient(165deg, #5b422e, #261d2e);
+  box-shadow: var(--vh-rim);
+}
+body dialog.sky-window[open] .sky-book .rune-row button {
+  --rune: #8aeddc;
+  --rune-core: #154f58;
+  border-radius: 13px 5px;
+  border: 1px solid #597386;
+  color: #d9ebef;
+  background: linear-gradient(#1d3854, #09182e);
+  box-shadow: inset 0 0 0 2px #071427;
+}
+body dialog.sky-window[open] .sky-book .rune-row button.decree {
+  --rune: #e4beff;
+  --rune-core: #553969;
+}
+body dialog.sky-window[open] .sky-book .rune-row button.ultimate {
+  --rune: #ffda79;
+  --rune-core: #69402d;
+}
+body dialog.sky-window[open] .sky-book .rune-row button span {
+  color: var(--rune);
+}
+body dialog.sky-window[open] .sky-book .rune-row button:is([aria-pressed='true'], :hover) {
+  background: linear-gradient(var(--rune-core), #0f2035);
+  border-color: var(--rune);
+  color: white;
+  box-shadow:
+    inset 0 0 0 2px #0b1d2e,
+    inset 0 0 0 3px color-mix(in srgb, var(--rune) 56%, transparent);
+}
+body dialog.sky-window[open] .sky-book .codex-read .ability {
+  background: linear-gradient(150deg, #1c3a54dd, #09182ed9 80%);
+  border: 1px solid #a1895f;
+  border-radius: 17px;
+  padding: clamp(14px, 1.4vw, 22px);
+  box-shadow: var(--vh-rim);
+  margin: 0 0 12px;
+}
+body dialog.sky-window[open] .sky-book .ability .costs {
+  background: #03152a99;
+  border-radius: 10px;
+  padding: 9px;
+}
+body dialog.sky-window[open] .sky-book .ability dt {
+  color: #e6c485;
+  font-weight: 800;
+}
+body dialog.sky-window[open] .sky-book .sky-condition {
+  background: linear-gradient(110deg, #193b50, #091932);
+  box-shadow: var(--vh-rim);
+  border: 1px solid #c4a372;
+  border-radius: 16px;
+}
+body dialog.sky-window[open] .sky-book .sky-condition.ready {
+  border-color: #8ee9ce;
+}
+@media (max-width: 850px), (max-height: 600px) {
+  body dialog.sky-window[open] .mbar {
+    min-height: 49px;
+    padding: 4px 10px;
+  }
+  body dialog.sky-window[open] .mbar .mt {
+    font-size: 18px;
+    width: min(43%, 255px);
+  }
+  body dialog.sky-window[open] .mbar :is(button.sky-return, button.sky-toggle) {
+    font-size: 14px;
+    padding-inline: 15px;
+  }
+  body dialog.sky-window[open] .profile-badge {
+    width: 45px;
+  }
+  body dialog.sky-window[open] .profile-badge span {
+    display: none;
+  }
+  body dialog.sky-window[open] .sky-heading {
+    gap: 8px;
+  }
+  body dialog.sky-window[open] .sky-heading .sm {
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+  body dialog.sky-window[open] .sky-book .codex-read .ability {
+    padding: 13px;
+  }
+  body dialog.sky-window[open] .sky-book .ability .costs {
+    padding: 5px 6px;
+  }
+  body dialog.sky-window[open] .sky-map .sky-tools button.sky-expand {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 540px) {
+  body dialog.sky-window[open] .mbar .mt {
+    width: calc(100% - 202px);
+    max-width: 195px;
+    font-size: clamp(14px, 4.5vw, 19px);
+  }
+  body dialog.sky-window[open] .mbar :is(button.sky-return, button.sky-toggle) {
+    font-size: clamp(12px, 3.55vw, 13px);
+    min-height: 36px;
+    height: 36px;
+    gap: 3px;
+    padding-inline: 8px;
+  }
+  body dialog.sky-window[open] .mbar .modal-close {
+    width: 37px;
+    height: 37px;
+  }
+  body dialog.sky-window[open] .sky-book .sky-heading .codex-title h2 {
+    font-size: clamp(17px, 5vw, 23px);
+  }
+  body dialog.sky-window[open] .sky-book .sky-heading .codex-title small {
+    font-size: 12px;
+  }
+  body dialog.sky-window[open] .sky-heading:has(.codex-fuel) .profile-badge {
+    display: none;
+  }
+  body dialog.sky-window[open] .sky-actions .card-actions button:not([aria-label]) {
+    font-size: 14px;
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 375px), (orientation: landscape) and (max-height: 480px) {
+  body dialog.sky-window[open] .profile-badge {
+    display: none;
+  }
+  body dialog.sky-window[open] .sky-book .ability dl {
+    gap: 6px;
+    grid-template-columns: 68px minmax(0, 1fr);
+    font-size: 14px;
+  }
+  body dialog.sky-window[open] .sky-book .ability h4 {
+    font-size: 18px;
+  }
+  body dialog.sky-window[open] .mbar .mt {
+    font-size: 14px;
+  }
+}
+
+/* Shared command surfaces. Arena widths and touch targets are set by each court. */
+:root {
+  --vh-etch: url('../assets/order-frame.svg') center / 100% 100% no-repeat;
+  --vh-blue: linear-gradient(#234967 0%, #152f4e 42%, #0b1b33 100%);
+  --vh-jade: linear-gradient(#287173, #115154 44%, #092d3e);
+  --vh-wine: linear-gradient(#8d464e, #602840 48%, #38162e);
+  --vh-amber: linear-gradient(#ffefbc, #f9ca73 57%, #e49c53);
+  --vh-steel: inset 0 1px #ffffef2e, inset 0 -2px #030d2080, 0 2px 4px #0003;
+}
+#app .dv-arena .dv-board :is(.battle-tools button, .pop-heading .pop-close),
+#app #main .wharf .quay-nav button.social-toggle,
+#app #main .wharf .pass-key button,
+body#tv-game dialog:not(.chart, .sky-window) .mbar :is(button.modal-close, button.mini) {
+  border: 1px solid #c89957;
+  color: #ffe3aa;
+  background: var(--vh-round);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 2px #061328,
+    inset 0 0 0 3px #b9ac7744,
+    0 2px 4px #0004;
+}
+#app .dv-arena .dv-board .battle-tools button:is([aria-pressed='true'], .beat-next) {
+  color: #acffec;
+  background: var(--vh-jade);
+  border-color: #93decd;
+}
+#app .dv-arena .dv-board .battle-tools button:is(.lite-toggle, .social-speed) {
+  border-radius: 9px;
+}
+#app
+  .dv-arena
+  .dv-board
+  :is(
+    .rift-actions button,
+    .reply-choices button,
+    button.reply-tip,
+    .pop-choices button,
+    .piece-rites button,
+    button.field-resume,
+    .field-result button,
+    .last-send,
+    .last-back,
+    .study-controls button,
+    .watch-foot button
+  ),
+#app
+  #main
+  :is(
+    .dv-pick .dv-level-pick button,
+    .dv-pick .dv-config .sm,
+    .dv-pick .bot-vault,
+    .watch-options :is(.watch-level, .watch-teams) button,
+    .watch-return,
+    button.watch-vault,
+    button.resume-duel,
+    .wharf .pick-deck button,
+    .wharf .team-tools button,
+    .wharf button.manage-seat,
+    .wharf button.resume-room,
+    .wharf button.lobby-unmute,
+    .wharf button.pass-link,
+    .wharf button.change-colors,
+    .team-manager .vault-actions button,
+    .team-manager .draft-filters button,
+    .team-manager button.draft-more,
+    .team-manager .vault-use button,
+    .team-manager .vault-tools button,
+    .study-controls button,
+    .study-outline button,
+    .study-prev
+  ),
+body#tv-game
+  dialog
+  :is(
+    .match-options .opt-speed button,
+    .match-options .opt-shortcuts button,
+    .match-options button.opt-court,
+    .match-options .opt-exit button,
+    .save-actions button,
+    .host-confirm .row button,
+    .cheer-controls button,
+    .cheer-meta button,
+    .emote-groups button,
+    .tv-options .tv-option,
+    .study-outline button,
+    .vault-defaults button,
+    .vault-use button,
+    .draft-filters button,
+    .draft-more,
+    .draft-empty button,
+    .vault-empty button,
+    .vault-tools button:not(.draft-shift)
+  ),
+body#tv-game
+  dialog:not(.sky-window, .chart, .formation)
+  .mp
+  :is(
+    .row > button:not([role='switch']),
+    .stack > button:not(.opt-setting, [role='switch']),
+    .between > button,
+    .turn-picker button
+  ) {
+  --vh-ink: #fff1d4;
+  --vh-tint: var(--vh-blue);
+  --vh-stroke: #bb925d;
+  border: 1px solid var(--vh-stroke);
+  background: var(--vh-etch), var(--vh-tint);
+  border-radius: 9px 4px;
+  box-shadow: var(--vh-steel);
+  color: var(--vh-ink);
+  text-shadow: 0 1px 2px #010b20;
+  font-weight: 800;
+  &:is(
+    [aria-pressed='true'],
+    .tv-picked,
+    .chosen,
+    .available,
+    .reply-guard,
+    .reply-tip,
+    .study-try,
+    .tray-pass[data-pass='give'],
+    .opt-court
+  ) {
+    --vh-tint: var(--vh-jade);
+    --vh-stroke: #7fd6c3;
+    --vh-ink: #ccfff3;
+  }
+  &:is(
+    .tray-commit,
+    .tray-pass[data-pass='pre'],
+    .tray-pass[data-pass='post'],
+    .field-resume,
+    .primary,
+    .study-go,
+    .opt-hold,
+    .last-send
+  ) {
+    --vh-tint: var(--vh-amber);
+    --vh-stroke: #ffdc95;
+    --vh-ink: #42200e;
+    text-shadow: 0 1px #ffe7b6;
+  }
+  &:is(.tray-stop, .opt-leave, .red, .danger, .remove, .tray-close) {
+    --vh-tint: var(--vh-wine);
+    --vh-stroke: #de8a7a;
+    --vh-ink: #ffe1ce;
+  }
+  &:disabled {
+    opacity: 0.6;
+    filter: saturate(0.46);
+    cursor: default;
+  }
+}
+#app .dv-arena .dv-board button.quick-rune {
+  border-radius: 13px 5px;
+  border: 1px solid #6387a1;
+  box-shadow:
+    inset 0 0 0 2px #081832,
+    inset 0 0 0 3px #b9b9a92e;
+  background: var(--vh-night);
+  color: #d8e4ef;
+}
+#app .dv-board .field-pop .quick-rune .rune-lock {
+  color: #c1d3e0;
+}
+#app .dv-board .field-pop .quick-rune .rune-symbol {
+  color: #acd7ef;
+}
+#app .dv-board .field-pop .quick-rune.decree .rune-symbol {
+  color: #e5c5ff;
+}
+#app .dv-board .field-pop .quick-rune.royal .rune-symbol {
+  color: #ffdd88;
+}
+#app .dv-arena .dv-board .quick-rune.usable {
+  background: var(--vh-jade);
+  color: #f2fff8;
+  border-color: #97f1d0;
+  & .rune-symbol,
+  & .rune-cost {
+    color: #aaffed;
+  }
+  &.decree {
+    background: linear-gradient(#583f79, #241d47);
+    border-color: #c796f1;
+  }
+  &.royal {
+    background: linear-gradient(#87522d, #4c2032);
+    border-color: #f1c280;
+  }
+}
+#app
+  .dv-arena
+  .dv-board
+  :is(.battle-tools, .field-pop, .field-result, .rift-actions, .reply-choices)
+  button:enabled,
+#app #main :is(.team-manager, .dv-pick, .wharf, .study-controls) button:enabled,
+body#tv-game
+  dialog
+  :is(
+    .match-options,
+    .cheer-controls,
+    .emote-groups,
+    .draft-filters,
+    .vault-tools,
+    .card-actions,
+    .draft-bar,
+    .save-actions
+  )
+  button:enabled {
+  &:focus-visible {
+    outline: 2px solid #b6ffe8;
+    outline-offset: -3px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.19);
+      border-color: #ffe8aa;
+    }
+  }
+  &:active {
+    filter: brightness(0.92);
+  }
+}
+#app .dv-arena .dv-board button.study-glow {
+  outline: 2px solid #90ffe0;
+  outline-offset: -2px;
+  box-shadow:
+    0 0 10px #4debba88,
+    inset 0 0 14px #7affd938;
+}
+#app .dv-arena .dv-board [data-waiting] {
+  color: #ffdb9d;
+}
+#app .dv-arena .dv-board [data-waiting='block'],
+#app .dv-arena .dv-board [data-waiting='fork'] {
+  color: #e4c7ff;
+}
+#app .dv-arena .dv-board .dv-chasm .waiting-cue {
+  color: #f6e1ff;
+  text-shadow: 0 1px 4px #02091c;
+}
+#app .dv-arena .dv-board .turn-meta strong[data-waiting] {
+  line-height: 1.12;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  #app .dv-arena .dv-board .turn-meta strong[data-waiting] {
+    font-size: clamp(11px, 3.12vw, 14px);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 980px) {
+  #app .dv-arena .dv-field .dv-chasm > b {
+    transform: none;
+    writing-mode: horizontal-tb;
+    white-space: normal;
+    max-width: 100%;
+    padding: 6px 3px;
+    font-size: clamp(11px, 1.38vw, 14px);
+    line-height: 1.25;
+  }
+}
+
+body#tv-game dialog .cheer-panel .cheer-grid button {
+  background: radial-gradient(ellipse at 50% 23%, #204665, #0d1e36 86%);
+  border: 1px solid #a08452;
+  border-radius: 13px 5px;
+  box-shadow: inset 0 0 0 2px #08172b;
+}
+body#tv-game dialog .cheer-panel .cheer-grid button:enabled:is(:hover, :focus-visible) {
+  border-color: #ffe395;
+  background: var(--vh-jade);
+}
+@media (max-width: 420px) {
+  body#tv-game dialog .cheer-panel .emote-groups button {
+    background: var(--vh-tint);
+    font-size: clamp(11px, 3.46vw, 14px);
+  }
+  body#tv-game dialog .cheer-panel .cheer-controls button {
+    background: var(--vh-tint);
+  }
+  body#tv-game dialog:has(.cheer-panel) .mbar .mt {
+    font-size: clamp(16px, 4.6vw, 19px);
+  }
+}
+
+@media (max-width: 370px) {
+  body dialog.muster .draft-slots .draft-name {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  body#tv-game dialog.muster .draft-slots button {
+    justify-content: flex-end;
+  }
+}
+
+/* A hover glow follows the painted edges and leaves the indented corners clear. */
+@media (hover: hover) and (pointer: fine) {
+  #app
+    #main
+    :is(
+      .study-chapters button,
+      .study-banner button,
+      .tv-tab,
+      .net-tabs button,
+      .vault-use button,
+      .law-index-toggle,
+      .manage-roster,
+      .spectate-link,
+      .seal-action,
+      .dv-enter,
+      .new-team
+    ):enabled:hover,
+  body
+    dialog.formation
+    :is(
+      .draft-apply,
+      .draft-tabs button,
+      .draft-info,
+      .manage-roster,
+      .vault-use button
+    ):enabled:hover,
+  body
+    dialog.sky-window[open]
+    :is(
+      .sky-heading .sm,
+      .sky-actions button,
+      .codex-live button,
+      .sky-toggle,
+      .sky-return,
+      .sky-expand,
+      .sky-commit button
+    ):enabled:hover {
+    filter: brightness(1.13) drop-shadow(0 0 4px #ffc87555);
+  }
+}
+#app .dv-arena .dv-board .turn-meta strong[data-player] {
+  color: #b5ffeb;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  #app .dv-arena .dv-board .turn-meta strong[data-player] {
+    font-size: clamp(11px, 3.18vw, 14px);
+  }
+}
+
+/* Travel seals. Give the small crown the same reach as the map compass. */
+body #app #main .wharf .quay-nav button.quay-rules {
+  min-height: 46px;
+  background: var(--vh-tab);
+  border: 0;
+  border-radius: 0;
+  color: #ffe4ad;
+  gap: 8px;
+  font: 700 17px/1.15 var(--serif);
+  padding: 4px 22px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+#app #main .wharf .quay-nav button.quay-rules .relic {
+  height: 32px;
+  width: 32px;
+  flex: none;
+}
+#app #main .wharf .quay-nav button.quay-rules:is(:hover, :focus-visible) {
+  filter: brightness(1.2);
+}
+@media (max-width: 780px), (pointer: coarse) and (max-height: 500px) {
+  #app .game-hud:not(.in-title) .headerin {
+    --tool-size: clamp(40px, 11.4vw, 46px);
+  }
+  #app .game-hud:not(.in-title) .headerin button.hud-return,
+  #app #main .wharf .quay-nav button.quay-brand {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    overflow: visible;
+  }
+  #app .game-hud:not(.in-title) .headerin button.hud-return > img,
+  #app #main .wharf .quay-nav button.quay-brand > img {
+    object-fit: contain;
+    flex: none;
+    width: clamp(42px, 11.6vw, 47px);
+    height: clamp(46px, 12.8vw, 52px);
+    max-width: none;
+    max-height: none;
+    display: block;
+  }
+  #app #main .wharf .quay-nav > div {
+    align-items: center;
+  }
+  body #app #main .wharf .quay-nav button.quay-rules {
+    background: var(--vh-round);
+    border: 1px solid #f4cf87;
+    box-shadow: var(--vh-rim);
+    border-radius: 50%;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  #app #main .wharf .quay-nav button.quay-rules span {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  #app #main .wharf .quay-nav > div { gap: 4px }
+  #app #main .wharf.paired .quay-nav > div button:not(.social-toggle,.quay-rules,.screen-toggle) {
+    padding-inline: 6px;
+  }
+}
+
+/* Native scrolling remains available for a wheel, a finger and keyboard focus.
+   The original page rail floats over the view and never changes its height. */
+body:not(.in-match) #app #main.shell.has-turns,
+body#tv-game .has-turns,
+body#tv-game .study-chapters,
+body#tv-game .draft-track {
+  scrollbar-width: none;
+}
+body#tv-game :is(.has-turns,.study-chapters,.draft-track)::-webkit-scrollbar { display: none }
+body#tv-game :is(.draft-catalog, .vault-content):has(> .page-turns) {
+  position: relative;
+}
+body#tv-game .page-turns {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 12px);
+  filter: drop-shadow(0 3px 4px #02091ba8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: center;
+  flex: none;
+  gap: 6px;
+  padding: 0 14px;
+  background: var(--vh-tab);
+  height: 42px;
+  box-sizing: border-box;
+  color: #ffdc90;
+}
+body#tv-game .page-turns.is-moving {
+  opacity: 0;
+  pointer-events: none;
+}
+body#tv-game .page-turns.stage-turns {
+  position: fixed;
+  left: auto;
+  bottom: auto;
+  z-index: 3;
+  right: calc((100vw - min(1220px, 89vw)) / 4);
+  transform: translate(50%, -50%);
+  top: 52%;
+  flex-direction: column;
+  background: var(--vh-round);
+  border: 1px solid #c69e64;
+  border-radius: 30px;
+  box-shadow: var(--vh-rim);
+  height: auto;
+  width: 46px;
+  padding: 3px 0;
+}
+body#tv-game.in-match #app .page-turns.stage-turns { display: none }
+body#tv-game :is(#app,dialog) .page-turns > button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  color: #ffe4a3;
+  box-shadow: none;
+  border: 0;
+  border-radius: 50%;
+  min-width: 40px;
+  min-height: 38px;
+  height: 40px;
+  width: 42px;
+  flex: none;
+  touch-action: manipulation;
+}
+body#tv-game .page-turns > button svg { width: 30px; height: 30px }
+body#tv-game .page-turns > button:disabled { opacity: 0.34 }
+body#tv-game :is(#app,dialog) .page-turns button:enabled:is(:hover,:focus-visible) {
+  color: #88ffe2;
+  background: radial-gradient(#47dfdf42,transparent 72%);
+}
+body#tv-game .page-turns > span {
+  display: flex;
+  flex-direction: inherit;
+  gap: 9px;
+}
+.page-turns > span i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #dfbb7d;
+  background: #0e223a;
+  transform: rotate(45deg);
+}
+.page-turns > span i.lit {
+  background: #92ffe1;
+  border-color: #ffeda6;
+  box-shadow: 0 0 6px #64efd0bb;
+}
+@media (max-width: 1040px) {
+  body#tv-game .page-turns.stage-turns {
+    transform: translateX(-50%);
+    top: auto;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    right: auto;
+    flex-direction: row;
+    background: var(--vh-tab);
+    background-origin: content-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    width: max-content;
+    height: 46px;
+    padding: 0;
+  }
+  body#tv-game #app .stage-turns > button { width: 58px; height: 44px }
+}
+@media (pointer: coarse) {
+  body#tv-game :is(#app,dialog) * { scrollbar-width: none }
+  body#tv-game :is(#app,dialog) *::-webkit-scrollbar { display: none }
+}
+@media (forced-colors: active) {
+  .page-turns > span i.lit { outline: 2px solid Highlight }
+}
+
+
+/* Fit opening setups without reducing the artwork or the touch zones. */
+@media (max-width: 805px) and (min-height: 776px) {
+  #app #main .wharf:not(.paired) .quay-content {
+    row-gap: 38px;
+    padding-block: 9px 19px;
+  }
+}
+@media (max-width: 805px) {
+  body:not(.in-match) #app #main.shell[data-page='duel'] {
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 806px) and (max-height: 840px) {
+  #app #main.shell .dv-pick.watch-pair {
+    margin-top: 0;
+    row-gap: 12px;
+  }
+  #app #main.shell .watch-pair .watch-lead {padding-block: 14px}
+  #app #main.shell .watch-pair .watch-options {padding-block: 12px;gap:12px}
+  #app #main.shell .watch-intro {padding-block: 4px;margin-bottom: 12px}
+  #app #main.shell .law-book {height: clamp(360px,calc(100dvh - var(--cap) - 202px),845px)}
+}

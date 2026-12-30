@@ -1,8 +1,8 @@
 /* The bridge and its commands use the same contrast in both colour modes. */
-body:has(.dv-arena) #app > header {
+body.in-match #app > header {
   display: none;
 }
-body:has(.dv-arena) {
+body.in-match {
   --guild: #efd19b;
   --sea: #9ce4cf;
   --paper: #0e252b;
@@ -23,7 +23,7 @@ body:has(.dv-arena) {
   color-scheme: dark;
   background: radial-gradient(ellipse at 50% 28%, #123b3e 0%, #07161f 72%);
 }
-body:has(.dv-arena) main {
+body.in-match main {
   color: #ede9d9;
 }
 .dv-arena .dv-field .dv-bridge {
@@ -252,42 +252,146 @@ body:has(.dv-arena) main {
   z-index: 2;
 }
 .drop-slot {
+  container: rift / size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   min-width: 0;
   min-height: 0;
 }
-.dv-chasm .edge-drop {
+/* A chasm target occupies its own lane. Only the two painted layers are
+   clipped, leaving the hit area and keyboard focus ring intact. */
+.dv-board .dv-chasm .edge-drop {
+  --rift-gem: #ff7355;
+  --rift-ink: #ffe1a1;
+  --rift-rim: linear-gradient(140deg, #926033, #ffe5a4 28%, #be8348 59%, #ffe2a0 85%, #aa7137);
+  --rift-surface: linear-gradient(164deg, #344861, #182138 58%, #311f31);
+  --rift-shape: polygon(
+    0 8px,
+    8px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    4px 100%,
+    0 calc(100% - 4px)
+  );
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: clamp(3px, 5cqw, 8px);
   width: calc(100% - 4px);
-  max-width: 82px;
-  height: min(100%, 42px);
-  min-width: 0;
+  max-width: 134px;
+  height: min(100%, 54px);
   min-height: 0;
+  min-width: 0;
   padding: 0;
-  font:
-    800 13px/1 Nunito,
-    sans-serif;
-  white-space: nowrap;
-  color: #fff2d3;
-  border: 1px solid #f5986d;
-  border-radius: 6px;
-  background: #832e25;
-  box-shadow: none;
-  touch-action: manipulation;
-}
-.dv-chasm .edge-drop:is(:hover, :focus-visible, [aria-pressed='true']) {
-  color: #401613;
-  border-color: #ffebbd;
-  background: #ffbb88;
-  outline-offset: -3px;
-}
-.dv-chasm .drop-preview {
-  color: #ffe0b1;
   border: 0;
-  background: #51261f;
+  border-radius: 10px 5px;
+  box-shadow: 0 3px 4px #010919a3;
+  background: transparent;
+  color: #ffedc3;
+  font:
+    800 clamp(12px, 16cqw, 17px) / 1.12 Nunito,
+    sans-serif;
+  text-shadow: 0 1px 2px #040b1b;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+}
+.dv-board .dv-chasm .edge-drop::before,
+.dv-board .dv-chasm .edge-drop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--rift-shape);
+  background: var(--rift-rim);
+  pointer-events: none;
+}
+.dv-board .dv-chasm .edge-drop::after {
+  inset: 1.5px;
+  background:
+    radial-gradient(ellipse 65% 100% at 18% 115%, #ff714f50, transparent),
+    linear-gradient(116deg, transparent 65%, #ffeaa00c 65% 69%, transparent 69%),
+    var(--rift-surface);
+  box-shadow:
+    inset 0 0 0 2px #04122e99,
+    inset 0 0 0 3px #ffe09138;
+}
+.edge-drop .rift-mark {
+  width: clamp(16px, 24cqw, 29px);
+  height: auto;
+  color: var(--rift-ink);
+  flex: none;
+  pointer-events: none;
+}
+.dv-board .dv-chasm .last-drop {
+  --rift-surface: linear-gradient(149deg, #693953, #371d39 62%, #29182e);
+  --rift-ink: #ffde87;
+}
+.dv-board .dv-chasm .drop-preview {
+  --rift-surface: linear-gradient(#1f3748, #101f33);
+  --rift-rim: #ad9172;
+  --rift-ink: #edc799;
+  color: #f3d7b2;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .dv-board .dv-chasm button.edge-drop:hover {
+    --rift-rim: #fff0be;
+    --rift-ink: #fff5d2;
+    --rift-surface: linear-gradient(150deg, #6f3840, #33233b 60%, #1a2840);
+    box-shadow: 0 0 10px #ff9a4e80;
+  }
+}
+.dv-board .dv-chasm button.edge-drop[aria-pressed='true'] {
+  --rift-rim: linear-gradient(135deg, #fff7c6, #ff9962, #fff4a9);
+  --rift-surface: linear-gradient(152deg, #ae503f, #672337 56%, #371e35);
+  --rift-ink: #ffea9f;
+  --rift-gem: #fff9d6;
+  box-shadow: 0 0 9px #ff976586;
+  color: #fff9e3;
+}
+.dv-board .dv-chasm button.edge-drop:focus-visible {
+  outline: 2px solid #9cffe3;
+  outline-offset: -2px;
+}
+.dv-board .dv-chasm button.edge-drop:active {
+  transform: scale(0.97);
+}
+@container rift (width < 77px) {
+  .dv-board .dv-chasm .edge-drop {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .edge-drop .rift-mark {
+    width: clamp(13px, 42cqh, 20px);
+  }
+}
+@container rift (width < 77px) and (height < 35px) {
+  .edge-drop .rift-mark {
+    display: none;
+  }
+}
+@container rift (width < 100px) {
+  .dv-board .dv-chasm .last-drop {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 11.5px;
+  }
+  .last-drop .rift-mark {
+    width: 15px;
+  }
+}
+@container rift (width < 100px) and (height < 36px) {
+  .last-drop .rift-mark {
+    display: none;
+  }
 }
 @media (min-width: 981px) and (max-width: 1170px) {
   .drop-grid {
@@ -322,18 +426,15 @@ body:has(.dv-arena) main {
     grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: 2px;
   }
-  .dv-chasm .edge-drop {
-    font-size: 12px;
-  }
 }
 
 /* One playing surface. No lateral command rail or separate mobile deck. */
-html:has(.dv-arena),
-body:has(.dv-arena) {
+html.in-match,
+body.in-match {
   overflow: hidden;
   overscroll-behavior: none;
 }
-body:has(.dv-arena) main {
+body.in-match main {
   position: fixed;
   inset: 0;
   display: grid;
@@ -691,7 +792,7 @@ body:has(.dv-arena) main {
   /* On phones the board owns the viewport. The desktop height cap and
      centring would leave an empty band on tall screens. Only the controls
      clear the top cutout, so the board itself always starts at the edge. */
-  body:has(.dv-arena) main {
+  body.in-match main {
     display: block;
     padding: 0;
   }
@@ -702,8 +803,8 @@ body:has(.dv-arena) main {
     max-height: none;
     height: 100%;
     height: 100dvh;
-    padding: 0 max(4px, env(safe-area-inset-right, 0px))
-      max(6px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    padding: 0 max(4px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px))
+      max(4px, env(safe-area-inset-left, 0px));
     --crown-h: clamp(47px, 6.65dvh, 64px);
     --caption-h: clamp(59px, 8.5dvh, 88px);
     --crown-inset: env(safe-area-inset-top, 0px);
@@ -1061,13 +1162,13 @@ body:has(.dv-arena) main {
   .dv-arena .field-pop button:hover,
   .dv-arena .battle-tools button:hover:not(:disabled),
   .dv-arena .dv-caption button:hover {
-    background-color: #2e544b;
+    filter: brightness(1.14);
     color: #fff2c8;
     box-shadow: inset 0 0 0 1px #adc8b57a;
   }
   .dv-arena .field-pop .tray-commit:hover,
   .dv-arena .rift-actions .tray-pass:hover {
-    background: #ffdf90;
+    filter: brightness(1.14);
     color: #322010;
   }
   .dv-arena .field-pop .usable:hover {
@@ -1093,7 +1194,7 @@ body:has(.dv-arena) main {
   color: #ffdb85;
 }
 
-html:has(.dv-arena) {
+html.in-match {
   scrollbar-gutter: auto;
 }
 .field-pop:not([data-side]):before,
@@ -1130,4 +1231,10 @@ html:has(.dv-arena) {
 .branch-pair small {
   color: inherit;
   font-size: 12px;
+}
+
+/* Arena buttons change state at each beat. Do not interpolate every border
+   and shadow on all forty cells during a target selection. */
+.dv-arena .dv-field :is(.dv-road, .dv-unit, .dv-bridge, .dv-step) {
+  transition: none;
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs>
+ <radialGradient id="depth"><stop stop-color="#000414"/><stop offset=".48" stop-color="#061c3f"/><stop offset=".67" stop-color="#1385a8"/><stop offset=".76" stop-color="#58ede4"/><stop offset=".79" stop-color="#075887" stop-opacity=".7"/><stop offset="1" stop-color="#54e8ff" stop-opacity="0"/></radialGradient>
+ <g id="foam"><path d="M8 80Q20 14 90 15C45 20 16 53 20 95L14 81 14 106Z" fill="#cefff8"/><path d="M16 75A65 65 0 0 1 98 18" stroke="#effffc" stroke-width="2"/><path d="M33 95C19 45 89 13 114 54 82 23 34 59 33 95Z" fill="#61f7ff"/><path d="M14 49 6 32 21 39 42 14 36 34" fill="#affffc"/><circle cx="50" cy="11" r="3" fill="#ecffff"/></g>
+</defs>
+<circle cx="80" cy="80" r="80" fill="url(#depth)"/>
+<use href="#foam"/><use href="#foam" transform="rotate(180 80 80)"/>
+<path d="M41 93C47 49 101 47 97 78 93 92 75 93 73 82 83 95 105 72 80 69 61 67 52 80 41 93ZM55 106Q100 123 116 68 124 130 55 106" fill="#7feee1"/>
+<circle cx="80" cy="80" r="71" stroke="#92fff5" stroke-dasharray="36 8 2 9" stroke-width="1.5"/>
+</svg>

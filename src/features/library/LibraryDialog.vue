@@ -1,18 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { modal, show, close, back, theme, themes, setTheme, go } from '../../domain/navigation'
-import {
-  group,
-  by,
-  units,
-  sides,
-  levels,
-  full,
-  squad,
-  reserves,
-  recall,
-} from '../../domain/catalog'
-import { desk, add, replace, star, choose } from '../../domain/desk'
+import { page, modal, show, close, back, go } from '../../domain/navigation'
+import { group, by, units, levels, full, squad, reserves, recall } from '../../domain/catalog'
+import { createFromBook, createFromUnit } from '../formation/formation'
+import { desk, star } from '../../domain/desk'
 import { ideas } from '../../data/rulesData.json'
 import Modal from '../../ui/Modal.vue'
 import Icon from '../../ui/Icon.vue'
@@ -28,19 +19,18 @@ import DataManager from './DataManager.vue'
 const props = defineProps<{ entry: (typeof modal.value)[number]; previous: boolean }>()
 const { kind, id, index } = props.entry
 const titles = {
-  theme: 'Giao diện',
   card: 'Hồ sơ quân',
   book: 'Bộ quân và pack',
   basics: 'Chiêu gốc',
   compare: 'So sánh chiêu',
   skill: 'Chi tiết chiêu',
-  duo: 'Ghép vào phe ' + sides[index],
   ideas: 'Ý tưởng mở rộng',
-  pack: 'Hợp Binh',
+  pack: group(id)?.name || 'Chiêu cả pack',
   data: 'Quản lý dữ liệu',
   cooldown: 'Hồi theo đúng mốc Lực',
   copy: 'Sao chép thủ công',
 }
+const atlas = kind === 'card' || kind === 'skill'
 const branch = formById(id)
 const u: Unit = branch ?? by(id),
   c = group(id)
@@ -52,26 +42,14 @@ const ids = ref([
 </script>
 <template>
   <Modal
-    :title="titles[kind]"
+    :title="atlas && u?.king ? 'Thăng Vị' : titles[kind]"
     :wide="['card', 'skill', 'compare', 'data'].includes(kind)"
     :previous="previous"
+    :atlas="atlas"
     @close="close"
     @back="back"
   >
-    <template v-if="kind === 'theme'">
-      <button
-        v-for="(n, k) in themes"
-        :key="k"
-        class="mode"
-        :class="{ chosen: k === theme }"
-        @click="setTheme(String(k))"
-      >
-        <Icon :name="String(k)" />
-        {{ n }}
-        <Icon v-if="k === theme" name="check" />
-      </button>
-    </template>
-    <DataManager v-else-if="kind === 'data'" />
+    <DataManager v-if="kind === 'data'" />
     <template v-else-if="kind === 'ideas'">
       <p>Những hướng thử sau này, chưa áp dụng vào luật đang chơi.</p>
       <details v-for="[n, t] in ideas" :key="n">
@@ -87,43 +65,32 @@ const ids = ref([
       :value="id"
       @focus="($event.target as HTMLTextAreaElement).select()"
     ></textarea>
-    <template v-else-if="kind === 'duo'">
-      <h3>{{ u.name }}</h3>
-      <p>Chọn tướng rời đội. Vị trí của Vua được giữ nguyên.</p>
-      <template v-for="(x, k) in desk.slots[index]" :key="x">
-        <button
-          v-if="!by(x).king"
-          @click="
-            () => {
-              replace(id, index, k)
-              go('mix')
-            }
-          "
-        >
-          Thay số {{ k + 1 }} · {{ by(x).name }}
-        </button>
-      </template>
-    </template>
     <template v-else-if="kind === 'card'">
-      <SkillBook :id="id" :initial="index" />
-      <div v-if="!branch" class="row">
-        <button class="sm" v-for="(s, t) in sides" :key="s" @click="add(id, t)">
-          Ghép vào {{ s }}
-        </button>
-        <button
-          class="sm"
-          aria-label="Yêu thích"
-          :aria-pressed="desk.fav.includes(id)"
-          @click="star(id)"
-        >
-          <Icon name="star" :filled="desk.fav.includes(id)" />
-        </button>
-        <button class="sm" @click="show('compare', id)">So sánh</button>
-      </div>
+      <SkillBook profile :id="id" :initial="index">
+        <div v-if="!branch" class="row card-actions">
+          <button v-if="page !== 'duel' && page !== 'pvp'" class="sm" @click="createFromUnit(id)">
+            <Icon name="plus" :size="16" />
+            Tạo đội
+          </button>
+          <button
+            class="sm"
+            aria-label="Yêu thích"
+            :aria-pressed="desk.fav.includes(id)"
+            @click="star(id)"
+          >
+            <Icon name="star" :filled="desk.fav.includes(id)" />
+          </button>
+          <button class="sm" @click="show('compare', id)">
+            <Icon name="compare" :size="16" />
+            So sánh
+          </button>
+        </div>
+      </SkillBook>
     </template>
     <template v-else-if="kind === 'skill'">
-      <SkillBook :id="id" :initial="index" />
-      <button @click="show('card', id, index)">Mở hồ sơ {{ u.name }}</button>
+      <SkillBook :id="id" :initial="index">
+        <button @click="show('card', id, index)">Mở hồ sơ {{ u.name }}</button>
+      </SkillBook>
     </template>
     <div v-else-if="kind === 'compare'" class="c2 compare">
       <Picker
@@ -155,11 +122,13 @@ const ids = ref([
           <Picker
             v-if="reserve"
             label="Tướng dự bị"
+            kind="unit"
             v-model="reserve"
             :options="reserves(c).map((k) => [k, 'Dự bị · ' + by(k).name])"
           />
-          <button v-for="(s, t) in sides" :key="s" class="sm" @click="choose(id, t, reserve)">
-            {{ full(c) ? 'Xếp phe ' : 'Giữ Vua phe ' }}{{ s }}
+          <button class="sm" @click="createFromBook(id, reserve)">
+            <Icon name="plus" :size="16" />
+            Tạo đội
           </button>
         </div>
       </div>
@@ -177,7 +146,7 @@ const ids = ref([
         >
           Lọc trong sổ
         </button>
-        <template v-if="id === 'HB1'">
+        <template v-if="c.kind === 'pack'">
           <button class="sm" @click="show('pack', id)">Đọc chiêu cả pack</button>
         </template>
       </div>
@@ -186,7 +155,7 @@ const ids = ref([
       <template v-for="x in c.members" :key="x.id">
         <h3>{{ x.name }}</h3>
         <Ability
-          v-for="(r, b) in x.skills.slice(0, kind === 'pack' ? 4 : 1)"
+          v-for="(r, b) in kind === 'pack' ? x.skills : x.skills.slice(0, 1)"
           :key="b"
           :r="r"
           :b="b"

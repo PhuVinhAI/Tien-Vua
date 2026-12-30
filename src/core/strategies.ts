@@ -1,7 +1,8 @@
+import { signalStrategy } from './signalStrategy.ts'
 import { commandSide } from './orders.ts'
 import type { Action, Man, State, Side } from './model.ts'
 import type { Engine } from './engine.ts'
-export const profiles = ['XP', 'LT', 'TC'] as const
+export const profiles = ['XP', 'LT', 'TC', 'TS'] as const
 export type Profile = (typeof profiles)[number]
 export type BotProfile = Profile | 'custom'
 export function isProfile(id: string): id is Profile {
@@ -31,6 +32,7 @@ export function createProfiles({
   const isKing = (m: Man) => cards[m.id].king
   // Each general evaluates different future formations, and orders its own tactical lines.
   const generals: Record<Profile, Strategy> = {
+    TS: signalStrategy(indices),
     XP: {
       width: 4,
       depth: 6,
@@ -109,7 +111,7 @@ export function createProfiles({
     LT: {
       width: 5,
       depth: 6,
-      extend(s, a, t) {
+      extend(s, a) {
         // A positioning move matters most when the resulting row can be attacked.
         if (['LT-C:0', 'LT-C:0L', 'LT-H:0', 'LT-H:2', 'LT-P:0'].includes(a.code ?? '')) return true
         if (a.kind !== 'move') return false
@@ -117,8 +119,7 @@ export function createProfiles({
         return cell <= 4 && countAt(s, a.i >> 2, cell) > 0
       },
       shape(s, t) {
-        const m = s.men,
-          k = unit(s, t, 'LT-V'),
+        const k = unit(s, t, 'LT-V'),
           judge = unit(s, t, 'LT-P'),
           artist = unit(s, t, 'LT-H'),
           painter = unit(s, t, 'LT-C')

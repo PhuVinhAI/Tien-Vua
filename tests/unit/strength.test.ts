@@ -20,7 +20,9 @@ it('TypeScript tách góc nhìn máy và buộc cung cấp đủ dữ liệu cho
 it.each(reference)('Khó giữ thứ hạng, điểm và lượt tính v28 · $profile · phe $me', (entry) => {
   const { profile, me, effort } = entry
   if (!isProfile(profile) || (me !== 0 && me !== 1)) throw Error('Dữ liệu kiểm tra không hợp lệ')
-  const other = profiles[(profiles.indexOf(profile) + 1) % profiles.length]
+  // The three historical opponents must stay the same as the v28 fixtures.
+  const original = ['XP', 'LT', 'TC'] as const
+  const other = original[(original.findIndex((id) => id === profile) + 1) % original.length]
   const s = me === 0 ? initial(profile, other) : initial(other, profile)
   s.phase = 'pre'
   s.at = me

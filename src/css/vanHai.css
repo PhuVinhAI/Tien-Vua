@@ -1,0 +1,779 @@
+/* Vân Hải uses one dark palette for the game and teleported dialogs. */
+:root[data-mode] {
+  --rush: #853733;
+  --wall: #146250;
+  --link: #225483;
+  --moon: #58447a;
+  --radius: 12px;
+  --lit-rim: color-mix(in srgb, var(--brass) 53%, var(--line));
+  --tint: color-mix(in srgb, var(--brass) 10%, transparent);
+  --scroll-ink: color-mix(in srgb, var(--brass) 63%, var(--edge));
+  --scroll-track: var(--inset);
+}
+:root[data-mode='dark'],
+html[data-mode] body.in-lobby {
+  --bg: #071326;
+  --paper: #0e2037;
+  --paper2: #152e49;
+  --edge: #3b566f;
+  --line: #243e57;
+  --ink: #f3f5fb;
+  --soft: #b7cadb;
+  --accent: #95e5df;
+  --mint: #153f4d;
+  --brand: #f6d491;
+  --onbrand: #241911;
+  --red: #ffab99;
+  --rose: #4e2632;
+  --brass: #f3ca85;
+  --gold: #40332b;
+  --lamp: #ffc661;
+  --wick: #c88020;
+  --guild: #ffe1a6;
+  --sea: #95dedb;
+  --bronze: #d0a773;
+  --scrim: #01091ccc;
+  --shadow: 0 6px 18px #0108183d;
+  --inset: #0a1a2f;
+  --frame: #41536a;
+  --halo: #1640637a;
+  --dawn: #162c48;
+  --wash: #172e48;
+  --mist-opacity: 0.22;
+  --rim: #b69560a3;
+  color-scheme: dark;
+}
+body:not(.in-match, .in-lobby),
+html[data-mode] body.in-lobby.palace-active {
+  background: radial-gradient(ellipse 88% 520px at 77% 15px, var(--halo), transparent), var(--bg);
+  background-repeat: no-repeat;
+  min-height: 100svh;
+}
+html[data-mode] body.in-lobby {
+  --inset: #09182d;
+  --lit-rim: #a48b60aa;
+  --tint: #e7c48216;
+}
+[data-team='P'] {
+  --badge: #20ac9c;
+}
+[data-team='Q'] {
+  --badge: #e07465;
+}
+/* Header, crest and bottom bar */
+#app > header {
+  background: linear-gradient(120deg, var(--paper), var(--dawn) 56%, var(--paper));
+  border: 0;
+  box-shadow:
+    0 1px 0 var(--rim),
+    0 4px 20px #01091c12;
+}
+.headerin .brand {
+  font-size: clamp(22px, 1.94vw, 29px);
+  gap: 9px;
+}
+.brand img {
+  filter: drop-shadow(0 2px 3px #0209183d);
+}
+#nav button {
+  line-height: 1.2;
+  border-radius: 7px;
+  letter-spacing: 0;
+}
+#nav button.chosen {
+  background: linear-gradient(180deg, transparent, var(--tint));
+  color: var(--guild);
+}
+#nav button.chosen:before {
+  height: 2px;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, var(--brass) 15% 85%, transparent);
+}
+#nav .chosen .ic {
+  color: var(--brass);
+}
+#dataBtn {
+  color: var(--guild);
+  min-width: 39px;
+}
+#dataBtn {
+  background: var(--inset);
+  border: 1px solid var(--edge);
+}
+.toptools {
+  gap: 8px;
+}
+#app #toast {
+  color: #fff4d2;
+  background: #112744;
+  border: 1px solid #ac9466;
+  box-shadow: 0 5px 24px #020f215e;
+}
+/* Scenic chapter titles. Shared shell without adding height to live boards. */
+#main > .heading,
+.academy .study-heading {
+  position: relative;
+  isolation: isolate;
+  border: none;
+  padding: 4px 0 17px;
+  margin: 0 0 21px;
+}
+#main > .heading:before,
+.academy .study-heading:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -22px 0 0 auto;
+  width: 65%;
+  opacity: var(--mist-opacity);
+  background: url('../assets/van-hai-river.svg') right center/100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 0%, black 58%, transparent 100%);
+}
+#main > .heading:after,
+.academy .study-heading:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--brass), var(--edge) 48%, transparent);
+}
+#main .heading h1,
+.study-heading h1,
+.boardTop h2,
+.vault-empty h3 {
+  color: var(--guild);
+}
+#main .heading p {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+#main .heading .row {
+  gap: 8px;
+}
+#main .heading .sm {
+  min-height: 39px;
+}
+body:not(.in-match) #main :is(.box, .side, .scroll, .skillList, .study-list, .empty),
+.draft-deck,
+.draft-piece,
+.vault-card {
+  background: linear-gradient(
+    146deg,
+    color-mix(in srgb, var(--paper2) 51%, var(--paper)),
+    var(--paper) 58%
+  );
+  border: 1px solid var(--frame);
+  box-shadow: var(--shadow);
+}
+body:not(.in-match) #main :is(.sep, .footerline) b {
+  color: var(--guild);
+}
+body:not(.in-match) :is(.seg, .tv-tabs, .finder, .picker, input:not(.finder input), textarea) {
+  background: var(--inset);
+  border-color: var(--edge);
+}
+body:not(.in-match) .seg .chosen,
+.tv-tabs .tv-tab.chosen {
+  background: var(--brand);
+  color: var(--onbrand);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px #a787511c;
+}
+body:not(.in-match) button.primary,
+.dv-pick .primary {
+  color: #21190e;
+  border: 1px solid #d7af6f;
+  background: linear-gradient(152deg, #ffedbe, #e3ac5c);
+  box-shadow:
+    inset 0 0 0 2px #a97b4347,
+    0 2px 3px #120d171a;
+  border-radius: 8px;
+}
+body:not(.in-match) .textbtn {
+  padding-inline: 5px;
+}
+body:not(.in-match) .finder .ic {
+  color: var(--brass);
+}
+body:not(.in-match) .pickMenu {
+  border-color: var(--lit-rim);
+  box-shadow: 0 8px 22px #030a1e3b;
+}
+body:not(.in-match) dialog:not(.formation) {
+  background: linear-gradient(145deg, var(--dawn), var(--paper) 49%);
+  border: 1px solid var(--lit-rim);
+  box-shadow:
+    inset 0 0 0 3px var(--inset),
+    inset 0 0 0 4px var(--line),
+    0 18px 52px #01091c63;
+}
+body:not(.in-match) dialog::backdrop {
+  backdrop-filter: none;
+  background: var(--scrim);
+}
+body:not(.in-match) dialog .mbar {
+  background:
+    linear-gradient(90deg, #10253eee, #0c2035cb 40%, #10253964 72%, #091930ca),
+    url('../assets/van-hai-river.svg') center/100% 100%;
+  color: #ffe0a2;
+  border: 0;
+  box-shadow: 0 1px #b89158;
+  min-height: 54px;
+}
+body:not(.in-match) dialog .mt {
+  font: 700 clamp(18px, 1.7vw, 23px) / 1.26 var(--serif);
+  color: inherit;
+}
+body:not(.in-match) .mbar button {
+  color: #ffe3af;
+  background: #08192e88;
+  border: 1px solid #f2d89d40;
+  min-height: 37px;
+  min-width: 37px;
+  border-radius: 50%;
+}
+body:not(.in-match) :is(.codex-head, .codex .tv-info) {
+  background: linear-gradient(120deg, var(--paper2), var(--inset));
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 12px;
+}
+body:not(.in-match) .codex-head {
+  padding: 16px 18px;
+  gap: 16px;
+  color: var(--guild);
+  box-shadow: inset 0 0 0 4px var(--inset);
+}
+body:not(.in-match) .codex-head .codex-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body:not(.in-match) .codex-head .codex-title :is(span, small) {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+body:not(.in-match) .codex-head .codex-title h2 {
+  color: var(--guild);
+  margin-block: 4px;
+}
+body:not(.in-match) .codex-mark {
+  color: var(--brass);
+  background: var(--paper);
+  flex-shrink: 0;
+  box-shadow:
+    0 0 0 3px var(--inset),
+    0 0 0 4px var(--rim);
+}
+body:not(.in-match) .ability .costs {
+  background: var(--inset);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+body:not(.in-match) .ability h4 {
+  color: var(--guild);
+}
+body:not(.in-match) .ability dt {
+  color: var(--accent);
+}
+body:not(.in-match) .ability .costs b {
+  color: var(--brass);
+}
+body:not(.in-match) .nav-extras .ic:first-child {
+  color: var(--brass);
+}
+body:not(.in-match) .nav-extras button {
+  background: linear-gradient(135deg, var(--paper2), var(--inset));
+}
+body:not(.in-match) .nav-extras button[aria-current] {
+  color: var(--accent);
+  background: var(--mint);
+}
+/* Collections and reference pages */
+#main .char {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.char:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 104px;
+  background: linear-gradient(
+    152deg,
+    color-mix(in srgb, var(--paint) 36%, transparent),
+    transparent 78%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+.char .emblem {
+  box-shadow:
+    0 0 0 2px var(--inset),
+    0 0 0 3px var(--rim);
+  border-radius: 50%;
+}
+.char h3 {
+  color: var(--guild);
+}
+.char .ability {
+  padding-block: 12px;
+}
+.char [aria-label='Yêu thích'] {
+  background: var(--inset);
+  color: var(--brass);
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  padding: 0;
+}
+.char [aria-pressed='true'] {
+  background: var(--gold);
+  border-color: var(--brass);
+}
+#main .skill-scopes button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: transparent;
+}
+#main .skillList .record[open] {
+  background: color-mix(in srgb, var(--mint) 32%, var(--paper));
+}
+#main .skillList .record[open] summary b {
+  color: var(--guild);
+}
+#main .tools {
+  padding-block: 3px;
+}
+#rulelist {
+  gap: 10px;
+}
+#rulelist details {
+  padding: 0;
+  background: var(--paper);
+  overflow: hidden;
+}
+#rulelist summary {
+  padding: 13px 18px;
+  min-height: 55px;
+  gap: 14px;
+  font-size: 17px;
+  justify-content: flex-start;
+}
+#rulelist summary:after {
+  margin-left: auto;
+}
+#rulelist details[open] > summary {
+  color: var(--guild);
+  background: var(--paper2);
+}
+#rulelist details > p {
+  color: var(--ink);
+  line-height: 1.65;
+}
+#rulelist details > *:not(summary) {
+  margin-inline: 20px;
+}
+#rulelist details > *:last-child:not(summary) {
+  margin-bottom: 18px;
+}
+#rulelist .rule-no {
+  color: var(--brass);
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--inset);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+}
+.demo-links button {
+  color: var(--accent);
+  background: var(--mint);
+}
+/* Formation, vault, manual desk */
+body#tv-game dialog.formation {
+  background: radial-gradient(ellipse 85% 440px at 65% 0, var(--halo), transparent), var(--bg);
+}
+.formation .draft-bar {
+  isolation: isolate;
+  position: relative;
+}
+.formation .draft-bar:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(55%, 640px);
+  background: url('../assets/van-hai-river.svg') center/100% 100%;
+  mask-image: linear-gradient(90deg, transparent, black 58%, transparent);
+  opacity: var(--mist-opacity);
+  z-index: -1;
+}
+.formation .draft-bar h2,
+.draft-team .draft-title,
+.draft-piece .draft-name {
+  color: var(--guild);
+}
+.formation .draft-slots button {
+  border-radius: 8px;
+}
+.formation .draft-tabs button[aria-pressed='true'] {
+  color: var(--guild);
+}
+.formation .draft-number {
+  box-shadow: inset 0 0 0 1px #f1d08670;
+}
+.formation .vault-empty {
+  border: 1px solid var(--frame);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, var(--paper2), var(--paper));
+  margin: 0 auto;
+  max-width: 720px;
+}
+.formation .vault-empty > svg {
+  box-sizing: content-box;
+  padding: 14px;
+  background: var(--inset);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+}
+#main .tv-rolebar {
+  border: 0;
+  padding: 0 0 6px;
+}
+#main .tv-team {
+  background: linear-gradient(
+    164deg,
+    color-mix(in srgb, var(--badge) 10%, var(--paper)),
+    var(--paper) 36%
+  );
+}
+.tv-teamtop h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tv-teamtop h3:before {
+  content: '';
+  width: 14px;
+  height: 18px;
+  background: var(--badge);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+  flex: none;
+}
+.tv-team .lineup-launch,
+.dv-pick .lineup-launch {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--paint) 26%, var(--paper)),
+    var(--inset)
+  );
+  border-color: var(--edge);
+}
+.tv-grid .slotname span {
+  font-family: var(--serif);
+}
+.tv-team .tv-switch,
+.tv-team .tv-choose {
+  border-radius: 7px;
+}
+.tv-team .tv-switch[aria-pressed='false'] {
+  background: var(--inset);
+}
+#main .boardTop {
+  background: var(--bg);
+  padding-block: 12px;
+}
+#main .game .sidehead {
+  background: linear-gradient(135deg, var(--paper2), var(--paper));
+}
+#main .game .lane.ordered {
+  box-shadow: inset 0 0 0 1.5px var(--brass);
+  background: var(--gold);
+}
+#main .game .lane {
+  border-radius: 8px;
+}
+/* Academy and the setup rooms */
+.academy .study-banner {
+  background: linear-gradient(115deg, #0b182d, #19344f 56%, #2f6176);
+  border: 1px solid #a98b58;
+  border-radius: 11px;
+}
+.academy .study-banner:before {
+  background: linear-gradient(90deg, #0b1d34 5%, #122e49 45%, transparent 79%);
+}
+.academy .study-banner h2 {
+  color: #ffe4ad;
+}
+.academy .study-heading h1,
+.academy .study-index h2,
+.academy aside h2 {
+  color: var(--guild);
+}
+.academy .study-label strong {
+  font-family: var(--serif);
+}
+.academy .study-n {
+  border: 1px solid var(--rim);
+  background: var(--inset);
+  color: var(--brass);
+}
+.academy .study-n.complete {
+  background: var(--mint);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.academy .study-chapters button[aria-pressed='true'] {
+  background: linear-gradient(154deg, var(--paper2), var(--paper));
+  box-shadow: inset 0 0 0 1px var(--rim);
+  color: var(--guild);
+}
+.academy .study-train {
+  background: var(--inset);
+}
+.dv-pick .dv-generals .dv-general {
+  border-color: var(--edge);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--paint) 20%, var(--paper)),
+    var(--inset)
+  );
+  color: var(--ink);
+}
+.dv-pick .dv-generals .dv-general[aria-pressed='true'] {
+  border-color: #f7cf92;
+  background: linear-gradient(128deg, color-mix(in srgb, var(--paint) 33%, var(--paper2)), #0f2638);
+  box-shadow: inset 0 0 0 2px #deb77441;
+  color: #ffe0a0;
+}
+@media (hover: hover) {
+  #main .library-bar .seg .chosen:hover {
+    color: var(--onbrand);
+  }
+  #rulelist summary:hover,
+  .academy .study-list button:hover,
+  body:not(.in-match) .nav-extras button:hover {
+    background: var(--mint);
+    color: var(--accent);
+  }
+  body:not(.in-match) button.primary:not(:disabled):hover {
+    color: #21190e;
+    filter: brightness(1.14);
+  }
+  #main .tv-line .slotname:hover {
+    background: var(--mint);
+  }
+  .dv-pick .dv-generals .dv-general:hover {
+    border-color: var(--brass);
+  }
+}
+@media (max-width: 980px) {
+  html[data-mode] body.in-lobby {
+    background: radial-gradient(ellipse at top, #163752, #081326 69%);
+  }
+  #main .dv-pick .dv-config,
+  .duel-page .watch-pair .machine {
+    background: linear-gradient(150deg, var(--paper2), var(--inset));
+    border-color: var(--rim);
+  }
+  .duel-page .watch-pair .watch-foot {
+    background: var(--paper);
+  }
+}
+@media (max-width: 805px) {
+  #nav {
+    background: linear-gradient(180deg, var(--paper2), var(--paper) 96%);
+    box-shadow:
+      0 -1px 0 var(--rim),
+      0 -5px 18px #03071221;
+  }
+  #nav button {
+    font-size: clamp(11px, 3.1vw, 14px);
+    gap: 5px;
+    padding-inline: 0;
+    min-height: 54px;
+  }
+  #nav button.chosen:before {
+    bottom: 1px;
+  }
+  body:not(.in-match) #main:not([data-page=pvp]) {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  #main > .heading,
+  .academy .study-heading {
+    padding: 1px 0 13px;
+    margin-bottom: 14px;
+  }
+  #main .heading p {
+    font-size: 14px;
+  }
+  #main .heading .sm {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  #main:is(.duel-page, [data-page='teams']) > .heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 9px;
+  }
+  #main:is(.duel-page, [data-page='teams']) > .heading > div { display: contents }
+  #main:is(.duel-page, [data-page='teams']) > .heading h1 {
+    font-size: clamp(24px, 7.6vw, 29px);
+  }
+  #main:is(.duel-page, [data-page='teams']) > .heading p {
+    grid-area: 2 / 1 / 3 / -1;
+    margin: 0;
+  }
+  #main:is(.duel-page, [data-page='teams']) > .heading > button {
+    grid-area: 1 / 2;
+  }
+  .academy .study-banner:before {
+    background: linear-gradient(90deg, #0b1d34 20%, #122e49e6 56%, #0c193438);
+  }
+  #rulelist summary {
+    font-size: 16px;
+    gap: 9px;
+    padding: 11px 12px;
+  }
+  #rulelist details > *:not(summary) {
+    margin-inline: 13px;
+  }
+}
+@media (max-width: 380px) {
+  body:not(.in-match) .mp .mode {
+    padding: 8px;
+    gap: 9px;
+    font-size: 14px;
+  }
+  .mp .mode:before {
+    width: 47px;
+  }
+  #main .tv-teamtop h3:before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .dv-out .zone-name {
+    color: ButtonText;
+  }
+  #nav .chosen {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Defer offscreen cards while preserving native find, tab order and scroll anchors. */
+@supports (content-visibility: auto) {
+  #main .char {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 390px;
+  }
+  #main .skillList .record:not([open]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 56px;
+  }
+  @media (max-width: 660px) {
+    #main .skillList .record:not([open]) {
+      contain-intrinsic-block-size: auto 88px;
+    }
+  }
+}
+/* Keep the eight destinations on one line above the compact navigation. */
+#dataBtn { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1420px) {
+  .headerin #nav button { padding-inline: 7px; gap: 5px; }
+}
+@media (min-width: 981px) and (max-width: 1300px) {
+  .headerin #dataBtn span { display: none; }
+  .headerin #nav button { font-size: 14px; padding-inline: 6px; }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .headerin #nav .ic { display: none; }
+  .headerin .brand { font-size: 21px; }
+}
+
+/* Violet is reserved for VL. Normal zero-force moves keep the jade badge. */
+body .chip.decree,body dialog .chip.decree,#main .skill-scopes button.decree {
+ background:#efe8ff;
+ color:#593490;
+ border:1px solid #bda1ed;
+}
+#main .skill-scopes button.decree[aria-pressed=true],body dialog.sky-window .chip.decree,
+body.in-match .chip.decree,html[data-mode=dark] body .chip.decree {
+ background:#402d61;
+ color:#edddff;
+ border:1px solid #b896ed;
+ box-shadow:none;
+}
+body dialog.sky-window .sky-book .rune-row button.decree,
+body dialog.sky-window .sky-map .sky-skills .sky-skill.decree {
+ background:#201b3b;
+ color:#dfc8ff;
+ border-color:#69548b;
+}
+body dialog.sky-window .sky-book .rune-row button.decree[aria-pressed=true] {
+ background:linear-gradient(#503779,#30254e);
+ color:#f6edff;
+ border-color:#c5a4f9;
+ box-shadow:inset 0 -3px #c5a4f9;
+}
+body.in-match .dv-arena .dv-board .quick-rune.decree {
+ color:#e1d4f4;
+ background:#241f3d;
+}
+body.in-match .dv-arena .dv-board .quick-rune.decree.usable {
+ background:linear-gradient(135deg,#583d7f,#30244e);
+ color:#f6edff;
+ box-shadow:inset 0 0 0 1px #c1a0f8;
+}
+body.in-match .dv-arena .dv-board .quick-rune.decree .rune-symbol,
+body.in-match .dv-arena .dv-order-mark,
+body.in-match .highcourt small.decree { color:#e3c8ff }
+
+
+/* Fullscreen covers the document so menus, chat and confirmation dialogs stay visible. */
+.headerin .toptools .screen-toggle {
+  color: var(--guild);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  min-width: 39px;
+  padding: 6px;
+}
+.headerin .toptools .screen-toggle[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--accent);
+  border-color: var(--sea);
+}
+.screen-guide {display: grid; gap: 15px; line-height: 1.55}
+.screen-guide .primary {justify-self: end; min-width: 110px}
+@media (max-width: 450px), (min-width: 981px) and (max-width: 1350px) {
+  #app .headerin #dataBtn span { display: none; }
+  #app .headerin .toptools { gap: 6px; }
+}
+@media (min-width: 981px) and (max-width: 1250px) {
+  #app .headerin #nav .ic {display:none}
+}
+@media (max-width: 460px) {
+  .dv-arena .battle-crown .battle-tools .quick-sound,
+  .dv-arena .study-top .battle-tools .study-notes-shortcut { display: none; }
+}
+@media (max-width: 380px) {
+  .dv-arena .dv-board .battle-crown .battle-tools {gap:4px}
+  .dv-arena .dv-board .battle-crown .battle-tools button {padding-inline:3px;min-width:32px}
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  .dv-arena .battle-crown .battle-tools .quick-sound {display:none}
+}
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  #app > header {padding-top:env(safe-area-inset-top,0px)}
+  #app .wharf .quay-nav {padding-top: 12px}
+  body.in-match .dv-arena {max-width:none;max-height:none}
+
+}
+:root:fullscreen body.in-match .dv-arena {max-width:none;max-height:none}

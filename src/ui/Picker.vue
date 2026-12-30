@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, nextTick, useId } from 'vue'
 import Icon from './Icon.vue'
+import PickerMark from './PickerMark.vue'
 const props = defineProps<{
   label: string
   options: string[][]
@@ -18,20 +19,42 @@ const parent = ref<Element>(),
 const selected = computed(
   () => props.options.find(([v]) => v === props.modelValue) ?? props.options[0] ?? ['', ''],
 )
+const columns = ref(1),
+  side = ref('down')
 function place() {
-  const r = button.value!.getBoundingClientRect(),
-    below = innerHeight - r.bottom - 14
-  const up = below < 215 && r.top > below,
-    w = Math.min(innerWidth - 20, Math.max(215, r.width))
+  const r = button.value!.getBoundingClientRect()
+  const gutter = 12
+  // Stay inside the visible screen, including after the search keyboard hides.
+  const view = window.visualViewport
+  const width = view?.width || innerWidth,
+    height = view?.height || innerHeight
+  const x = view?.offsetLeft ?? 0,
+    y = view?.offsetTop ?? 0
+  const topSpace = r.top - y - gutter - 6
+  const bottomSpace = y + height - r.bottom - gutter - 6
+  columns.value = props.options.length >= 7 && width >= 384 ? 2 : 1
+  const rows = Math.ceil(props.options.length / columns.value)
+  const up = bottomSpace < Math.min(360, rows * 52 + 22) && topSpace > bottomSpace
+  side.value = up ? 'up' : 'down'
+  const w = Math.min(width - 2 * gutter, Math.max(columns.value === 2 ? 460 : 262, r.width))
   pos.value = {
-    left: Math.max(10, Math.min(innerWidth - w - 10, r.left)) + 'px',
+    left: Math.max(x + gutter, Math.min(x + width - w - gutter, r.left + (r.width - w) / 2)) + 'px',
     width: w + 'px',
-    maxHeight: Math.min(358, Math.max(90, up ? r.top - 14 : below)) + 'px',
-    [up ? 'bottom' : 'top']: (up ? innerHeight - r.top + 5 : r.bottom + 5) + 'px',
+    maxHeight: Math.max(72, Math.min(414, up ? topSpace : bottomSpace)) + 'px',
+    [up ? 'bottom' : 'top']: (up ? innerHeight - r.top + 6 : r.bottom + 6) + 'px',
   }
 }
 function focusItem() {
-  nextTick(() => menu.value?.children[current.value]?.scrollIntoView?.({ block: 'nearest' }))
+  nextTick(() => {
+    const list = menu.value,
+      item = list?.children[current.value] as HTMLElement | undefined
+    if (!list || !item) return
+    const top = item.offsetTop - 10,
+      bottom = item.offsetTop + item.offsetHeight + 10
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (bottom > list.scrollTop + list.clientHeight)
+      list.scrollTop = bottom - list.clientHeight
+  })
 }
 function outside(e: Event) {
   if (!menu.value?.contains(e.target as Node) && !button.value?.contains(e.target as Node)) hide()
@@ -41,6 +64,7 @@ function hide() {
   document.removeEventListener('pointerdown', outside, true)
   document.removeEventListener('scroll', outside, true)
   window.removeEventListener('resize', place)
+  window.visualViewport?.removeEventListener('resize', place)
 }
 function toggle() {
   if (opened.value) return hide()
@@ -54,6 +78,7 @@ function toggle() {
   document.addEventListener('pointerdown', outside, true)
   document.addEventListener('scroll', outside, true)
   window.addEventListener('resize', place)
+  window.visualViewport?.addEventListener('resize', place)
   focusItem()
 }
 function choose(v: string) {
@@ -69,18 +94,49 @@ function key(e: KeyboardEvent) {
   }
   if (!opened.value) return
   if (e.key === 'Tab') return hide()
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape', 'Enter', ' '].includes(e.key)) return
+  if (
+    ![
+      'ArrowDown',
+      'ArrowUp',
+      'ArrowLeft',
+      'ArrowRight',
+      'Home',
+      'End',
+      'Escape',
+      'Enter',
+      ' ',
+    ].includes(e.key)
+  )
+    return
   e.preventDefault()
   e.stopPropagation()
   if (e.key === 'Escape') return hide()
-  if (e.key === 'Enter' || e.key === ' ') return choose(props.options[current.value][0])
   const len = props.options.length
+  if (!len) return hide()
+  if (e.key === 'Enter' || e.key === ' ') return choose(props.options[current.value][0])
+  const step =
+    e.key === 'ArrowRight'
+      ? 1
+      : e.key === 'ArrowLeft'
+        ? -1
+        : e.key === 'ArrowDown'
+          ? columns.value
+          : -columns.value
+  const next = current.value + step
   current.value =
     e.key === 'Home'
       ? 0
       : e.key === 'End'
         ? len - 1
-        : (current.value + (e.key === 'ArrowDown' ? 1 : -1) + len) % len
+        : next < 0
+          ? current.value === 0
+            ? len - 1
+            : 0
+          : next >= len
+            ? current.value === len - 1
+              ? 0
+              : len - 1
+            : next
   focusItem()
 }
 onBeforeUnmount(hide)
@@ -101,6 +157,7 @@ onBeforeUnmount(hide)
     @click="toggle"
     @keydown="key"
   >
+    <PickerMark :kind="kind" :value="selected[0]" />
     <span class="pvalue">{{ selected[1] }}</span>
     <svg class="pcaret" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
       <path
@@ -121,6 +178,8 @@ onBeforeUnmount(hide)
       :data-kind="kind"
       role="listbox"
       :aria-label="label"
+      :data-side="side"
+      :data-columns="columns"
       :style="pos"
       @mousedown.prevent
     >
@@ -134,20 +193,7 @@ onBeforeUnmount(hide)
         :class="{ pactive: current === i }"
         @click="choose(v)"
       >
-        <span class="pg">
-          <Icon
-            :name="
-              kind === 'unit'
-                ? 'pawn'
-                : kind === 'team'
-                  ? 'mix'
-                  : kind === 'level'
-                    ? 'flame'
-                    : 'library'
-            "
-            :size="16"
-          />
-        </span>
+        <PickerMark :kind="kind" :value="v" />
         <span class="pname">{{ n }}</span>
         <Icon name="check" />
       </div>

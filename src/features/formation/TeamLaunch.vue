@@ -13,7 +13,7 @@ const name = computed(() => savedFor(props.ids)?.name ?? team.value.name)
     <Crest :kind="team.style" />
     <strong :title="name">{{ name }}</strong>
     <span>
-      Xếp đội
+      Chọn đội
       <Icon name="more" :size="16" />
     </span>
   </button>

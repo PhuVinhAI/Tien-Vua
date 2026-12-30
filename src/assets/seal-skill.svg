@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7bc"/><stop offset=".4" stop-color="#db995a"/><stop offset=".68" stop-color="#ffe7a5"/><stop offset="1" stop-color="#bc7440"/></linearGradient>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#21767a"/><stop offset="1" stop-color="#0a2741"/></linearGradient>
+ <path id="leaf" d="M32 0 42 9 32 17 22 9Z" fill="url(#gold)"/>
+</defs>
+<path d="M6 12 23 5 32 9 41 5 58 12 55 25 63 32 55 39 58 52 41 59 32 55 23 59 6 52 9 39 1 32 9 25Z" fill="#07142b" stroke="url(#gold)" stroke-width="2"/>
+<use href="#leaf"/><use href="#leaf" transform="rotate(180,32,32)"/>
+<circle cx="32" cy="32" r="25.5" fill="#07142b" stroke="url(#gold)" stroke-width="2.6"/>
+<circle cx="32" cy="32" r="22" fill="url(#night)" stroke="#e4b56a"/>
+<path d="m32 10 5 5-5 4-5-4zM32 54l-5-5 5-4 5 4z" fill="#fce3a0"/>
+</svg>

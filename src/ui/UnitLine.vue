@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Insignia from './Insignia.vue'
 import { show } from '../domain/navigation'
 import type { Piece } from '../domain/types'
 import Icon from './Icon.vue'
@@ -7,7 +8,7 @@ defineProps<{ u: Piece }>()
 <template>
   <button class="unitline" @click="show('card', u.id)">
     <span class="row tight">
-      <Icon :name="u.king ? 'king' : 'pawn'" />
+      <Insignia :id="u.id" :king="u.king" />
       <b>{{ u.name }}</b>
     </span>
     <span class="row tight">

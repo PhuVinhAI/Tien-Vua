@@ -1,4 +1,16 @@
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, shallowRef, type Ref } from 'vue'
+import { historyText } from '../../core/historyNames'
+import type { Online } from '../pvp/useRoom'
+import type { Battle } from '../pvp/protocol'
+import {
+  watch,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  shallowRef,
+  type Ref,
+} from 'vue'
 import { afterFall } from '../../core/orders.ts'
 import { formById } from '../../core/promotion'
 import { sideOf } from '../../core/model.ts'
@@ -10,12 +22,14 @@ import { createStrategists } from '../../core/ai.ts'
 import type { Action, State } from '../../core/engine.ts'
 import { say } from '../../domain/navigation'
 import { read, store } from '../../domain/storage'
-import { beats, small, effects } from './effects'
+import { beatDuration, small, effects } from './effects'
+import { framesFrom, perform, recordAction, trimRecording } from './recording'
 import { built, E, recognised, type Frame, type Match } from './match'
 
-const key = 'duel.v1'
-export function restoreMatch() {
-  const m = read<Match | null>(key, null)
+import { pilotAt, spectatorKey, validPilot } from './watch'
+const playerKey = 'duel.v1'
+export function restoreMatch(watching = false) {
+  const m = read<Match | null>(watching ? spectatorKey : playerKey, null)
   if (
     !m ||
     (m.bot !== 'custom' && !isProfile(m.bot)) ||
@@ -24,6 +38,10 @@ export function restoreMatch() {
     !Array.isArray(m.history)
   )
     return null
+  for (const entry of m.history) {
+    if (typeof entry?.text !== 'string') return null
+    entry.text = historyText(entry.text)
+  }
   const s = m.s
   if (
     !Array.isArray(s.men) ||
@@ -41,6 +59,9 @@ export function restoreMatch() {
   )
     return null
   if (![0, 1].every((t) => new Set(E.indices[t].map((i) => s.men[i].id)).size === 4)) return null
+  if (!!m.nearBot !== watching) return null
+  if (watching && (m.me !== 0 || !validPilot(m.nearBot, s.teams[0]) || !validPilot(m, s.teams[1])))
+    return null
   if (m.bot === 'custom') {
     if (typeof m.botName !== 'string' || !m.botName.trim()) m.botName = 'Đội trong kho'
   }
@@ -69,14 +90,13 @@ export function restoreMatch() {
       const card = E.cards[man.id]
       const own = (h: Match['history'][number]) => h.t === i >> 2
       if (man.id === 'LT-P' && man.l) {
+        const reveal = (i < 4 ? 'P ' : 'Q ') + E.colours[i % 4] + ' lộ ' + card.name
+        const cast = card.name + ' khai ' + card.skills[0].name
         const flip = events.find(
-          (h) =>
-            (h.text.includes('lộ Phán quan') &&
-              h.text.includes((i < 4 ? 'P ' : 'Q ') + E.colours[i % 4] + ' lộ Phán quan')) ||
-            (own(h) && h.text.includes('Phán quan khai Xử án')),
+          (h) => h.text.includes(reveal) || (own(h) && h.text.includes(cast)),
         )
         if (
-          (flip && own(flip) && flip.text.includes('Phán quan khai Xử án')) ||
+          (flip && own(flip) && flip.text.includes(cast)) ||
           (s.pending?.i === i && s.pending.code === 'LT-P:0')
         )
           man.l = false
@@ -117,9 +137,16 @@ export function restoreMatch() {
     if (String(m.playing?.kind) === 'expose') delete m.playing
   }
   if (!isDifficulty(m.difficulty)) m.difficulty = 'hard'
+  if (
+    m.recording &&
+    (!Array.isArray(m.recording) ||
+      m.recording.some((r) => !r?.start || r.start.men?.length !== 8 || !Array.isArray(r.keys)))
+  )
+    delete m.recording
   return m
 }
 type Clip = {
+  update?: Battle
   frames: Frame[]
   at: number
   replay: boolean
@@ -128,16 +155,19 @@ type Clip = {
   notes?: string[]
   action?: Action
 }
+export const playSpeeds = [1, 1.6, 2.5] as const
 const blocked = () => document.hidden || !!document.querySelector('dialog[open]')
-export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
-  const { legal, step, visible, actionKey } = E
-  const Think = createStrategists(E)
+export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, online?: Online) {
+  const watching = !!match.nearBot
+  const key = watching ? spectatorKey : playerKey
+  const { legal, visible, actionKey } = E
+  let localAI: ReturnType<typeof createStrategists> | undefined
   const fx = effects(),
     pause = ref(false),
     speed = ref(read('duel-speed', small() ? 1.6 : 1)),
-    lite = ref(read('duel-lite', small())),
+    lite = ref(read('duel-lite', false)),
     silent = ref(read('duel-silent', false))
-  if (![1, 1.6, 2.5].includes(speed.value)) speed.value = 1
+  if (!playSpeeds.some((item) => item === speed.value)) speed.value = 1
   const frame = shallowRef<Frame | null>(null),
     state = shallowRef(match.s),
     choices = shallowRef<Action[]>([])
@@ -145,8 +175,64 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     replaying = ref(false),
     last = shallowRef<Frame[]>([])
   const history = shallowRef(match.history.slice().reverse())
+  const settled = shallowRef<Battle>()
+  const remoteQueue: Battle[] = []
+  let localTape: Battle['events'] = []
+  function accept(b: Battle) {
+    settled.value = b
+    match.s = b.s
+    state.value = b.s
+    choices.value = b.choices
+    localTape = [...localTape, ...b.events].slice(-240)
+    const earliest = localTape[0]?.id ?? Infinity
+    match.history = b.history.map((h) =>
+      h.beat != null && h.beat < earliest ? { ...h, beat: undefined } : h,
+    )
+    history.value = match.history.slice().reverse()
+    if (b.events.length)
+      last.value = b.events
+        .slice(-4)
+        .flatMap((e) => e.frames)
+        .slice(-32)
+  }
+  // Keep playback local. The server is the sole source of live state and legal actions.
+  function pump() {
+    if (!online || !live || clip || !remoteQueue.length) return
+    const b = remoteQueue[0]
+    if (pause.value && b.s.won < 0) return
+    if (blocked() && b.s.won < 0 && b.events.length) {
+      schedule(pump, 100)
+      return
+    }
+    remoteQueue.shift()
+    const frames = b.events.flatMap((e) => e.frames)
+    if (!frames.length) {
+      if (b.s.won < 0 && settled.value && b.s.drawWindow === settled.value.s.drawWindow) {
+        settled.value = b
+      } else {
+        pause.value = false
+        accept(b)
+      }
+      return pump()
+    }
+    pause.value = false
+    choices.value = []
+    clip = { update: b, frames, at: 0, replay: false, wasPaused: false }
+    advance()
+  }
+  if (online)
+    watch(online.battle, (b) => {
+      if (b) {
+        remoteQueue.push(b)
+        pump()
+      }
+    })
   const canAct = computed(
     () =>
+      !watching &&
+      !match.audience &&
+      (!online ||
+        (!online.busy.value && !online.offline.value && online.battle.value === settled.value)) &&
       !frame.value &&
       !pause.value &&
       !state.value.drawWindow &&
@@ -161,6 +247,9 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     workScale = 1,
     worker: Worker | null = null
   let clip: Clip | null = null
+  // Keep the unfinished live action while the spectator browses earlier turns.
+  let parked: Clip | null = null
+  let stepOnce = false
   const clock = () => performance.now()
   function dropWorker() {
     worker?.terminate()
@@ -190,41 +279,42 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     const before = match.s,
       notes: string[] = [],
       frames: Frame[] = []
-    const next = step(before, a, notes, (state, text, fx, targets, from) => {
-      const origin = a.kind === 'allow' ? before.pending : a
-      frames.push({
-        state,
-        text,
-        fx,
-        targets,
-        from,
-        actor: a.kind === 'allow' ? 1 - before.at : before.at,
-        action: origin,
-      })
-    })
+    const next = perform(before, a, frames, notes)
     clip = { frames, next, notes, action: a, at: 0, replay: false, wasPaused: false }
     match.playing = a
     store(key, match)
     advance()
   }
   function finish(f: Clip) {
-    if (!f.replay && f.action && f.next) {
+    if (f.update) {
+      accept(f.update)
+      pause.value = false
+    } else if (!f.replay && f.action && f.next) {
+      const beat = recordAction(match, f.action)
       if (f.action.kind !== 'pass') {
         const extend =
           ['allow', 'pick', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
         last.value = extend ? [...last.value, ...f.frames].slice(-32) : f.frames
         match.history.push({
           turn: match.s.turn,
+          beat,
           t: f.frames[0]?.actor ?? match.s.at,
           text: f.notes!.join(' · '),
         })
         if (match.history.length > 250) match.history.shift()
+        trimRecording(match)
         history.value = match.history.slice().reverse()
       }
       match.s = f.next
       delete match.playing
       store(key, match)
     } else pause.value = f.wasPaused
+    if (f.replay && parked) {
+      clip = parked
+      parked = null
+      advance()
+      return
+    }
     clip = null
     frame.value = null
     replaying.value = false
@@ -232,7 +322,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     run()
   }
   function queue() {
-    schedule(next, (beats[frame.value!.fx] || 950) / speed.value)
+    schedule(next, beatDuration(frame.value!, speed.value))
   }
   function next() {
     if (clip) {
@@ -244,17 +334,61 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     fx.clearFx()
     if (!clip || !live) return
     if (clip.at >= clip.frames.length) return finish(clip)
-    const shot = clip.frames[clip.at]
+    if (stepOnce && !clip.replay) {
+      pause.value = true
+      stepOnce = false
+    }
+    const recorded = clip.frames[clip.at]
+    // Use the existing order beat, including after restoring a saved action or replaying a turn.
+    const shot =
+      recorded.fx === 'order' &&
+      clip.frames[clip.at + 1]?.farewell &&
+      !online &&
+      pilotAt(match, recorded.actor)
+        ? { ...recorded, herald: true }
+        : recorded
     counter.value = clip.at + 1 + '/' + clip.frames.length
     replaying.value = clip.replay
     state.value = shot.state
     frame.value = shot
     nextTick(() => {
       if (!live || !arena.value || shot !== frame.value) return
-      fx.animate(arena.value, shot, match.me, speed.value)
+      fx.animate(arena.value, shot, match.me, speed.value, pause.value)
       fx.sound(shot.fx, silent.value)
     })
     if (!pause.value) queue()
+  }
+  function review(turn: number, offset = 0) {
+    if (clip && (!watching || clip.replay)) return
+    try {
+      const first =
+        offset || match.history.find((h) => h.turn === turn && h.beat != null)?.beat || 0
+      const frames = online
+        ? localTape.filter((e) => e.id >= first).flatMap((e) => e.frames)
+        : framesFrom(match, turn, offset)
+      if (!frames.length) return say('Lượt này chỉ có nhật ký chữ.')
+      stop()
+      parked = clip
+      stepOnce = false
+      clip = { frames, at: 0, replay: true, wasPaused: pause.value }
+      pause.value = true
+      advance()
+    } catch {
+      say('Không đọc được lượt này. Ván hiện tại vẫn giữ nguyên.')
+    }
+  }
+  function leaveReview() {
+    if (!clip?.replay) return
+    stop()
+    fx.clearFx()
+    finish(clip)
+  }
+  function previousBeat() {
+    if (!clip?.replay || !clip.at) return
+    stop()
+    pause.value = true
+    clip.at--
+    advance()
   }
   function replay() {
     if (clip || !last.value.length) return
@@ -264,6 +398,21 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     advance()
   }
   function nextBeat() {
+    if (
+      watching &&
+      !clip?.replay &&
+      match.s.won < 0 &&
+      (!clip || clip.at + 1 === clip.frames.length)
+    ) {
+      // At an action boundary, wait for the correct pilot, then freeze on the next shot.
+      if (stepOnce) return
+      stop()
+      pause.value = false
+      stepOnce = true
+      if (clip) next()
+      else run()
+      return
+    }
     if (clip) {
       stop()
       pause.value = true
@@ -271,7 +420,9 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     }
   }
   function freeze() {
+    stepOnce = false
     pause.value = !pause.value
+    fx.hold(pause.value)
     stop()
     if (!pause.value) {
       if (clip) queue()
@@ -279,8 +430,14 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     }
   }
   function pace() {
-    speed.value = speed.value === 1 ? 1.6 : speed.value === 1.6 ? 2.5 : 1
+    const position = playSpeeds.findIndex((n) => n === speed.value)
+    setSpeed(playSpeeds[(position + 1) % playSpeeds.length])
+  }
+  function setSpeed(nextSpeed: (typeof playSpeeds)[number]) {
+    if (speed.value === nextSpeed) return
+    speed.value = nextSpeed
     store('duel-speed', speed.value)
+    if (clip && !pause.value) queue()
   }
   function toggleLite() {
     lite.value = !lite.value
@@ -294,6 +451,11 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
   }
   function play(a: Action) {
     if (!canAct.value || !choices.value.includes(a)) return
+    if (online) {
+      fx.soundReady(silent.value)
+      void online.send({ op: 'play', key: actionKey(a) })
+      return
+    }
     const current = legal(match.s).find((v) => actionKey(v) === actionKey(a))
     if (current) {
       fx.soundReady(silent.value)
@@ -302,6 +464,10 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
   }
   function decideDraw(claim: boolean) {
     if (!live || frame.value || !match.s.drawWindow) return
+    if (online) {
+      void online.send({ op: claim ? 'claim' : 'continue' })
+      return
+    }
     const times = match.s.drawWindow
     // The bot leaves the third occurrence to its opponent. On the fourth it claims.
     const bot = times >= 4
@@ -309,9 +475,15 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     if (claim || bot) {
       match.history.push({
         turn: match.s.turn,
-        t: bot ? 1 - match.me : match.me,
-        text: (bot ? 'Máy' : 'Bạn') + ' yêu cầu hòa khi thế đầu lượt xuất hiện lần ' + times + '.',
+        t: watching ? match.s.at : bot ? 1 - match.me : match.me,
+        text:
+          (watching ? 'Máy ' + (match.s.at ? 'Q' : 'P') : bot ? 'Máy' : 'Bạn') +
+          ' yêu cầu hòa khi thế đầu lượt xuất hiện lần ' +
+          times +
+          '.',
       })
+      if (match.history.length > 250) match.history.shift()
+      trimRecording(match)
       history.value = match.history.slice().reverse()
     }
     state.value = match.s
@@ -321,11 +493,16 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
   function run() {
     stop()
     if (!live) return
+    if (online) {
+      pump()
+      return
+    }
     const s = match.s
     choices.value = s.won < 0 ? legal(s) : []
     if (pause.value || s.won >= 0) return
     if (s.drawWindow) {
       choices.value = []
+      if (watching) schedule(() => decideDraw(false), 120)
       return
     }
     const saved = match.playing
@@ -336,13 +513,16 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     }
     if (choices.value.length === 1 && ['pass', 'allow', 'gift'].includes(choices.value[0].kind))
       return trigger(choices.value[0])
-    if (s.at !== match.me) schedule(() => calculate(generation), 35)
+    if (pilotAt(match, s.at)) schedule(() => calculate(generation), 35)
   }
 
   function calculate(ticket: number) {
-    const s = match.s,
-      masked = visible(s, s.at),
-      profile = match.bot
+    const s = match.s
+    const pilot = pilotAt(match, s.at)
+    if (!pilot) return
+    const masked = visible(s, s.at),
+      profile = pilot.bot,
+      difficulty = pilot.difficulty
     let done = false,
       local = false
     const valid = () => !done && ticket === generation && live && match.s === s && !pause.value
@@ -363,6 +543,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     function fault() {
       if (!valid()) return
       done = true
+      stepOnce = false
       pause.value = true
       say('Máy chưa tìm được nước. Bấm Tiếp tục để thử lại.')
     }
@@ -372,7 +553,8 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
       local = true
       dropWorker()
       clearTimeout(timer)
-      const task = Think.search(masked, profile, small() ? 0.4 : 0.55, match.difficulty)
+      localAI ??= createStrategists(E)
+      const task = localAI.search(masked, profile, small() ? 0.4 : 0.55, difficulty)
       function chunk() {
         if (!valid()) return
         if (document.hidden || blocked()) {
@@ -423,7 +605,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
         profile,
         id: ticket,
         effort: workScale,
-        difficulty: match.difficulty,
+        difficulty,
       } satisfies ThinkRequest)
     } catch {
       localOnly = true
@@ -432,6 +614,10 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
   }
 
   onMounted(() => {
+    if (online?.battle.value) {
+      accept(online.battle.value)
+      return
+    }
     store(key, match)
     run()
   })
@@ -443,6 +629,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     fx.dispose()
   })
   return {
+    settled,
     state,
     decideDraw,
     frame,
@@ -457,9 +644,13 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>) {
     speed,
     play,
     replay,
+    review,
+    previousBeat,
+    leaveReview,
     nextBeat,
     freeze,
     pace,
+    setSpeed,
     audioToggle,
     lite,
     toggleLite,

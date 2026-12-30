@@ -8,6 +8,7 @@ export type Skill = {
   type: string
   cost: number
   text: string
+  brief?: string
   when?: string
   why?: string
   reveal?: Skill
@@ -114,12 +115,15 @@ export type Effect =
   | 'order'
   | 'pass'
   | 'block'
+// Extra playback cues carry only public information. No extra beat or saved state.
+export type EffectDetail = 'swap' | 'recharge' | 'steal' | 'restore' | 'guard'
 export type Recorder = (
   snapshot: State,
   text: string,
   effect: Effect,
   targets: number[],
   from: number,
+  detail?: EffectDetail,
 ) => void
 
 // An order comes from the public roster, never from an identifiable bridge.

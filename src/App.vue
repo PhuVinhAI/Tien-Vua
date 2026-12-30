@@ -1,46 +1,52 @@
 <script setup lang="ts">
-import {
-  onMounted,
-  onBeforeUnmount,
-  watchEffect,
-  defineAsyncComponent,
-  onErrorCaptured,
-  ref,
-} from 'vue'
+import { onMounted, onBeforeUnmount, watchEffect, computed, onErrorCaptured, ref } from 'vue'
 import {
   isAcademy,
+  isPvp,
+  roomVisit,
+  watchHash,
+  watchingBots,
+  teamReturn,
+  spectate,
   linkedLesson,
+  lessonId,
+  linkedPage,
   page,
   go,
   sections,
   toast,
   show,
-  theme,
   modal,
   close,
 } from './domain/navigation'
+import FullscreenButton from './ui/FullscreenButton.vue'
 import Icon from './ui/Icon.vue'
+import LoadingScreen from './ui/LoadingScreen.vue'
+import Relic from './ui/Relic.vue'
+import PageTurns from './ui/PageTurns.vue'
 import MainNav from './ui/MainNav.vue'
+import UiArt from './ui/UiArt.vue'
 import { syncTeams } from './domain/desk'
+import MenuView from './views/MenuView.vue'
 import LibraryView from './views/LibraryView.vue'
 import RosterView from './views/RosterView.vue'
 import SkillsView from './views/SkillsView.vue'
 import RulesView from './views/RulesView.vue'
-import DeskView from './views/DeskView.vue'
-import ManualView from './views/ManualView.vue'
+import TeamsView from './views/TeamsView.vue'
 import LibraryDialog from './features/library/LibraryDialog.vue'
-const DuelView = defineAsyncComponent(() => import('./views/DuelView.vue'))
-const LearnView = defineAsyncComponent(() => import('./views/LearnView.vue'))
+import { screen } from './screens'
 const views = {
-  learn: LearnView,
-  home: LibraryView,
+  pvp: screen('pvp'),
+  learn: screen('learn'),
+  home: MenuView,
+  library: LibraryView,
   roster: RosterView,
   skills: SkillsView,
-  mix: DeskView,
-  duel: DuelView,
-  board: ManualView,
+  teams: TeamsView,
+  duel: screen('duel'),
   rules: RulesView,
 }
+const owner = computed(() => teamReturn.value?.origin ?? page.value)
 const failed = ref(false)
 onErrorCaptured((error) => {
   console.error(error)
@@ -48,11 +54,20 @@ onErrorCaptured((error) => {
   return false
 })
 watchEffect(() => {
-  document.title = page.value === 'home' ? 'Tiễn Vua' : sections[page.value] + ' · Tiễn Vua'
+  document.title =
+    watchingBots.value && page.value === 'duel'
+      ? 'Máy đấu máy · Tiễn Vua'
+      : page.value === 'home'
+        ? 'Tiễn Vua'
+        : sections[page.value] + ' · Tiễn Vua'
 })
 function hash() {
-  if (location.hash === '#dau-may') go('duel')
+  if (isPvp()) go('pvp')
+  else if (location.hash === '#doi-hinh') go('teams')
+  else if (location.hash === watchHash) spectate()
+  else if (location.hash === '#dau-may') go('duel')
   else if (isAcademy()) go('learn', false, linkedLesson())
+  else go(linkedPage() ?? 'home')
 }
 onMounted(() => {
   window.addEventListener('hashchange', hash)
@@ -66,34 +81,84 @@ onBeforeUnmount(() => {
 const reload = () => location.reload()
 </script>
 <template>
-  <header :class="{ 'duel-nav': page === 'duel' }">
+  <UiArt />
+  <div
+    class="sky-stage"
+    :data-place="page"
+    v-if="page !== 'home' && page !== 'pvp'"
+    aria-hidden="true"
+  >
+    <i class="high-clouds"></i>
+    <i class="palace-eaves"></i>
+  </div>
+  <header
+    v-if="page !== 'pvp'"
+    class="game-hud"
+    :class="{ 'duel-nav': page === 'duel', 'in-title': page === 'home' }"
+  >
     <div class="shell headerin">
-      <button class="brand" aria-label="Tiễn Vua, trang chính" @click="go('home')">
-        <img width="39" height="43" src="./assets/crown.svg" alt="" />
-        Tiễn Vua
-      </button>
-      <MainNav />
-      <div class="toptools">
-        <button id="themeBtn" class="ghost" aria-label="Chọn giao diện" @click="show('theme')">
-          <Icon :name="theme" :size="21" />
+      <template v-if="page !== 'home'">
+        <button
+          class="brand hud-return"
+          aria-label="Về sảnh chính"
+          title="Về sảnh chính"
+          @click="go('home')"
+        >
+          <img width="39" height="43" src="./assets/crown.svg" alt="" />
+          <span>Sảnh chính</span>
         </button>
-        <button id="dataBtn" class="ghost" aria-label="Quản lý dữ liệu" @click="show('data')">
+        <MainNav v-if="!lessonId" />
+        <h1 class="hud-title">
+          <Relic :name="page === 'duel' && watchingBots ? 'watch' : page" />
+          <span v-if="page === 'teams'" class="hud-teams">
+            <span>Quản lý</span>
+            đội hình
+          </span>
+          <template v-else>
+            {{ page === 'duel' && watchingBots ? 'Máy đấu máy' : sections[page] }}
+          </template>
+        </h1>
+      </template>
+      <div class="toptools">
+        <FullscreenButton class="ghost" />
+        <button
+          id="dataBtn"
+          class="ghost"
+          title="Quản lý dữ liệu"
+          aria-label="Quản lý dữ liệu"
+          @click="show('data')"
+        >
           <Icon name="data" />
-          <span>Dữ liệu</span>
         </button>
       </div>
     </div>
   </header>
-  <main class="shell" id="main" :class="{ 'duel-page': page === 'duel' }">
+  <main
+    class="shell"
+    v-show="!teamReturn"
+    :id="teamReturn ? undefined : 'main'"
+    :data-page="owner"
+    :class="{ 'duel-page': owner === 'duel' || owner === 'pvp' }"
+  >
     <div v-if="failed" role="alert">
       Chưa hiển thị được bàn cờ.
       <button @click="reload">Tải lại</button>
     </div>
-    <Suspense v-else>
-      <component :is="views[page]" :key="page" />
-      <template #fallback><p role="status">Đang xếp bàn cờ…</p></template>
+    <Suspense v-else :timeout="0">
+      <component
+        :is="views[owner]"
+        :key="owner === 'pvp' ? roomVisit : owner === 'duel' && watchingBots ? watchHash : owner"
+      />
+      <template #fallback><LoadingScreen /></template>
     </Suspense>
   </main>
+  <main v-if="teamReturn" id="main" class="shell" data-page="teams"><TeamsView /></main>
+  <PageTurns
+    v-if="page !== 'home' && !lessonId"
+    :key="page + String(!!teamReturn)"
+    stage
+    label="Lật màn hình"
+  />
   <LibraryDialog v-for="(item, i) in modal" :key="i" :entry="item" :previous="i > 0" />
   <div id="toast" role="status" :class="{ open: !!toast }">{{ toast }}</div>
 </template>

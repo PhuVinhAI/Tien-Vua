@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Skill } from '../domain/types'
-import { bname, types, cdText, whenText, costText } from '../domain/catalog'
+import { bname, rankColor, types, cdText, whenText, costText } from '../domain/catalog'
 import Pips from './Pips.vue'
 defineProps<{ r: Skill; b: number; single?: boolean }>()
 </script>
@@ -8,7 +8,7 @@ defineProps<{ r: Skill; b: number; single?: boolean }>()
   <section class="ability" :class="{ royal: b === 4 }">
     <div class="between">
       <div class="row tight">
-        <span class="chip" :class="b === 4 ? 'gold' : 'jade'">{{ bname(b) }}</span>
+        <span class="chip" :class="rankColor(b, r)">{{ bname(b, r) }}</span>
         <h4>{{ r.name }}</h4>
       </div>
       <span class="chip">{{ types[r.type][0] }}</span>

@@ -1,69 +1,53 @@
 <script setup lang="ts">
+import OriginFilter from '../ui/OriginFilter.vue'
+import { matchesOrigin, profileOf } from '../domain/origins'
+import { useFolio } from '../ui/useFolio'
+import Folio from '../ui/Folio.vue'
 import { computed, ref } from 'vue'
-import { books, units, skills, full, sides, hit, recall } from '../domain/catalog'
-import { read } from '../domain/storage'
-import { desk, choose } from '../domain/desk'
+import { books, units, skills, full, searchable, recall } from '../domain/catalog'
+
+import { createFromBook } from '../features/formation/formation'
 import { go, show } from '../domain/navigation'
 import Icon from '../ui/Icon.vue'
 import UnitLine from '../ui/UnitLine.vue'
-import Banner from '../ui/Banner.vue'
+
 import Finder from '../ui/Finder.vue'
 import Cover from '../ui/Cover.vue'
-const filter = ref('all'),
+const origin = ref(''),
+  filter = ref('all'),
   q = ref('')
-const duelSave = read<{ s?: { won: number; turn: number } } | null>('duel.v1', null)
-const duelTurn = duelSave?.s?.won === -1 ? duelSave.s.turn : 0
 const decks = computed(() => books.value.filter(full).length)
-const active = computed(() => (desk.G && desk.G.win < 0 ? desk.G : null))
+const matching = searchable(
+  () => books.value,
+  (c) =>
+    [
+      c.id,
+      c.name,
+      c.tagline,
+      ...c.members.map((u) => [u.id, u.name, u.role, profileOf(u.id)?.path.join(' ')]),
+    ].join(' '),
+  () => q.value,
+)
 const found = computed(() =>
-  books.value.filter(
+  matching.value.filter(
     (c) =>
       (filter.value === 'all' || filter.value === c.kind) &&
-      hit(
-        [c.id, c.name, c.tagline, ...c.members.map((u) => [u.id, u.name, u.role])].join(' '),
-        q.value,
-      ),
+      (!origin.value || c.members.some((u) => matchesOrigin(u.id, origin.value))),
   ),
+)
+const { sheet, total, visible, turn, swipe } = useFolio(found, (w) =>
+  w >= 1110 ? 4 : w >= 780 ? 3 : w >= 510 ? 2 : 1,
 )
 </script>
 <template>
-  <section class="banner">
-    <Banner />
-    <div class="heroText">
-      <div class="kicker">
-        <i></i>
+  <div class="shelfbar library-bar">
+    <div>
+      <h2>Bộ quân</h2>
+      <small>
         {{ decks }} bộ quân · {{ books.length - decks }} pack · {{ units.length }} quân ·
         {{ skills.length }} chiêu
-      </div>
-      <h1>{{ duelTurn ? 'Tiếp tục trận đấu' : 'Tiễn Vua' }}</h1>
-      <p>
-        {{
-          duelTurn
-            ? 'Đấu máy · Lượt ' + duelTurn
-            : 'Giấu thân phận. Giữ Ấn. Tiễn Vua đối thủ xuống vực.'
-        }}
-      </p>
-      <div class="row">
-        <button class="accent" @click="go('duel')">
-          <Icon :name="duelTurn ? 'resume' : 'duel'" :size="20" />
-          {{ duelTurn ? 'Vào lại trận' : 'Đấu máy' }}
-        </button>
-        <button class="onink" @click="go('mix')">
-          <Icon name="mix" />
-          Ghép đội
-        </button>
-        <button class="onink" @click="go('learn')">
-          <Icon name="learn" />
-          Học chơi
-        </button>
-        <button v-if="active" class="onink" @click="go('board')">
-          Bàn ghi · {{ active.turn }}
-        </button>
-      </div>
+      </small>
     </div>
-  </section>
-  <div class="shelfbar">
-    <h2>Bộ quân &amp; pack</h2>
     <div class="row">
       <div class="seg">
         <button
@@ -76,12 +60,16 @@ const found = computed(() =>
           {{ title }}
         </button>
       </div>
-      <Finder v-model="q" label="Tìm bộ hoặc quân" />
+      <div class="origin-lookup">
+        <Finder v-model="q" label="Tìm bộ hoặc quân" />
+        <OriginFilter v-model="origin" collection="book" />
+      </div>
     </div>
   </div>
-  <div id="shelf" class="c3">
-    <article v-for="c in found" :key="c.id" class="book" :class="c.style">
-      <button class="cover" @click="show('book', c.id)">
+  <Folio :sheet="sheet" :total="total" @turn="turn" />
+  <div id="shelf" class="c3" v-on="swipe">
+    <article v-for="c in visible" :key="c.id" class="book" :class="c.style">
+      <button class="cover" :aria-label="'Mở ' + c.name" @click="show('book', c.id)">
         <Cover :kind="c.style" :title="c.name" :subtitle="c.tagline || c.id" />
       </button>
       <div class="members">
@@ -96,11 +84,10 @@ const found = computed(() =>
           <Icon name="more" :size="16" />
         </button>
         <div class="row tight">
-          <template v-if="full(c)">
-            <button v-for="(s, t) in sides" :key="s" class="sm" @click="choose(c.id, t)">
-              Xếp phe {{ s }}
-            </button>
-          </template>
+          <button v-if="full(c)" class="sm" @click="createFromBook(c.id)">
+            <Icon name="plus" :size="16" />
+            Tạo đội
+          </button>
           <button
             v-else
             class="sm"
@@ -123,6 +110,7 @@ const found = computed(() =>
           () => {
             q = ''
             filter = 'all'
+            origin = ''
           }
         "
       >

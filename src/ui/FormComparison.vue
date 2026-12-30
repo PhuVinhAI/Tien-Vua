@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { formById } from '../core/promotion'
+import { types, costText, whenText, bname } from '../domain/catalog'
+import type { Unit } from '../domain/types'
+import { glyph } from './skillGlyph'
+import Icon from './Icon.vue'
+
+const props = defineProps<{ units: Unit[]; tier: number; selected: string }>()
+defineEmits<{ choose: [id: string] }>()
+// Keep the rules text intact, picking out distances and costs without rendering HTML.
+const rows = computed(() =>
+  props.units.map((unit) => {
+    const skill = unit.skills[props.tier]
+    return {
+      unit,
+      tag: formById(unit.id)?.tag ?? 'TV0',
+      skill,
+      timing: skill && whenText(skill),
+      effect: skill?.text.split(/(\d+(?:[–-]\d+)? (?:bước|Lực|ô|hàng|Ấn)|ô \d+(?:[–-]\d+)?)/gu),
+    }
+  }),
+)
+const commonTiming = computed(() => {
+  const first = rows.value[0]?.timing
+  return first && rows.value.every((row) => row.timing === first) ? first : ''
+})
+</script>
+<template>
+  <div class="compare-rule">
+    <span>
+      <Icon name="bolt" :size="16" />
+      Cần {{ Math.min(3, tier) }} Lực
+    </span>
+    <span v-if="commonTiming">{{ commonTiming }}</span>
+  </div>
+  <div class="codex-compare">
+    <article
+      v-for="row in rows"
+      :key="row.unit.id"
+      :class="{ 'form-selected': row.unit.id === selected }"
+    >
+      <button
+        class="form-link"
+        type="button"
+        :aria-current="row.unit.id === selected ? 'true' : undefined"
+        :aria-label="'Xem kỹ năng ' + row.unit.name"
+        @click="$emit('choose', row.unit.id)"
+      >
+        <span>{{ row.tag }}</span>
+        <strong>{{ row.unit.name }}</strong>
+        <Icon name="more" :size="16" />
+      </button>
+      <template v-if="row.skill">
+        <h4 class="form-skill">
+          <Icon :name="glyph(row.skill, tier)" :size="18" />
+          {{ row.skill.name }}
+        </h4>
+        <div class="form-cost">
+          <b>{{ bname(tier, row.skill) }} · {{ types[row.skill.type][0] }}</b>
+          <span>
+            Phí
+            <strong>{{ costText(row.skill) }}</strong>
+          </span>
+        </div>
+        <dl>
+          <div v-if="!commonTiming">
+            <dt>Khi khai</dt>
+            <dd>{{ row.timing }}</dd>
+          </div>
+          <div>
+            <dt>Hiệu ứng</dt>
+            <dd>
+              <template v-for="(part, i) in row.effect" :key="i">
+                <strong v-if="i % 2">{{ part }}</strong>
+                <template v-else>{{ part }}</template>
+              </template>
+            </dd>
+          </div>
+        </dl>
+      </template>
+      <p v-else>Không có chiêu ở bậc này.</p>
+    </article>
+  </div>
+</template>

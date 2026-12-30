@@ -2,9 +2,11 @@
 import OpeningLesson from './OpeningLesson.vue'
 import { nextTick, computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import Arena from '../duel/Arena.vue'
+import { beatName } from '../duel/ceremony'
 import { labels } from '../duel/effects'
 import { skillOf } from '../duel/match'
 import { sides } from '../../domain/catalog'
+import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Icon from '../../ui/Icon.vue'
 import Modal from '../../ui/Modal.vue'
 import { usePlayer, type Mode } from './player'
@@ -56,7 +58,13 @@ const { state: s } = player
 const pending = computed(() => (s.value.pending ? skillOf(s.value.pending).name : ''))
 const stage = computed(() => {
   if (frame.value)
-    return labels[frame.value.fx] + ' · ' + (beat.value + 1) + '/' + round.value.frames.length
+    return (
+      (beatName(frame.value) || labels[frame.value.fx]) +
+      ' · ' +
+      (beat.value + 1) +
+      '/' +
+      round.value.frames.length
+    )
   if (result.value) return end.value ? (practice.value ? 'Đã thực hành' : 'Đã xem hết') : 'Kết quả'
   if (s.value.ask) return { block: 'Phản ứng', fork: 'Chọn đích', gift: 'Trao Lực' }[s.value.ask]
   return { open: 'Mở màn', pre: 'Trước cú chính', move: 'Cú chính', post: 'Sau cú chính' }[
@@ -122,7 +130,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
             <Icon name="learn" :size="22" />
             <span>Lộ trình</span>
           </button>
-          <button aria-label="Ghi chú bài học" title="Ghi chú bài học" @click="showNotes">
+          <FullscreenButton />
+          <button
+            class="study-notes-shortcut"
+            aria-label="Ghi chú bài học"
+            title="Ghi chú bài học"
+            @click="showNotes"
+          >
             <Icon name="rules" />
           </button>
         </div>

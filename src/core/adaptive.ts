@@ -2,6 +2,7 @@
 // positions and events, without assuming which colour or slot holds a role.
 import type { Engine } from './engine.ts'
 import type { Action, Side, State } from './model.ts'
+import { signalValue } from './signalStrategy.ts'
 import { tileColor } from './orders.ts'
 import type { Strategy } from './strategies.ts'
 
@@ -57,6 +58,12 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         const ult = u.n === 3 && !s.ult[t]
         const last = s.main >= 0 && s.main >> 2 !== t && m[s.main].p < 5
         switch (u.id) {
+          case 'TS-V':
+          case 'TS-X':
+          case 'TS-D':
+          case 'TS-H':
+            v += signalValue(s, i, home, away)
+            break
           case 'XP-V':
             if (ready(2)) v += pressure * 4
             if (ult && lined >= 2) v += 62

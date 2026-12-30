@@ -1,6 +1,11 @@
-import { activeUnit } from './match'
+import { paintAccent, tint } from './accents'
+import { commandSide } from '../../core/orders'
+import type { Effect } from '../../core/model'
+import { ceremonyFor, performCeremony } from './ceremony'
+import { activeUnit, E } from './match'
 import type { Frame } from './match'
 export const beats: Record<string, number> = {
+  note: 950,
   pass: 570,
   cast: 1440,
   promote: 1850,
@@ -19,8 +24,30 @@ export const beats: Record<string, number> = {
   flip: 1120,
   end: 1520,
   abyss: 980,
+} satisfies Record<Effect, number>
+// The speed multiplier shortens motion. Give key rulings a readable hold.
+const holds: Record<string, number> = {
+  cast: 1020,
+  ult: 1150,
+  spell: 730,
+  strike: 770,
+  promote: 1140,
+  block: 1000,
+  seal: 1080,
+  demote: 1460,
+  return: 1020,
+  fall: 700,
+  abyss: 670,
+  end: 1130,
+}
+export function beatDuration(f: Pick<Frame, 'fx' | 'text' | 'farewell' | 'herald'>, speed: number) {
+  if (f.herald) return Math.max(1620, 2240 / speed)
+  if (f.farewell) return Math.max(1350, 2050 / speed)
+  const min = f.fx === 'order' ? (/chọn màu phe/i.test(f.text) ? 1350 : 730) : (holds[f.fx] ?? 0)
+  return Math.max(min, (beats[f.fx] || 950) / speed)
 }
 export const labels: Record<string, string> = {
+  note: 'Diễn biến',
   pass: 'Nhường',
   cast: 'Khai chiêu',
   promote: 'Thăng Vị',
@@ -39,9 +66,9 @@ export const labels: Record<string, string> = {
   flip: 'Lộ diện',
   end: 'Kết trận',
   abyss: 'Vực',
-}
+} satisfies Record<Effect, string>
 export const small = () =>
-  typeof matchMedia === 'function' && matchMedia('(max-width:980px').matches
+  typeof matchMedia === 'function' && matchMedia('(max-width:980px)').matches
 export function effects() {
   const motions: Animation[] = []
   const lit = new Set<HTMLElement>()
@@ -114,7 +141,7 @@ export function effects() {
     for (const el of artifacts) el.remove()
     artifacts.length = 0
   }
-  function animate(root: HTMLElement, f: Frame, me: number, speed: number) {
+  function animate(root: HTMLElement, f: Frame, _me: number, speed: number, stepped = false) {
     const field = root.querySelector('.dv-field')
     if (!field) return
     const lanes = new Map<number, HTMLElement | null>()
@@ -126,7 +153,12 @@ export function effects() {
     function target(i: number) {
       if (!targets.has(i)) {
         const lane = line(i)
-        targets.set(i, lane?.querySelector('.dv-man') ?? lane?.querySelector('.dv-unit') ?? null)
+        targets.set(
+          i,
+          lane?.querySelector('.dv-man, .dv-out .zone-mark') ??
+            lane?.querySelector('.dv-unit') ??
+            null,
+        )
       }
       return targets.get(i)
     }
@@ -143,63 +175,144 @@ export function effects() {
     }
     const light = root.classList.contains('dv-lite'),
       reduced = skipMotion(),
-      duration = (beats[f.fx] || 950) / speed
-    const anim = (
-      el: Element | null,
-      frames: Keyframe[],
-      ratio = 0.77,
-      easing = 'cubic-bezier(.2,.7,.3,1)',
-    ) => {
+      duration = beatDuration(f, speed)
+    const anim = (el: Element | null, frames: Keyframe[], ratio = 0.77, easing = 'linear') => {
       if (!reduced && el?.animate)
         motions.push(el.animate(frames, { duration: duration * ratio, easing, fill: 'both' }))
     }
-    const glow = ['block', 'fall', 'strike', 'end'].includes(f.fx)
-      ? '#ff916b'
-      : f.fx === 'charge' || f.fx === 'return'
-        ? '#8df9c5'
-        : '#ffe298'
-    const beamFx = ['strike', 'spell', 'block'].includes(f.fx) && f.from >= 0
-    const sparks =
-      !light &&
-      ['promote', 'strike', 'charge', 'ult', 'flip', 'block', 'return', 'end'].includes(f.fx)
-    const needPosition = beamFx || sparks || f.fx === 'travel' || f.fx === 'fall'
-    // Cache geometry before writing a class, particle or animation.
-    if (!reduced && f.targets.length && needPosition) {
-      rect(field)
-      for (const i of f.targets) {
-        if (target(i)) rect(target(i))
-        if (f.fx === 'travel') rect(line(i)?.querySelectorAll('.dv-step')[f.from])
+
+    if (f.herald) {
+      const banner = root.querySelector('.auto-farewell')
+      if (banner && !reduced) {
+        anim(
+          banner,
+          [
+            { opacity: 0, scale: light ? '1' : '.9' },
+            { opacity: 1, scale: '1', offset: 0.14 },
+            { opacity: 1, scale: '1', offset: 0.84 },
+            stepped ? { opacity: 1, scale: '1' } : { opacity: 0, scale: light ? '1' : '1.035' },
+          ],
+          1,
+          'linear',
+        )
+        if (!light) {
+          const self = f.targets[0] >> 2 === f.actor
+          anim(
+            banner.querySelector('.last-crown'),
+            self
+              ? [
+                  { opacity: 0, translate: '-50% -80%', rotate: '4deg' },
+                  { opacity: 1, translate: '-50% -38%', rotate: '-17deg', offset: 0.65 },
+                  { translate: '-50% -50%', rotate: '-11deg' },
+                ]
+              : [
+                  { opacity: 0, scale: '.3', rotate: '-50deg' },
+                  { opacity: 1, scale: '1.09', rotate: '4deg', offset: 0.7 },
+                  { scale: '1', rotate: '0deg' },
+                ],
+            0.4,
+            'ease-out',
+          )
+        }
       }
-      if (f.fx === 'fall') rect(field.querySelector('.dv-chasm'))
-      if (beamFx) rect(target(f.from))
     }
-    if (f.fx === 'promote' || f.fx === 'ult' || f.fx === 'block' || f.fx === 'end') {
+    const glow = tint(f)
+    const beamFx = ['strike', 'spell', 'block'].includes(f.fx) && f.from >= 0
+    const traced = beamFx || f.detail === 'steal'
+    const publicTargets = f.targets.length
+      ? f.targets
+      : (f.fx === 'spell' || f.fx === 'ult') && f.from >= 0
+        ? [f.from]
+        : []
+    const first = ceremonyFor(f, publicTargets[0])
+    const bank = (side: number) => field.querySelector('[data-phe="' + side + '"]')
+    const sides = (side: number) => bank(side)?.querySelector('.dv-teamlabel') ?? null
+    if (!publicTargets.length) {
+      // Empty order is a public choice of SIDE. Never invent a fixed piece.
+      const recipient =
+        f.fx === 'order'
+          ? commandSide(E.currentOrder(f.state))
+          : f.fx === 'pass'
+            ? f.state.pass
+              ? f.state.phase === 'pre'
+                ? f.state.who
+                : 1 - f.state.who
+              : 1 - f.actor
+            : f.actor
+      if (!reduced && recipient !== null) {
+        if (f.fx === 'pass' && recipient !== f.actor)
+          anim(sides(f.actor), [{ opacity: 1 }, { opacity: 0.5 }, { opacity: 1 }], 0.62)
+        anim(
+          sides(recipient),
+          [{ scale: '1' }, { scale: '1.12', color: glow }, { scale: '1' }],
+          0.96,
+        )
+      }
+      return
+    }
+    const origin = (i: number) =>
+      f.from < 5
+        ? line(i)?.querySelectorAll('.dv-step')[f.from]
+        : line(i)?.querySelector('.dv-road')
+    const river = f.fx === 'fall' ? field.querySelector('.dv-chasm') : null
+    // Cache geometry before writing a class, particle or animation.
+    if (!reduced) {
+      rect(field)
+      for (const i of publicTargets) {
+        if (target(i)) rect(target(i))
+        if (f.fx === 'travel' || first === 'origin') rect(origin(i))
+      }
+      if (river) rect(river)
+      if (traced) rect(target(f.from))
+    }
+    if (
+      !reduced &&
+      (f.fx === 'promote' ||
+        (f.fx === 'ult' && publicTargets.includes(f.from)) ||
+        f.fx === 'block' ||
+        f.fx === 'end')
+    ) {
       const flare = document.createElement('div')
-      flare.className = 'dv-impact'
+      flare.className =
+        'dv-impact coronation' + (f.fx === 'end' || f.fx === 'block' ? ' sever' : '')
+      flare.setAttribute('aria-hidden', 'true')
       flare.textContent =
         f.fx === 'promote'
           ? activeUnit(f.state, f.from).name
           : f.fx === 'ult'
-            ? activeUnit(f.state, f.action!.i!).skills[4].name
+            ? activeUnit(f.state, f.from).skills[4].name
             : f.fx === 'block'
-              ? 'Chặn'
+              ? f.action?.kind === 'decree'
+                ? 'Kháng Chỉ'
+                : 'Chặn'
               : 'Hạ Vua'
       attach(field, flare)
-      if (!reduced)
-        anim(
-          flare,
-          [
-            { scale: '.76', opacity: 0 },
-            { scale: '1.08', opacity: 1, offset: 0.18 },
-            { scale: '1', opacity: 1, offset: 0.65 },
-            { opacity: 0, scale: '1.1' },
-          ],
-          0.95,
-        )
-      else flare.remove()
+      anim(
+        flare,
+        [
+          { scale: '.76', opacity: 0 },
+          { scale: '1.08', opacity: 1, offset: 0.18 },
+          { scale: '1', opacity: 1, offset: 0.65 },
+          { opacity: 0, scale: '1.1' },
+        ],
+        0.95,
+      )
     }
+    // Only a decree spends a seal on a block. A counter skill may spend Force instead.
+    const sealSide =
+      (f.fx === 'block' && f.action?.kind === 'decree') || first === 'origin'
+        ? f.actor
+        : f.fx === 'seal'
+          ? publicTargets[0] >> 2
+          : null
+    if (!reduced && sealSide !== null)
+      anim(
+        bank(sealSide)?.querySelector('.dv-seal') ?? null,
+        [{ scale: '1' }, { scale: '1.14', color: glow }, { scale: '1' }],
+        0.84,
+      )
     const drawn = new Set()
-    for (const i of f.targets) {
+    for (const i of publicTargets) {
       const lane = line(i),
         obj = target(i)
       if (!lane || !obj || drawn.has(i)) continue
@@ -208,10 +321,46 @@ export function effects() {
       lane.classList.add('dv-lit')
       lane.style.setProperty('--lit', glow)
       if (reduced) continue
-      const [x, y] = needPosition ? center(obj) : [0, 0]
+      const [x, y] = center(obj)
+      const kind = ceremonyFor(f, i)
+      if (kind) {
+        const box = rect(obj)
+        performCeremony({
+          kind,
+          farewell: f.farewell,
+          own: i >> 2 === f.actor,
+          target: obj,
+          at: [x, y],
+          source: kind === 'origin' ? center(origin(i)) : undefined,
+          size: Math.min(box.width, box.height),
+          river: river ? rect(river) : undefined,
+          board: rect(field),
+          light,
+          add: (el) => attach(field, el),
+          animate: anim,
+        })
+        continue
+      }
+      const source =
+        f.fx === 'travel'
+          ? center(origin(i))
+          : f.detail === 'steal' && target(f.from)
+            ? center(target(f.from))
+            : undefined
+      paintAccent({
+        frame: f,
+        index: i,
+        guide: f.fx === 'travel' ? field.querySelector<HTMLElement>('.route-mark') : null,
+        at: [x, y],
+        source,
+        size: Math.min(rect(obj).width, rect(obj).height),
+        light: light || publicTargets.length > 2,
+        color: glow,
+        add: (el) => attach(field, el),
+        animate: anim,
+      })
       if (f.fx === 'travel') {
-        const cell = lane.querySelectorAll('.dv-step')[f.from],
-          [ox, oy] = center(cell)
+        const [ox, oy] = source!
         anim(
           obj,
           [
@@ -225,36 +374,6 @@ export function effects() {
           ],
           0.81,
           'ease-in-out',
-        )
-      } else if (f.fx === 'fall') {
-        const r = rect(field.querySelector('.dv-chasm')),
-          c = rect(obj)
-        const horiz = r.height > r.width,
-          dx = horiz ? r.left + r.width / 2 - c.left - c.width / 2 : 0,
-          dy = horiz ? 0 : r.top + r.height / 2 - c.top - c.height / 2
-        anim(
-          obj,
-          [
-            { translate: '0px 0px' },
-            { translate: dx * 0.68 + 'px ' + (dy * 0.68 - 10) + 'px', scale: '1.15', offset: 0.45 },
-            { translate: dx + 'px ' + dy + 'px', rotate: '115deg', scale: '.08', opacity: 0 },
-          ],
-          0.92,
-          'ease-in',
-        )
-      } else if (f.fx === 'promote') {
-        anim(
-          obj,
-          [
-            { scale: '.9', translate: '0 0' },
-            {
-              scale: '1.34',
-              translate: '0 -10px',
-              offset: 0.5,
-            },
-            { scale: '1', translate: '0 0' },
-          ],
-          1.1,
         )
       } else if (f.fx === 'demote') {
         anim(
@@ -293,16 +412,14 @@ export function effects() {
           'ease-out',
         )
       else anim(obj, [{ scale: '1' }, { scale: '1.21', opacity: 0.86 }, { scale: '1' }])
-      if (f.fx === 'seal' || f.fx === 'block' || f.fx === 'charge' || f.fx === 'spend') {
-        const el =
-          f.fx === 'charge' || f.fx === 'spend'
-            ? lane.querySelector('.pips')
-            : field
-                .querySelectorAll('.dv-bank')
-                [(f.fx === 'block' ? f.actor : i >> 2) === me ? 0 : 1].querySelector('.dv-seal')
-        anim(el, [{ scale: '1' }, { scale: '1.25', opacity: 0.8 }, { scale: '1' }])
+      if (f.fx === 'charge' || f.fx === 'spend') {
+        anim(lane.querySelector('.pips'), [
+          { scale: '1' },
+          { scale: '1.25', opacity: 0.8 },
+          { scale: '1' },
+        ])
       }
-      if (beamFx && i !== f.from && target(f.from)) {
+      if (!light && beamFx && i !== f.from && target(f.from)) {
         const [sx, sy] = center(target(f.from)),
           dx = x - sx,
           dy = y - sy
@@ -330,38 +447,22 @@ export function effects() {
           0.66,
         )
       }
-      if (sparks) {
-        for (let k = 0; k < 4; k++) {
-          const p = document.createElement('i')
-          p.className = 'dv-spark'
-          const ang = (k * Math.PI) / 2 + Math.PI / 4,
-            d = 18 + (k % 4) * 8
-          p.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + glow + ';color:' + glow
-          attach(field, p)
-          anim(
-            p,
-            [
-              { opacity: 0 },
-              { opacity: 0, offset: f.fx === 'strike' ? 0.39 : 0.08 },
-              { opacity: 1, offset: 0.46 },
-              {
-                translate: Math.cos(ang) * d + 'px ' + Math.sin(ang) * d + 'px',
-                opacity: 0,
-                scale: '.1',
-              },
-            ],
-            0.93,
-          )
-        }
-      }
     }
   }
   return {
+    // Manual stepping still plays its one beat. Pause only an in-flight beat.
+    hold(on: boolean) {
+      for (const motion of motions) {
+        if (on && motion.playState === 'running') motion.pause()
+        if (!on && motion.playState === 'paused') motion.play()
+      }
+    },
     soundReady,
     sound,
     animate,
     clearFx,
     dispose: () => {
+      clearFx()
       ctx?.close().catch(() => {})
     },
   }

@@ -5,7 +5,7 @@ import { branches, formById } from '../../src/core/promotion'
 import type { State, Action } from '../../src/core/model'
 import type { Profile } from '../../src/core/strategies'
 import { desk, restore } from '../../src/domain/desk'
-import { newGame, manual } from '../../src/features/manual/manual'
+import { newGame, manual } from '../legacy/manual/manual'
 import { restoreMatch } from '../../src/features/duel/useMatch'
 import { store } from '../../src/domain/storage'
 import { aimOptions, landings, route } from '../../src/features/duel/targeting'
@@ -253,8 +253,18 @@ it('Phe Q, màu khác ID, đối phương có quyền đáp trước khi dùng L
   t = play(play(t, 'pass'), 'pass')
   expect(t.men[7].used & 1).toBe(0)
 })
-// Hand-checked positions for all 30 casts. Digits run P0..P3, Q0..Q3 in lane order.
+// Hand-checked positions for each promoted skill. Digits run P0..P3, Q0..Q3 in lane order.
 const cases = [
+  ['TS-A:0', '10000000', '10000000'],
+  ['TS-A:1', '10000000', '10001000'],
+  ['TS-A:2', '10000000', '10000200'],
+  ['TS-A:3', '10001000', '10003200'],
+  ['TS-A:4', '10300000', '00303330'],
+  ['TS-B:0', '11110000', '11110000'],
+  ['TS-B:1', '01000000', '00000000'],
+  ['TS-B:2', '00000000', '00000000'],
+  ['TS-B:3', '00000000', '00002220'],
+  ['TS-B:4', '11110000', '11113333'],
   ['XP-A:0', '00002000', '40004000'],
   ['XP-A:1', '00003000', '20003000'],
   ['XP-A:2', '00002100', '00003100'],
@@ -263,7 +273,7 @@ const cases = [
   ['XP-B:0', '00001120', '00000220'],
   ['XP-B:1', '00001120', '00001320'],
   ['XP-B:2', '00001200', '00002400'],
-  ['XP-B:3', '00001105', '00004405'],
+  ['XP-B:3', '00001105', '00003305'],
   ['XP-B:4', '40001230', '00000550'],
   ['LT-A:0', '10001000', '20002000'],
   ['LT-A:1', '12002100', '21002100'],
@@ -286,12 +296,17 @@ const cases = [
   ['TC-B:3', '05600000', '05602000'],
   ['TC-B:4', '26650210', '06653543'],
 ]
+it('Mỗi chiêu Thăng Vị có một thế kiểm tra riêng', () => {
+  expect(cases.map(([code]) => code).sort()).toEqual(
+    branches.flatMap((f) => f.skills.map((_, b) => f.id + ':' + b)).sort(),
+  )
+})
 it.each(cases)(
   '%s · khớp vị trí, chi phí, hoạt ảnh và kết quả tính nhanh',
   (code, before, after) => {
     const [id, b] = code.split(':'),
       f = formById(id)!
-    let s = initial(id.slice(0, 2) as Profile, code === 'XP-A:3' ? 'TC' : 'XP')
+    let s = initial(f.set as Profile, code === 'XP-A:3' ? 'TC' : 'XP')
     s.phase = 'pre'
     s.at = s.who = 0
     s.cmd = 0

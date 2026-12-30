@@ -1,7 +1,10 @@
+import { fourColors, gathering } from './tileFormation.ts'
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
 export type Branch = Unit & {
   base: string
+  /** Immediate parent for the map. Omit for direct upgrades from base. */
+  parent?: string
   set: string
   tag: string
   condition: string
@@ -35,6 +38,10 @@ export function qualifies(id: string, i: number, { p, main, steps, seals }: Posi
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
   const allies = home.filter((x) => p[x] < 5)
   switch (id) {
+    case 'TS-A':
+      return gathering((k) => p[k], i, allies, foe)
+    case 'TS-B':
+      return fourColors((k) => p[k], allies)
     case 'XP-A':
       return main >= 0 && steps === 2 && main === leader(p, foe)
     case 'XP-B':

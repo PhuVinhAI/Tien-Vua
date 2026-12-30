@@ -363,6 +363,24 @@ export const basics: Chapter[] = [
         ],
       },
       {
+        id: 'hop-ky',
+        name: 'Tứ Sắc · Hợp kỳ',
+        objective: 'Gom hai quân nhà và một địch cùng màu ô dù khác hàng.',
+        setup: { p: 'TS', q: 'XP', force: { 0: 1 } },
+        steps: [
+          step(
+            use('TS-D:0', 0),
+            'Dùng Nhuộm cờ của Thợ dệt lên Kỳ Vương ở cầu Vàng.',
+            'Kỳ Vương tới ô 1 và đủ 2 Lực. Màu ô dưới chân Vua trùng với ô gốc của Thợ dệt và của quân đối diện Thợ dệt.',
+          ),
+          step(
+            use('TS-V:2', 1, 5),
+            'Dùng Hợp kỳ. Chọn Thợ dệt nhận Lực rồi chọn địch đối diện cô ấy.',
+            'Thợ dệt nhận 1 Lực. Địch bị đẩy 2 bước, đổi màu ô và rời thế Hợp kỳ. Màu cầu của cả ba quân vẫn giữ nguyên.',
+          ),
+        ],
+      },
+      {
         id: 'hoi-chieu',
         name: 'Thắp lại đúng đèn',
         objective: 'Dùng Móc giáp hai lần trong cùng một đợt.',
@@ -398,7 +416,7 @@ export const basics: Chapter[] = [
           ),
           step(
             promote('XP-A'),
-            'Chạm Bá Vương, mở Thăng Vị rồi chọn nhánh A.',
+            'Chạm Bá Vương, mở Thăng Vị rồi chọn Liệp Vương trên cây và xác nhận.',
             'Vua lộ, mất hết Lực và thay cả năm chiêu. L0 mới dùng được khi đã lộ và không còn là Vương Lệnh.',
           ),
           step(

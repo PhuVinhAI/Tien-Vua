@@ -1,7 +1,5 @@
 /* Court. Shared colours stay in the same theme as the data tools. */
 :root {
-  --guild: #815a25;
-  --sea: #10625c;
   --bronze: #b18b52;
   --tint: color-mix(in srgb, var(--brass) 8%, transparent);
   --lit-rim: color-mix(in srgb, var(--brass) 60%, var(--line));
@@ -25,17 +23,6 @@
   --sea: #92e3cd;
   --shadow: 0 8px 24px #01090e26;
   --scrim: #030d14ce;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-mode='auto'] {
-    --guild: #f0d097;
-    --sea: #92e3cd;
-    --brand: #eaca85;
-    --onbrand: #201808;
-    --bg: #09181e;
-    --paper: #10252b;
-    --paper2: #163138;
-  }
 }
 body {
   background-image: radial-gradient(ellipse at 70% 0, var(--tint), transparent 54%);
@@ -86,12 +73,6 @@ body {
     pointer-events: none;
   }
 }
-@media (hover: hover) {
-  #nav button:not(.chosen):hover {
-    background: var(--paper2);
-  }
-}
-#themeBtn,
 #dataBtn {
   color: var(--guild);
 }
@@ -252,44 +233,6 @@ button.primary {
 }
 #shelf .bookbar .textbtn {
   padding: 5px 4px;
-}
-.roster-forms {
-  margin-bottom: 16px;
-  background: var(--paper2);
-  padding: 0;
-}
-.roster-forms > summary {
-  min-height: 48px;
-  padding: 13px 17px;
-  border-radius: inherit;
-}
-details.roster-forms[open] > summary {
-  margin-bottom: 0;
-}
-.roster-forms > .form-choices {
-  padding: 0 17px 17px;
-  display: grid;
-  gap: 14px;
-}
-.form-choices p {
-  font-size: 15px;
-  color: var(--soft);
-}
-.form-choices .c2 {
-  gap: 10px;
-}
-.form-choices .between {
-  padding: 11px 13px;
-  gap: 6px;
-  text-align: left;
-}
-.form-choices .between span:first-child {
-  flex: 1;
-}
-@media (hover: hover) {
-  .roster-forms > summary:hover {
-    background: color-mix(in srgb, var(--accent) 7%, var(--paper2));
-  }
 }
 .shelfbar {
   margin-block: 26px 16px;
@@ -499,7 +442,7 @@ dialog:has(.codex) {
 .codex-compare article {
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 9px;
   padding: 14px;
   background: var(--paper2);
   border-radius: 8px;
@@ -543,7 +486,7 @@ dialog:has(.codex) {
 .skill-scopes {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 9px;
   align-items: center;
   margin: 8px 0 14px;
 }
@@ -565,6 +508,20 @@ dialog:has(.codex) {
 .skill-scopes b {
   color: var(--guild);
   margin-right: auto;
+}
+@media (max-width: 460px) {
+  dialog:not(.sky-window) .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 42px 0.85fr;
+    align-items: stretch;
+    gap: 8px;
+  }
+  dialog:not(.sky-window) .card-actions .sm {
+    min-height: 42px;
+    font-size: 13px;
+    padding: 7px 6px;
+    text-wrap: balance;
+  }
 }
 .skillList .record[open] {
   background: var(--tint);
@@ -697,17 +654,6 @@ dialog:has(.codex) {
       linear-gradient(90deg, #082529ef, #082529aa 40%, #08252914),
       linear-gradient(0deg, #08252963, transparent);
   }
-  details.roster-forms {
-    padding: 0;
-    margin-bottom: 12px;
-  }
-  .roster-forms > summary {
-    padding: 12px 14px;
-  }
-  .roster-forms > .form-choices {
-    padding: 0 14px 14px;
-    gap: 10px;
-  }
   .shelfbar {
     margin-top: 20px;
   }
@@ -770,20 +716,22 @@ dialog:has(.codex) {
   }
   .branch-tabs,
   .rune-row {
-    gap: 5px;
+    gap: 7px;
   }
   .rune-row button {
-    padding: 10px 2px 8px;
+    padding: 10px 5px;
   }
   .rune-row button > span {
     font-size: 13px;
     gap: 3px;
   }
   .rune-row button > small {
-    font-size: 11px;
+    line-height: 1.35;
+    text-wrap: balance;
+    font-size: 12px;
   }
   .branch-tabs button {
-    padding: 8px 3px;
+    padding: 10px 6px;
   }
   .branch-tabs b {
     font-size: 13px;
@@ -899,4 +847,23 @@ dialog:has(.nav-extras) .mp {padding: 9px 14px 18px}
 }
 @media (min-width:806px) and (max-width:980px) and (orientation:landscape) {
   dialog:has(.nav-extras) {margin: max(12px, env(safe-area-inset-top)) auto auto}
+}
+@media (max-width: 580px) {
+  .skill-scopes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-block: 14px 18px;
+  }
+  .skill-scopes b { grid-column: 1 / -1; margin: 0 0 2px; }
+  .skill-scopes button { align-self: stretch; }
+  .skill-scopes .rule { display: none; }
+  #main .skill-scopes button {
+    min-width: 0;
+    padding: 7px 5px;
+    line-height: 1.3;
+    text-wrap: balance;
+    font-size: clamp(12px, 3.35vw, 14px);
+    white-space: normal;
+  }
 }
