@@ -11,8 +11,29 @@ export function palette(pos: Position, lanes: number[]) {
   for (const i of lanes) if (pos(i) < 5) colors.add(shade(pos, i))
   return colors
 }
-export const fourColors = (pos: Position, lanes: number[], advanced = 2) =>
-  palette(pos, lanes).size === 4 && lanes.filter((i) => pos(i) > 0 && pos(i) < 5).length >= advanced
+export function spreadColors(
+  pos: Position,
+  lanes: readonly number[],
+  minimumAdvanced: 2 | 'all' = 2,
+  minimumColors: 3 | 4 = 3,
+) {
+  const colors = new Set<number>()
+  let onBoard = 0
+  let advanced = 0
+  for (const i of lanes) {
+    const p = pos(i)
+    if (p >= 5) continue
+    onBoard++
+    if (p > 0) advanced++
+    colors.add(tileColor(i, p))
+  }
+  if (
+    colors.size === onBoard &&
+    colors.size >= minimumColors &&
+    advanced >= (minimumAdvanced === 'all' ? onBoard : minimumAdvanced)
+  )
+    return colors
+}
 export const gathering = (pos: Position, king: number, friends: number[], enemies: number[]) =>
   friends.some((i) => i !== king && sameShade(pos, king, i)) &&
   enemies.some((i) => sameShade(pos, king, i))

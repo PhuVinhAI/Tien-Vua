@@ -287,7 +287,7 @@
       "Địch cùng màu ô với Vua",
       "Đồng minh và địch cùng màu ô với Vua",
       "Hai màu ô khác nhau đều có quân hai phe",
-      "Đủ 4 màu ô nhà, ít nhất 2 quân ngoài gốc"
+      "Mỗi quân trên cầu giữ một màu, còn 3–4 quân và ít nhất 2 quân ngoài gốc. Thiếu tướng thì cần địch trùng màu nhà."
     ]
   },
   "TS-D": {
@@ -348,7 +348,7 @@
       "Đồng minh lùi 1 đến màu phe nhà chưa có",
       "Đẩy nhắm quân nhà đứng riêng một màu ô",
       "Ba màu ô khác nhau đều có quân hai phe",
-      "Bốn quân nhà ngoài gốc, đủ 4 màu ô"
+      "Còn 3–4 quân trên cầu, đều ngoài gốc và khác màu ô. Thiếu tướng thì cần địch trùng màu nhà."
     ]
   }
 }

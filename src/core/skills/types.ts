@@ -1,11 +1,13 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
-export const RULES_REVISION = 85
+export const TU_SAC_REVISION = 86
+export const RULES_REVISION = TU_SAC_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
 
 /** Queries see the current window. add() records ordered choices separately from push victims. */
 export interface TargetContext {
+  revision: number
   state: State
   men: Man[]
   cards: Record<string, Unit>

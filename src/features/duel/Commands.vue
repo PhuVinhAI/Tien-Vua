@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { tileColor } from '../../core/orders'
+import { sideOf } from '../../core/model'
 import { aftershockSteps } from '../../core/skills/promotionXP'
+import { colorVolleySteps } from '../../core/skills/deckTS'
 import type { CastAction, State } from '../../core/model'
 import { bname, colors, costText, label, sides } from '../../domain/catalog'
-import { skillOf, specificCaption, identity } from './match'
+import { E, skillOf, specificCaption, identity } from './match'
 import CommandCard from './CommandCard.vue'
 const p = defineProps<{
   s: State
@@ -30,6 +32,12 @@ const effect = computed(() => {
   const a = p.action
   if (a.code === 'XP-B:3' && (p.draft || p.s.pending?.code === a.code))
     return a.hits.length + ' địch · Đẩy mỗi quân ' + aftershockSteps(a.hits.length) + ' bước'
+  if (p.draft && (a.code === 'TS-V:4' || a.code === 'TS-B:4')) {
+    const steps = colorVolleySteps(a.code, (i) => p.s.men[i].p, E.indices[sideOf(a.i)])
+    return a.hits.length + ' địch · Đẩy mỗi quân ' + steps + ' bước'
+  }
+  if (p.draft && a.code === 'TS-V:1' && p.s.who !== sideOf(a.i))
+    return 'Đánh trả · Ép lộ rồi đẩy 1 bước'
   if (p.draft && a.code === 'HB1-CK:0') return specificCaption(p.s, a)
   if (p.draft && (a.code === 'TS-D:0' || a.code === 'TS-X:1')) {
     return specificCaption(p.s, a) + (a.code === 'TS-D:0' ? ' · +1 Lực' : '')

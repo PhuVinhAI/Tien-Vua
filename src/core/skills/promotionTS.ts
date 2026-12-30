@@ -1,7 +1,7 @@
 import { tileColor } from '../orders.ts'
 import { palette, sameShade } from '../tileFormation.ts'
 import { other, pairs, pushAllTwo, blockOnly } from './shared.ts'
-import { completeColors, crossFire, fillColor } from './deckTS.ts'
+import { colorVolley, crossFire, fillColor } from './deckTS.ts'
 import type { SkillTable } from './types.ts'
 export const promotionTS = {
   // Tụ Kỳ Vương
@@ -87,10 +87,5 @@ export const promotionTS = {
     resolve: blockOnly,
   },
   'TS-B:3': { targets: crossFire(3), resolve: pushAllTwo },
-  'TS-B:4': {
-    targets: completeColors(4),
-    resolve({ multi }) {
-      multi(3)
-    },
-  },
+  'TS-B:4': colorVolley('TS-B:4'),
 } satisfies SkillTable

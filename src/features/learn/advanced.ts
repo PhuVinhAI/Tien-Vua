@@ -279,7 +279,7 @@ export const advanced: Chapter[] = [
           step(
             use('TS-B:0'),
             'Khai Mở phổ để tính số màu dưới chân quân nhà.',
-            'Bốn màu giúp Vua nhận 2 Lực. Nếu chỉ còn ba màu, chiêu cấp 1 Lực. Muốn khai Tứ phương hợp kích, cả bốn quân phải ra khỏi gốc và Vua phải đủ 3 Lực.',
+            'Mở phổ cấp 2 Lực khi giữ bốn màu và 1 Lực khi giữ ba màu. Tứ phương hợp kích cần 3 Lực. Nếu đã mất một tướng, ba quân còn lại vẫn có thể khai khi đều ngoài gốc, giữ ba màu khác nhau và có địch đứng trên một trong ba màu đó.',
           ),
         ],
       },

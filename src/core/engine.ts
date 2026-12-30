@@ -133,12 +133,14 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       u.form
     )
       return 'Chỉ Thăng Vị Vua gốc khi đến quyền trong lượt mình.'
-    return promotionError(id, u.id, i, u.n, {
-      p: s.men.map((x) => x.p),
-      main: s.main,
-      steps: s.steps,
-      seals: s.seals,
-    })
+    return promotionError(
+      id,
+      u.id,
+      i,
+      u.n,
+      { p: s.men.map((x) => x.p), main: s.main, steps: s.steps, seals: s.seals },
+      revision,
+    )
   }
   /** Generate moves in stable order. Ties in AI search preserve this order. */
   function legal(s: State): Action[] {
@@ -236,6 +238,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             for (const x of list) add([x], [x])
           }
         targets({
+          revision,
           state: s,
           men: m,
           cards,

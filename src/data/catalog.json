@@ -751,11 +751,11 @@
             "text": "Chọn một quân nhà có thể tiến 1 bước trên cầu để đứng cùng màu ô với ít nhất một quân nhà khác. Cho quân đã chọn tiến 1 bước rồi nhận 1 Lực."
           },
           {
-            "type": "X",
+            "type": "U",
             "name": "Điểm sắc",
             "brief": "Ép lộ rồi đẩy 1 bước",
             "cost": 1,
-            "text": "Chọn một địch đứng cùng màu ô với Vua. Ép lộ rồi đẩy địch đó 1 bước."
+            "text": "Khi đến quyền trong lượt mình, chọn một địch cùng màu ô với Vua. Ép lộ rồi đẩy địch đó 1 bước. Trong lượt địch, được khai khi đúng một tướng nhà ở Vực hoặc đã trục xuất và có quân nhà trên cầu vừa bị đẩy trong đợt này, chưa di chuyển thêm."
           },
           {
             "type": "X",
@@ -774,9 +774,9 @@
           {
             "type": "B",
             "name": "Tứ kỳ khai trận",
-            "brief": "Đủ bốn màu · Đẩy mọi địch 2",
+            "brief": "Bốn màu đẩy mọi địch 2 · Ba màu đẩy địch trùng màu 1",
             "cost": 3,
-            "text": "Khi bốn quân nhà đứng trên bốn màu ô khác nhau và ít nhất hai quân nhà ngoài gốc, đẩy mọi địch trên cầu 2 bước."
+            "text": "Cần ít nhất hai quân nhà ngoài gốc. Bốn quân đứng trên bốn màu ô khác nhau thì đẩy mọi địch trên cầu 2 bước. Nếu chỉ còn đúng ba quân nhà trên cầu và mỗi quân giữ một màu khác nhau, đẩy 1 bước mỗi địch đang đứng trên một trong ba màu đó. Cần ít nhất một đích."
           }
         ]
       },

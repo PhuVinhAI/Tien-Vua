@@ -4,9 +4,15 @@ import catalog from '../data/catalog.json' with { type: 'json' }
 
 // Only recorded actions use old rules. A save can span an upgrade in the middle
 // of a turn. Never select the live ruleset from a command supplied by a player.
-let oldArena: Engine | undefined
+const oldArenas = new Map<number, Engine>()
 export function replayArena(live: Engine, revision: number = 84): Engine {
   if (revision === RULES_REVISION) return live
-  if (revision === 84) return (oldArena ??= createArena(catalog, 84))
-  throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')
+  if (revision !== 84 && revision !== 85)
+    throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')
+  let engine = oldArenas.get(revision)
+  if (!engine) {
+    engine = createArena(catalog, revision)
+    oldArenas.set(revision, engine)
+  }
+  return engine
 }

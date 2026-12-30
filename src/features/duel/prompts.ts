@@ -3,6 +3,7 @@ import type { Action, State } from '../../core/model'
 import { E, activeUnit, identity, known, skillOf } from './match'
 import { choiceSide, fixedBridge, nextCommand, tileColor } from '../../core/orders'
 import { colors, label, sides, orderLabel } from '../../domain/catalog'
+import { canRespondWithDiemSac } from '../../core/skills/deckTS'
 
 // Only the public decision point is shared. A player can change their aim locally.
 type DecisionPoint = Pick<State, 'phase' | 'ask' | 'who' | 'at' | 'pass'>
@@ -154,6 +155,11 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
   if (s.ask === 'fork') return 'Chọn quân chịu đẩy'
   if (s.phase === 'open') return 'Chờ mở màn'
   if ('AIXB'.includes(r.type) && s.who !== side) return 'Chờ lượt mình'
+  if (u.id === 'TS-V' && b === 1 && s.who !== side) {
+    const friendly = E.indices[side].filter((j) => s.men[j].p < 5)
+    if (friendly.length !== 3) return 'Cần đúng một tướng ở Vực hoặc đã trục xuất'
+    if (!canRespondWithDiemSac(friendly, s.men)) return 'Chờ quân nhà trên cầu vừa bị đẩy'
+  }
   const info = identityOf(u.id)
   if (r !== base) return info?.revealNeed ?? 'Thiếu đích Lộ'
   return info?.needs[b] || 'Thiếu đích hợp lệ'

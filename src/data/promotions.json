@@ -372,15 +372,15 @@
       {
         "type": "B",
         "name": "Tứ phương hợp kích",
-        "brief": "Đủ bốn màu ngoài gốc · Đẩy mọi địch 3",
+        "brief": "Bốn màu đẩy mọi địch 3 · Ba màu đẩy địch trùng màu 2",
         "cost": 3,
-        "text": "Khi cả bốn quân nhà đều ngoài gốc và đứng trên bốn màu ô khác nhau, đẩy mọi địch trên cầu 3 bước."
+        "text": "Bốn quân nhà đều ngoài gốc và đứng trên bốn màu ô khác nhau thì đẩy mọi địch trên cầu 3 bước. Nếu chỉ còn đúng ba quân nhà trên cầu, cả ba đều ngoài gốc và mỗi quân giữ một màu khác nhau, đẩy 2 bước mỗi địch đang đứng trên một trong ba màu đó. Cần ít nhất một đích."
       }
     ],
     "base": "TS-V",
     "set": "TS",
     "tag": "TV1-B",
     "min": 3,
-    "condition": "Bốn quân nhà đứng trên bốn màu ô khác nhau và ít nhất hai quân nhà ngoài gốc."
+    "condition": "Còn ba hoặc bốn quân nhà trên cầu, mỗi quân giữ một màu ô khác nhau và ít nhất hai quân ngoài gốc."
   }
 ]

@@ -1,7 +1,8 @@
 import type { State } from './model.ts'
 import { tileColor } from './orders.ts'
 import type { Strategy } from './strategies.ts'
-import { gathering, fourColors, palette, sameShade, shade } from './tileFormation.ts'
+import { gathering, palette, sameShade, shade, spreadColors } from './tileFormation.ts'
+import { canRespondWithDiemSac } from './skills/deckTS.ts'
 
 // The same score is used by the dedicated pilot and by mixed lineups. Only
 // positions, known resources and our own units matter for color combinations.
@@ -16,15 +17,25 @@ export function signalValue(s: State, i: number, home: number[], away: number[])
     case 'TS-V': {
       const ultimate = !s.ult[i >> 2] && actor.n === 3
       const colors = palette(p, home)
-      const attacks = palette(
-        p,
-        away.filter((j) => colors.has(shade(p, j))),
-      ).size
+      const covered = away.filter((j) => colors.has(shade(p, j)))
+      const attacks = palette(p, covered).size
+      const formation = ultimate ? spreadColors(p, home) : undefined
+      const volley = !formation
+        ? 0
+        : formation.size === 4
+          ? 66
+          : covered.reduce((score, j) => score + (p(j) === 4 ? 15 : 7), 0)
+      const canRespond =
+        s.who !== i >> 2 &&
+        canRespondWithDiemSac(
+          home.filter((j) => p(j) < 5),
+          s.men,
+        )
       return (
-        (ultimate && fourColors(p, home) ? 66 : 0) +
+        volley +
         (ready(3) && attacks >= 2 ? 16 : 0) +
         (ready(2) && linked.length && targets.length ? 15 : 0) +
-        (ready(1) && targets.length ? 7 : 0)
+        (ready(1) && targets.length ? (canRespond ? 15 : 7) : 0)
       )
     }
     case 'TS-X':
@@ -70,7 +81,8 @@ export function signalStrategy(indices: number[][]): Strategy {
           const ally = s.men[a.a[0]]
           return ally.n === 2 ? 11 : ally.n === 3 ? 0 : 4
         }
-        if (a.code === 'TS-X:0' || a.code === 'TS-H:3') return 8
+        if (a.code === 'TS-X:0' || a.code === 'TS-H:3' || (a.code === 'TS-V:1' && s.who !== t))
+          return 8
         return 4 * Math.max(0, a.hits.length - 1)
       }
       if (a.kind !== 'move' || a.i >> 2 !== t || s.men[a.i].p + a.n > 4) return 0
@@ -79,8 +91,10 @@ export function signalStrategy(indices: number[][]): Strategy {
         king = home.find((i) => s.men[i].id === 'TS-V')
       if (king === undefined) return 0
       const ruler = s.men[king]
-      if (ruler.form === 'TS-B' || (!ruler.form && ruler.n === 3))
-        return fourColors(after, home, ruler.form ? 4 : 2) ? 14 : 0
+      if (ruler.form === 'TS-B' || (!ruler.form && ruler.n === 3)) {
+        const formation = spreadColors(after, home, ruler.form ? 'all' : 2)
+        return formation ? (formation.size === 4 ? 14 : 8) : 0
+      }
       if (ruler.form === 'TS-A' || ruler.n >= 2)
         return gathering(after, king, home, indices[1 - t]) ? 9 : 0
       return home.some(

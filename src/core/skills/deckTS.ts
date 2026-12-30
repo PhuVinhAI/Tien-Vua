@@ -1,10 +1,15 @@
 import { flagSquare, tileColor } from '../orders.ts'
-import { fourColors, palette, sameShade, shade } from '../tileFormation.ts'
+import { palette, sameShade, shade, spreadColors } from '../tileFormation.ts'
 import { subsets } from '../promotion.ts'
+import type { Man } from '../model.ts'
 import { other, pairs, blockOnly, pushAllTwo } from './shared.ts'
-import type { SkillRule, SkillTable } from './types.ts'
+import { RULES_REVISION, TU_SAC_REVISION, type SkillRule, type SkillTable } from './types.ts'
 
-const justPushed = (direction: string) => direction === 'hit' || direction === 'pushed'
+const justPushed = (direction: Man['d']) => direction === 'hit' || direction === 'pushed'
+export const canRespondWithDiemSac = (
+  friendly: readonly number[],
+  men: readonly Pick<Man, 'd'>[],
+) => friendly.length === 3 && friendly.some((i) => justPushed(men[i].d))
 export const crossFire =
   (count: 2 | 3): SkillRule['targets'] =>
   ({ pos, friendly, enemies, add }) => {
@@ -13,11 +18,36 @@ export const crossFire =
     for (const line of subsets(covered, count))
       if (palette(pos, line).size === count) add(line, line)
   }
-export const completeColors =
-  (count: 2 | 4): SkillRule['targets'] =>
-  ({ pos, friendly, enemies, add }) => {
-    if (enemies.length && fourColors(pos, friendly, count)) add(enemies, enemies)
+type Volley = 'TS-V:4' | 'TS-B:4'
+export function colorVolleySteps(
+  code: Volley,
+  pos: (i: number) => number,
+  home: number[],
+  revision: number = RULES_REVISION,
+) {
+  const fullSteps = code === 'TS-V:4' ? 2 : 3
+  return revision >= TU_SAC_REVISION && home.filter((i) => pos(i) < 5).length === 3
+    ? fullSteps - 1
+    : fullSteps
+}
+export function colorVolley(code: Volley): SkillRule {
+  return {
+    targets({ revision, pos, friendly, enemies, add }) {
+      const colors = spreadColors(
+        pos,
+        friendly,
+        code === 'TS-B:4' ? 'all' : 2,
+        revision < TU_SAC_REVISION ? 4 : 3,
+      )
+      if (!colors) return
+      const hits = enemies.filter((i) => colors.has(shade(pos, i)))
+      if (hits.length) add(hits, hits)
+    },
+    resolve({ revision, pos, caster, own, multi }) {
+      multi(colorVolleySteps(code, pos, own(caster), revision))
+    },
   }
+}
 export const fillColor =
   (step: 1 | -1): SkillRule['targets'] =>
   ({ pos, friendly, allies, one }) => {
@@ -50,7 +80,12 @@ export const deckTS = {
     },
   },
   'TS-V:1': {
-    targets({ enemies, pos, caster, push }) {
+    targets({ revision, state, team, friendly, men, enemies, pos, caster, push }) {
+      if (
+        state.who !== team &&
+        (revision < TU_SAC_REVISION || !canRespondWithDiemSac(friendly, men))
+      )
+        return
       push(enemies.filter((i) => sameShade(pos, i, caster)))
     },
     resolve({ x, expose, push }) {
@@ -70,7 +105,7 @@ export const deckTS = {
     },
   },
   'TS-V:3': { targets: crossFire(2), resolve: pushAllTwo },
-  'TS-V:4': { targets: completeColors(2), resolve: pushAllTwo },
+  'TS-V:4': colorVolley('TS-V:4'),
   // Thợ dệt
   'TS-D:0': {
     targets({ allies, pos, caster, one }) {

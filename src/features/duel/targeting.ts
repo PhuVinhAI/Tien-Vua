@@ -18,6 +18,7 @@ const profiles = {
   },
   'TS-D:0': { hints: ['Chọn đồng minh cần đổi màu ô'] },
   'TS-D:3': { hints: ['Chọn quân nhà ngoài gốc', 'Chọn quân thứ hai cùng màu ô'] },
+  'TS-V:1': { hints: ['Chọn địch cùng màu ô với Vua'] },
   'TS-V:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai có quân nhà'] },
   'TS-A:4': { hints: ['Chọn bạn cùng màu ô với Vua', 'Chọn bạn thứ hai cùng màu ô'] },
   'TS-B:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai', 'Chọn màu thứ ba'] },

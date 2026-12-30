@@ -12,6 +12,7 @@ export const presets = [
   ...branches.map(({ id, name }) => ({ id, name: 'TV · ' + name })),
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
+  { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
   { id: 'qn', name: 'Quy Nguyên' },
   { id: 'ult', name: 'Vương Uy' },
@@ -24,7 +25,7 @@ export function initial(p: Profile = 'XP', q: Profile = 'LT') {
 }
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
   const f = formById(id)
-  const s = initial(f ? (f.set as Profile) : p, q)
+  const s = initial(f ? (f.set as Profile) : id === 'ts-missing' ? 'TS' : p, q)
   if (id === 'open') return s
   s.at = 0
   s.cmd = 0
@@ -61,6 +62,11 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     s.cmd = 4
     s.phase = 'move'
     s.seals[1] = 1
+  } else if (id === 'ts-missing') {
+    const positions = [1, 1, 1, 6, 2, 2, 2, 2]
+    s.men.forEach((m, i) => (m.p = positions[i]))
+    s.men[0].n = 3
+    s.men[3].f = s.men[3].known = true
   } else if (id === 'missing' || id === 'fall') {
     Object.assign(s.men[1], { p: 5, known: true, f: true })
     s.cmd = 1

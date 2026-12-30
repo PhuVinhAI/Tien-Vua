@@ -1,4 +1,5 @@
-import { fourColors, gathering } from './tileFormation.ts'
+import { gathering, spreadColors } from './tileFormation.ts'
+import { RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
 export type Branch = Unit & {
@@ -32,7 +33,12 @@ export function subsets(xs: number[], size?: number): number[][] {
   }
   return result
 }
-export function qualifies(id: string, i: number, { p, main, steps, seals }: Position) {
+export function qualifies(
+  id: string,
+  i: number,
+  { p, main, steps, seals }: Position,
+  revision: number = RULES_REVISION,
+) {
   const side = i >> 2,
     home = [0, 1, 2, 3].map((k) => side * 4 + k),
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
@@ -41,7 +47,7 @@ export function qualifies(id: string, i: number, { p, main, steps, seals }: Posi
     case 'TS-A':
       return gathering((k) => p[k], i, allies, foe)
     case 'TS-B':
-      return fourColors((k) => p[k], allies)
+      return !!spreadColors((k) => p[k], allies, 2, revision < TU_SAC_REVISION ? 4 : 3)
     case 'XP-A':
       return main >= 0 && steps === 2 && main === leader(p, foe)
     case 'XP-B':
@@ -61,9 +67,16 @@ export function qualifies(id: string, i: number, { p, main, steps, seals }: Posi
       return false
   }
 }
-export function promotionError(id: string, base: string, i: number, force: number, pos: Position) {
+export function promotionError(
+  id: string,
+  base: string,
+  i: number,
+  force: number,
+  pos: Position,
+  revision: number = RULES_REVISION,
+) {
   const branch = formById(id)
   if (!branch || branch.base !== base || pos.p[i] >= 5) return 'Cần đúng Vua TV0 trên cầu.'
   if (force < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
-  return qualifies(id, i, pos) ? '' : branch.condition
+  return qualifies(id, i, pos, revision) ? '' : branch.condition
 }

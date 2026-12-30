@@ -171,6 +171,8 @@ describe('Dư chấn · XP-B:3', () => {
         .map((x) => x.p)
         .join('')
     expect(shown()).toBe('3305')
+    for (const entry of r.tape) entry.revision = 85
+    expect(shown()).toBe('3305')
     for (const entry of r.tape) delete entry.revision
     expect(shown()).toBe('4405')
     expect(cells(r.game)).toBe('3305')

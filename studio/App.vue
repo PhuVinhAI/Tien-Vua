@@ -64,6 +64,7 @@ function reset() {
   const f = formById(preset.value)
   if (f) left.value = f.set as Profile
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
+  if (preset.value === 'ts-missing') left.value = 'TS'
   if (preset.value === 'block') right.value = 'TC'
   current.value = scenario(preset.value, left.value, right.value)
   snapshots.value = []

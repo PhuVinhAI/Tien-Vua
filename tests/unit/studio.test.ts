@@ -55,3 +55,12 @@ it('Thế chặn và VU lấy hành động từ engine', async () => {
   expect(document.querySelector('ol')?.textContent).toContain('Vạn mã')
   expect(document.querySelector('.actions')?.textContent).not.toContain('Kháng Chỉ')
 })
+it('Thế Tứ Sắc thiếu tướng cho khai Vương Uy ba màu hoặc lên Tán Kỳ', async () => {
+  await click('Tứ Sắc thiếu tướng')
+  expect(document.querySelector('.actions')?.textContent).toContain('Tán Kỳ Vương')
+  await click('Tứ kỳ khai trận')
+  expect(document.querySelector('ol')?.textContent).toContain('Tứ kỳ khai trận')
+  expect(document.querySelector('ol')?.textContent).not.toContain('Q Xanh dương · Tiến')
+  await click('Hoàn tác')
+  expect(document.querySelector('.actions')?.textContent).toContain('Tán Kỳ Vương')
+})

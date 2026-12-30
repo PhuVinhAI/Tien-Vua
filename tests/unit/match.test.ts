@@ -97,6 +97,39 @@ it('Phản ứng Kháng Chỉ ở giao diện dọc không bỏ qua bước ch�
   await click('.tray-commit')
   expect(m.playing?.kind).toBe('decree')
 })
+it('Tải lại giữa Điểm sắc đánh trả giữ đích, phí và quyền chặn', () => {
+  const s = scenario('ts-missing', 'TS', 'XP')
+  s.phase = 'post'
+  s.at = 0
+  s.who = 1
+  s.seals[0] = 0
+  s.men[0].n = 1
+  s.men[2].d = 'pushed'
+  s.men[4].p = 1
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'XP', s, history: [] }
+  const game = mount(m)
+  game.play(game.choices.value.find((a) => a.code === 'TS-V:1')!)
+  expect(m.playing?.code).toBe('TS-V:1')
+  release()
+
+  const resumed = restoreMatch()!
+  expect(resumed.playing?.code).toBe('TS-V:1')
+  const resumedGame = mount(resumed)
+  for (let i = 0; i < 12 && resumed.playing; i++) resumedGame.nextBeat()
+  expect(resumed.playing).toBeUndefined()
+  release()
+  const saved = restoreMatch()!.s
+  expect(saved.ask).toBe('block')
+  expect(saved.at).toBe(1)
+  expect(saved.pending).toMatchObject({ code: 'TS-V:1', a: [4] })
+  expect(saved.men[0].n).toBe(0)
+  expect(saved.men[4].known).toBe(false)
+  const allow = E.legal(saved).find((a) => a.kind === 'allow')!
+  const done = E.step(saved, allow)
+  expect(done.men[0].n).toBe(0)
+  expect(done.men[4]).toMatchObject({ p: 2, known: true })
+  expect(done.ult).toEqual(s.ult)
+})
 for (const me of [0, 1] as Side[])
   for (const bot of [...profiles, 'custom'] as const) {
     it(

@@ -1,5 +1,5 @@
 // Search is shared by the Web Worker and the cooperative main-thread fallback.
-import { fourColors, palette, sameShade } from './tileFormation.ts'
+import { palette, sameShade, shade, spreadColors } from './tileFormation.ts'
 import type { Action, Man, Masked, Observation, Side, State } from './model.ts'
 import type { Engine } from './engine.ts'
 import { createProfiles, type BotProfile, type Strategy } from './strategies.ts'
@@ -91,8 +91,18 @@ export function createStrategists(E: Engine) {
           (charged && p(i ^ 4) < 5 && gathered.filter((k) => p(k ^ 4) < 5).length >= 3 ? 60 : 0)
         )
       }
-      case 'TS-B':
-        return 91 + 13 * palette(p, home).size + (charged && fourColors(p, home, 4) ? 62 : 0)
+      case 'TS-B': {
+        const formation = charged ? spreadColors(p, home, 'all') : undefined
+        const volley = !formation
+          ? 0
+          : formation.size === 4
+            ? 62
+            : enemies.reduce(
+                (score, k) => score + (formation.has(shade(p, k)) ? (p(k) >= 3 ? 16 : 7) : 0),
+                0,
+              )
+        return 91 + 13 * palette(p, home).size + volley
+      }
       case 'TC-A':
         return (
           109 +
