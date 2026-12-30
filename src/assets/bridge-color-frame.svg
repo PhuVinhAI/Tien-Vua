@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="56" viewBox="0 0 160 56" fill="none">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="2" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff1bd"/>
+      <stop offset=".2" stop-color="#d4a366"/>
+      <stop offset=".52" stop-color="#9b693f"/>
+      <stop offset=".79" stop-color="#e3b77e"/>
+      <stop offset="1" stop-color="#956140"/>
+    </linearGradient>
+    <g id="cloud">
+      <path d="m2.5 12 9.5-9.5h9L14 6h-1l-7 7v5l-3.5 4Z" fill="url(#brass)"/>
+      <path d="M4 16h5c6 0 8-5 4-6-2-.5-3 2-1 2.5M6 20h4" stroke="#f3cf91" stroke-opacity=".65" stroke-linecap="round"/>
+      <path d="M5 39h3c3 0 2-3 5-3s4 4 7 4h4M6 43h6c3 0 3-2 5-2" stroke="#8fccc4" stroke-opacity=".48" stroke-linecap="round"/>
+      <path d="m3 44 9 9.5h10L16 51h-3l-7-7Z" fill="url(#brass)"/>
+    </g>
+  </defs>
+  <path d="M12 2.5h136l9.5 9.5v32l-9.5 9.5H12L2.5 44V12Z" stroke="#071225" stroke-width="4"/>
+  <path d="M12 2.5h136l9.5 9.5v32l-9.5 9.5H12L2.5 44V12Z" stroke="url(#brass)" stroke-width="1.6"/>
+  <path d="M15 6.5h130l8.5 8.5v26l-8.5 8.5H15L6.5 41V15Z" stroke="#f5d7a0" stroke-opacity=".27"/>
+  <use href="#cloud"/>
+  <use href="#cloud" transform="translate(160 0) scale(-1 1)"/>
+</svg>

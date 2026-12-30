@@ -584,6 +584,30 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   expect(localStorage.getItem(prefix + 'desk')).toBe(before)
 })
 
+it('Đấu tập dùng chung nút Vân Hải trong đội hình và bảng đổi màu', async () => {
+  await navigate('Đấu máy')
+  await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
+  await click('Đấu tập', '.choose-format button')
+  const assigned = () => all('.war-band .tv-hue').map((button) => button.textContent!.trim())
+  const [first, second, third, fourth] = assigned()
+  expect(all('.war-band .tv-hue.bridge-color .bridge-color-stone')).toHaveLength(4)
+  await at('.war-band .tv-hue')
+  const options = '.bridge-color-options .bridge-color'
+  expect(all(options).map((button) => button.textContent!.trim())).toEqual([
+    'Vàng',
+    'Xanh dương',
+    'Xanh nhạt',
+    'Hồng',
+  ])
+  expect(all(options + ' .bridge-color-stone')).toHaveLength(4)
+  expect(all(options + '[aria-pressed=true]').map((button) => button.textContent!.trim())).toEqual([
+    first,
+  ])
+  await click(second, options)
+  expect(all('.bridge-color-options')).toHaveLength(0)
+  expect(assigned()).toEqual([second, first, third, fourth])
+})
+
 it('Bản đồ mở đủ chín điểm đến trên điện thoại, chỉ vị trí, hỗ trợ phím và đóng bằng Esc', async () => {
   const viewport = (
     window as unknown as {
@@ -596,6 +620,11 @@ it('Bản đồ mở đủ chín điểm đến trên điện thoại, chỉ v�
     await navigate('Thư viện')
     await at('.open-chart')
     expect(all('.chart[open] .islet')).toHaveLength(9)
+    expect(all('.chart footer button > svg.chart-action-icon')).toHaveLength(2)
+    expect(all('.chart footer .chart-action-label').map((label) => label.textContent)).toEqual([
+      'Sảnh chính',
+      'Dữ liệu',
+    ])
     expect(all('.chart [aria-current]')[0].textContent?.trim()).toBe('Thư viện')
     expect(all('.open-chart')[0].getAttribute('aria-expanded')).toBe('true')
     expect(new Set(all('.terrain .islet').map((b) => b.style.left)).size).toBe(9)
@@ -744,15 +773,16 @@ it('Vào Máy đấu máy từ sảnh và hiển thị phù hiệu của hai đ�
   await at('.machine .watch-level button')
   expect(all('.machine .watch-level button')[0].getAttribute('aria-pressed')).toBe('true')
 })
-it('Đấu máy chỉ dựng hướng dẫn khi mở và dùng lại sau khi gấp', async () => {
+it('Đấu máy chỉ mở hướng dẫn từ trong trận', async () => {
   await navigate('Đấu máy')
-  await vi.waitFor(() => expect(all('.dv-help summary')).toHaveLength(1))
-  expect(all('.field-guide')).toHaveLength(0)
-  await at('.dv-help > summary')
-  const guide = all('.field-guide')[0]
-  expect(guide.textContent).toContain('Đọc sân và chọn đích')
-  await at('.dv-help > summary')
-  expect(all('.field-guide')[0]).toBe(guide)
+  await vi.waitFor(() => expect(all('.lock-roster')).toHaveLength(1))
+  expect(document.body.textContent).not.toContain('Cách đánh với máy')
+  await click('Đấu tập', '.choose-format button')
+  expect(document.body.textContent).not.toContain('Cách đánh với máy')
+  await at('.dv-enter')
+  await at('button[aria-label="Tùy chọn trận"]')
+  await click('Cách chơi', 'dialog button')
+  expect(all('dialog .field-guide')[0].textContent).toContain('Đọc sân và chọn đích')
 })
 
 it('Quân sư có thể bật từ PvP, không chọn hộ và cho phép đi khác gợi ý trong Đấu máy', async () => {
@@ -1132,4 +1162,21 @@ it('Thanh lật nổi giữ cả hai mũi tên và ẩn ở cuối, hiện lại
   expect(rail.style.display).not.toBe('none')
   expect(rail.querySelectorAll('span i')[1].classList.contains('lit')).toBe(true)
   await vi.waitFor(() => expect(rail.classList.contains('is-moving')).toBe(false))
+})
+
+it('Chọn kín dùng thanh lật Vân Hải khi màn hình chỉ tràn vài pixel', async () => {
+  await navigate('Đấu máy')
+  await vi.waitFor(() => expect(all('.lock-roster')).toHaveLength(1))
+  const stage = all('main[data-page=duel]')[0]
+  const rail = all('.page-turns.stage-turns')[0]
+  let contentHeight = 460
+  Object.defineProperties(stage, {
+    clientHeight: { value: 460, configurable: true },
+    scrollHeight: { get: () => contentHeight, configurable: true },
+  })
+  contentHeight += 8
+  await at('.lock-roster')
+  await vi.waitFor(() => expect(rail.style.display).not.toBe('none'))
+  expect(stage.classList.contains('has-turns')).toBe(true)
+  expect(rail.querySelectorAll('span i')).toHaveLength(2)
 })

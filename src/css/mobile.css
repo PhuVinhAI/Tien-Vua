@@ -139,12 +139,10 @@
  .dv-pick .dv-general .dv-crest{width:clamp(39px,6.7dvh,68px);filter:none}
  .dv-pick .dv-general strong{font-size:clamp(13px,3.9vw,17px)}
  .dv-pick .dv-player-row{margin-bottom:10px;grid-template-columns:34px minmax(0,1fr) clamp(100px,29vw,125px)}
- .dv-pick .dv-player-row .tv-hue{font-size:14px;min-height:40px;padding-inline:8px;gap:5px}
  .dv-pick .dv-config small{font-size:12px;line-height:1.4}
  .dv-pick .toggle,.dv-pick .dv-config .sm{font-size:13px}
  .dv-pick .dv-config .sm{padding:6px 8px}
  .dv-pick .dv-enter{border-radius:14px 5px 14px 5px;margin-bottom:3px}
- body.in-lobby .dv-help{margin-top:11px;color:#c7d5cf}
 }
 
 @media(max-width:980px){
@@ -162,6 +160,4 @@
  .dv-arena .dv-field .dv-bridge.dd-valid:active{background:#fff4cd32}
  .dv-arena .dv-bridge .dv-step .dv-man{z-index:2}
  .dv-arena .dv-bridge .dv-step.dv-here i{z-index:3}
- .dv-pick .dv-player-row .tv-hue{justify-content:center;font-size:clamp(12px,3.5vw,14px);gap:5px;padding-inline:6px}
- .dv-pick .dv-player-row .tv-hue .dot{width:12px;height:12px}
 }

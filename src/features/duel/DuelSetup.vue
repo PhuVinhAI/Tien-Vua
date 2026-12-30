@@ -7,11 +7,12 @@ useScreenFlag('in-lobby')
 import { computed, reactive, ref } from 'vue'
 import { difficulties, defaultDifficulty, levelNames, levelHints } from '../../core/difficulty'
 import { isProfile } from '../../core/strategies'
-import { by, four, group, inks, colors, swatches } from '../../domain/catalog'
+import { by, four, group, colors, swatches } from '../../domain/catalog'
 import { desk, exchange } from '../../domain/desk'
 import { say, show, spectate, manageTeams, teamReturn } from '../../domain/navigation'
 import SecretColors from '../formation/SecretColors.vue'
 import SealedLineups from '../formation/SealedLineups.vue'
+import BridgeColorButton from '../formation/BridgeColorButton.vue'
 import {
   sealedBot,
   decks,
@@ -30,7 +31,6 @@ import type { SavedTeam } from '../../domain/types'
 import { snapshot } from '../formation/savedTeams'
 import TeamLaunch from '../formation/TeamLaunch.vue'
 import { remember } from '../formation/formation'
-import DuelHelp from './DuelHelp.vue'
 const props = defineProps<{ match: Match | null; requested?: SavedTeam }>()
 const emit = defineEmits<{ start: [x: Setup]; resume: [] }>()
 const vault = ref<false | 'player' | 'bot'>(false)
@@ -47,7 +47,6 @@ function useTeam(team: SavedTeam) {
   vault.value = false
   say('Đã chọn ' + team.name + '.')
 }
-const guideLoaded = ref(false)
 const blind = ref(true)
 const formatTip = computed(() =>
   blind.value
@@ -98,6 +97,10 @@ const x = reactive<Setup>({
 const rival = computed(() => (x.bot === 'custom' ? x.opponent : undefined))
 const pick = ref(-1),
   confirming = ref(false)
+function changeColor(color: number) {
+  exchange(x.hues, pick.value, x.hues.indexOf(color))
+  pick.value = -1
+}
 if (props.requested) useTeam(props.requested)
 else if (props.match) {
   const { me, s, bot } = props.match
@@ -332,15 +335,14 @@ function begin() {
             </span>
             <Icon name="more" :size="17" />
           </button>
-          <button
+          <BridgeColorButton
             v-if="!blind"
             class="tv-hue"
-            :style="{ '--hue': inks[x.hues[k]] }"
+            :color="x.hues[k]"
+            :aria-label="'Màu của ' + by(id).name + ' · ' + colors[x.hues[k]]"
+            aria-haspopup="dialog"
             @click="pick = k"
-          >
-            <i class="dot" :style="{ background: inks[x.hues[k]] }"></i>
-            {{ colors[x.hues[k]] }}
-          </button>
+          />
         </div>
         <small v-if="blind">Chạm quân để tra chiêu. Gán màu sau khi bốc P/Q.</small>
         <small v-else>
@@ -379,11 +381,6 @@ function begin() {
       </template>
     </div>
   </section>
-  <details class="dv-help" @toggle="guideLoaded = true">
-    <summary @click="guideLoaded = true">Cách đánh với máy</summary>
-    <p v-if="!match" class="guide-format">{{ formatTip }}</p>
-    <DuelHelp v-if="guideLoaded" />
-  </details>
   <TeamVault
     v-if="vault && !teamReturn"
     :playable="playable"
@@ -396,22 +393,14 @@ function begin() {
   />
   <Modal v-if="pick >= 0" :title="'Màu bí mật · ID ' + (pick + 1)" @close="pick = -1">
     <p>Chọn cầu cho {{ by(x.ids[pick]).name }}. Hai quân đổi màu cho nhau.</p>
-    <div class="tv-options">
-      <button
-        class="tv-option"
+    <div class="bridge-color-options" role="group" aria-label="Chọn màu cầu">
+      <BridgeColorButton
         v-for="c in swatches"
         :key="c"
-        :class="{ 'tv-picked': x.hues[pick] === c }"
-        @click="
-          () => {
-            exchange(x.hues, pick, x.hues.indexOf(c))
-            pick = -1
-          }
-        "
-      >
-        <i class="dot" :style="{ background: inks[c] }"></i>
-        {{ colors[c] }}
-      </button>
+        :color="c"
+        :aria-pressed="x.hues[pick] === c"
+        @click="changeColor(c)"
+      />
     </div>
   </Modal>
   <Modal v-if="confirming && match" title="Bắt đầu trận mới?" @close="confirming = false">
@@ -424,6 +413,14 @@ function begin() {
 </template>
 
 <style scoped>
+.bridge-color-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.6vw, 12px);
+}
+.bridge-color-options > button {
+  min-height: 60px;
+}
 .mode-row {
   display: flex;
   align-items: stretch;

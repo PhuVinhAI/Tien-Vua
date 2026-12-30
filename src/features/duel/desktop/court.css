@@ -658,7 +658,7 @@ body.palace-active .duel-page {
 }
 body.palace-active
   .duel-page
-  :is(.box, .machine, .dv-help, .watch-foot, .watch-return, .dv-levels, .mode-row) {
+  :is(.box, .machine, .watch-foot, .watch-return, .dv-levels, .mode-row) {
   background: linear-gradient(150deg, #142e45f7, #09182dfc);
   border: 1px solid #aa926c87;
   box-shadow:
@@ -666,7 +666,7 @@ body.palace-active
     inset 0 0 0 3px #05162a5c;
   border-radius: 12px;
 }
-body.palace-active .duel-page :is(.mode-row, .watch-foot, .dv-help) {
+body.palace-active .duel-page :is(.mode-row, .watch-foot) {
   padding: 10px 16px;
 }
 body.palace-active .duel-page .dv-enter {

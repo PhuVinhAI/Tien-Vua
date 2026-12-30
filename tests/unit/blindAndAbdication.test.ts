@@ -72,6 +72,9 @@ it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới 
   random.mockReturnValue(t ? 0.75 : 0.25)
   await tap('.deal-sides')
   expect(all('.deal-sides')).toHaveLength(0)
+  expect(all('.private-id')).toHaveLength(4)
+  expect(all('.private-options .private-option')).toHaveLength(16)
+  expect(all('.private-options .private-option[aria-pressed="true"]')).toHaveLength(4)
   const read = () =>
     all('.private-id').map((a) =>
       Array.from(a.querySelectorAll('button')).findIndex(

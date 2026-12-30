@@ -438,13 +438,13 @@ watch(current, () => {
         ></span>
       </button>
       <footer>
-        <button aria-label="Sảnh chính" @click="lobby">
-          <Relic name="king" />
-          Sảnh chính
+        <button type="button" aria-label="Sảnh chính" @click="lobby">
+          <Relic name="king" class="chart-action-icon" viewBox="0 -1.5 64 64" />
+          <span class="chart-action-label">Sảnh chính</span>
         </button>
-        <button aria-label="Dữ liệu" @click="dataMenu">
-          <Icon name="data" />
-          Dữ liệu
+        <button type="button" aria-label="Dữ liệu" @click="dataMenu">
+          <Icon name="data" class="chart-action-icon" :size="24" />
+          <span class="chart-action-label">Dữ liệu</span>
         </button>
       </footer>
     </dialog>

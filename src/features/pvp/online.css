@@ -548,22 +548,6 @@ body:has(.wharf) {
   grid-column: 1/-1;
   color: #ffdf9e;
 }
-.wharf .private-id button {
-  background: transparent;
-  border-color: transparent;
-}
-.wharf .private-id button[aria-pressed='true'] {
-  background: #1e3b54;
-  border-color: #618193;
-  opacity: 1;
-}
-.wharf .private-id button:disabled:not([aria-pressed='true']) {
-  opacity: 0.2;
-}
-.wharf .color-layout small {
-  color: #b6cfdd;
-  font-size: 14px;
-}
 .wharf.paired .quay-desk {
   gap: 13px;
 }
@@ -712,9 +696,6 @@ body:has(.wharf) {
   }
   .wharf .quay-nav > div button:last-child {
     width: 40px;
-  }
-  .wharf .private-id button {
-    padding: 4px;
   }
   .wharf .pick-deck button {
     font-size: clamp(12px, 3.55vw, 14px);

@@ -48,10 +48,7 @@ function measure() {
   end = Math.max(0, area.scrollHeight - h)
   // The floating control never contributes to the height of the scroll area.
   const active =
-    h > 120 &&
-    end > (props.stage ? 18 : 4) &&
-    (!props.stage || !document.body.classList.contains('in-match'))
-  area.classList.toggle('has-turns', active)
+    h > 120 && end > 1 && (!props.stage || !document.body.classList.contains('in-match'))
   count.value = active ? Math.min(7, 1 + Math.ceil(end / Math.max(h * 0.85, 1))) : 0
   position()
 }
@@ -91,6 +88,8 @@ onMounted(() => {
   const target = rail.value?.previousElementSibling
   if (!(target instanceof HTMLElement) || typeof ResizeObserver === 'undefined') return
   area = target
+  // Keep the scroll area the same width before and after a turn becomes available.
+  area.classList.add('has-turns')
   size = new ResizeObserver(schedule)
   children = new MutationObserver(observe)
   children.observe(area, { childList: true })

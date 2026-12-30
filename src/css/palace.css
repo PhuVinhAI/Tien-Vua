@@ -432,7 +432,7 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 #app #main :is(.collect-grid, #shelf, .skillList) {
   touch-action: pan-y pinch-zoom;
 }
-#app #main.shell :is(.empty, .char.box, .levels, .dv-help) {
+#app #main.shell :is(.empty, .char.box, .levels) {
   background: var(--paper);
   border: 1px solid #c59a58;
   border-radius: 15px;
@@ -1592,9 +1592,6 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 @media (max-width: 805px) {
   #app #main.shell .duel-intro:not(:has(button)) { display: none }
 }
-@media (min-width: 806px) {
-  #app #main .dv-help .guide-format { display: none }
-}
 #app #main .dv-pick {
   gap: clamp(14px, 2.1vw, 38px);
   margin-top: min(2.8vh, 36px);
@@ -1762,24 +1759,6 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 }
 #app #main .war-band .duel-change > .ic {
   display: none;
-}
-#app #main .war-band .dv-player-row button.tv-hue {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  text-align: center;
-  white-space: normal;
-  padding: 5px 2px;
-  width: 100%;
-  background: #061324c7;
-  border-color: var(--hue);
-  font-size: 13px;
-  gap: 4px;
-}
-#app #main .war-band .dv-player-row .tv-hue .dot {
-  width: 12px;
-  height: 12px;
 }
 #app #main .war-band > small {
   grid-column: 1/-1;
@@ -1964,10 +1943,6 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
   #app #main .dv-pick .mode-row .choose-format {
     gap: 3px;
   }
-  #app #main .war-band .dv-player-row button.tv-hue {
-    font-size: 12px;
-    gap: 3px;
-  }
   #app #main .war-band .dv-player-row .duel-change {
     font-size: 13px;
   }
@@ -2041,6 +2016,7 @@ body#tv-game dialog.chart[open]:has(#map-title) {
   box-shadow: none;
   border-radius: 0;
   color: #ffeaaf;
+  --chart-button-size: 44px;
   --rim: clamp(8px, 1.4vw, 22px);
   --north: max(var(--rim), env(safe-area-inset-top));
   --south: max(var(--rim), env(safe-area-inset-bottom));
@@ -2172,11 +2148,11 @@ dialog.chart #map-title {
   text-shadow: 0 2px 4px #040c20;
   letter-spacing: 0;
 }
-dialog.chart :is(header, footer, .scope) button {
+dialog.chart > :where(header, footer, .scope) > button {
   pointer-events: auto;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 24px;
+  min-width: var(--chart-button-size);
+  height: var(--chart-button-size);
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2190,7 +2166,7 @@ dialog.chart :is(header, footer, .scope) button {
     0 3px 5px #04112a66;
   font-weight: 800;
 }
-dialog.chart :is(header, footer, .scope) button:enabled:hover {
+dialog.chart > :where(header, footer, .scope) > button:enabled:hover {
   background: #225065;
   color: #fff4cc;
   border-color: #fff4bb;
@@ -2215,6 +2191,13 @@ dialog.chart footer {
   top: var(--north);
   left: max(var(--rim), env(safe-area-inset-left));
 }
+dialog.chart footer .chart-action-icon {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
 dialog.chart .scope {
   right: max(var(--rim), env(safe-area-inset-right));
   bottom: var(--south);
@@ -2225,8 +2208,7 @@ dialog.chart .scope button {
 dialog.chart .scope button:disabled {
   opacity: 0.6;
 }
-dialog.chart .scope svg,
-dialog.chart footer :is(.ic, .relic) {
+dialog.chart .scope svg {
   width: 24px;
   height: 24px;
 }
@@ -2276,11 +2258,16 @@ dialog.chart button.mini-terrain {
   border: 1.5px solid #fff6af;
   background: #ffedbe18;
 }
-@media (max-width: 840px) {
-  dialog.chart footer button {
-    font-size: 0;
+@media (max-width: 840px), (pointer: coarse) and (max-height: 550px) {
+  dialog.chart footer > button {
+    display: grid;
+    place-items: center;
+    width: var(--chart-button-size);
     gap: 0;
     padding: 0;
+  }
+  dialog.chart .chart-action-label {
+    display: none;
   }
 }
 @media (max-width: 480px) {
@@ -2289,13 +2276,7 @@ dialog.chart button.mini-terrain {
     font-size: clamp(14px, 4vw, 19px);
     height: 50px;
   }
-  body dialog.chart :is(header, footer) button {
-    height: 38px;
-    min-width: 38px;
-    width: 38px;
-    padding: 0;
-  }
-  body dialog.chart footer {
+  dialog.chart footer {
     gap: 4px;
   }
 }
@@ -2316,10 +2297,6 @@ dialog.chart button.mini-terrain {
   dialog.chart button.mini-terrain {
     width: 92px;
     bottom: 4px;
-  }
-  dialog.chart :is(header, footer, .scope) button {
-    min-width: 38px;
-    height: 38px;
   }
   dialog.chart .scope {
     bottom: 4px;
