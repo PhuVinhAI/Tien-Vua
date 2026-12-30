@@ -48,6 +48,13 @@ Tên trong bảng là phần đứng trước `.test.ts` ở `tests/unit/`.
 3. Dùng ba hồ sơ trình duyệt. Chủ phòng mời bằng K, khán giả xem bằng X. Xác minh X chỉ xem, chủ phòng nhận K khi còn ghế, phòng đủ hai người ngừng cấp ghế.
 4. Chốt đội, gán màu, thử quyền mở màn của Q, nước sai quyền, mất mạng và kết nối lại. So từng nhịp ở hai ghế và khán giả khi quân ẩn, lộ rồi ẩn lại. Thử biểu cảm, nhận thua, phát lại, tái đấu và đóng phòng.
 
+## Kiểm tra ứng dụng
+
+1. Chạy [lệnh đóng gói](../README.md#đóng-gói-game). Đối chiếu tài nguyên trong APK và ASAR với `apps/web/`, gồm cả Worker, phông chữ và SVG. Xác minh chữ ký APK bằng `apksigner verify --verbose`.
+2. Mở EXE trên Windows x64, thử F11 và đổi kích thước. Cài APK trên Android, thử dọc, ngang và quay lại sau khi chuyển ứng dụng.
+3. Thử khi ngoại tuyến. Mở sảnh, Học chơi và Đấu máy, lưu đội, thoát và mở lại. Khi có mạng, thử phòng với một ghế trên web, một ghế trên ứng dụng và liên kết khán giả.
+4. Khi cập nhật, cài đè APK bằng cùng khóa. Xác nhận kho đội, mục yêu thích và ván lưu còn đọc được.
+
 ## Bàn giao
 
 Ghi phạm vi, lệnh đã chạy, kết quả, thiết bị hoặc môi trường đã thử, phần còn mở và đường dẫn đã xác minh nếu có triển khai. Đưa ca tái hiện vào kiểm thử tự động hoặc mục hướng dẫn tương ứng.

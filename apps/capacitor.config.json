@@ -1,0 +1,10 @@
+{
+  "appId": "com.phuvinhai.tienvua",
+  "appName": "Tiễn Vua",
+  "webDir": "web",
+  "backgroundColor": "#09172d",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

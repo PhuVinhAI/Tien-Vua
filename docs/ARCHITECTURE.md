@@ -45,6 +45,12 @@
 | Khán giả | Dùng phiên chỉ đọc riêng. Máy chủ che ID quân ẩn của cả hai phe ở mọi nhịp, kể cả kết quả và phát lại. Biểu cảm, hiện diện và lượng người xem độc lập với tiến trình ván. |
 | Dữ liệu chia sẻ | Liên kết khán giả chỉ mang mã công khai. Giữ vé xác thực, bản ghi phòng và màu kín ngoài URL, nhật ký và tệp chia sẻ. |
 
+## Ứng dụng Windows và Android
+
+[`apps/build.mjs`](../apps/build.mjs) dựng Vite ở chế độ `game` vào `apps/web/`. Electron đóng gói thư mục này trong ASAR. Capacitor đồng bộ vào tài sản Android. Hai ứng dụng dùng biểu tượng trong `public/` và lấy số phát hành từ `package.json` ở gốc.
+
+[`transport.ts`](../src/features/pvp/transport.ts) giữ liên kết mời trỏ tới web công khai. Trên Windows, [Electron](../apps/main.cjs) phục vụ tài nguyên từ `tienvua://game/` và chuyển riêng `POST /api/pvp` đến máy chủ. Android gửi lệnh qua Capacitor HTTP. Trình duyệt dùng API cùng nguồn.
+
 ## Máy chủ và môi trường
 
 Vite chuyển `/api/pvp` tới `server/api.ts`. `server/local.ts` cung cấp SQLite và `server/cloudflare.ts` kết nối D1 phát triển. Trên web công khai, Vercel chuyển cùng đường dẫn tới `server/worker.ts` với binding `DB`. `server/game.ts` xử lý trận, `server/social.ts` xử lý tương tác phòng. Thêm migration SQL theo thứ tự trong `drizzle/` và kiểm tra bằng D1 phát triển trước khi triển khai.

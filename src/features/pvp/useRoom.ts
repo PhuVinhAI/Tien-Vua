@@ -1,4 +1,5 @@
 import { version } from '../../../package.json'
+import { invitationBase, pvpRequest } from './transport'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { replaceRoomHash, say } from '../../domain/navigation'
 import {
@@ -33,8 +34,7 @@ function secret() {
 export const watchingLink = () => location.hash.startsWith('#pvp/xem/')
 export const inviteCode = () =>
   location.hash.split('/')[watchingLink() ? 2 : 1]?.trim().toUpperCase() || ''
-const roomUrl = (path: string) =>
-  location.origin + location.pathname + '?v=' + version.split('.')[0] + '#pvp/' + path
+const roomUrl = (path: string) => invitationBase() + '?v=' + version.split('.')[0] + '#pvp/' + path
 export const playerLink = (code: string) => roomUrl(code)
 export const guestLink = (code: string) => roomUrl('xem/' + code)
 export function useRoom() {
@@ -89,7 +89,7 @@ export function useRoom() {
     readyTimer = window.setTimeout(() => (cooled.value = true), cooldown + 250)
     try {
       const reply: Reply = await (
-        await fetch('/api/pvp', {
+        await pvpRequest({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           cache: 'no-store',
@@ -159,7 +159,7 @@ export function useRoom() {
   function lobby() {
     if (ticket?.audience) {
       const { code, token } = ticket
-      void fetch('/api/pvp', {
+      void pvpRequest({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
@@ -197,7 +197,7 @@ export function useRoom() {
     clearTimeout(timer)
     const timeout = window.setTimeout(() => aborter.abort(), 10500)
     try {
-      const response = await fetch('/api/pvp', {
+      const response = await pvpRequest({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',

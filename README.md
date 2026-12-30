@@ -21,6 +21,20 @@ Mỗi địa chỉ có kho đội và ván lưu riêng trong trình duyệt. Đ�
 2. Chạy `npm run cf:setup`. Công cụ tìm hoặc tạo `tien-vua-dev`, ghi `wrangler.dev.json` và áp dụng SQL từ `drizzle/`. Lặp lại khi thêm migration.
 3. Chạy `npm run dev:cf`. Ở terminal thứ hai, chạy `npm run cf:check` để xem migration và `npm run test:cf` để thử phòng trên D1 thật.
 
+## Đóng gói game
+
+Game dùng chung mã Vue và tài nguyên cục bộ. Đấu máy, Học chơi và Kho đội hoạt động ngoại tuyến. Đấu người dùng dịch vụ HTTPS tại `homepage` trong `package.json`. Mỗi ứng dụng có kho lưu riêng.
+
+Trên Windows, cài thư viện gốc rồi chạy `npm run apps:setup` để cài công cụ từ `apps/package-lock.json`. Android cần JDK 21, SDK Platform 36, Build-Tools 35.0.0 và hai biến `JAVA_HOME`, `ANDROID_HOME`.
+
+| Lệnh | Kết quả trong `release/` |
+|---|---|
+| `npm run apps:win` | `Tien-Vua-Windows-x64.exe` chạy trực tiếp. F11 bật hoặc tắt toàn màn hình |
+| `npm run apps:apk` | `Tien-Vua-Android.apk` có chữ ký, dành cho Android 7 trở lên với WebView cập nhật |
+| `npm run apps:build` | Cả hai tệp từ cùng một lần dựng game |
+
+**Khóa Android** được tạo ở lần dựng APK đầu tiên. Sao lưu riêng cả thư mục `%USERPROFILE%\.android\tien-vua` trong kho bảo mật. Khi đổi máy, khôi phục thư mục này trước khi dựng. Để cập nhật ứng dụng đã cài, giữ cùng khóa và mã ứng dụng, tăng `version` trong `package.json` và đồng bộ `package-lock.json`.
+
 ## Tài liệu phát triển
 
 | Công việc | Tài liệu |

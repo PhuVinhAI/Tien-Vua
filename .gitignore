@@ -17,3 +17,18 @@ coverage/
 .DS_Store
 
 /drafts/
+/apps/web/
+/apps/resources/
+/apps/android/local.properties
+/apps/android/.gradle/
+/apps/android/**/build/
+/apps/android/app/src/main/assets/
+/apps/android/app/src/main/res/drawable-nodpi/crown.png
+/apps/android/app/capacitor.build.gradle
+/apps/android/capacitor.settings.gradle
+/apps/android/capacitor-cordova-android-plugins/
+/release/
+*.jks
+*.keystore
+*.p12
+release.pass

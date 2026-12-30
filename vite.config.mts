@@ -18,8 +18,12 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     host: '127.0.0.1',
+    watch: { ignored: ['**/.build/**', '**/release/**', '**/apps/**'] },
     fs: {
       deny: [
+        '**/.build/**',
+        '**/release/**',
+        '**/apps/**',
         '.env',
         '.env.*',
         '*.{crt,pem}',
