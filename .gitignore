@@ -6,8 +6,16 @@ coverage/
 *.log
 *.tmp
 __pycache__/
-.env
-.env.*
+.env*
+.dev.vars
+.dev.vars.*
+.wrangler/
+/wrangler.dev.json
+/wrangler.production.json
+.vercel
+.openai/
+*.sqlite
+*.sqlite-*
 .DS_Store
 /SHA256SUMS
 

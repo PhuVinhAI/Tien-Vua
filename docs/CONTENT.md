@@ -1,6 +1,6 @@
 # Tiễn Vua · Quy trình ra bộ, pack và điều chỉnh chiêu
 
-Dành cho người thiết kế và AI tiếp quản mã nguồn. Đọc `AGENTS.md` trước. Bắt đầu từ bản ZIP mới nhất hoặc mã nguồn đang triển khai. Giữ nguyên mọi sửa đổi của chủ dự án. Nếu yêu cầu chỉ là lên ý tưởng, dừng ở bản thiết kế.
+Dành cho người thiết kế và AI tiếp quản mã nguồn. Đọc `AGENTS.md` trước. Bắt đầu từ kho Git trên máy. Giữ nguyên mọi sửa đổi của chủ dự án. Nếu yêu cầu chỉ là lên ý tưởng, dừng ở bản thiết kế.
 
 **Mọi đợt làm nội dung** · Bắt đầu bằng [rà phần dễ sót](#rà-phần-dễ-sót). Trước khi giao, [cập nhật quy trình từ việc vừa làm](#sau-mỗi-đợt). Với yêu cầu chỉ thiết kế, áp dụng hai bước này trên phiếu thiết kế.
 
@@ -14,14 +14,14 @@ Dành cho người thiết kế và AI tiếp quản mã nguồn. Đọc `AGENTS
 | Sửa lỗi, tăng giảm sức mạnh hoặc làm lại chiêu | [Bản sắc](#nguyên-tắc-kế-thừa-bản-sắc-chiến-thuật) → [Mục 1B](#1b-điều-chỉnh-chiêu-đã-có) | Phiếu trước và sau cho từng mã, ca thử và phương án hoàn tác |
 | Rà sáu dạng TV1 của v85 | [Ba Vua và 30 chiêu](#1c-rà-soát-tv1-của-ba-vua) | Đối chiếu mốc 120%, ca thử và đề xuất cân bằng |
 | Bộ Tứ Sắc v86 | [Vexillia và năm quân](#1d-tứ-sắc-và-vexillia) | Hai nhánh TV1, đối sách, kiểm tra màu ô và hướng thiết kế tiếp theo |
-| Được giao triển khai | [Đồng bộ](#3-nối-luật-giao-diện-và-ai-sau-khi-nhập) → [Kiểm thử](#4-kiểm-tra-trước-khi-đóng-gói) → [Bàn giao](#5-phát-hành-và-bàn-giao) | Bản sửa, bằng chứng đã thử, ZIP và trạng thái triển khai nếu có |
+| Được giao triển khai | [Đồng bộ](#3-nối-luật-giao-diện-và-ai-sau-khi-nhập) → [Kiểm thử](#4-kiểm-tra-trước-khi-bàn-giao) → [Bàn giao](#5-phát-hành-và-bàn-giao) | Bản sửa, bằng chứng đã thử và trạng thái triển khai nếu có |
 
 ## Bắt đầu trong một phút
 
 1. Xác định đang **thêm bộ**, **thêm pack**, **thêm nhánh TV** hay **chỉnh chiêu**. Tìm mã trong `src/data/catalog.json` và nhánh trong `src/data/promotions.json` trước khi tạo. Giữ ID cũ qua mọi lần đổi tên.
-2. Khi được giao triển khai, dùng Node 24 và Python 3. Từ thư mục chứa `package.json`, chạy `npm ci --ignore-scripts` nếu chưa cài thư viện rồi chạy `npm run content:check` để biết trạng thái ban đầu.
+2. Dùng Node.js 24. Cài thư viện bằng `npm ci --ignore-scripts`, rồi chạy `npm run content:check` để rà hiện trạng.
 3. Khi thêm **bộ hoặc pack mới**, thay mã minh họa bằng mã thật. Điền tệp `drafts/<ID>.json`, kiểm tra với `preview` rồi nhập bằng `apply` đúng một lần. Với TV thêm vào quân đã có hoặc chỉnh chiêu, bỏ qua lệnh tạo mẫu và nhập. Cập nhật nhánh và hồ sơ theo mục 2 hoặc làm theo mục 1B để chỉnh chiêu.
-4. Khi triển khai, hoàn thiện hành vi, giao diện và ca kiểm thử theo mục 3–4. Sau lần chỉnh cuối, rà từng mã, ghi bài học mới và đóng gói theo mục 5.
+4. Khi triển khai, hoàn thiện hành vi, giao diện và ca kiểm thử theo mục 3–4. Sau lần chỉnh cuối, rà từng mã, ghi bài học mới và bàn giao theo mục 5.
 
 | Việc | Lệnh minh họa | Kết quả |
 |---|---|---|
@@ -30,9 +30,9 @@ Dành cho người thiết kế và AI tiếp quản mã nguồn. Đọc `AGENTS
 | Đọc thử | `npm run content -- preview AX` | Rà dữ liệu sau khi ghép thử và in mã từng chiêu. Giữ nguyên dữ liệu chính |
 | Nhập | `npm run content -- apply AX` | Ghi bộ, hồ sơ và nhánh tương ứng. Chặn trùng mã và bản nháp chưa đủ dữ liệu |
 | Rà nhanh | `npm run content:check` | Đối chiếu dữ liệu, chiến thuật bộ, mã chiêu, Thăng Vị, mã đội, máy và PvP |
-| Phát hành | `npm run release` | Rà dữ liệu, sinh chỉ mục, kiểm tra kiểu, chạy kiểm thử, dựng web, máy chủ, Phòng thử và ZIP |
+| Kiểm tra tại máy | `npm run release` | Kiểm tra toàn dự án, dựng web, Phòng thử và Worker |
 
-**Khi tiếp quản giữa chừng** hãy tìm ID trong dữ liệu chính trước. Nếu đã nhập, tiếp tục tại mã còn thiếu trong báo cáo. Sửa trực tiếp bản chính khi chỉnh cân bằng, thêm nhánh vào Vua cũ hoặc sửa lỗi. Mẫu trong `drafts/` chỉ dùng cho lần nhập đầu, được bỏ qua khi tạo ZIP. Nếu bàn giao khi đang làm dở, ghi rõ bản nháp nào cần gửi riêng.
+**Tiếp quản giữa chừng** · Tra ID trong nguồn chính. Với mã đã nhập, sửa tại nguồn và ghi phần còn thiếu. `drafts/` dành cho lần nhập đầu.
 
 ### Rà phần dễ sót
 
@@ -606,7 +606,7 @@ Mỗi bản nháp có ba phần. Sau khi nhập, các tệp sau là nguồn chí
 
 - ID chính thức bắt đầu bằng chữ A–Z, dùng chữ hoa, số, gạch nối hoặc gạch dưới. ID bộ, quân và nhánh phải riêng biệt. Nếu sửa ID mẫu trước khi nhập, sửa cả khóa hồ sơ và tham chiếu. Không tái sử dụng ID cũ.
 - Dùng **biệt danh** làm `name` của quân và từng nhánh. Ví dụ Bá Vương → Liệp Vương. Tên chính dùng xuyên suốt thẻ, chiêu, điều kiện, Học chơi, sân, nhật ký và lời nhắc. Chỉ tab **Mô tả** hiện tên thật Latin `realName` của quân gốc (Aurelius) và tên dạng Latin `formName` khi xem nhánh (Aurelius Venator). Có thể dùng tên Latin làm từ khóa tìm kiếm. Không đưa tên thật vào nhãn kết quả hay lời nhắc trong trận. Khi đổi tên, giữ ID, kiểm tra `src/core/historyNames.ts` và giữ nguyên tên kỳ thủ lẫn đội tự đặt.
-- Thế giới, khu vực và quốc gia dùng tên Latin theo quy ước Aetheria. Tên bộ, vai trò và chiêu viết cho người chơi Việt. Nếu cần địa danh mới, thêm một lần vào `realms` trong `src/domain/origins.ts` theo thế giới → khu vực → quốc gia. Mỗi nơi có tên riêng và mô tả ngắn. Quốc gia có `crest` thuộc `modes` và `paint` dạng `#RRGGBB`. Tra `style` và `crest` trong `modes` tại `src/domain/bookRules.ts`. V86 đã có `vexillum` cho Tứ Sắc. Nếu thêm kiểu mới, đồng bộ `src/ui/paths.ts`, màu và nền trong CSS, `src/assets/book-<style>.svg` và `tools/files.txt`. Kiểm tra huy hiệu nhỏ, bìa lớn và nền sau khi dựng để tránh dùng nhầm hình dự phòng.
+- Thế giới, khu vực và quốc gia dùng tên Latin theo quy ước Aetheria. Tên bộ, vai trò và chiêu viết cho người chơi Việt. Nếu cần địa danh mới, thêm một lần vào `realms` trong `src/domain/origins.ts` theo thế giới → khu vực → quốc gia. Mỗi nơi có tên riêng và mô tả ngắn. Quốc gia có `crest` thuộc `modes` và `paint` dạng `#RRGGBB`. Tra `style` và `crest` trong `modes` tại `src/domain/bookRules.ts`. V86 đã có `vexillum` cho Tứ Sắc. Nếu thêm kiểu mới, đồng bộ `src/ui/paths.ts`, màu và nền trong CSS và `src/assets/book-<style>.svg`. Kiểm tra huy hiệu nhỏ, bìa lớn và nền sau khi dựng để tránh dùng nhầm hình dự phòng.
 - Viết `bio` một câu. Để xuất thân, tiểu sử và mô tả địa danh trong tab **Mô tả** của hồ sơ. Mặc định mở **Kỹ năng**. Dùng chung địa danh cho tất cả bộ lọc.
 - `mark` là dữ liệu đường SVG `d` khung 32×32. `emblem` dùng khung 96×96 của bản đồ 2D. Vua gốc có thể dùng biểu tượng vương miện chung. Chỉ dùng SVG. Kiểm tra bằng mắt để tránh trùng hình, thiếu nét hoặc cắt viền.
 - `needs` có một lời nhắc ngắn cho mỗi ô theo đúng thứ tự. Nếu có chiêu Lộ ghép, điền thêm `revealNeed`. Lời nhắc mô tả thế còn thiếu, không được tiết lộ thông tin kín hay tự quyết định quyền dùng chiêu.
@@ -628,7 +628,7 @@ Mỗi bản nháp có ba phần. Sau khi nhập, các tệp sau là nguồn chí
 
 ### Đăng ký chiêu trong v86
 
-1. Tra ID trong `docs/SKILLS.md`. Sửa chiêu cũ ngay ở mục tương ứng. Với bộ mới, tạo tệp `deck…ts`, nhánh Vua dùng `promotion…ts`, pack dùng `pack…ts` trong `src/core/skills/`. Dùng `satisfies SkillTable`, thêm bảng vào `index.ts` và thêm đường dẫn vào `tools/files.txt`.
+1. Tra ID trong `docs/SKILLS.md`. Sửa chiêu cũ ngay ở mục tương ứng. Với bộ mới, tạo tệp `deck…ts`, nhánh Vua dùng `promotion…ts`, pack dùng `pack…ts` trong `src/core/skills/`. Dùng `satisfies SkillTable`, thêm bảng vào `index.ts`.
 2. Mỗi mã có một mục duy nhất. `targets` liệt kê các lựa chọn hợp lệ. `add(a, hits)` tách thứ tự chọn khỏi các quân sẽ bị đẩy. `one` tạo từng lựa chọn đơn, `push` tạo các lựa chọn đơn nhắm đẩy. Nếu đối thủ phải chọn một trong hai đích trước khi có quyền chặn, đặt `chooseVictim` như Ly gián. Không thay đổi trạng thái trong lúc tìm đích.
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
 4. `slots.ts` lập danh sách một lần khi tạo bộ luật. Giữ thứ tự ô và vị trí `0L` để AI, máy chủ và ván cũ cùng hiểu khóa hành động. Với chọn đích có thứ tự, khai báo cặp `orderedRoles` và `hints` trong cùng hồ sơ ở `targeting.ts`.
@@ -652,7 +652,7 @@ Thực hiện theo danh sách mã đã in. Đánh dấu từng hàng khi có b�
 
 Danh sách chính thức trong `catalog.json` đã cấp quân cho cả máy và máy chủ. Không thêm điều kiện riêng theo mã pack trong giao diện. Nếu luật chung đổi, đồng bộ `rulesData.json`, phần trợ giúp và bài Học chơi liên quan. Dùng `rg` tìm tên cũ, mã tương tự, tổng số cố định và giả định về số bộ trước khi kết thúc.
 
-## 4. Kiểm tra trước khi đóng gói
+## 4. Kiểm tra trước khi bàn giao
 
 - [ ] **Bản sắc chiến thuật** · Mỗi quân trong bộ hoặc pack có câu mô tả TV0. Đối chiếu từng đường chính, điểm rẽ chuyên hóa và kết quả thử che tên, hình. Với chiêu chỉnh lại, ghi so sánh trước và sau vào phiếu 1B.
 - [ ] **Cây của Vua nếu có thiết kế mới** · Lần theo ít nhất một Đế Lộ khả thi từ Vương TV0 đến Thiên Đế, kiểm tra đủ sáu tầng, điều kiện Lực, Ấn và thế cờ trên cùng đường. So sánh hai TV2 có và không có đường nối. Thử QN chính Vua sau khi rẽ, kiểm tra điểm dừng và cảnh báo. Xem các ca thiết kế trong `docs/QA.md`. Các cảnh giới chưa triển khai chỉ kiểm tra trên phiếu thiết kế.
@@ -681,7 +681,7 @@ Danh sách chính thức trong `catalog.json` đã cấp quân cho cả máy và
 | Sổ quân có nhưng không chơi được | Kiểm tra nguồn chính thức, `profiles` nếu là bộ và bảng đăng ký trong `src/core/skills/index.ts`. Phân biệt JSON nhập tại Thư viện |
 | Không tới được mã trong kiểm thử | Dựng thế tối thiểu ở `/studio/`, xác minh `legal`, thêm ca tái hiện. Không giảm chỉ tiêu bao phủ |
 | Đếm sai hoặc thiếu trang | Kiểm tra lọc theo địa danh, phân trang, `:0L` và nhánh. Giữ kiểm thử cố định cho ca lịch sử, tính tổng toàn game từ dữ liệu |
-| Chạy tại máy được nhưng lỗi từ ZIP | Kiểm tra `tools/files.txt`, thử giải nén sạch và chạy lại `npm run content:check` |
+| Chạy tại máy được nhưng lỗi trên web | Rà `.vercelignore`, `vercel.json` và `tools/checkBuild.ts`. Kiểm tra đã cập nhật cả Worker nếu luật thay đổi. Thử lại theo [QA](QA.md#kiểm-tra-bản-dựng-và-dịch-vụ-pvp) |
 
 ## 5. Phát hành và bàn giao
 
@@ -692,7 +692,7 @@ Danh sách chính thức trong `catalog.json` đã cấp quân cho cả máy và
 1. **Đối chiếu phạm vi.** So yêu cầu, danh sách mã và kết quả cuối với [bảng rà đầu việc](#rà-phần-dễ-sót). Tách điều đã chốt khỏi phương án thử. Ghi riêng ý tưởng chưa triển khai. Nếu vừa đổi chiêu sau khi đo, đánh dấu kết quả cũ theo đúng biến thể và kiểm tra lại bản sẽ giao.
 2. **Sửa hướng dẫn ngay tại bước dễ mắc lỗi.** Ghi ngắn điều gì dễ sót, dấu hiệu nhận biết, cách xử lý và cách xác nhận. Hướng dẫn chung đặt ở mục tương ứng trong `docs/CONTENT.md`. Tình huống cụ thể đưa vào `docs/QA.md` hoặc phiếu của bộ. Nếu đã có hướng dẫn thì chỉnh dòng cũ. Chỉ thêm chỉ dẫn vào `AGENTS.md` khi cách bắt đầu hoặc kết thúc công việc thay đổi.
 3. **Giữ bằng chứng có thể dùng lại.** Khi sửa lỗi trong game, thêm ca tái hiện ở `tests/` nếu kiểm tra tự động được. Với giao diện hoặc cân bằng cần người thử, ghi thao tác, thiết bị hoặc thế cờ, kết quả mong đợi và phần chưa xác minh. Không biến một lựa chọn của riêng một bộ thành luật chung. Nếu không phát hiện gì mới, ghi điều đó trong bàn giao và giữ tài liệu gọn.
-4. **Đồng bộ trước khi giao.** Kiểm tra hướng dẫn, liên kết và lệnh vừa sửa. Nếu có cả bản quy trình riêng và ZIP, đối chiếu bản riêng với `docs/CONTENT.md` trong ZIP sau khi đóng gói. Giữ kết quả lịch sử kèm phiên bản gốc. Với đợt chỉ cập nhật tài liệu, giữ nguyên bản game và kiểm tra các tệp ngoài phạm vi không đổi.
+4. **Đồng bộ trước khi giao.** Kiểm tra hướng dẫn, liên kết và lệnh vừa sửa. Giữ kết quả lịch sử kèm phiên bản gốc. Với đợt chỉ cập nhật tài liệu, giữ nguyên bản game và kiểm tra các tệp ngoài phạm vi không đổi.
 
 **Mẫu một dòng cho bài học mới** · `[Phiên bản, ID] Dễ sót … → phát hiện bằng … → sửa tại … → xác nhận bằng … → còn chưa thử …`
 
@@ -700,13 +700,13 @@ Danh sách chính thức trong `catalog.json` đã cấp quân cho cả máy và
 
 ### Khi phát hành phiên bản game
 
-1. Cập nhật tài liệu, `CHANGELOG.md`, phiên bản trong `package.json` và `package-lock.json`, liên kết `?v=` ở `README.md`. Hai loại liên kết mời PvP cùng lấy phiên bản từ `package.json` trong `useRoom.ts`. Đăng ký mọi tệp nguồn, kiểm thử và tài liệu mới trong `tools/files.txt`. Không đóng gói bản nháp, dữ liệu phòng, khóa hay môi trường riêng.
-2. Chạy `npm run format` rồi `npm run release`. Lệnh phát hành chạy kiểm tra toàn dự án và tạo `artifacts/v…/Tien-Vua-Project-v….zip` với `SHA256SUMS`. GitHub Actions cũng dùng lệnh này. Các kiểm tra giao diện trực quan, giải đấu AI và triển khai vẫn cần thực hiện riêng.
-3. Kiểm tra ZIP có đủ nguồn, hướng dẫn và bản dựng. Khi đã được phép, cập nhật đúng web hiện có, giữ đường dẫn và dữ liệu. Ghi phiên bản triển khai thành công hoặc nêu rõ phần còn vướng. Không báo đã thử bước chưa chạy.
+1. Cập nhật tài liệu, `CHANGELOG.md`, phiên bản trong `package.json` và `package-lock.json`. `useRoom.ts` lấy phiên bản từ `package.json` cho liên kết mời. Rà `git status` để giữ riêng cấu hình, bản nháp và dữ liệu người chơi.
+2. Chạy `npm run format` rồi `npm run release`. Thử riêng giao diện, giải đấu AI và kết nối D1 khi cần.
+3. Khi được giao [xuất bản](../README.md#cập-nhật-bản-công-khai), giữ đường dẫn và dữ liệu. Ghi phiên bản đã kiểm tra và phần còn vướng.
 
 ### Mẫu nhờ AI lần sau
 
-> Đọc AGENTS.md và docs/CONTENT.md trong ZIP Tiễn Vua. Thêm [bộ hoặc pack] tên [tên], mã [ID nếu đã chốt], thuộc [quốc gia], chơi theo [ý tưởng]. Quân, nhánh và chiêu đã chốt [dán mô tả]. Ghi bản sắc TV0 của từng quân, cách từng chiêu hỗ trợ lối chơi và cách nhận ra quân khi che tên và hình. Khi thiết kế cây, giữ trần TV2, ghi Đế Lộ của Vua, Tướng Lộ của từng Tướng, nhánh chuyên hóa, tầng dừng và cách QN để đổi đường. Kèm phiếu TK cho Vô Song. Giữ các cơ chế tương lai trong tài liệu đến khi được giao triển khai. Làm trọn quy trình, giữ luật và ván cũ, tự rà từng mã, kiểm thử và gửi ZIP. Làm bước “Sau mỗi đợt” trước khi giao. [Ghi yêu cầu triển khai nếu có.]
+> Đọc AGENTS.md và docs/CONTENT.md trong kho Tiễn Vua. Thêm [bộ hoặc pack] tên [tên], mã [ID nếu đã chốt], thuộc [quốc gia], chơi theo [ý tưởng]. Quân, nhánh và chiêu đã chốt [dán mô tả]. Ghi bản sắc TV0 của từng quân, cách từng chiêu hỗ trợ lối chơi và cách nhận ra quân khi che tên và hình. Khi thiết kế cây, giữ trần TV2, ghi Đế Lộ của Vua, Tướng Lộ của từng Tướng, nhánh chuyên hóa, tầng dừng và cách QN để đổi đường. Kèm phiếu TK cho Vô Song. Giữ các cơ chế tương lai trong tài liệu đến khi được giao triển khai. Làm trọn quy trình, giữ luật và ván cũ, tự rà từng mã, kiểm thử và báo kết quả. Làm bước “Sau mỗi đợt” trước khi giao. [Ghi yêu cầu triển khai nếu có.]
 
 **Mẫu nhờ AI điều chỉnh chiêu**
 
@@ -718,4 +718,4 @@ Danh sách chính thức trong `catalog.json` đã cấp quân cho cả máy và
 - Quyết định chưa có trong yêu cầu, tệp đã thay đổi, mã đã nhập, mã còn thiếu và thế cờ tái hiện nếu có.
 - Lệnh đã chạy, kết quả, tình huống AI và PvP đã thử, thiết bị hoặc kích thước đã kiểm tra, phần còn chưa xác minh.
 - Bài học mới, mục đã cập nhật, ca thử đi kèm và phần cần kiểm tra tiếp. Nếu còn việc, chỉ rõ mã, bước cuối đã xong và bước kế để AI sau tiếp tục đúng chỗ.
-- Đường dẫn ZIP, trạng thái triển khai và địa chỉ web khi có.
+- Trạng thái kiểm tra trên máy, trạng thái triển khai và địa chỉ web khi có.

@@ -1,5 +1,11 @@
 # Lịch sử phát hành
 
+## Hạ tầng v86 · 30/12/2026
+
+- Phát triển tại máy với Vite và D1 thật `tien-vua-dev`. Giữ chế độ SQLite tạm để chạy ngoại tuyến. Giữ nguyên luật chơi và định dạng ván lưu.
+- Giao diện công khai ở [tien-vua.vercel.app](https://tien-vua.vercel.app/). Vercel chuyển tiếp API Đấu người sang Cloudflare Worker với D1 riêng `tien-vua-pvp`. Chuyển tên miền không tự mang theo Kho đội và ván cục bộ.
+- Push `main` tự cập nhật Vercel và chạy GitHub Actions để kiểm thử, áp dụng SQL và triển khai Worker. [Hướng dẫn cập nhật](README.md#cập-nhật-bản-công-khai).
+
 ## 86.0.0 · 30/12/2026
 
 - Thêm bộ **Tứ Sắc** của Vexillia, Valdoria, Aetheria. Kỳ Vương, Thợ dệt, Xạ kỳ, Kỳ vệ dùng màu ô dưới chân để phối hợp. Hai nhánh TV1 là Tụ Kỳ Vương và Tán Kỳ Vương. Thêm 27 chiêu.
@@ -29,7 +35,7 @@
 
 - Thêm hướng dẫn tiếp quản theo từng bước trong docs/CONTENT.md, mẫu tạo bộ và pack, xem trước và nhập dữ liệu một lần. Rà mã chiêu, hồ sơ, xuất thân, AI, mã đội, Thăng Vị, máy và PvP khi phát hành.
 - Gom nét SVG, tiểu sử và lời nhắc điều kiện theo ID. Đấu máy dùng cùng danh mục chính thức với máy chủ. Hộp xem chiêu nhận mọi pack. Bộ lọc nhánh và Phòng thử lấy thông tin từ dữ liệu.
-- Mở rộng kiểm thử theo danh mục và chặn thiếu tệp nguồn trong ZIP. Giữ nguyên 16 quân gốc, 6 nhánh, 100 chiêu, luật, mã đội và ván lưu.
+- Mở rộng kiểm thử theo danh mục. Giữ nguyên 16 quân gốc, 6 nhánh, 100 chiêu, luật, mã đội và ván lưu.
 
 ## 82.0.0 · 30/12/2026
 
@@ -397,5 +403,5 @@
 - Dùng chung một ứng dụng web cho PC và điện thoại. Vue 3, TypeScript và Vite quản lý khung ứng dụng, tài nguyên có phiên bản và bản dựng.
 - Tách engine, AI, Web Worker, dữ liệu quân, luật và giao diện. Duy trì các màn hình cũ qua bộ điều khiển tương thích.
 - Giữ ba bộ gốc, Hợp Binh, 15 quân, 63 chiêu, mã đội 3 ký tự và khóa lưu của trang hiện tại. Mục Dữ liệu sao lưu bộ quân bằng JSON.
-- Thêm phòng thử, chỉ mục chiêu, kiểm thử, quy trình CI và ZIP đầy đủ cho lần bàn giao tiếp theo. Dừng đóng gói HTML độc lập.
+- Thêm Phòng thử, chỉ mục chiêu, kiểm thử và quy trình CI.
 - Chưa bổ sung phòng trực tuyến, đồng bộ thiết bị hoặc cơ chế Thăng Vị trong trận.

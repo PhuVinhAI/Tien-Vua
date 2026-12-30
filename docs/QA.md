@@ -158,7 +158,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 ## Biểu cảm và khoảng cách v64
 
 - Kiểm tra bốn nhóm tại sảnh và trong bảng biểu cảm của cả ba vai. Chọn biểu cảm cuối mỗi nhóm, đối chiếu hình và nhãn bên nhận, đổi nhóm trong lúc chờ. Khi ẩn thông báo, danh sách gần đây vẫn cập nhật. Thẻ cũ chỉ nhận tám hình ban đầu.
-- Thử màn dọc từ 320 px, màn ngang, máy tính bảng và laptop. Xem tên dài 20 ký tự, hai mã mời, nút thao tác và lưới chọn bộ. Ở Bàn ghi hẹp, sáu vị trí phải luôn nằm cùng hàng, đèn nằm bên dưới.
+- Thử màn dọc từ 320 px, màn ngang, máy tính bảng và laptop. Xem tên dài 20 ký tự, hai mã mời, nút thao tác và lưới chọn bộ.
 - Kiểm tra hai chế độ sáng và tối của thư viện, hồ sơ quân, chi tiết chiêu, bảng so sánh và bộ lọc. Kiểm tra viền tiêu điểm khi mở thẻ Thăng Vị và Xếp đội, khoảng cách khi chọn cầu, mở Tùy chọn trận và xem hai máy đấu.
 
 ## Sảnh PvP v63
@@ -171,7 +171,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 
 - Thử đổi mã khi ghế trống, hủy thao tác và nhập lại mã cũ. Xác minh chỉ mã mới được nhận ghế. Giữ nguyên mã X và trạng thái chọn đội của chủ.
 - Mở ba phiên, thử mời ra ở bước chốt đội và gán màu. Kiểm tra khách bị đưa về sảnh, không nối lại bằng vé cũ. Đối thủ mới dùng K mới. Kiểm tra người xem vẫn theo dõi phòng cũ. Thử mời ra đồng thời với sẵn sàng cuối, thao tác dùng phiên bản cũ và các yêu cầu của khách hoặc người xem.
-- Vào trận rồi thử quyền quản lý. Thử lại sau khi hai bên cùng chọn tái đấu. Trên màn 320 và 390 px, kiểm tra Đấu người nằm trên thanh chính và Ghép đội nằm trong Thêm.
+- Thử quyền quản lý khi vào trận và khi cả hai chọn tái đấu. Kiểm tra lối vào Đấu người ở màn 320 và 390 px.
 
 ## Mã mời v61
 
@@ -189,13 +189,13 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 
 - Mở hai hồ sơ trình duyệt. Tạo phòng, thử liên kết và nhập mã. Thử người thứ ba, sai mã, hai bên chốt đồng thời, đổi màu, quay lại khi đang chọn đội. Không hiện đội trước khi cả hai chốt.
 - Xem hai phía trong một ván, di chuyển, khai chiêu, dùng Kháng Chỉ, QN, TV. So khớp lệnh, quyền, Ấn và Lực sau khi phát hết hai hàng đợi. Thử xem lại, tạm dừng, tải lại và nối lại giữa phản ứng. Kiểm tra các nhịp chưa lộ luôn ẩn đúng ID.
-- Thử gửi lặp, sai ghế, sai lượt, nước trước khi tái đấu. Thử hòa, từ chối, rút hòa, nhận thua và tái đấu đồng thời. Kiểm tra Thư viện, lưu Đấu máy và Bàn ghi vẫn độc lập.
+- Thử gửi lặp, sai ghế, sai lượt, nước trước khi tái đấu. Thử hòa, từ chối, rút hòa, nhận thua và tái đấu đồng thời. Kiểm tra Thư viện và ván Đấu máy vẫn độc lập.
 - Dùng hai phiên trên bản công khai sau khi chạy các tệp SQL. Không lấy bản tĩnh để kiểm tra PvP.
 
 ## Cây Thăng Vị v58
 
 - Thử kéo từ cả nền lẫn huy hiệu. Thả tay không được chọn nhầm nhánh hoặc tiêu Lực. Phóng quanh con trỏ, thử chụm hai ngón, hủy cử chỉ, kéo khi đã phóng, định vị, thu toàn cây và dùng bàn phím. Thử ẩn rồi hiện cây khi đọc chiêu trên màn nhỏ.
-- Chạm nhánh khóa, kiểm tra điều kiện, so VU, đóng rồi mở lại và xác nhận nhánh hợp lệ. Theo dõi duy nhất một lần đổi dạng, còn 0 Lực, giữ nguyên Ấn, đúng quyền. Thử trong bài học và đổi màu Vua trên Bàn ghi. Hãy kiểm tra cả Vua đã thăng, người xem và quân địch chưa lộ.
+- Chạm nhánh khóa, kiểm tra điều kiện, so VU, đóng rồi mở lại và xác nhận nhánh hợp lệ. Theo dõi duy nhất một lần đổi dạng, còn 0 Lực, giữ nguyên Ấn, đúng quyền. Thử trong bài học. Hãy kiểm tra cả Vua đã thăng, người xem và quân địch chưa lộ.
 - Thử cây bất đối xứng có nhiều nhánh con trong dữ liệu kiểm thử. Kiểm tra đường về gốc và khoảng cách cùng tầng. Dữ liệu phát hành chỉ có TV0 và TV1.
 
 ## Máy tiễn Vua và hiệu năng sân v57
@@ -212,9 +212,9 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 
 ## Vân Hải trên mọi màn hình v55
 
-- Đổi sáng, tối, tự động. Mở từng bìa, lọc bộ, mở Kho đội rồi trở lại Thư viện. Kiểm tra thanh Thêm và đường vào lại ván ở màn 320 px khi đã có cả Bàn ghi và ván máy.
+- Mở từng bìa, lọc bộ, mở Kho đội rồi trở lại Thư viện. Kiểm tra đường vào lại ván máy ở màn 320 px.
 - Thử sân dọc 320 × 610, 360 × 700, 390 × 811, 393 × 852 và ngang 844 × 390, 992 × 727. Mở, đóng bảng chiêu. Chọn Vạn mã ở thế XP-B, nhắm hai cầu, kiểm tra cả hai dấu rơi và đường sáng nằm đúng cầu. Tách đích +1 trên ô 4 khỏi +2 ở Vực.
-- So sánh biểu tượng của quân ở Vực và Trục xuất trên hai phe với Bàn ghi. Chọn Quy Nguyên và hủy, kiểm tra Ấn cùng trạng thái trước và sau. Thử đổi sân cổ điển trong lúc đang xem máy và khi đang chơi. Thử lại với Hiệu ứng nhẹ.
+- So sánh biểu tượng của quân ở Vực và Trục xuất trên hai phe. Chọn Quy Nguyên và hủy, kiểm tra Ấn cùng trạng thái trước và sau. Thử đổi sân cổ điển trong lúc đang xem máy và khi đang chơi. Thử lại với Hiệu ứng nhẹ.
 - Trên điện thoại thật, thử nhiều chuỗi chiêu, xoay máy và theo dõi độ trễ chạm, thời gian mỗi khung hình, nhiệt độ. Kết quả dựng khung trong trình duyệt chỉ kiểm tra được bố cục và thao tác.
 
 ## Các bảng trong sân v54
@@ -256,13 +256,13 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 ## Chốt đội và Thoái Vị v48
 
 - Chạy `npm run test:unit -- tests/unit/season48.test.ts`. Chọn kín trong Đấu máy. Chưa chốt thì ẩn đội máy, phe và màu. Sau khi chốt chỉ thấy hai danh sách. Sau khi bốc mới hiện bảng đổi màu. Kiểm tra đủ các mức khó và đường Đấu tập.
-- Chuyền máy và nhập mã ở Bàn ghi. Thử hai mã cùng phe, một đội có Chưởng kỳ. Trước khi người B chốt, danh sách A và mã nhập không còn trên màn hình. Kiểm tra vai người ghi, đổi màu, che bảng, hủy giữa chừng và ván cũ. Không để dữ liệu này sửa danh sách Ghép đội.
+- Thử nhập hai mã cùng phe và một đội có Chưởng kỳ. Đối chiếu thứ tự ID sau khi đọc mã.
 - Sáu nhánh, cả hai phe, 0 đến 3 Lực, cả hai trạng thái VU. Thử thoái vị rồi dùng VU, chọn lại nhánh cũ hoặc nhánh khác. Đối chiếu QN Vua, thử Ấn cuối và khi đã hết Ấn. Bài chốt đội, đổi nhánh và giữ Lực đều dùng sân tập.
 
 ## Phân xử và hai combo v47
 
 - Chạy `npm run test:unit -- tests/unit/rulings.test.ts`. Đối chiếu 153 thao tác của ván v46 trong `tests/fixtures/v47-van-ma.json`. Vạn mã phải hợp lệ ở thao tác 130 và 152 của lượt 15. Vua chưa Quy Nguyên. Ở ván này, ngay trước khi vượt mép Vua còn 0 Lực do vừa Thăng Vị. Hộ Giá đưa Vua về TV0, giữ 0 Lực, giữ quyền VU của nhánh chưa dùng.
-- Trên Bàn ghi thử Dẫn chấn sau Móc giáp và Dụ binh. Kiểm tra khi quân làm mốc đã đi tiếp. Thử đẩy chính và qua lượt khi còn Lực thưởng. Đóng rồi mở lại, thử hoàn tác và kiểm tra góc nhìn đối thủ sau QN Vua ẩn.
+- Trong Phòng thử, kiểm tra Dẫn chấn sau Móc giáp và Dụ binh. Kiểm tra khi quân làm mốc đã đi tiếp. Thử đẩy chính và qua lượt khi còn Lực thưởng. Đóng rồi mở lại, thử hoàn tác và kiểm tra góc nhìn đối thủ sau QN Vua ẩn.
 - Tại Học chơi, mở chương Thế cờ đặc biệt. Phát liên tục, lùi bước và tự tập. Thử Tuyệt lộ khi hết Ấn, đổi chỗ rồi lùi về cùng ô, Kề gót sau tự đẩy và kích hoạt Vạn mã lần hai.
 - Thử hai Nhân Vương lặp thế. Lần ba được chọn tiếp tục. Lần bốn máy yêu cầu hòa. Kiểm tra cả khi đến lượt máy, tải lại và ván v46 thiếu lịch sử. Chỉ đếm lúc mở lượt, trước hành động đầu tiên.
 
@@ -271,12 +271,12 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 - Mở pack Hợp Binh ở Thư viện và thẻ Pack trong Xếp đội. Kiểm tra đủ bốn bộ ba với cùng Vua. Đổi tướng dự bị và kiểm tra thứ tự ID, Ấn, Lực và màu đã gán.
 - Đối chiếu mã cũ, mã có Chưởng kỳ, hai mã dán liền hoặc cách nhau và mã 4 ký tự bị thiếu ký tự cuối. Thử đội có Chưởng kỳ cho cả người và máy.
 - Thử #hoc-choi/trao-co và #hoc-choi/tam-ky. Đoạt kỳ ở 2 Lực hồi L2 khi cướp thành công. Ở 3 Lực, đèn thứ hai vẫn sáng nên L2 vẫn đánh dấu đã dùng. Kháng Chỉ giữ nguyên phí đã trả.
-- Tam kỳ cần đủ ba đích. Kiểm tra một cầu trống, Hộ vệ chặn cả đòn, chi phí, hiệu ứng và hồi chiêu ở Bàn ghi.
+- Tam kỳ cần đủ ba đích. Kiểm tra một cầu trống, Hộ vệ chặn cả đòn, chi phí, hiệu ứng và hồi chiêu.
 
 ## Màu ô v45
 
 - Ở cả bàn ngang và dọc, mở #hoc-choi/mau-lenh. Theo dõi Q Vàng từ ô 1 sang ô 2 rồi dùng Vương Lệnh. So sánh nền và vạch lót của cả hai ô lúc dự báo, khi dừng, lúc đi tiếp và khi lùi nhịp. Ô 2 luôn xanh dương.
-- Trong Đấu máy, chọn rồi hủy +1 và +2. Kiểm tra viền báo đích, màu quân, vạch màu ô và lệnh kế tiếp. Ở Bàn ghi, đổi vị trí và kiểm tra chỉ viền chọn đi theo quân.
+- Trong Đấu máy, chọn rồi hủy +1 và +2. Kiểm tra viền báo đích, màu quân, vạch màu ô và lệnh kế tiếp.
 
 ## Điều hướng v44
 
@@ -289,7 +289,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 - Mở #hoc-choi và thử cả ánh sáng lẫn tối. Kiểm tra tìm kiếm không dấu, đổi chương, quay về, tải lại sau khi tập dở. Theo dõi riêng số bài xem và số bài tập xong.
 - Bài Bốn cầu, một Vua kiểm tra góc Q, nhường và đẩy của P. Bài 5 kiểm tra +2 Rơi ở Vực, Ấn cuối và ô 4. Lùi từng nhịp, đổi tốc độ, tạm dừng và mở ghi chú giữa lúc phát.
 - Tự tập, chọn sai, tắt chỉ dẫn, chọn lại. Kiểm tra Kháng Chỉ, trao Lực, Quy Nguyên, chọn kín và hai cách dùng Lực sau Thoái Vị.
-- Vào và rời bài khi đang chạy. Mở lại ván máy, Kho đội, Ghép đội và Bàn ghi. Kiểm tra không có đồng hồ, hiệu ứng hay thay đổi dữ liệu ván từ bài học.
+- Vào và rời bài khi đang chạy. Kiểm tra đồng hồ và hiệu ứng đã dừng, dữ liệu Đấu máy và Kho đội nguyên vẹn.
 
 ## Mép trên Đấu máy v42
 
@@ -306,7 +306,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 ## Kho đội v40
 
 - Tạo từ bốn ô trống, thử chọn tướng trước Vua. Kiểm tra Lưu đội chỉ bật khi có tên và đủ bốn quân hợp lệ. Lưu. Nhân bản, đổi một vị trí, tìm tên không dấu rồi xếp cho Q. Đối chiếu thứ tự và đội gốc.
-- Lưu từ Đấu máy, mở lại bằng Ghép đội, sau đó làm chiều ngược lại. Khi sửa bản lưu, kiểm tra ghi chú, cấu hình trận, độ khó, màu kín và ván đang chơi. Kiểm tra đội có quân nhập ngoài bị chặn khi nạp vào Đấu máy.
+- Lưu đội trong Đội hình, chọn lại từ Đấu máy. Khi sửa đội, kiểm tra độ khó, màu kín và ván đang chơi. Thử chặn đội có quân nhập ngoài.
 - Mở hai thẻ cùng địa chỉ. Tạo, đổi tên rồi xóa ở một thẻ. Kiểm tra thẻ kia chỉ cập nhật kho. Tải lại sau khi xóa đội cuối cùng và thử dữ liệu cũ v39.
 - Thử trùng tên, nhân bản cùng ID, xác nhận thay và xóa, hủy, thiếu dung lượng. Kiểm tra trên màn hình 320 px, 390 px và PC.
 
@@ -314,7 +314,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 
 - Thử P, Q, chủ trò. Đổi ID của Vua, gán màu kín, ghi màu đã lộ và bật vài đèn. Thử pack, đổi hai tướng, mở chiêu, hoàn tác rồi đóng. Đối chiếu toàn bộ ghi chú. Sau đó áp dụng và kiểm tra quân còn lại giữ Lực, không trùng màu, Ấn không đổi.
 - Trên dọc 320 × 568, 390 × 844 và ngang 844 × 390, kiểm tra cuộn riêng danh sách, hàng lọc khi tràn, đổi ID, tìm không dấu, mở hồ sơ rồi đóng. Kiểm tra cả bàn phím trên PC.
-- Thử kho có hơn 24 quân cùng vai. Tìm chiêu của quân ở cuối trước khi bấm Xem thêm. Đội tự nhập có quân chưa lập trình chỉ xuất hiện ở Ghép đội. Thử chọn đội đã lưu, P và Q trong Đấu máy, kiểm tra lại cầu kín, độ khó và đối thủ trước khi vào trận.
+- Thử kho có hơn 24 quân cùng vai. Tìm chiêu của quân ở cuối trước khi bấm Xem thêm. Thử chọn đội đã lưu, P và Q trong Đấu máy, kiểm tra lại cầu kín, độ khó và đối thủ trước khi vào trận.
 
 ## Hồ sơ trên cầu v38
 
@@ -331,7 +331,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 
 - Thử cả tám nhánh. Đẩy Vua từ ô 3 thêm hai bước với 1 Ấn còn lại. Dự báo TV0 và số Lực giữ lại phải xuất hiện trước khi xác nhận. Khi phát lại, kiểm tra lần lượt nhịp rơi, tiêu Ấn và thoái vị. Vua về ô 0, vẫn lộ, giữ nguyên Lực và dấu đã dùng theo bậc. Kiểm tra VU đã dùng và chưa dùng.
 - Giữ nguyên thế Chấn Vương, cho Vua đang có 3 Lực rơi. Xác nhận có thể Thăng Vị lại ngay khi đến quyền trong lượt mình. Kiểm tra riêng Hộ Giá cho Vua vốn ở TV0, Lực phải giữ nguyên.
-- Thử chiêu đẩy rơi, Kháng Chỉ chặn cú đẩy, Vua đã ở TV0 và Vua hết Ấn. Chỉ Hộ Giá cứu Vua đã Thăng Vị mới phát nhịp thoái vị. Kiểm tra Bàn ghi, hoàn tác và tải ván đã lưu.
+- Thử chiêu đẩy rơi, Kháng Chỉ chặn cú đẩy, Vua đã ở TV0 và Vua hết Ấn. Chỉ Hộ Giá cứu Vua đã Thăng Vị mới phát nhịp thoái vị. Thử hoàn tác và tải ván đã lưu.
 
 ## Điều khiển trong sân v34
 
@@ -370,7 +370,7 @@ Dùng [bảng rà theo loại việc](CONTENT.md#rà-phần-dễ-sót) để ch�
 | web.test.ts | Gắn Vue trong happy-dom, chuyển trang, mở hồ sơ và so sánh, nhập mã, sửa pack, vào trận |
 | desk.test.ts | Kiểm tra mã ngắn, màu riêng, thứ tự ID, Lực, Ấn, hoàn tác và Quy Nguyên |
 | match.test.ts | Tải lại giữa nước đi, phát lại, ván tự động từ hai phe với từng bộ trong `profiles` và đội ghép qua nhánh dự phòng |
-| orders.test.ts | 32 trường hợp rơi, đích không hợp lệ, Quy Nguyên hai thời điểm, Hộ Giá, kỹ năng, AI ba cấp, nút Bàn ghi và di chuyển ván cũ |
+| orders.test.ts | 32 trường hợp rơi, đích không hợp lệ, Quy Nguyên hai thời điểm, Hộ Giá, kỹ năng, AI ba cấp, tương thích ván lưu |
 | engine.test.ts | Thế cờ cố định, thứ tự hành động, Ấn, hồi chiêu và góc nhìn của máy |
 | worker.test.ts | Khởi tạo bộ xử lý, dùng lại dữ liệu và trả đúng lượt tính |
 | strength.test.ts | So sánh xếp hạng v28, ba mức khó, dữ liệu ẩn, Worker và kiểu hành động |
@@ -400,7 +400,7 @@ Hai mẫu trong `tests/fixtures/` được tạo từ lõi v24 với dữ liệu
 
 1. Trong phòng thử, chọn **Quân nhận lệnh ở Vực**. Nhường hai lần và kiểm tra chỉ có quân Q. Hoàn tác về đợt trước, Quy Nguyên quân P đang ở Vực rồi nhường. Chỉ đúng màu P ban đầu được đẩy.
 2. Chọn **Ấn cuối**. Đẩy Vua Q xuống Vực. Kiểm tra nhịp báo chọn màu phe P sau khi Vua Q về gốc. Phát lại, tải lại và đối chiếu số Ấn cùng lệnh.
-3. Trên Bàn ghi, thử rơi từ cả hai phe, bằng cả cú chính và thao tác ghi chiêu. Xem lại các nút sau QN, hoàn tác và sang lượt. Ghép đội vẫn tự do gán màu.
+3. Thử rơi từ cả hai phe bằng cú chính và kỹ năng. Xem lại các nút sau QN, hoàn tác và sang lượt.
 
 ## Thử trước khi giao
 
@@ -412,13 +412,16 @@ Hai mẫu trong `tests/fixtures/` được tạo từ lõi v24 với dữ liệu
 
 ## Kiểm tra TV1
 
-Trong Phòng thử chọn từng thế TV. Mở nhánh, kiểm tra 0 Lực, Vua lộ, còn đủ Ấn, không còn lệnh cũ và đối thủ nhận quyền. Trên điện thoại thử xác nhận, phát lại, mở bảng chiêu và đổi cách cầm máy. Trên Bàn ghi kiểm tra QN Vua sau Kháng Chỉ, hoàn tác và thử QN Tướng để so sánh. Với Cô Vương, chỉ hoàn tất VU sau khi đã ghi từng lần rơi của địch.
+Trong Phòng thử, kiểm tra từng nhánh TV. Vua lộ, còn 0 Lực, giữ Ấn, đặt lại lệnh và trao quyền cho đối thủ. Trên điện thoại thử xác nhận, phát lại, mở bảng chiêu và xoay màn hình. Thử QN Vua sau Kháng Chỉ, hoàn tác và so với QN Tướng.
 
-## Kiểm tra gói
+## Kiểm tra bản dựng và dịch vụ PvP
 
-Chạy `npm run release`. Giải nén vào thư mục trống, kiểm tra `sha256sum -c SHA256SUMS` ở Linux trước khi sửa nội dung. Chạy lại `npm ci --ignore-scripts` và `npm run build` từ thư mục vừa giải nén. So sánh dist, kể cả tệp Worker. GitHub Actions có sẵn quy trình kiểm tra khi đưa mã lên kho riêng, không tự công bố website.
+1. Chạy `npm ci --ignore-scripts` rồi `npm run release`. Vitest tắt Web Storage của Node để dùng bộ nhớ riêng của happy-dom.
+2. Mở `npm run dev:cf` theo [README](../README.md#kết-nối-cloudflare). Ở cửa sổ thứ hai, chạy `npm run test:cf`. Kiểm tra phòng qua kết nối D1 độc lập, hai ghế, mã X/K, khán giả và đóng phòng. Thiếu cấu hình phải báo lỗi.
+3. Sau khi push `main`, đối chiếu mã commit trên Vercel và GitHub Actions. Kiểm tra bước SQL, Worker và API. Thử trang chính, JS/CSS, biểu tượng, manifest, `/studio/` trả 404 và `POST /api/pvp` trả JSON có `private, no-store`.
+4. Qua Vercel, dùng mã X để xem, thử từ chối X khi nhận ghế và vào đấu bằng K. Chốt đội, gán màu, kiểm tra quân ẩn, quyền mở màn của Q, nhận thua, tái đấu và đóng phòng.
 
-Khi cập nhật máy chủ, chỉ chuyển dist sau khi kiểm tra xong. Tải URL công khai và thử mở Đấu máy. Giữ bản phát hành trước cho trường hợp cần quay lại. Nếu sau này đổi định dạng dữ liệu lưu, chuẩn bị kế hoạch đọc cả dữ liệu cũ và mới trước khi phát hành.
+**30/12/2026** · Đã thử D1 thật, hai ghế và khán giả qua API công khai. Trình duyệt mở Đấu người ở 390 × 844 và sảnh ở 1280 × 720. Tải đồng thời và thiết bị thật cần đo riêng.
 
 ## Kiểm tra v31
 

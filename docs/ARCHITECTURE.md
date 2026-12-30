@@ -30,7 +30,7 @@ Hồ sơ, nét SVG và gợi ý khóa ở `src/data/identities.json` dùng chung
 
 - FieldTray truyền đường chọn từ Arena sang Commands. Thuộc tính draft giữ các đích đã chạm hoặc được luật xác định duy nhất. Khi đường chọn chưa hoàn tất, không đọc đích giả định từ ứng viên đầu. Trước khi gửi, giữ đúng đối tượng Action của danh sách hợp lệ.
 - Quân sư chỉ gửi góc nhìn đã che vào Worker riêng khi có nhiều lựa chọn. Bot trả thứ tự khóa theo mức Dễ. Chỉ gợi ý hành động vẫn thuộc danh sách của ghế hiện tại. Khi Worker lỗi, dùng lại bộ tính chia nhỏ và hủy công việc cũ khi đổi quyền.
-- Chỉ mục tìm kiếm tạo khi có truy vấn và làm mới khi thay nguồn. Học chơi tính lời nhắc mà bỏ qua bước thu khung hình khi tra cứu. Máy chủ chỉ lưu lại byte của tài nguyên đóng gói trong vòng đời tiến trình. Phản hồi phòng luôn đi qua API riêng.
+- Chỉ mục tìm kiếm tạo khi có truy vấn và làm mới khi thay nguồn. Học chơi tính lời nhắc mà bỏ qua bước thu khung hình khi tra cứu. Vercel phục vụ tài nguyên tĩnh. Phản hồi phòng luôn đi qua API riêng.
 
 ## Trạng thái sân và điều hướng
 
@@ -48,7 +48,7 @@ Hồ sơ, nét SVG và gợi ý khóa ở `src/data/identities.json` dùng chung
 - Đường dẫn gốc mở Sảnh chính. `#thu-vien`, `#so-quan`, `#tra-chieu` và `#luat-choi` đi thẳng vào màn tương ứng. Các liên kết cũ tới phòng, đội hình, bài học và trận máy giữ nguyên.
 - `ui/Banner.vue` ghép phong cảnh và bàn cờ từ `imperial-valley.svg` và `throne.svg`. `ui/Relic.vue` vẽ biểu tượng menu. `ui/Insignia.vue` vẽ phù hiệu theo ID đã biết. Chỉ hiển thị danh tính quân khi người xem được phép biết.
 - `src/ui/FullscreenButton.vue` gửi yêu cầu trực tiếp từ lần bấm trên phần tử gốc để cả hộp thoại Teleport vẫn ở trong vùng toàn màn hình. Mỗi nút đọc trạng thái của tài liệu, theo dõi sự kiện chuẩn và WebKit, hủy bộ hẹn giờ và gỡ sự kiện khi rời trang. Cả hai nút trong và ngoài menu dùng chung thành phần.
-- `public/tien-vua.webmanifest` dùng đường dẫn gốc tương đối, không kèm mã phòng. Khi đổi tài nguyên cài đặt, cập nhật loại tệp của Worker trong `tools/buildOnline.ts` và danh sách đóng gói trong `tools/files.txt`, `tools/package.py`.
+- `public/tien-vua.webmanifest` dùng đường dẫn gốc tương đối, không kèm mã phòng. Khi thêm tài nguyên công khai, kiểm tra danh sách trong `tools/checkBuild.ts` và quy tắc bộ đệm trong `vercel.json`.
 
 ## Hiệu ứng và cú Tiễn Vua
 
@@ -105,7 +105,7 @@ Vite dựng ứng dụng web tĩnh từ `index.html`. `src/boot.ts` điều ph�
 - `ui/MainNav.vue` dùng danh sách trang của `domain/navigation.ts`. La bàn mở bản đồ `assets/van-hai-map.svg`. Các mốc trong `terrain` dùng hệ tọa độ 1440 × 900. Khi đổi vị trí kiến trúc cần đổi cả điểm chạm và kiểm tra di chuyển bằng bàn phím.
 - `domain/navigation.ts` giữ trang đang mở và ngăn xếp hộp thoại. `ui/Modal.vue` dùng dialog của trình duyệt. `domain/storage.ts` đọc và ghi theo đường dẫn. `domain/types.ts` khai báo dữ liệu của bộ quân, đội đã lưu và các kiểu cũ.
 - `data/catalog.json` định nghĩa bộ và pack. `features/library/DataManager.vue` dùng `domain/catalog.ts` để kiểm tra dữ liệu người chơi nhập. Đấu máy chỉ nhận những quân đã có xử lý trong bộ luật.
-- `features/formation/TeamVault.vue` dùng chế độ manager tại #doi-hinh và chế độ chọn trong các màn chuẩn bị đấu. Kho đi qua `savedTeams.ts` để ghi, kiểm tra tên và xử lý xung đột. Mỗi mục chỉ có `name` và `ids`. `domain/desk.ts` ưu tiên khóa `teams.v1` theo đường dẫn. Khi khóa này chưa có, đọc `desk.pairs` từ v39. Mảng rỗng là kho hợp lệ. Khi nhận sự kiện storage, chỉ đồng bộ kho. Bộ theo dõi bàn ghi bỏ qua thay đổi riêng của kho. Tên bản đang được chọn giữa nhiều bản trùng ID được nhớ trong phiên bằng WeakMap.
+- `features/formation/TeamVault.vue` dùng chế độ manager tại #doi-hinh và chế độ chọn trong các màn chuẩn bị đấu. Kho đi qua `savedTeams.ts` để ghi, kiểm tra tên và xử lý xung đột. Mỗi mục chỉ có `name` và `ids`. `domain/desk.ts` ưu tiên khóa `teams.v1` theo đường dẫn. Khi khóa này chưa có, đọc `desk.pairs` từ v39. Mảng rỗng là kho hợp lệ. Khi nhận sự kiện storage, chỉ đồng bộ kho. Tên bản đang được chọn giữa nhiều bản trùng ID được nhớ trong phiên bằng WeakMap.
 - Trình sửa trong kho cho phép ID trống ở giai đoạn chọn quân. Khi lưu, kiểm tra lại bốn ID khác nhau và một Vua. Mỗi thao tác quản lý chỉ tác động tới kho. Nạp vào phe hoặc cấu hình đấu luôn cần thao tác riêng. Dữ liệu ván và mã chia sẻ không thay đổi.
 - `features/formation/TeamDraft.vue` là trình soạn trong Đội hình. `formation.ts` tìm quân và chiêu nhánh theo ID gốc. `manageTeams` ghi nhớ màn hình gọi, vị trí cuộn và hàm áp dụng trong bộ nhớ. `App.vue` giữ nguyên màn đã gọi trong khi hiển thị trang quản lý. `returnToSetup` trả trang và chỉ chuyển bản sao đội khi người chơi chọn. Không ghi thông tin ghế, tên hoặc màu vào đường dẫn.
 - Dùng `bname(b, skill)` và `rankColor(b, skill)` để phân biệt VL (loại I) với L0. Mã kỹ năng, phí và cấu trúc bộ quân giữ nguyên.
@@ -123,7 +123,7 @@ Vite dựng ứng dụng web tĩnh từ `index.html`. `src/boot.ts` điều ph�
 1. Chọn chương trong `src/features/learn/basics.ts` hoặc `advanced.ts`. Dùng ID ổn định để bảo toàn tiến độ. `setup` đặt thế đầu và màu kín. `lead` tạo các sự kiện cần thiết trước quyết định đầu tiên.
 2. Mỗi `doStep` mô tả một lựa chọn của học viên, mục tiêu, lời giải và các đáp trả định sẵn. `course.ts` tìm đúng một hành động qua `E.legal`, chạy `E.step` cho từng phe và giữ khung hình do lõi luật phát ra. Khi còn bước sau, đối thủ mặc định cho qua và nhường nếu hợp lệ. Ghi rõ phản ứng khác trong kịch bản.
 3. `player.ts` phát từng khung, đánh dấu cầu và ô, kiểm tra hành động khi tự tập. `LessonRoom.vue` đặt điều khiển vào hai slot của `Arena.vue`. Chế độ học dùng cùng Bank, Chasm, FieldTray và effects. Chỉ trận thật tạo useMatch và Worker. `progress.ts` lưu `learn.v1` riêng theo đường dẫn.
-4. Chạy `npx vitest run tests/unit/learn.test.ts` để kiểm tra kịch bản, giao diện chạm và khóa lưu. Khi thêm tệp mới nhớ cập nhật `tools/files.txt`.
+4. Chạy `npm run test:unit -- tests/unit/learn.test.ts` để kiểm tra kịch bản, giao diện chạm và khóa lưu.
 
 ## Lõi TypeScript
 
@@ -201,18 +201,20 @@ Cả Worker và nhánh dự phòng gọi cùng hàm sinh `search`. Worker chạy
 
 - Trên thẻ TV0, `skills[0]` là Sân (A, S, N), Lộ (L) hoặc Vương Lệnh (I). Có thể gắn một chiêu Lộ phí 0 vào `skills[0].reveal` của Sân. Tên mã phụ là `ID:0L`, chỉ số `b` vẫn bằng 0. Đọc thẻ đang khai bằng `castSkill`. L1–L3 không chứa Sân, Lộ hoặc Vương Lệnh.
 - `l` là cơ hội Lộ trong đợt. Lật trên cầu khi bị ép hoặc khai chiêu sẽ mở cơ hội, kể cả chiêu bị chặn. Rơi, hết đợt và Quy Nguyên xóa cơ hội. Tăng Lực chỉ hồi L1–L3.
-- Vương Lệnh dùng `i = -1`. Đọc Vua từ `casterId` trong danh sách công khai. Không gắn chỉ số cầu nguồn vào phản ứng, dữ liệu máy, hoạt ảnh hay nhật ký. Đích thật ở `a`. Khoảng lùi Rút quân là `distance`. Đánh dấu `orders` khi khai, kể cả khi bị chặn. Xóa lúc đổi lượt, QN chính Vua hoặc thay cả bộ chiêu khi TV. Bàn ghi theo dõi lệnh riêng cho phe, không đòi mở bảng kín.
+- Vương Lệnh dùng `i = -1`. Đọc Vua từ `casterId` trong danh sách công khai. Không gắn chỉ số cầu nguồn vào phản ứng, dữ liệu máy, hoạt ảnh hay nhật ký. Đích thật ở `a`. Khoảng lùi Rút quân là `distance`. Đánh dấu `orders` khi khai, kể cả khi bị chặn. Xóa lúc đổi lượt, QN chính Vua hoặc thay cả bộ chiêu khi TV.
 - `recent` giữ tối đa 24 cú chính cùng thế cờ công khai, không có danh tính. Dấu lặp từ v27 dựa vào các đích hợp lệ thay vì mã màu đã vắng. Máy giảm ưu tiên nước vừa đi lặp và vẫn ưu tiên thắng ngay. Không áp giới hạn cho người chơi. Thủ Thành có thể Kháng Chỉ để cắt chuỗi Rút quân kéo dài.
 
 ## Dữ liệu và ranh giới triển khai
 
-- `restoreMatch` đọc ván cũ từ `duel.v1`. Thiếu `difficulty` thì dùng `hard`, loại bỏ cờ `vu`, giữ `ult` và phần phí đã trả. Từ v26, đổi các chiêu Lộ đang chờ sang `:0L` và thay nguồn lệnh Vua cũ bằng -1. Lệnh đang chờ thi triển theo hiệu ứng mới. Bỏ con trỏ phát lại nếu chiêu cũ đã bị thay thế. Bộ tự tạo không hợp lệ được giữ trong bản sao `additions-legacy` để tải về. Bàn ghi bỏ tùy chọn `allow` khi mở lại hoặc hoàn tác. Ghép đội bỏ `allowBP`. Không ghi đè ván đang chơi khi chỉ mở thiết lập ván mới.
+- `restoreMatch` đọc ván cũ từ `duel.v1`. Thiếu `difficulty` thì dùng `hard`, loại bỏ cờ `vu`, giữ `ult` và phần phí đã trả. Từ v26, đổi các chiêu Lộ đang chờ sang `:0L` và thay nguồn lệnh Vua cũ bằng -1. Lệnh đang chờ thi triển theo hiệu ứng mới. Bỏ con trỏ phát lại nếu chiêu cũ đã bị thay thế. Bộ tự tạo không hợp lệ được giữ trong bản sao `additions-legacy` để tải về. Giữ nguyên ván đang chơi khi mở thiết lập ván mới.
 
-- `TienVua.hub.v1.<pathname>.` là tiền tố localStorage. Các khóa quan trọng gồm `desk`, `duel.v1`, `additions`, `duel-speed` và `duel-silent`. Game bỏ qua khóa `tv.theme` cũ. `duel-advisor` lưu cài đặt Quân sư chỉ trên trình duyệt. Giữ nguyên origin và pathname khi thay web. Hash `#dau-may` không đổi tiền tố.
+- `TienVua.hub.v1.<pathname>.` là tiền tố localStorage. Các khóa quan trọng gồm `desk`, `duel.v1`, `additions`, `duel-speed` và `duel-silent`. `duel-advisor` lưu cài đặt Quân sư chỉ trên trình duyệt. Giữ nguyên origin và pathname khi thay web. Hash `#dau-may` không đổi tiền tố.
 - `tileColor` trong `src/core/orders.ts` xác định màu lót trên cả hai sân, cho lệnh đi chính, Chưởng kỳ, Tứ Sắc và máy. `tileFormation.ts` chỉ đếm ô 0–4, xét cụm màu và độ phủ để dùng cùng quy tắc trong chiêu, Thăng Vị và AI. Ô 0 và 4 trùng màu nên `flagSquare` chọn ô 4 khi Dựng cờ. Chỉ so màu giữa những quân còn trên cầu.
 - Hợp Binh là pack 4 tướng. `reserves` liệt kê các tướng có thể cho dự bị. Xếp nhanh giữ vị trí Vua, thêm đúng ba ID. Đội cũ trong Kho đội và các bài học cũ tiếp tục dùng nguyên thứ tự.
 - Ngoài Đấu người, ván được lưu trên thiết bị. Không yêu cầu tài khoản. Mã đội mã hoá phe và thứ tự bốn ID công khai. Bảng 3 ký tự cũ giữ nguyên. Đội có HB1-CK dùng 4 ký tự với tiền tố nằm ngoài 15.840 mã cũ mỗi phe. Đội tự thêm vẫn dùng mã dài. Màu do mỗi bên giữ riêng. Bản thân bộ nhớ trình duyệt không phải vùng bảo mật khi hai người dùng chung thiết bị.
-- Chỉ `dist/` được phát hành. Phòng thử `studio/` dùng chính engine, có thể nhìn cả hai phía và xuất thế cờ giả. Không chép phòng thử, nội dung localStorage hoặc dữ liệu cá nhân vào bản công khai.
+- Vercel phục vụ `dist/`. `vercel.json` chuyển `/api/pvp` tới `server/worker.ts`, dùng binding `DB` của D1 `tien-vua-pvp`. Giữ cùng đường dẫn khi đổi host.
+- Vite gọi `server/api.ts` với D1 `tien-vua-dev` qua `server/cloudflare.ts` hoặc SQLite trong bộ nhớ. `tools/cloudflare.ts` sinh cấu hình riêng trên máy. Xem [cách kết nối](../README.md#kết-nối-cloudflare).
+- Phòng thử dùng chung engine, dựng riêng tại `.build/studio/` để thử thế cờ giả và xem hai phía.
 
 ## Hiển thị bàn đấu
 

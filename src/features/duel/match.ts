@@ -3,7 +3,7 @@ import type { Difficulty } from '../../core/difficulty'
 import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
 import { castSkill, type CastAction, type EffectDetail } from '../../core/model.ts'
-import catalog from '../../data/catalog.json'
+import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
 import type { TurnRecord } from './recording'

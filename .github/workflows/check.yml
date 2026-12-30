@@ -2,24 +2,61 @@ name: Tiễn Vua
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: tien-vua-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tien-vua
-          path: artifacts/
-          if-no-files-found: error
 
+  deploy:
+    name: Cloudflare Worker và D1
+    needs: check
+    if: github.repository == 'PhuVinhAI/Tien-Vua' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: cloudflare-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Kiểm tra phiên bản mới nhất trên main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "sha=$latest" >> "$GITHUB_OUTPUT"
+      - name: Áp dụng SQL và triển khai Worker
+        if: steps.head.outputs.sha == github.sha
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Thiếu biến CLOUDFLARE_ACCOUNT_ID trong cloudflare-production}"
+          : "${CLOUDFLARE_API_TOKEN:?Thiếu secret CLOUDFLARE_API_TOKEN trong cloudflare-production}"
+          echo "::add-mask::$CLOUDFLARE_ACCOUNT_ID"
+          npm run cf:deploy
+      - name: Kiểm tra API công khai
+        if: steps.head.outputs.sha == github.sha
+        run: |
+          endpoint=$(jq -er '.rewrites[] | select(.source == "/api/pvp") | .destination' vercel.json)
+          curl --fail --silent --show-error --retry 3 --max-time 15 --json '{}' "$endpoint" |
+            jq -e '.gone == true and .present == false and (.error | type == "string")'

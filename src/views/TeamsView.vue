@@ -2,7 +2,7 @@
 import TeamVault from '../features/formation/TeamVault.vue'
 import { go, teamRequest, teamReturn, returnToSetup } from '../domain/navigation'
 import Icon from '../ui/Icon.vue'
-import catalog from '../data/catalog.json'
+import catalog from '../data/catalog.json' with { type: 'json' }
 
 // Restrict the play shortcut to the built-in pieces with executable skills.
 // The local catalogue can additionally contain user-authored reference packs.

@@ -1,26 +1,20 @@
 # Tiễn Vua · v86
 
-[Sảnh chính](https://tien-vua.webreelworker.chatgpt.site/?v=86) · [Đấu người](https://tien-vua.webreelworker.chatgpt.site/?v=86#pvp) · [Khán đài](https://tien-vua.webreelworker.chatgpt.site/?v=86#pvp/xem/) · [Máy đấu máy](https://tien-vua.webreelworker.chatgpt.site/#may-dau-may) · [Mở bàn đấu](https://tien-vua.webreelworker.chatgpt.site/#dau-may) · [Đội hình](https://tien-vua.webreelworker.chatgpt.site/?v=86#doi-hinh)
+[Sảnh chính](https://tien-vua.vercel.app/) · [Đấu người](https://tien-vua.vercel.app/#pvp) · [Khán đài](https://tien-vua.vercel.app/#pvp/xem/) · [Máy đấu máy](https://tien-vua.vercel.app/#may-dau-may) · [Mở bàn đấu](https://tien-vua.vercel.app/#dau-may) · [Đội hình](https://tien-vua.vercel.app/#doi-hinh)
 
 Một trò chiến thuật giấu thân phận cho hai phe, bốn quân mỗi bên. Cùng một trang web tự xếp bàn ngang trên máy tính và dọc trên điện thoại. Quản lý đội hình trên trình duyệt rồi chọn đội để đấu máy hoặc chơi trực tuyến với bạn.
 
-Chín màn hình và các hộp thoại dùng Vue 3 với TypeScript ở chế độ nghiêm ngặt. Đấu máy, Đấu người và Học chơi được chuẩn bị ngay khi mở game. Lõi luật, bốn AI chuyên bộ và AI linh hoạt, Worker, phòng thử, kiểm thử và lệnh phát hành đều dùng TypeScript. Python chỉ đóng gói và xác minh ZIP. Xem [bản đồ màn hình](docs/ARCHITECTURE.md) để tìm tệp cần sửa.
+[Chạy tại máy](#phát-triển-trên-máy) · [Kết nối Cloudflare](#kết-nối-cloudflare) · [Cập nhật Vercel](#cập-nhật-bản-công-khai) · [Kiến trúc Vue và TypeScript](docs/ARCHITECTURE.md)
 
 ## Tứ Sắc · v86
 
-[Thử ngay Nhuộm cờ → Hợp kỳ](https://tien-vua.webreelworker.chatgpt.site/?v=86#hoc-choi/hop-ky) hoặc [thử đường lên Tán Kỳ Vương](https://tien-vua.webreelworker.chatgpt.site/?v=86#hoc-choi/tan-ky). Chọn **Tứ Sắc** ở Đội hình để dùng cả bộ. Theo dõi màu ô lót dưới chân từng quân. Dùng **Thợ dệt** để ghép màu, **Kỳ vệ** để chặn chiêu, **Xạ kỳ** để nối hai đích qua màu ô đáp. **Kỳ Vương** có thể gom quân để tập kích hoặc trải đủ bốn màu để đánh nhiều cầu.
+[Thử ngay Nhuộm cờ → Hợp kỳ](https://tien-vua.vercel.app/#hoc-choi/hop-ky) hoặc [thử đường lên Tán Kỳ Vương](https://tien-vua.vercel.app/#hoc-choi/tan-ky). Chọn **Tứ Sắc** ở Đội hình để dùng cả bộ. Theo dõi màu ô lót dưới chân từng quân. Dùng **Thợ dệt** để ghép màu, **Kỳ vệ** để chặn chiêu, **Xạ kỳ** để nối hai đích qua màu ô đáp. **Kỳ Vương** có thể gom quân để tập kích hoặc trải đủ bốn màu để đánh nhiều cầu.
 
 Lọc Vexillia để xem cả bốn quân và **Chưởng kỳ**. Chưởng kỳ tiếp tục thuộc pack Hợp Binh với cùng ID và bộ chiêu. Đội đã lưu giữ nguyên. [Hồ sơ thiết kế](docs/CONTENT.md#1d-tứ-sắc-và-vexillia) · [Chỉ mục chiêu](docs/SKILLS.md).
 
-## Thay đổi trong v85
-
-Dư chấn của Chấn Vương đẩy mỗi địch số bước bằng số địch trong hàng lúc khai. Hàng hai địch đẩy 2 bước, hàng ba địch đẩy 3 bước. Giữ điều kiện, phí và quyền chặn. Ván ghi trước v85 vẫn phát theo luật cũ. Các cảnh giới cao hơn chưa đưa vào trận.
-
 ## Thêm bộ, pack hoặc điều chỉnh chiêu
 
-Tra [chỉ mục chiêu](docs/SKILLS.md) để đến đúng phần chọn đích và thi triển trong một tệp. [Kiến trúc](docs/ARCHITECTURE.md) mô tả cách tổ chức bộ, pack, nhánh TV và phát lại. Bản dựng kiểm tra khai báo, tham số bỏ quên và đối chiếu mã chiêu với các thẻ.
-
-Mở [quy trình chung](docs/CONTENT.md), [nguyên tắc kế thừa bản sắc chiến thuật](docs/CONTENT.md#nguyên-tắc-kế-thừa-bản-sắc-chiến-thuật), [quy chuẩn Thăng Vị](docs/CONTENT.md#1a-sức-mạnh-thăng-vị) và [cách điều chỉnh chiêu](docs/CONTENT.md#1b-điều-chỉnh-chiêu-đã-có) để lấy mẫu cho AI, cách tạo bản nháp và danh sách kiểm tra. Chạy `npm run content:check` để rà danh mục hiện có. Mỗi lần `npm run release` đều kiểm tra nội dung trước khi đóng gói.
+Tra ID trong [chỉ mục chiêu](docs/SKILLS.md), làm theo [quy trình nội dung](docs/CONTENT.md) và chạy `npm run content:check`.
 
 ## Tên quân và bộ lọc xuất thân
 
@@ -110,11 +104,11 @@ Mở menu ở góc trên bên trái sân để xem hai phe, Ấn và lượt. Ch
 
 Nút **Nhẹ** giảm hiệu ứng. Trong **Tùy chọn trận**, chọn **Đổi sang sân cổ điển** để chuyển ngay và ghi nhớ trên thiết bị. Cầu gãy với xoáy nước xanh đánh dấu quân ở Vực. Cổng đỏ có xích là quân bị Trục xuất. Khi xem trước Quy Nguyên, cầu hiển thị lại năm ô và đánh dấu ô về gốc. Hủy chọn để trở về trạng thái trước đó. Khi mở game, bốn màu cầu lần lượt sáng trong lúc tải. Chuyển cảnh vào trận tôn trọng cài đặt giảm chuyển động của hệ điều hành.
 
-## [Học chơi trên sân](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi)
+## [Học chơi trên sân](https://tien-vua.vercel.app/#hoc-choi)
 
-Sáu chương gồm 41 bài, từ cú đẩy đầu tiên đến những thế cờ đặc biệt. Có thể tìm theo tên quân, luật hoặc chiêu. Thử [Hai lần Vạn mã](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/van-ma-kep) ở lượt 15 và [Dẫn chấn](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/dan-chan) khi hai quân nhập hàng muộn.
+Sáu chương gồm 41 bài, từ cú đẩy đầu tiên đến những thế cờ đặc biệt. Có thể tìm theo tên quân, luật hoặc chiêu. Thử [Hai lần Vạn mã](https://tien-vua.vercel.app/#hoc-choi/van-ma-kep) ở lượt 15 và [Dẫn chấn](https://tien-vua.vercel.app/#hoc-choi/dan-chan) khi hai quân nhập hàng muộn.
 
-Hai bài [Khác hàng, cùng màu](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/trao-co) và [Ba lá cờ hồng](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/tam-ky) dùng đủ bốn chiêu của Chưởng kỳ.
+Hai bài [Khác hàng, cùng màu](https://tien-vua.vercel.app/#hoc-choi/trao-co) và [Ba lá cờ hồng](https://tien-vua.vercel.app/#hoc-choi/tam-ky) dùng đủ bốn chiêu của Chưởng kỳ.
 
 - **Xem trên sân** mở đúng bàn Đấu máy. Chọn **Phát liên tục** hoặc **Từng bước**. Có thể tạm dừng, lùi một nhịp, đổi tốc độ, phát lại và chọn bước trên thanh tiến độ. Chạm ghi chú để xem đầy đủ lời giải.
 - **Tự tập** dùng cùng thế cờ và đối thủ theo kịch bản. Chạm trực tiếp vào cầu, ô đáp, đích hoặc Vực để chơi. Có thể tắt chỉ dẫn. Một nước hợp lệ khác với lời giải sẽ giữ nguyên thế cờ để thử lại.
@@ -126,7 +120,7 @@ Hai bài [Khác hàng, cùng màu](https://tien-vua.webreelworker.chatgpt.site/#
 2. Bốc P/Q. P đi trước, Q chỉ một màu của P để mở màn. Trước khi chỉ màu, mỗi bên tự gán bốn màu kín.
 3. **Đấu máy** mặc định chọn kín. Máy đã rút sẵn một đội trong bốn bộ chính thức hoặc các đội hợp lệ ở Kho. Chế độ **Đấu tập** giữ lựa chọn đối thủ, phe và màu tùy ý.
 
-Thử bài [Chốt đội](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/chot-doi) trước khi chơi.
+Thử bài [Chốt đội](https://tien-vua.vercel.app/#hoc-choi/chot-doi) trước khi chơi.
 
 ## Đội hình
 
@@ -158,11 +152,7 @@ Hai máy tiếp tục khi thế đầu lượt lặp lần ba, nhận hòa ở l
 
 ## Thăng Vị trong trận
 
-**Trần thiết kế của cả Vua và Tướng là TV2.** [Bảng sức mạnh](docs/CONTENT.md#chuẩn-sức-mạnh-của-từng-quân) dùng mốc TV0 của từng quân. [Rà soát ba Vua](docs/CONTENT.md#1c-rà-soát-tv1-của-ba-vua) ghi kết quả thử 6 dạng TV1 và kết quả thay đổi Dư chấn.
-
-**Vô Song là dạng cuối của Tướng trong thiết kế tương lai.** Mỗi Tướng trong bộ hoặc pack có một hoặc nhiều [Tướng Lộ](docs/CONTENT.md#tướng-lộ-và-nhánh-chuyên-hóa). Một đường đi từ TV0 (100%) qua TV1 (130%) và TV2 (165%) tới Vô Song (200%) là đủ. Mức 200% đã bao gồm Tuyệt Kỹ. Nhánh chuyên hóa có thể kết thúc ngay tại TV1 hoặc TV2 và không mở Tuyệt Kỹ. Muốn đổi đường phải Quy Nguyên chính Tướng đó về TV0. Các cơ chế này chưa có trong bản chơi v85.
-
-**Thiên Đế (TV★) là dạng cuối trong thiết kế tương lai.** Mỗi Vua có ít nhất một [Đế Lộ](docs/CONTENT.md#đế-lộ-và-nhánh-chuyên-hóa) xuyên qua Vương, Thánh Vương và Thần Vương để đạt Thiên Đế trong cùng trận. Mỗi cảnh giới đi một đường TV1 → TV2, tổng cộng sáu tầng. Nhánh chuyên hóa dừng tại TV1 hoặc TV2, không tự lên bậc mới. Muốn chủ động đổi đường phải Quy Nguyên chính Vua về Vương TV0 và đi lại từ đầu. Mọi tầng Thánh Vương dùng Thánh Lệnh và Thánh Uy. Mọi tầng Thần Vương dùng Thần Lệnh và Thần Uy. Thiên Đế không dùng Lực và chỉ có **Thiên Mệnh (TM)**. Chủ quân được khai ngay khi chuyển dạng. Chiêu này nằm ngoài L0–L3, không thể bị chặn và mang lại chiến thắng khi có hiệu lực. Sáu nhánh TV1 đang chơi giữ nguyên luật bên dưới.
+Bốn Vua có tám nhánh TV1. Xem [thiết kế Thăng Vị](docs/CONTENT.md#1a-sức-mạnh-thăng-vị) để tra ngân sách từng tầng.
 
 Chạm Vua rồi chọn **Thăng Vị** để mở cây. Chạm một huy hiệu để xem điều kiện, L0–L3 và Vương Uy. Nhánh có ổ khóa vẫn xem được. **Hiện tại** đánh dấu dạng đang chơi. Dùng **Đối chiếu** để so chiêu cùng bậc. Chỉ nút **Thăng Vị thành…** mới xác nhận đổi dạng. Vua công khai, giữ ô và Ấn, đốt hết Lực và đổi cả năm chiêu. Đối thủ nhận quyền đáp.
 
@@ -170,7 +160,7 @@ Chọn **Toàn cảnh 2D** (nút **2D** trên màn hẹp) rồi chạm huy hiệ
 
 Kéo bản đồ bằng chuột hoặc một ngón tay. Lăn chuột, chụm hay tách hai ngón hoặc bấm −/+ trong toàn cảnh để thu phóng. Nút tâm ngắm đưa quân đang xem về giữa, nút mũi tên tròn căn vừa bản đồ. Khi bản đồ có tiêu điểm, dùng các phím mũi tên, dấu −/+ hoặc Home.
 
-**Thoái Vị khi Hộ Giá.** Nếu còn Ấn trước lúc vượt mép, Vua tiêu 1 Ấn, về TV0 ở ô 0, vẫn lộ và **giữ nguyên Lực**. Dấu đã dùng từng bậc và quyền VU của nhánh chuyển về TV0. Khi đến quyền trong lượt mình và đủ điều kiện, có thể dùng VU gốc nếu còn quyền, lên lại nhánh cũ hoặc chọn nhánh khác. Mỗi lần Thăng Vị vẫn tiêu toàn bộ Lực. Quy Nguyên vẫn về 0 Lực và hồi kỹ năng. Hết Ấn trước khi rơi thì thua ngay. Thử cùng thế cờ qua [Đổi nhánh](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/doi-nhanh) và [Giữ Lực](https://tien-vua.webreelworker.chatgpt.site/#hoc-choi/giu-luc).
+**Thoái Vị khi Hộ Giá.** Nếu còn Ấn trước lúc vượt mép, Vua tiêu 1 Ấn, về TV0 ở ô 0, vẫn lộ và **giữ nguyên Lực**. Dấu đã dùng từng bậc và quyền VU của nhánh chuyển về TV0. Khi đến quyền trong lượt mình và đủ điều kiện, có thể dùng VU gốc nếu còn quyền, lên lại nhánh cũ hoặc chọn nhánh khác. Mỗi lần Thăng Vị vẫn tiêu toàn bộ Lực. Quy Nguyên vẫn về 0 Lực và hồi kỹ năng. Hết Ấn trước khi rơi thì thua ngay. Thử cùng thế cờ qua [Đổi nhánh](https://tien-vua.vercel.app/#hoc-choi/doi-nhanh) và [Giữ Lực](https://tien-vua.vercel.app/#hoc-choi/giu-luc).
 
 | Bộ | TV1-A | TV1-B |
 | --- | --- | --- |
@@ -181,7 +171,7 @@ Kéo bản đồ bằng chuột hoặc một ngón tay. Lăn chuột, chụm hay
 
 Đây là lượng Lực tối thiểu. Xem đầy đủ thế cờ trong Sổ quân. L0 sau TV là Chủ động, Ứng hoặc Chặn. Dấu đã dùng hồi khi sang lượt. Mỗi lần Thăng Vị thành công có một lượt dùng Vương Uy của nhánh mới, cần tích lại 3 Lực và đạt đúng thế.
 
-## Lệnh đẩy từ v27
+## Lệnh đẩy
 
 Khi hai bên đã nhường ở đợt trước cú chính, xét đúng phe và màu đang nhận lệnh. Nếu quân đó không thể đẩy, chỉ chọn trong các quân hợp lệ của phe đối diện quân đó. Nếu quân nhận lệnh đã Quy Nguyên kịp, đẩy đúng màu ban đầu.
 
@@ -198,7 +188,7 @@ Chủ lượt vẫn luân phiên P và Q. Hộ Giá hay Quy Nguyên sau cú rơi
 
 Bốn bộ và Hợp Binh có 20 quân, 84 ô và 87 chiêu gốc. Tám nhánh TV1 thêm 40 chiêu, tổng cộng 127 chiêu. Thám mã, Người vẽ cầu và Quân sư có cả Sân và Lộ trong L0. Phán quan chỉ có Lộ. Các tướng còn lại dùng Sân. Tra chiêu hiển thị riêng cả hai hiệu ứng khi lọc L0.
 
-Vua ẩn ra Vương Lệnh miễn phí một lần trong lượt của phe mình. Bị Kháng Chỉ vẫn tính đã ra lệnh. QN chính Vua đưa về TV0, hồi cả Vương Lệnh và Vương Uy. Có thể ra lệnh lại khi nhận quyền trong cùng lượt. Cú chính và QN Tướng giữ nguyên dấu lệnh. Tướng dùng Sân vẫn có thể dùng Lộ nếu bị Kháng Chỉ và còn đủ điều kiện khi đến quyền. Không còn thao tác tự lật quân.
+Vua ẩn ra Vương Lệnh miễn phí một lần trong lượt của phe mình. Bị Kháng Chỉ vẫn tính đã ra lệnh. QN chính Vua đưa về TV0, hồi cả Vương Lệnh và Vương Uy. Có thể ra lệnh lại khi nhận quyền trong cùng lượt. Cú chính và QN Tướng giữ nguyên dấu lệnh. Tướng dùng Sân vẫn có thể dùng Lộ nếu bị Kháng Chỉ và còn đủ điều kiện khi đến quyền.
 
 ## Đấu máy
 
@@ -210,24 +200,35 @@ Chọn **Dễ**, **Vừa** hoặc **Khó**. Mỗi bộ vẫn có cách chọn n�
 
 Vương Uy là luật chung trong mọi ván. Vua trên cầu cần đúng thế và 3 Lực trong lượt mình. Người chơi chọn khi nào khai. Quy Nguyên chính Vua sẽ cấp lại quyền dùng Vương Uy, với Lực về 0. Xem thêm ở Luật chơi.
 
-## Gửi cho AI tiếp theo
+## Phát triển trên máy
 
-Giữ nguyên ZIP và gửi kèm yêu cầu muốn sửa. Có thể dùng câu sau.
+Dùng Node.js 24 và npm. Mở PowerShell tại thư mục dự án. Sau [lần cài đầu](#kết-nối-cloudflare), chạy `npm run dev:cf`.
 
-> Đọc AGENTS.md và README.md trước. Nếu thêm bộ, pack, quân hoặc chiêu, làm theo docs/CONTENT.md. Hãy làm tiếp từ mã nguồn Tiễn Vua trong ZIP, giữ luật và ván lưu hiện có. Thay đổi mình muốn là … Hãy tự kiểm thử trên màn hình dọc và ngang, trả lại ZIP dự án mới và cập nhật web khi có quyền triển khai.
+| Chế độ | Lệnh | Địa chỉ | Phòng PvP |
+| --- | --- | --- | --- |
+| Phát triển với Cloudflare | `npm run dev:cf` | [Game](http://127.0.0.1:5174/) · [Phòng thử](http://127.0.0.1:5174/studio/) | D1 thật `tien-vua-dev`, giữ phòng khi khởi động lại Vite cho tới khi hết hạn |
+| Hoàn toàn cục bộ | `npm run dev` | [Game](http://127.0.0.1:5173/) · [Phòng thử](http://127.0.0.1:5173/studio/) | SQLite trong bộ nhớ, dừng Vite sẽ mất phòng |
+| Công khai | [Cập nhật](#cập-nhật-bản-công-khai) | [Tiễn Vua](https://tien-vua.vercel.app/) | D1 riêng `tien-vua-pvp` |
 
-Ngoài Đấu người, ván đấu, đội hình đang xếp và màu bí mật được giữ theo trình duyệt. Dùng cùng đường dẫn trên hai thiết bị không tự chuyển ván. Mã gửi cho đối thủ chỉ chuyển đội hình theo ID. JSON ở mục Dữ liệu dùng cho nội dung bộ quân và pack.
+Dừng Vite bằng `Ctrl+C`. Thử hai ghế bằng hai hồ sơ trình duyệt cùng cổng. Mời bạn ở xa qua [Đấu người công khai](https://tien-vua.vercel.app/#pvp). Kho đội, ván máy và tùy chọn lưu riêng theo trình duyệt, tên miền, cổng và đường dẫn.
 
-## Chạy dự án
+## Kết nối Cloudflare
 
-Dùng Node.js 24 với npm và Python 3.12 cho bước đóng gói. Vite đọc cấu hình từ `vite.config.mts`. Không cần tài khoản, khóa API hay cơ sở dữ liệu để chạy tại máy.
+Trên máy mới, đăng nhập trong trình duyệt, bấm **Allow** và kiểm tra tài khoản qua `whoami` trước khi chạy `cf:setup`.
 
 ```sh
 npm ci --ignore-scripts
-npm run dev
+npm run cf:login
+npx wrangler whoami
+npm run cf:setup
+npm run dev:cf
 ```
 
-Mở địa chỉ Vite in ra. Các đường dẫn chính là `/`, `/#dau-may`, `/#pvp` và `/studio/`. Phòng thử dành cho người phát triển dùng dữ liệu giả lập và không có trong bản web công khai.
+`cf:setup` tìm hoặc tạo `tien-vua-dev`, ghi `wrangler.dev.json` và áp dụng SQL từ `drizzle/`. Chạy lại khi có SQL mới. Mở cửa sổ thứ hai, chạy `npm run cf:check` để xem lịch sử SQL hoặc `npm run test:cf` để thử phòng thật.
+
+Giữ khóa API ở máy chủ. Các tệp `.env*`, `.dev.vars*`, `wrangler.*.json` và thư mục `.wrangler/`, `.vercel/` thuộc riêng máy đang dùng.
+
+## Lệnh kiểm tra
 
 | Lệnh | Kết quả |
 | --- | --- |
@@ -240,14 +241,20 @@ Mở địa chỉ Vite in ra. Các đường dẫn chính là `/`, `/#dau-may`, 
 | `npm run content -- check` | Thống kê quân, nhánh, quốc gia và chiêu theo từng bộ hoặc pack, kiểm tra hồ sơ và danh sách chiến thuật |
 | `npm run content:check` | Rà dữ liệu, mã xử lý chiêu và các kiểm thử tích hợp nội dung |
 | `npm run skills` | Đối chiếu dữ liệu với mã xử lý, sinh lại [chỉ mục chiêu](docs/SKILLS.md) |
-| `npm run build` | Dựng giao diện trong `.build/web` và Worker trong `dist/server` |
+| `npm run build` | Dựng giao diện tĩnh vào `dist/`, kiểm tra tệp công khai và Worker của AI |
 | `npm run build:studio` | Dựng phòng thử riêng tại `.build/studio/` |
 | `npm run verify` | Kiểm tra kiểu, dữ liệu, hai nhóm kiểm thử và cả hai bản dựng |
-| `npm run release` | Chạy verify rồi tạo ZIP dự án có SHA256SUMS trong `artifacts/` |
+| `npm run release` | Chạy `verify` và dựng thử Worker PvP bằng Wrangler |
 
-## Triển khai và kiểm thử phòng
+## Cập nhật bản công khai
 
-- Khi phát triển, `npm run dev` khởi tạo SQLite trong bộ nhớ với các lệnh SQL ở `drizzle/`. Dùng hai hồ sơ trình duyệt để thử PvP. Dừng Vite sẽ xóa các phòng thử.
-- Bản công khai dùng một Cloudflare Worker. Điểm vào là `dist/server/index.js` dạng module ES, chứa cả giao diện và API. Gắn cơ sở dữ liệu D1 tên `DB`, chạy các tệp `drizzle/*.sql` theo thứ tự và phục vụ qua HTTPS ở gốc tên miền. Dùng chung nguồn cho ứng dụng và `POST /api/pvp`. Không cho bộ nhớ đệm lưu phản hồi trận.
-- ZIP có thêm giao diện trong `dist/client/` để thử riêng các chế độ cục bộ qua máy chủ HTTP tĩnh. PvP cần Worker và D1 hoặc môi trường Vite ở trên. Bản bàn giao không kèm dữ liệu phòng, khóa hay quyền quản trị.
-- Giữ tên miền và đường dẫn khi thay phiên bản để giữ Kho đội, tùy chọn và ván cục bộ. Đọc [kiến trúc](docs/ARCHITECTURE.md) và [kiểm thử](docs/QA.md) trước khi phát hành.
+Chạy `npm run release`, commit thay đổi rồi dùng `git push origin main`. Hai dịch vụ cập nhật song song.
+
+- [Vercel](https://vercel.com/tomiwixoss-projects/tien-vua/deployments) dựng giao diện từ GitHub theo `vercel.json`.
+- [GitHub Actions](https://github.com/PhuVinhAI/Tien-Vua/actions/workflows/check.yml) chạy kiểm thử. Khi đạt, bản mới nhất của `main` áp dụng SQL lên D1 `tien-vua-pvp`, triển khai Worker rồi kiểm tra API. Có thể chạy lại bằng **Run workflow → main**.
+
+Môi trường GitHub `cloudflare-production` dành cho `main`. Đặt biến `CLOUDFLARE_ACCOUNT_ID` và secret `CLOUDFLARE_API_TOKEN` có quyền sửa Workers Scripts và D1 trên tài khoản game. Giữ API tương thích với bản trước trong lúc cập nhật. Sau khi cả hai hoàn tất, thử [hai ghế và khán giả](docs/QA.md#kiểm-tra-bản-dựng-và-dịch-vụ-pvp).
+
+PvP tạo yêu cầu định kỳ cho mỗi người trong phòng. Theo dõi hạn mức [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/) và [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/).
+
+Để chuyển host hoặc làm app, dùng `dist/` từ `npm run build`. Đấu người cần `POST /api/pvp` cùng nguồn. Xem [kiến trúc](docs/ARCHITECTURE.md).

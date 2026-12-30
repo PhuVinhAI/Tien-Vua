@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import { localDatabase } from './server/local'
+import { cloudflareDatabase } from './server/cloudflare'
 import { api } from './server/api'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
@@ -11,19 +12,45 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,
-    outDir: mode === 'studio' ? '.build/studio' : '.build/web',
+    outDir: mode === 'studio' ? '.build/studio' : 'dist',
     emptyOutDir: true,
     rollupOptions: { input: resolve(root, mode === 'studio' ? 'studio/index.html' : 'index.html') },
   },
-  server: { host: '127.0.0.1' },
+  server: {
+    host: '127.0.0.1',
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem}',
+        '**/.git/**',
+        '**/.wrangler/**',
+        '.dev.vars*',
+        'wrangler.*.json',
+        '*.sqlite*',
+      ],
+    },
+  },
   plugins: [
     vue(),
     {
       name: 'tien-vua-pvp-preview',
-      configureServer(server) {
-        const { adapter, db } = localDatabase()
-        server.httpServer?.once('close', () => db.close())
+      async configureServer(server) {
+        const remote = mode === 'cloudflare'
+        const database = remote ? await cloudflareDatabase() : localDatabase()
+        const { adapter } = database
+        server.httpServer?.once('close', () => {
+          if ('db' in database) database.db.close()
+          else void database.dispose()
+        })
+        server.config.logger.info(
+          remote ? 'PvP · Cloudflare D1 thật (tien-vua-dev)' : 'PvP · SQLite tạm trên máy',
+        )
         server.middlewares.use('/api/pvp', async (req, res) => {
+          if (req.url?.split('?')[0] !== '/') {
+            res.writeHead(404).end()
+            return
+          }
           const buffers: Buffer[] = []
           let size = 0
           for await (const part of req) {

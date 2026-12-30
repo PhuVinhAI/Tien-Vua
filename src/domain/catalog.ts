@@ -3,7 +3,7 @@ export { bname, checkSet, modes } from './bookRules'
 import { branches } from '../core/promotion'
 import { computed, ref, shallowRef, shallowReactive } from 'vue'
 import { choiceSide, fixedBridge } from '../core/orders.ts'
-import catalog from '../data/catalog.json'
+import catalog from '../data/catalog.json' with { type: 'json' }
 import rules from '../data/rulesData.json'
 import type { Book, Unit, Skill } from './types'
 import { read, store } from './storage'
