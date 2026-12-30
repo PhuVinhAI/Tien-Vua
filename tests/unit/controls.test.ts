@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import type { Battle } from '../../src/features/pvp/protocol'
 import type { Online } from '../../src/features/pvp/useRoom'
+import { replayArena } from '../../src/core/replay'
+import { TU_SAC_REVISION } from '../../src/core/skills/types'
 import { createApp, ref, shallowRef, nextTick, type App, type ShallowRef } from 'vue'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { E, specificCaption, type Frame, type Match } from '../../src/features/duel/match'
@@ -681,6 +683,48 @@ it.each(['Đấu máy', 'PvP'])('%s · Rút quân chỉ hiện số bước sau 
   await tap('.tray-back')
   expect(get('.tray-commit')).toBeNull()
   expect(text('.spell-effect')).not.toContain('Lùi 2 bước')
+})
+
+it.each(['Đấu máy', 'PvP'])('%s · Dệt lối chọn riêng ô tiến và ô lùi', async (mode) => {
+  const m = game('open')
+  m.s = initial('TS', 'XP')
+  Object.assign(m.s, { phase: 'pre', at: 0, cmd: 0 })
+  m.s.men[0].p = 1
+  m.s.men[1].n = 2
+  m.s.men[2].p = 1
+  if (mode === 'PvP') await mountOnline(m)
+  else await mount(m)
+  await tap('[data-lane="1"] .dv-road')
+  await tap('.quick-rune:nth-child(3)')
+  await tap('[data-lane="0"] .dv-road')
+  expect(text('.spell-effect')).toContain('Chọn tiến hay lùi')
+  expect(get('.tray-commit')).toBeNull()
+  await tap('.distance[aria-label="Tiến 1 bước"]')
+  expect(text('.spell-effect')).toContain('Ô 2 Xanh dương')
+  expect(get('.distance[aria-pressed="true"]')?.getAttribute('aria-label')).toBe('Tiến 1 bước')
+  await tap('.distance[aria-label="Lùi 1 bước"]')
+  expect(text('.spell-effect')).toContain('Ô 0 Vàng')
+  expect(get('.distance[aria-pressed="true"]')?.getAttribute('aria-label')).toBe('Lùi 1 bước')
+  expect(get('.tray-commit')).toBeTruthy()
+  await tap('.tray-close')
+  expect(m.s.men[0].p).toBe(1)
+})
+
+it('Tải trong hoạt ảnh Xử án đã chọn theo luật 86 vẫn chờ đáp với hai đích', async () => {
+  const m = game('open')
+  m.s = initial('LT', 'XP')
+  Object.assign(m.s, { phase: 'pre', at: 0, cmd: 0 })
+  Object.assign(m.s.men[3], { f: true, known: true, l: true })
+  m.s.men[4].p = m.s.men[5].p = 2
+  m.playing = replayArena(E, TU_SAC_REVISION)
+    .legal(m.s)
+    .find((a) => a.code === 'LT-P:0' && a.a?.join() === '4,5')!
+  await mount(m)
+  expect(m.playingRevision).toBe(TU_SAC_REVISION)
+  for (let beat = 0; beat < 5 && m.playing; beat++) await tap('.beat-next')
+  expect(m.s.ask).toBe('block')
+  expect(m.s.pending?.a).toEqual([4, 5])
+  expect(m.recording![0].revisions).toEqual([{ from: 0, revision: TU_SAC_REVISION }])
 })
 
 for (const mode of ['Đấu máy', 'PvP']) {

@@ -1,6 +1,6 @@
 import { ref, shallowRef, watch, onScopeDispose, type Ref } from 'vue'
 import { createStrategists } from '../../core/ai.ts'
-import type { Action, Masked, State, Side } from '../../core/model.ts'
+import { castStepText, type Action, type Masked, type State, type Side } from '../../core/model.ts'
 import { profiles } from '../../core/strategies.ts'
 import { formById } from '../../core/promotion.ts'
 import { colors, label } from '../../domain/catalog'
@@ -228,9 +228,8 @@ export function explain(s: State, me: Side, a: Action) {
       const from = king ?? a.i
       const targets = a.a.map(lane).join(' → ')
       const title = skill.name + ' · ' + colors[from % 4]
-      const order = targets
-        ? 'Chọn ' + targets + (a.distance ? ' · ' + a.distance + ' bước' : '') + '. '
-        : ''
+      const step = castStepText(a)
+      const order = targets ? 'Chọn ' + targets + (step ? ' · ' + step : '') + '. ' : ''
       const reason =
         skill.type === 'I'
           ? 'Dùng Vương Lệnh để giữ kín Vua.'

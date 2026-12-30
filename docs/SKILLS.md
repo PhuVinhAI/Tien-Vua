@@ -13,17 +13,17 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Bá Vương | XP-V:4 | Vạn mã | Vương Uy | 3 Lực | [deckXP.ts · 48](../src/core/skills/deckXP.ts#L48) |
 | Kỵ binh | XP-K:0 | Nối vó | Sân · Ứng | Lộ | [deckXP.ts · 58](../src/core/skills/deckXP.ts#L58) |
 | Kỵ binh | XP-K:1 | Chạy đà | Ứng | 0 Lực | [deckXP.ts · 62](../src/core/skills/deckXP.ts#L62) |
-| Kỵ binh | XP-K:2 | Truy kích | Ứng | 1 Lực | [deckXP.ts · 70](../src/core/skills/deckXP.ts#L70) |
-| Kỵ binh | XP-K:3 | Vượt trạm | Ứng | 2 Lực | [deckXP.ts · 76](../src/core/skills/deckXP.ts#L76) |
-| Giáo úy | XP-G:0 | So giáo | Sân | Lộ | [deckXP.ts · 85](../src/core/skills/deckXP.ts#L85) |
-| Giáo úy | XP-G:1 | Móc giáp | Chủ động | 1 Lực | [deckXP.ts · 94](../src/core/skills/deckXP.ts#L94) |
-| Giáo úy | XP-G:2 | Đâm thẳng | Chủ động | 2 Lực | [deckXP.ts · 101](../src/core/skills/deckXP.ts#L101) |
-| Giáo úy | XP-G:3 | Phá giáp | Chủ động | 3 Lực | [deckXP.ts · 107](../src/core/skills/deckXP.ts#L107) |
-| Thám mã | XP-T:0 | Dẫn quân | Sân | Lộ | [deckXP.ts · 116](../src/core/skills/deckXP.ts#L116) |
-| Thám mã | XP-T:1 | Rút cờ | Chủ động | 1 Lực | [deckXP.ts · 131](../src/core/skills/deckXP.ts#L131) |
-| Thám mã | XP-T:2 | Đổi cánh | Chủ động | 1 Lực | [deckXP.ts · 139](../src/core/skills/deckXP.ts#L139) |
-| Thám mã | XP-T:3 | Cờ cuối | Vực | Trục xuất | [deckXP.ts · 145](../src/core/skills/deckXP.ts#L145) |
-| Thám mã | XP-T:0L | Tiếp cờ | Lộ | 0 Lực | [deckXP.ts · 125](../src/core/skills/deckXP.ts#L125) |
+| Kỵ binh | XP-K:2 | Truy kích | Ứng | 1 Lực | [deckXP.ts · 71](../src/core/skills/deckXP.ts#L71) |
+| Kỵ binh | XP-K:3 | Vượt trạm | Ứng | 2 Lực | [deckXP.ts · 77](../src/core/skills/deckXP.ts#L77) |
+| Giáo úy | XP-G:0 | So giáo | Sân | Lộ | [deckXP.ts · 86](../src/core/skills/deckXP.ts#L86) |
+| Giáo úy | XP-G:1 | Móc giáp | Chủ động | 1 Lực | [deckXP.ts · 95](../src/core/skills/deckXP.ts#L95) |
+| Giáo úy | XP-G:2 | Đâm thẳng | Chủ động | 2 Lực | [deckXP.ts · 102](../src/core/skills/deckXP.ts#L102) |
+| Giáo úy | XP-G:3 | Phá giáp | Chủ động | 3 Lực | [deckXP.ts · 108](../src/core/skills/deckXP.ts#L108) |
+| Thám mã | XP-T:0 | Dẫn quân | Sân | Lộ | [deckXP.ts · 117](../src/core/skills/deckXP.ts#L117) |
+| Thám mã | XP-T:1 | Rút cờ | Chủ động | 1 Lực | [deckXP.ts · 132](../src/core/skills/deckXP.ts#L132) |
+| Thám mã | XP-T:2 | Đổi cánh | Chủ động | 1 Lực | [deckXP.ts · 140](../src/core/skills/deckXP.ts#L140) |
+| Thám mã | XP-T:3 | Cờ cuối | Vực | Trục xuất | [deckXP.ts · 146](../src/core/skills/deckXP.ts#L146) |
+| Thám mã | XP-T:0L | Tiếp cờ | Lộ | 0 Lực | [deckXP.ts · 126](../src/core/skills/deckXP.ts#L126) |
 
 ## Liên Trận · LT
 
@@ -44,9 +44,9 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Họa sư | LT-H:2 | Vẽ lại | Chủ động | 2 Lực | [deckLT.ts · 117](../src/core/skills/deckLT.ts#L117) |
 | Họa sư | LT-H:3 | Tranh lưu | Rơi | 0 Lực | [deckLT.ts · 124](../src/core/skills/deckLT.ts#L124) |
 | Phán quan | LT-P:0 | Xử án | Lộ | 0 Lực | [deckLT.ts · 137](../src/core/skills/deckLT.ts#L137) |
-| Phán quan | LT-P:1 | Án phí | Chủ động | 1 Lực | [deckLT.ts · 149](../src/core/skills/deckLT.ts#L149) |
-| Phán quan | LT-P:2 | Đồng án | Chủ động | 2 Lực | [deckLT.ts · 159](../src/core/skills/deckLT.ts#L159) |
-| Phán quan | LT-P:3 | Đại án | Vực | Trục xuất | [deckLT.ts · 170](../src/core/skills/deckLT.ts#L170) |
+| Phán quan | LT-P:1 | Án phí | Chủ động | 1 Lực | [deckLT.ts · 153](../src/core/skills/deckLT.ts#L153) |
+| Phán quan | LT-P:2 | Đồng án | Chủ động | 2 Lực | [deckLT.ts · 163](../src/core/skills/deckLT.ts#L163) |
+| Phán quan | LT-P:3 | Đại án | Vực | Trục xuất | [deckLT.ts · 174](../src/core/skills/deckLT.ts#L174) |
 
 ## Thủ Thành · TC
 
@@ -54,21 +54,21 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 |---|---|---|---|---|---|
 | Nhân Vương | TC-V:0 | Rút quân | Vương Lệnh | Miễn phí · 1/lượt | [deckTC.ts · 20](../src/core/skills/deckTC.ts#L20) |
 | Nhân Vương | TC-V:1 | Hậu cần | Ứng | 1 Lực | [deckTC.ts · 31](../src/core/skills/deckTC.ts#L31) |
-| Nhân Vương | TC-V:2 | Hồi thành | Chủ động | 2 Lực | [deckTC.ts · 37](../src/core/skills/deckTC.ts#L37) |
-| Nhân Vương | TC-V:3 | Chia đường | Chủ động | 2 Lực | [deckTC.ts · 46](../src/core/skills/deckTC.ts#L46) |
-| Nhân Vương | TC-V:4 | Thành bất khuất | Vương Uy | 3 Lực | [deckTC.ts · 57](../src/core/skills/deckTC.ts#L57) |
-| Lính gác | TC-L:0 | Dựng khiên | Sân · Chặn | Lộ | [deckTC.ts · 68](../src/core/skills/deckTC.ts#L68) |
-| Lính gác | TC-L:1 | Đỡ hộ | Chặn | 1 Lực | [deckTC.ts · 74](../src/core/skills/deckTC.ts#L74) |
-| Lính gác | TC-L:2 | Giữ cửa | Chặn | 2 Lực | [deckTC.ts · 81](../src/core/skills/deckTC.ts#L81) |
-| Lính gác | TC-L:3 | Đẩy trả | Chặn | 2 Lực | [deckTC.ts · 87](../src/core/skills/deckTC.ts#L87) |
-| Cung thủ | TC-C:0 | Tên đáp | Sân · Ứng | Lộ | [deckTC.ts · 95](../src/core/skills/deckTC.ts#L95) |
-| Cung thủ | TC-C:1 | Lấy tầm | Ứng | 0 Lực | [deckTC.ts · 101](../src/core/skills/deckTC.ts#L101) |
-| Cung thủ | TC-C:2 | Tên dài | Chủ động | 2 Lực | [deckTC.ts · 107](../src/core/skills/deckTC.ts#L107) |
-| Cung thủ | TC-C:3 | Mưa tên | Ứng | 3 Lực | [deckTC.ts · 113](../src/core/skills/deckTC.ts#L113) |
-| Sứ thần | TC-S:0 | Đổi gác | Sân | Lộ | [deckTC.ts · 122](../src/core/skills/deckTC.ts#L122) |
-| Sứ thần | TC-S:1 | Thưởng công | Ứng | 0 Lực | [deckTC.ts · 129](../src/core/skills/deckTC.ts#L129) |
-| Sứ thần | TC-S:2 | Thế vai | Chủ động | 1 Lực | [deckTC.ts · 135](../src/core/skills/deckTC.ts#L135) |
-| Sứ thần | TC-S:3 | Thư cuối | Rơi | 0 Lực | [deckTC.ts · 144](../src/core/skills/deckTC.ts#L144) |
+| Nhân Vương | TC-V:2 | Hồi thành | Chủ động | 2 Lực | [deckTC.ts · 39](../src/core/skills/deckTC.ts#L39) |
+| Nhân Vương | TC-V:3 | Chia đường | Chủ động | 2 Lực | [deckTC.ts · 48](../src/core/skills/deckTC.ts#L48) |
+| Nhân Vương | TC-V:4 | Thành bất khuất | Vương Uy | 3 Lực | [deckTC.ts · 59](../src/core/skills/deckTC.ts#L59) |
+| Lính gác | TC-L:0 | Dựng khiên | Sân · Chặn | Lộ | [deckTC.ts · 70](../src/core/skills/deckTC.ts#L70) |
+| Lính gác | TC-L:1 | Đỡ hộ | Chặn | 1 Lực | [deckTC.ts · 76](../src/core/skills/deckTC.ts#L76) |
+| Lính gác | TC-L:2 | Giữ cửa | Chặn | 2 Lực | [deckTC.ts · 83](../src/core/skills/deckTC.ts#L83) |
+| Lính gác | TC-L:3 | Đẩy trả | Chặn | 2 Lực | [deckTC.ts · 89](../src/core/skills/deckTC.ts#L89) |
+| Cung thủ | TC-C:0 | Tên đáp | Sân · Ứng | Lộ | [deckTC.ts · 97](../src/core/skills/deckTC.ts#L97) |
+| Cung thủ | TC-C:1 | Lấy tầm | Ứng | 0 Lực | [deckTC.ts · 103](../src/core/skills/deckTC.ts#L103) |
+| Cung thủ | TC-C:2 | Tên dài | Chủ động | 2 Lực | [deckTC.ts · 109](../src/core/skills/deckTC.ts#L109) |
+| Cung thủ | TC-C:3 | Mưa tên | Ứng | 3 Lực | [deckTC.ts · 115](../src/core/skills/deckTC.ts#L115) |
+| Sứ thần | TC-S:0 | Đổi gác | Sân | Lộ | [deckTC.ts · 124](../src/core/skills/deckTC.ts#L124) |
+| Sứ thần | TC-S:1 | Thưởng công | Ứng | 0 Lực | [deckTC.ts · 131](../src/core/skills/deckTC.ts#L131) |
+| Sứ thần | TC-S:2 | Thế vai | Chủ động | 1 Lực | [deckTC.ts · 137](../src/core/skills/deckTC.ts#L137) |
+| Sứ thần | TC-S:3 | Thư cuối | Rơi | 0 Lực | [deckTC.ts · 146](../src/core/skills/deckTC.ts#L146) |
 
 ## Hợp Binh · HB1
 
@@ -84,35 +84,35 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Hộ vệ | HB1-HV:2 | Kết khiên | Chặn | 2 Lực | [packHB1.ts · 72](../src/core/skills/packHB1.ts#L72) |
 | Hộ vệ | HB1-HV:3 | Đoạn hậu | Chủ động | 2 Lực | [packHB1.ts · 79](../src/core/skills/packHB1.ts#L79) |
 | Du kích | HB1-DK:0 | Rút nhanh | Sân · Ứng | Lộ | [packHB1.ts · 91](../src/core/skills/packHB1.ts#L91) |
-| Du kích | HB1-DK:1 | Luồn tuyến | Ứng | 0 Lực | [packHB1.ts · 99](../src/core/skills/packHB1.ts#L99) |
-| Du kích | HB1-DK:2 | Cướp lương | Ứng | 1 Lực | [packHB1.ts · 107](../src/core/skills/packHB1.ts#L107) |
-| Du kích | HB1-DK:3 | Đánh chéo | Ứng | 2 Lực | [packHB1.ts · 116](../src/core/skills/packHB1.ts#L116) |
-| Chưởng kỳ | HB1-CK:0 | Dựng cờ | Sân | Lộ | [packHB1.ts · 126](../src/core/skills/packHB1.ts#L126) |
-| Chưởng kỳ | HB1-CK:1 | Trao cờ | Ứng | 1 Lực | [packHB1.ts · 135](../src/core/skills/packHB1.ts#L135) |
-| Chưởng kỳ | HB1-CK:2 | Đoạt kỳ | Chủ động | 1 Lực | [packHB1.ts · 145](../src/core/skills/packHB1.ts#L145) |
-| Chưởng kỳ | HB1-CK:3 | Tam kỳ | Chủ động | 3 Lực | [packHB1.ts · 156](../src/core/skills/packHB1.ts#L156) |
+| Du kích | HB1-DK:1 | Luồn tuyến | Ứng | 0 Lực | [packHB1.ts · 100](../src/core/skills/packHB1.ts#L100) |
+| Du kích | HB1-DK:2 | Cướp lương | Ứng | 1 Lực | [packHB1.ts · 108](../src/core/skills/packHB1.ts#L108) |
+| Du kích | HB1-DK:3 | Đánh chéo | Ứng | 2 Lực | [packHB1.ts · 117](../src/core/skills/packHB1.ts#L117) |
+| Chưởng kỳ | HB1-CK:0 | Dựng cờ | Sân | Lộ | [packHB1.ts · 127](../src/core/skills/packHB1.ts#L127) |
+| Chưởng kỳ | HB1-CK:1 | Trao cờ | Ứng | 1 Lực | [packHB1.ts · 136](../src/core/skills/packHB1.ts#L136) |
+| Chưởng kỳ | HB1-CK:2 | Đoạt kỳ | Chủ động | 1 Lực | [packHB1.ts · 146](../src/core/skills/packHB1.ts#L146) |
+| Chưởng kỳ | HB1-CK:3 | Tam kỳ | Chủ động | 3 Lực | [packHB1.ts · 157](../src/core/skills/packHB1.ts#L157) |
 
 ## Tứ Sắc · TS
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Kỳ Vương | TS-V:0 | Phất hiệu | Vương Lệnh | Miễn phí · 1/lượt | [deckTS.ts · 67](../src/core/skills/deckTS.ts#L67) |
-| Kỳ Vương | TS-V:1 | Điểm sắc | Ứng | 1 Lực | [deckTS.ts · 82](../src/core/skills/deckTS.ts#L82) |
-| Kỳ Vương | TS-V:2 | Hợp kỳ | Chủ động | 2 Lực | [deckTS.ts · 96](../src/core/skills/deckTS.ts#L96) |
-| Kỳ Vương | TS-V:3 | Song tuyến | Chủ động | 2 Lực | [deckTS.ts · 107](../src/core/skills/deckTS.ts#L107) |
-| Kỳ Vương | TS-V:4 | Tứ kỳ khai trận | Vương Uy | 3 Lực | [deckTS.ts · 108](../src/core/skills/deckTS.ts#L108) |
-| Thợ dệt | TS-D:0 | Nhuộm cờ | Sân | Lộ | [deckTS.ts · 110](../src/core/skills/deckTS.ts#L110) |
-| Thợ dệt | TS-D:1 | Rút chỉ | Ứng | 1 Lực | [deckTS.ts · 119](../src/core/skills/deckTS.ts#L119) |
-| Thợ dệt | TS-D:2 | Dệt lối | Chủ động | 1 Lực | [deckTS.ts · 128](../src/core/skills/deckTS.ts#L128) |
-| Thợ dệt | TS-D:3 | Thu lụa | Chủ động | 2 Lực | [deckTS.ts · 135](../src/core/skills/deckTS.ts#L135) |
-| Xạ kỳ | TS-X:0 | Đón gió | Sân · Ứng | Lộ | [deckTS.ts · 147](../src/core/skills/deckTS.ts#L147) |
-| Xạ kỳ | TS-X:1 | Canh sắc | Chủ động | 1 Lực | [deckTS.ts · 156](../src/core/skills/deckTS.ts#L156) |
-| Xạ kỳ | TS-X:2 | Xuyên sắc | Chủ động | 2 Lực | [deckTS.ts · 162](../src/core/skills/deckTS.ts#L162) |
-| Xạ kỳ | TS-X:3 | Liên tiễn | Chủ động | 2 Lực | [deckTS.ts · 170](../src/core/skills/deckTS.ts#L170) |
-| Kỳ vệ | TS-H:0 | Che cờ | Sân · Chặn | Lộ | [deckTS.ts · 183](../src/core/skills/deckTS.ts#L183) |
-| Kỳ vệ | TS-H:1 | Tiếp viện | Chủ động | 0 Lực | [deckTS.ts · 189](../src/core/skills/deckTS.ts#L189) |
-| Kỳ vệ | TS-H:2 | Ứng viện | Chặn | 1 Lực | [deckTS.ts · 199](../src/core/skills/deckTS.ts#L199) |
-| Kỳ vệ | TS-H:3 | Dội cờ | Ứng | 2 Lực | [deckTS.ts · 207](../src/core/skills/deckTS.ts#L207) |
+| Kỳ Vương | TS-V:0 | Phất hiệu | Vương Lệnh | Miễn phí · 1/lượt | [deckTS.ts · 74](../src/core/skills/deckTS.ts#L74) |
+| Kỳ Vương | TS-V:1 | Điểm sắc | Ứng | 1 Lực | [deckTS.ts · 89](../src/core/skills/deckTS.ts#L89) |
+| Kỳ Vương | TS-V:2 | Hợp kỳ | Chủ động | 2 Lực | [deckTS.ts · 103](../src/core/skills/deckTS.ts#L103) |
+| Kỳ Vương | TS-V:3 | Song tuyến | Chủ động | 2 Lực | [deckTS.ts · 114](../src/core/skills/deckTS.ts#L114) |
+| Kỳ Vương | TS-V:4 | Tứ kỳ khai trận | Vương Uy | 3 Lực | [deckTS.ts · 115](../src/core/skills/deckTS.ts#L115) |
+| Thợ dệt | TS-D:0 | Nhuộm cờ | Sân | Lộ | [deckTS.ts · 117](../src/core/skills/deckTS.ts#L117) |
+| Thợ dệt | TS-D:1 | Rút chỉ | Ứng | 1 Lực | [deckTS.ts · 126](../src/core/skills/deckTS.ts#L126) |
+| Thợ dệt | TS-D:2 | Dệt lối | Chủ động | 1 Lực | [deckTS.ts · 135](../src/core/skills/deckTS.ts#L135) |
+| Thợ dệt | TS-D:3 | Thu lụa | Chủ động | 2 Lực | [deckTS.ts · 147](../src/core/skills/deckTS.ts#L147) |
+| Xạ kỳ | TS-X:0 | Đón gió | Sân · Ứng | Lộ | [deckTS.ts · 159](../src/core/skills/deckTS.ts#L159) |
+| Xạ kỳ | TS-X:1 | Canh sắc | Chủ động | 1 Lực | [deckTS.ts · 168](../src/core/skills/deckTS.ts#L168) |
+| Xạ kỳ | TS-X:2 | Xuyên sắc | Chủ động | 2 Lực | [deckTS.ts · 174](../src/core/skills/deckTS.ts#L174) |
+| Xạ kỳ | TS-X:3 | Liên tiễn | Chủ động | 2 Lực | [deckTS.ts · 182](../src/core/skills/deckTS.ts#L182) |
+| Kỳ vệ | TS-H:0 | Che cờ | Sân · Chặn | Lộ | [deckTS.ts · 195](../src/core/skills/deckTS.ts#L195) |
+| Kỳ vệ | TS-H:1 | Tiếp viện | Chủ động | 0 Lực | [deckTS.ts · 201](../src/core/skills/deckTS.ts#L201) |
+| Kỳ vệ | TS-H:2 | Ứng viện | Chặn | 1 Lực | [deckTS.ts · 211](../src/core/skills/deckTS.ts#L211) |
+| Kỳ vệ | TS-H:3 | Dội cờ | Ứng | 2 Lực | [deckTS.ts · 219](../src/core/skills/deckTS.ts#L219) |
 
 ## Thăng Vị · TV1
 

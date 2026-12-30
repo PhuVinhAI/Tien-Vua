@@ -303,7 +303,7 @@ export const advanced: Chapter[] = [
           step(
             use('HB1-DK:0', 1),
             'Rút nhanh Kỵ binh về gốc.',
-            'Dấu vừa lùi thuộc về Kỵ binh. Địch đối diện còn 1 Lực.',
+            'Dấu lùi thuộc về Kỵ binh. Du kích nhận 1 Lực vì Kỵ binh về gốc. Địch đối diện còn 1 Lực.',
           ),
           step(
             use('HB1-DK:2', 1),
@@ -370,17 +370,17 @@ export const advanced: Chapter[] = [
           step(
             use('HB1-DK:0', 2),
             'Đưa Cung thủ về gốc trước.',
-            'Du kích đã lộ. Cú chính nằm trên quân Q · Xanh dương.',
+            'Du kích đã lộ và có 1 Lực vì Cung thủ về gốc. Cú chính nằm trên quân Q · Xanh dương.',
           ),
           step(
             action('reset', 1),
             'Quy Nguyên chính Du kích, giữ nguyên sự kiện của địch.',
-            'Du kích ẩn trở lại. Quân Q vừa đi vẫn ở ô 2 nên Sân mở lần nữa trong cùng đợt.',
+            'Du kích ẩn trở lại và về 0 Lực. Quân Q vừa đi vẫn ở ô 2 nên Sân mở lần nữa trong cùng đợt.',
           ),
           step(
             use('HB1-DK:0', 3),
             'Rút Sứ thần về gốc trong cùng đợt.',
-            'Một cú chính tạo được hai lần rút, đổi lại P mất 1 Ấn. Sang đợt mới sẽ mất sự kiện này.',
+            'Du kích nhận 1 Lực từ lần rút Sứ thần. Hai lần rút dùng cùng một cú chính, với 1 Ấn cho Quy Nguyên. Sang đợt mới, sự kiện hết hiệu lực.',
           ),
         ],
       },

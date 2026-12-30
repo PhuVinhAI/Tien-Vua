@@ -1,6 +1,7 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 export const TU_SAC_REVISION = 86
-export const RULES_REVISION = TU_SAC_REVISION
+export const COMBO_REVISION = 87
+export const RULES_REVISION = COMBO_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
@@ -35,7 +36,7 @@ export interface TargetContext {
   same: (a: number, b: number) => boolean
   paired: (index: number, pool: number[]) => boolean
   previewRetreats: () => Set<number>
-  add: (targets?: number[], hits?: number[], distance?: 1 | 2) => void
+  add: (targets?: number[], hits?: number[], distance?: CastAction['distance']) => void
   one: (options: number[]) => void
   push: (options: number[]) => void
   rows: (options: number[], fn: (row: number[]) => void) => void

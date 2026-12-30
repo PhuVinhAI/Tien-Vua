@@ -2,7 +2,7 @@ import type { State, Action, Side } from '../../core/engine.ts'
 import type { Difficulty } from '../../core/difficulty'
 import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
-import { castSkill, type CastAction, type EffectDetail } from '../../core/model.ts'
+import { castSkill, castStepText, type CastAction, type EffectDetail } from '../../core/model.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
@@ -64,6 +64,7 @@ export interface Match extends Pilot {
   history: { turn: number; t: number; text: string; beat?: number }[]
   recording?: TurnRecord[]
   playing?: Action
+  playingRevision?: number
 }
 export interface Frame {
   state: State
@@ -180,6 +181,8 @@ export function specificCaption(s: State, a: CastAction) {
       const hue = tileColor(source, s.men[source].p)
       return mark(who) + ' → ' + colors[hue] + ' · Ô ' + flagSquare(who, hue)
     }
+    case 'TS-D:2':
+      return mark(x) + ' · ' + castStepText(a) + ' · +1 Lực'
     case 'TS-H:3':
       return 'Phản đòn cho ' + mark(x) + ' · Đẩy ' + mark(x ^ 4) + ' 3 bước'
     case 'TS-H:0':
@@ -216,8 +219,10 @@ export function specificCaption(s: State, a: CastAction) {
       return 'Đặt Vua và nhận Lực'
     case 'TC-V:0':
       return mark(x) + ' · Lùi ' + a.distance + ' bước'
+    case 'TC-V:1':
+      return mark(x) + ' · +1 Lực'
     case 'LT-P:0':
-      return 'Soi ' + mark(x) + ' · Tiến ' + mark(y)
+      return 'Soi ' + mark(x) + (a.a.length === 2 ? ' · Tiến ' + mark(y) : ' · Phán quan +1 Lực')
     case 'LT-V:2':
       return mark(x) + ' ×2 · ' + mark(y) + ' ×1'
     case 'XP-T:3':

@@ -3,7 +3,14 @@ import { palette, sameShade, shade, spreadColors } from '../tileFormation.ts'
 import { subsets } from '../promotion.ts'
 import type { Man } from '../model.ts'
 import { other, pairs, blockOnly, pushAllTwo } from './shared.ts'
-import { RULES_REVISION, TU_SAC_REVISION, type SkillRule, type SkillTable } from './types.ts'
+import {
+  COMBO_REVISION,
+  RULES_REVISION,
+  TU_SAC_REVISION,
+  type SkillRule,
+  type SkillTable,
+  type TargetContext,
+} from './types.ts'
 
 const justPushed = (direction: Man['d']) => direction === 'hit' || direction === 'pushed'
 export const canRespondWithDiemSac = (
@@ -48,17 +55,17 @@ export function colorVolley(code: Volley): SkillRule {
     },
   }
 }
+function intoEmptyColor({ pos, friendly, allies }: TargetContext, step: 1 | -1) {
+  const colors = palette(pos, friendly)
+  return allies.filter((i) => {
+    const dest = pos(i) + step
+    return dest >= 0 && dest <= 4 && !colors.has(tileColor(i, dest))
+  })
+}
 export const fillColor =
   (step: 1 | -1): SkillRule['targets'] =>
-  ({ pos, friendly, allies, one }) => {
-    const colors = palette(pos, friendly)
-    one(
-      allies.filter((i) => {
-        const dest = pos(i) + step
-        return dest >= 0 && dest <= 4 && !colors.has(tileColor(i, dest))
-      }),
-    )
-  }
+  (ctx) =>
+    ctx.one(intoEmptyColor(ctx, step))
 const followColor: SkillRule['resolve'] = ({ caster, x, pos, move }) => {
   move(caster, flagSquare(caster, shade(pos, x)))
 }
@@ -126,9 +133,14 @@ export const deckTS = {
     },
   },
   'TS-D:2': {
-    targets: fillColor(1),
-    resolve({ x, pos, move, force }) {
-      move(x, pos(x) + 1)
+    targets(ctx) {
+      const { revision, caster, pos, one, add } = ctx
+      one(intoEmptyColor(ctx, 1))
+      if (revision >= COMBO_REVISION)
+        for (const x of intoEmptyColor(ctx, -1)) if (sameShade(pos, x, caster)) add([x], [], -1)
+    },
+    resolve({ action, x, pos, move, force }) {
+      move(x, pos(x) + (action.distance ?? 1))
       force(x, 1)
     },
   },

@@ -41,9 +41,14 @@ export interface CastAction {
   b: number
   code: string
   a: number[]
-  distance?: 1 | 2
+  /** Retreat choice for Dệt lối is -1. Its forward option keeps the existing key. */
+  distance?: -1 | 1 | 2
   hits: number[]
   n?: never
+}
+export function castStepText(action: CastAction) {
+  if (action.code === 'TS-D:2') return action.distance === -1 ? 'Lùi 1 bước' : 'Tiến 1 bước'
+  return action.distance ? 'Lùi ' + action.distance + ' bước' : ''
 }
 interface NoSkill {
   code?: never
@@ -72,6 +77,8 @@ export interface State extends Repetition {
   phase: 'open' | 'pre' | 'move' | 'post'
   ask: '' | 'gift' | 'block' | 'fork'
   pending: CastAction | null
+  /** Rule revision at declaration. Older saves omit this field. */
+  pendingRevision?: number
   reward: Side | -1
   backTo?: Side
   pass: boolean

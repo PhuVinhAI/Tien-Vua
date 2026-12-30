@@ -1,4 +1,4 @@
-import type { SkillTable, SkillRule } from './types.ts'
+import { COMBO_REVISION, type SkillTable, type SkillRule } from './types.ts'
 import { other, pairs, pushAllTwo, revealTarget } from './shared.ts'
 const allyOnOtherRow: SkillRule['targets'] = ({ caster, allies, same, one }) => {
   one(allies.filter((x) => !same(caster, x)))
@@ -135,14 +135,18 @@ export const deckLT = {
 
   // Phán quan
   'LT-P:0': {
-    targets({ caster, enemies, pos, low, hidden, same, add }) {
+    targets({ revision, caster, enemies, pos, low, hidden, same, paired, one, add }) {
+      if (revision >= COMBO_REVISION) {
+        one(enemies.filter((x) => paired(x, enemies) && (hidden(x) || low(caster))))
+        return
+      }
       for (const x of enemies)
         for (const y of enemies)
           if (x !== y && same(x, y) && (hidden(x) || pos(y) < 4 || low(caster))) add([x, y])
     },
-    resolve({ caster, x, y, pos, expose, move, force }) {
+    resolve({ revision, caster, x, y, pos, expose, move, force }) {
       expose(x)
-      move(y, Math.min(4, pos(y) + 1))
+      if (revision < COMBO_REVISION) move(y, Math.min(4, pos(y) + 1))
       force(caster, 1)
     },
   },

@@ -17,6 +17,7 @@ const profiles = {
     orderedRoles: ['Đẩy 2', 'Đẩy 3'],
   },
   'TS-D:0': { hints: ['Chọn đồng minh cần đổi màu ô'] },
+  'TS-D:2': { hints: ['Chọn đồng minh có đường tới màu còn thiếu'] },
   'TS-D:3': { hints: ['Chọn quân nhà ngoài gốc', 'Chọn quân thứ hai cùng màu ô'] },
   'TS-V:1': { hints: ['Chọn địch cùng màu ô với Vua'] },
   'TS-V:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai có quân nhà'] },
@@ -36,7 +37,11 @@ const profiles = {
     hints: ['Chọn địch bị đẩy 2 bước', 'Chọn địch bị đẩy 1 bước'],
     orderedRoles: ['Đẩy 2', 'Đẩy 1'],
   },
-  'LT-P:0': { hints: ['Chọn quân bị soi', 'Chọn quân tiến lên'], orderedRoles: ['Soi', 'Tiến'] },
+  'LT-P:0': {
+    hints: ['Chọn một địch đang có đồng đội cùng hàng để soi', 'Chọn địch tiến lên'],
+    orderedRoles: ['Soi', 'Tiến'],
+  },
+  'TC-V:1': { hints: ['Chọn đồng minh ở gốc để nhận 1 Lực'] },
   'TC-A:2': {
     hints: ['Chọn đồng minh vừa lùi', 'Chọn địch để phản công'],
     orderedRoles: ['Vừa lùi', 'Đẩy'],
@@ -49,6 +54,9 @@ const profiles = {
   'HB1-QS:2': { hints: ['Chọn quân làm mốc', 'Chọn quân bị kéo'], orderedRoles: ['Mốc', 'Kéo'] },
 } satisfies Partial<Record<SkillCode, AimProfile>>
 const aimProfiles: Readonly<Record<string, AimProfile | undefined>> = profiles
+// The forward Dệt lối keeps its original action key, which omits distance.
+export const choiceDistance = (a: Action) =>
+  a.n ?? a.distance ?? (a.code === 'TS-D:2' ? 1 : undefined)
 export function route(a: Action) {
   if (a.kind === 'cast') return a.a
   if (a.i != null) return [a.i]

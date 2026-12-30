@@ -18,14 +18,14 @@ function checkpoint(s: State): Snapshot {
   const { teams, recent, starts, men, ...rest } = s
   return { ...rest, men: men.map(({ id, ...lane }) => lane) }
 }
-export function recordAction(m: Match, a: Action) {
+export function recordAction(m: Match, a: Action, revision: number = RULES_REVISION) {
   const records = (m.recording ??= [])
   const turn = m.s.turn
   if (records.at(-1)?.start.turn !== turn) records.push({ start: checkpoint(m.s), keys: [] })
   const record = records.at(-1)!
   const revisions = (record.revisions ??= [])
-  if (revisions.at(-1)?.revision !== RULES_REVISION)
-    revisions.push({ from: record.keys.length, revision: RULES_REVISION })
+  if (revisions.at(-1)?.revision !== revision)
+    revisions.push({ from: record.keys.length, revision })
   return record.keys.push(E.actionKey(a)) - 1
 }
 export function trimRecording(m: Match) {

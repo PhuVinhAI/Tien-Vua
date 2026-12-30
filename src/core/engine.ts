@@ -1,7 +1,7 @@
 // Standalone rules engine. Index = side * 4 + bridge colour. No DOM access.
 import { openingKey, registerStart } from './repetition.ts'
 import { ruleFor } from './skills/index.ts'
-import { RULES_REVISION } from './skills/types.ts'
+import { COMBO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
 import { branches, formById, formsOf, promotionError } from './promotion.ts'
@@ -221,7 +221,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           continue
         if ((c === 'L' && (!u.f || !u.l)) || (c === 'R' && u.r < b) || (c === 'B' && s.ult[t]))
           continue
-        const add = (a: number[] = [], hits: number[] = [], distance?: 1 | 2) =>
+        const add = (a: number[] = [], hits: number[] = [], distance?: CastAction['distance']) =>
           res.push({
             kind: 'cast',
             i: c === 'I' ? -1 : i,
@@ -466,6 +466,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function finish(next: Side) {
       s.ask = ''
       s.pending = null
+      delete s.pendingRevision
       s.pass = false
       s.at = next
       const q = s.reward
@@ -518,7 +519,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       force(j, -r.cost)
       if (r.type === 'V') banish(j)
     }
-    function resolve(act: CastAction, blocked?: CastAction) {
+    function resolve(act: CastAction, blocked?: CastAction, effectRevision = revision) {
       const { i: j, code, a: list, hits } = act,
         [x, y] = list
       const push = (k: number, n: number) =>
@@ -551,7 +552,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       }
       const empty = () => own(j).filter((k) => val(k) >= 5).length
       ruleFor(code).resolve({
-        revision,
+        revision: effectRevision,
         state: s,
         men: m,
         action: act,
@@ -725,7 +726,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         break
       }
       case 'allow':
-        resolve(requirePending(s))
+        resolve(
+          requirePending(s),
+          undefined,
+          Math.min(revision, s.pendingRevision ?? TU_SAC_REVISION),
+        )
         finish(t)
         break
       case 'cast':
@@ -747,6 +752,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         } else {
           s.pass = false
           s.pending = a
+          if (revision >= COMBO_REVISION) s.pendingRevision = revision
           s.at = opposite(t)
           s.ask = ruleFor(a.code).chooseVictim ? 'fork' : 'block'
         }

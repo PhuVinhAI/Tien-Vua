@@ -1,43 +1,62 @@
 # Quy trình phát triển bộ, pack và chiêu
 
-[Thiết kế](#1-chốt-thiết-kế-một-lần) · [Thăng Vị](#1a-sức-mạnh-thăng-vị) · [Chỉnh chiêu](#1b-điều-chỉnh-chiêu-đã-có) · [Nhập dữ liệu](#2-nhập-dữ-liệu-hồ-sơ-và-đồ-họa) · [Cập nhật mã](#3-nối-luật-giao-diện-và-ai-sau-khi-nhập) · [Kiểm tra](#4-kiểm-tra-trước-khi-bàn-giao)
+[Thiết kế](#1-từ-chiến-thuật-đến-chiêu) · [Thăng Vị](#1a-sức-mạnh-thăng-vị) · [Chỉnh chiêu](#1b-điều-chỉnh-chiêu-đã-có) · [Nhập dữ liệu](#2-nhập-dữ-liệu-hồ-sơ-và-đồ-họa) · [Cập nhật mã](#3-nối-luật-giao-diện-và-ai-sau-khi-nhập) · [Mô phỏng và chỉnh](#4-mô-phỏng-và-chỉnh-thiết-kế) · [Bàn giao](#5-bàn-giao)
 
-**Thiết kế** kết thúc ở phiếu, thế cờ và quyết định còn mở. **Triển khai** đi từ ID đến luật, giao diện, AI, PvP và kiểm thử. Dùng [danh mục](../src/data/catalog.json), [dữ liệu nhánh](../src/data/promotions.json) và [chỉ mục chiêu](SKILLS.md) để tra từng quân.
+**Chiến thuật → khung combo → vai trò → thiết kế chiêu → đưa vào game → mô phỏng và chơi thử → xem lại và chỉnh.** Quay lại khung combo khi kết quả cho thấy cần đổi lối chơi hoặc vai trò. Phiếu thiết kế ghi cả những quyết định còn mở. Triển khai bắt đầu khi cơ chế cụ thể được giao.
 
 ## Bắt đầu trong một phút
 
-1. [Cài dự án](../README.md#phát-triển-trên-máy) và chạy `npm run content:check`. Đọc phần liên quan trong [luật](../src/data/rulesData.json).
-2. Chọn tất cả dòng phù hợp trong bảng dưới. Tìm ID quân, dạng và chiêu ở `src`, `server`, `studio` và `tests`. Ghi danh sách mã bị ảnh hưởng, gồm cả hàm dùng chung và nhánh phụ thuộc.
-3. Chốt thiết kế theo mục 1. Khi triển khai, tạo nháp cho bộ hoặc pack mới theo mục 2. Với ID đã nhập, sửa trực tiếp nguồn chính và tiếp tục mục 3.
+1. Chọn các dòng phù hợp trong bảng dưới. Đọc phần liên quan trong [Luật chơi](../src/data/rulesData.json). Tra quân và chiêu trong [danh mục](../src/data/catalog.json), [dữ liệu nhánh](../src/data/promotions.json) và [chỉ mục chiêu](SKILLS.md).
+2. Lập khung combo rồi viết chiêu theo mục 1. Với nội dung đã có, tìm ID ở `src`, `server`, `studio` và `tests`. Ghi cả hàm dùng chung và nhánh phụ thuộc. Chọn thế để so trước và sau.
+3. Khi triển khai, [cài dự án](../README.md#phát-triển-trên-máy) và chạy `npm run content:check`. Tạo nháp theo mục 2 nếu là bộ hoặc pack mới. Với ID đã nhập, sửa tại nguồn chính. Nối luật, giao diện và AI theo mục 3.
+4. Chạy mô phỏng, xem các lượt quyền và thử lại sau mỗi lần chỉnh theo mục 4. Ghi kết quả khi bàn giao.
 
 ### Rà phần dễ sót
 
 | Việc | Chốt khi bắt đầu | Xác minh sau lần chỉnh cuối |
 |---|---|---|
-| Bộ | Bốn ID, quốc gia, cách tạo thế, nguồn Lực đầu tiên, cách phá thế | Từ khai cuộc đi được tới thế đặc trưng, thử hai phe với AI đúng bộ |
-| Pack và xuất thân | ID quân, nguồn phát hành, quốc gia từng quân | Lọc riêng từng trường, thử dự bị, ghép lẻ, lưu đội và đấu máy |
-| Thăng Vị | Dạng gốc, cha, điều kiện, quyền kế thừa, điểm dừng | Đạt nhánh từ thế hợp lệ, thử Hộ Giá, Thoái Vị, Quy Nguyên, dùng lại quyền và phát lại |
-| Chỉnh chiêu | Một thế phải đổi, một thế phải giữ, các nơi dùng chung hàm | So cùng đầu vào, thử phản công, đội ghép, tải ván và hoàn tác |
+| Bộ | Bốn ID, quốc gia, thế đặc trưng, nguồn Lực đầu tiên, đòn khai thác và cách phá thế | Từ khai cuộc tới thế đặc trưng, thử đường bị ngắt và đổi phe với AI đúng bộ |
+| Pack và xuất thân | Khoảng trống của đội gốc, Tướng bị thay, vai trò mới, ID, nguồn phát hành và quốc gia | So đội gốc với đội thay một Tướng, thử ghép chéo, dự bị, bộ lọc và lưu đội |
+| Thăng Vị | Dạng gốc, cha, điều kiện, cách nạp lại, quyền kế thừa, điểm dừng | Đạt nhánh từ thế hợp lệ, thử Hộ Giá, Thoái Vị, Quy Nguyên, dùng lại quyền và phát lại |
+| Chỉnh chiêu | Mắt xích gặp vấn đề, một thế phải đổi, một thế phải giữ, các nơi dùng chung hàm | So cùng đầu vào, thử phản công, đội ghép, tải ván và hoàn tác |
 
-## 1. Chốt thiết kế một lần
+## 1. Từ chiến thuật đến chiêu
+
+Viết một câu về quyết định mà lối chơi muốn tạo ra. Mô tả vòng chơi từ lấy vị trí hoặc sự kiện để mở chiêu, tích và chuyển Lực, khai thác thế để ép Ấn hoặc loại quân, rồi dựng lại thế nếu ván còn tiếp. Ghi thao tác đặc trưng mà người chơi nhận ra khi che tên và hình.
 
 | Thành phần | Bộ hoàn chỉnh | Pack |
 |---|---|---|
 | Đội | Vua ở vị trí 1, ba tướng khác nhau ở 2–4, cùng một quốc gia | Gán quốc gia cho từng quân. Có thể cùng nước hoặc nhiều nước |
-| Lối chơi | Một ý tưởng chính, cách tạo thế, cách kết thúc và cách đối phương phá thế | Mỗi quân giải quyết nhu cầu gì, ghép với quân nào, dễ lạm dụng ở đâu |
+| Lối chơi | Ghi tuyến chính, cách đổi hướng và cách đối phương phá thế | Bắt đầu từ một đội gốc cụ thể. Chọn khoảng trống cần lấp như mở ổn định hơn, nối sau khi bị chặn, mở đường chốt khác, phòng thủ hoặc ghép chéo |
+| Đánh đổi | Ghi vị trí, Lực, Ấn hoặc thân phận phải lộ khi chọn từng hướng | Ghi Tướng bị thay, vai trò mất đi và tương tác mạnh nhất với quân đã có |
 | Kho đội | Dùng ngay cả bộ, đồng thời cho ghép lẻ | Tạo nhanh với 3 tướng hoặc 4 tướng chọn 1 dự bị. Kích thước khác dùng ghép lẻ |
 | AI | Thêm chiến thuật riêng vào `profiles` cho đúng bốn quân | Dùng `custom`, thử phối hợp trong Kho đội |
 | Thăng Vị | Vẽ Đế Lộ của Vua và từng Tướng Lộ | Vẽ Tướng Lộ riêng cho mỗi Tướng |
+
+### Dựng khung combo
+
+Ghi các vai trò và thế cờ trước khi đặt tên chiêu, chốt số bước hoặc phí cụ thể. Một quân có thể đảm nhiệm nhiều vai trò. Ghi các nguồn thay thế để người chơi có nhiều cách đi từ thế mở tới đòn chốt.
+
+| Vai trò | Cần ghi trong phiếu |
+|---|---|
+| Mở thế | Quân nào mở được từ ván mới. Lệnh màu, cú chính và lựa chọn của địch tạo điều kiện gì. Lực đầu tiên đến từ đâu |
+| Tạo và nối thế | Hàng, màu ô, thân phận hoặc mốc hành động nào cần giữ. Ai cấp Lực, ai cần Lực. Các nhịp nằm trong cùng đợt hay qua lượt khác |
+| Khai thác | Đòn đơn, đòn nhiều đích, ép Ấn, đẩy Vua hoặc phục hồi mang lại gì. Ghi mức đầu tư dự kiến và phần thế cờ còn lại |
+| Đáp và đổi hướng | Đối thủ có quyền ở đâu. Ghi ít nhất một tình huống chiêu bị chặn hoặc mất đích và nước còn dùng được sau đó |
+
+Ví dụ, Thủ Thành dùng **quân nhà lùi → giữ mốc lùi → phản công vào địch ngoài gốc**. Tới bước viết chiêu, Rút quân là một nguồn mở Tên đáp. Đổi gác cũng tạo được mốc lùi khi có hai quân nhà khác hàng. Nếu mất mốc, Cung thủ đủ Lực có thể chọn Tên dài. Đội ghép Hộ vệ dùng Nghênh cứu để tạo mốc lùi và phải tính vai trò của Tướng được thay. [Các ca thử đội ghép](../tests/unit/adaptive.test.ts)
+
+Khi có ý tưởng chiêu trước, đặt nó vào một vai trò và thử xem nó mở ra chiến thuật nào. Giữ chỗ cho các cách phối hợp ngoài tuyến dự kiến. Cập nhật khung khi một tương tác mới làm thay đổi lựa chọn trên bàn. [Design Skeleton](https://magic.wizards.com/en/news/making-magic/nuts-bolts-design-skeleton-2010-02-15) · [Living in Synergy](https://magic.wizards.com/en/news/making-magic/living-synergy-2013-02-25)
 
 ### Nguyên tắc kế thừa bản sắc chiến thuật
 
 > Quân này thường tạo [thế cờ] bằng [thao tác đặc trưng], rồi tận dụng [thế đó] để [giành lợi thế]. Đối thủ có thể [phá thế].
 
-Điền một câu cho mỗi quân ở TV0. Ghi vai trò từng chiêu trong việc tạo, giữ, tận dụng hoặc khôi phục thế. Mỗi đường chính phát triển sở trường này. Nhánh chuyên hóa có thể đổi vai. Che tên và hình, ghi thao tác giúp nhận ra quân và lý do chọn nhánh.
+Điền một câu cho mỗi quân ở TV0. Mỗi đường chính phát triển sở trường này. Nhánh chuyên hóa có thể đổi vai. Ghi lý do chọn lên nhánh, giữ TV0 hoặc đổi đường, kể cả thời gian nạp Lực sau chuyển dạng và cách đối phương phá thế.
 
 ### Thiết kế từng chiêu
 
-Cho từng chiêu, chốt **thời điểm → điều kiện → ngưỡng và phí Lực → nguồn → mục tiêu theo thứ tự → quyền đáp → kết quả → hồi chiêu**. Ghi một thế dùng được, một thế gần đúng nhưng bị khóa và kết quả dự kiến. Nếu hai mục tiêu có vai trò khác nhau, ghi chính xác vai trò từng lượt chạm.
+Ghi vai trò của từng chiêu trong khung và giá trị khi dùng riêng hoặc ghép với quân khác. Chốt **thời điểm → điều kiện → ngưỡng và phí Lực → nguồn → mục tiêu theo thứ tự → quyền đáp → kết quả → hồi chiêu**. Ghi một thế dùng được, một thế gần đúng bị khóa và kết quả dự kiến khi bị đối thủ đáp. Nếu hai mục tiêu có vai trò khác nhau, ghi chính xác vai trò từng lượt chạm.
 
 ## 1A. Sức mạnh Thăng Vị
 
@@ -52,7 +71,7 @@ Dùng bảng này khi thiết kế. Chỉ đưa vào dữ liệu chơi được 
 | Tướng | 100% | 130% | 165% | L0–L3 |
 | Vô Song | 200% | — | — | L0–L3 và Tuyệt Kỹ |
 
-TV2 là trần Thăng Vị. Các nhánh cùng tầng, cùng cảnh giới của một quân có cùng ngân sách. TV1 đào sâu một quyết định của TV0. TV2 nối các chiêu thành cách phối hợp hoàn chỉnh.
+TV2 là tầng cao nhất trong mỗi cảnh giới có chia tầng. Các nhánh cùng tầng, cùng cảnh giới của một quân có cùng ngân sách. TV1 đào sâu một quyết định của TV0. TV2 nối các chiêu thành cách phối hợp hoàn chỉnh.
 
 ### Đế Lộ và nhánh chuyên hóa
 
@@ -80,9 +99,9 @@ Mỗi Tướng đạt Vô Song có một Tuyệt Kỹ riêng, tính trong ngân 
 
 ## 1B. Điều chỉnh chiêu đã có
 
-1. Tìm mã bằng `git grep -n -F 'ID:b' -- src server studio tests`, thay `ID:b` bằng mã thật. Đối chiếu mô tả, điều kiện, chọn đích, kết quả và điểm AI để xác định nguyên nhân.
+1. Xác định mắt xích cần đổi trong khung combo và quyết định muốn thấy sau khi chỉnh. Tìm mã bằng `git grep -n -F 'ID:b' -- src server studio tests`, thay `ID:b` bằng mã thật. Đối chiếu mô tả, điều kiện, chọn đích, kết quả và điểm AI để xác định nguyên nhân.
 2. Tạo ca tái hiện trong `/studio/` hoặc `tests/unit/`. Cố định đội, màu, vị trí, Lực, Ấn, nhánh, dấu đã dùng, quyền, pha, thứ tự đích và hạt giống. Chọn một thế phải đổi và một thế phải giữ.
-3. Thay từng yếu tố. So trước và sau theo cùng tiêu chí dưới đây. Thử cả hai phe.
+3. Dùng các trường hợp dưới đây để [so trước sau trên cùng thế](#4-mô-phỏng-và-chỉnh-thiết-kế) khi bản thử đã chạy được trong game.
 
 | Thế | Quan sát trước và sau |
 |---|---|
@@ -133,7 +152,9 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 
 ## 3. Nối luật, giao diện và AI sau khi nhập
 
-`apply` chỉ ghi dữ liệu. Làm theo thứ tự dưới đây cho từng mã. Khi chỉnh một phần, rà các nơi nhận dữ liệu và chỉ sửa nơi có hành vi hoặc thông tin thay đổi.
+Đưa vào game phần nhỏ nhất đủ để chơi từ thế mở tới đòn khai thác, có cả đường cho qua và đường bị ngắt. Thử trong `/studio/` hoặc ca xác định ngay khi tuyến đó chạy được. Dùng nước từ `legal` và kết quả từ `step` để bản thử dùng luật của trận thật.
+
+`apply` ghi dữ liệu. Nối từng mã theo các bước dưới đây. Khi chỉnh một phần, rà các nơi nhận dữ liệu và chỉ sửa nơi có hành vi hoặc thông tin thay đổi.
 
 ### Đăng ký chiêu
 
@@ -141,7 +162,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 2. Mỗi mã có đúng một cặp `targets` và `resolve`. `targets` chỉ đọc trạng thái. `add(a, hits)` tách thứ tự chọn khỏi quân bị đẩy, `one` tạo lựa chọn đơn, `push` chọn một đích đẩy. Dùng `chooseVictim` khi đối thủ chọn nạn nhân trước quyền chặn.
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
 4. Giữ thứ tự ô và `0L` trong `slots.ts`. Lấy hành động từ `legal` rồi gọi `step`. Kiểm tra lại đích khi giải quyết, thứ tự hiệu ứng, giới hạn và nhật ký.
-5. Khi đổi kết quả nước đi, xác định mốc luật trong `skills/types.ts` và giữ cách phát lại trong `core/replay.ts`. Đấu máy ghi mốc trong lượt, PvP ghi theo hành động. Máy chủ chọn luật áp dụng. Thử lượt có nhiều mốc và tải lại giữa phản ứng.
+5. Khi đổi kết quả nước đi, xác định mốc luật trong `skills/types.ts` và giữ cách phát lại trong `core/replay.ts`. Đấu máy ghi mốc trong lượt, PvP ghi theo hành động. Máy chủ chọn luật áp dụng. Thử đổi mốc khi chiêu đã được chọn và đang chạy hoạt ảnh, rồi thử khi chiêu đã khai và đang chờ đáp. [Ca thử qua hai mốc luật](QA.md#thử-luật-và-ván-lưu)
 
 ### Các điểm tích hợp
 
@@ -159,13 +180,33 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 | PvP và lưu | `server/game.ts`, `src/features/pvp/`, `src/domain/codes.ts` | Chốt đội hai ghế, kiểm quyền và đích tại máy chủ. Thử kết nối lại, góc nhìn khán giả và phát lại. Giữ nguyên bảng mã ngắn, dùng mã dài để mở rộng |
 | Kiểm thử | `tests/unit/`, `tests/mobile-coverage.ts`, `studio/scenarios.ts` | Bổ sung thế có thể tái hiện và kỳ vọng cụ thể cho từng mã. Rà bộ lọc, số lượng, danh sách chiến thuật và cặp đấu trong mẫu AI |
 
-## 4. Kiểm tra trước khi bàn giao
+## 4. Mô phỏng và chỉnh thiết kế
+
+### Chạy mô phỏng
+
+1. **Thế cố định.** Dùng `/studio/` hoặc ca xác định. Chạy tuyến dự kiến khi đối thủ cho qua, rồi thử đòn ngắt tốt nhất của đối thủ và nước đổi hướng sau khi ngắt. Cố định ID, thứ tự quân, màu, vị trí, thân phận đã lộ, Lực, Ấn, dấu sự kiện, lệnh, pha và người có quyền. So cùng đầu vào trước và sau. Chạy cả P và Q.
+2. **Ván từ khai cuộc.** Dùng Máy đấu máy để quan sát đội thuần và đội ghép. Với pack, so đội gốc với đội thay một Tướng mỗi lần. Đổi P/Q và màu kín giữa các mẫu. Khi so trước sau, dùng cùng danh sách thế mở hoặc hạt giống, đội, độ khó và ngân sách tính. `npm run league` dùng màu ngẫu nhiên để dò các kèo bộ thuần. Khi thêm quân hoặc chỉnh đội ghép, chạy `npm run league:vault` để kiểm tra nước hợp lệ. Khi đổi chiến lược, chạy `npm run league:levels` để so độ khó trên mẫu có hạt giống cố định. [Cách thử luật và AI](QA.md#thử-luật-và-ván-lưu)
+3. **Xem lại ván.** Ghi lúc có Lực đầu tiên, số lần đủ điều kiện và thực khai, Lực và Ấn đã chi, cửa đáp, nước sau khi bị ngắt và combo ngoài dự kiến. Tách kết quả thắng, hòa hoặc ván còn dang dở khi hết giới hạn mô phỏng. Dùng chơi thử giữa người để xem họ có đọc ra bản sắc, hiểu cửa đáp và thấy đáng đổi hướng hay không.
+
+### Chọn điều cần chỉnh
+
+| Quan sát sau khi thử | Chỉnh trước |
+|---|---|
+| Tuyến chính khó mở vì thiếu nguồn Lực, vị trí hoặc mốc | Xem lại vai trò mở và nối trong khung. Thử nguồn thay thế hoặc đổi một điều kiện mở |
+| Tuyến mở được nhưng ít ai chọn | Xem lý do ở lượt quyết định. Thử chỉnh một yếu tố như phí, phần thưởng, thẻ hoặc gợi ý AI |
+| Bị ngắt xong hết lựa chọn | Thêm cách dùng phần tài nguyên còn lại hoặc một tuyến phục hồi. Thử lại với đúng nước ngắt |
+| Chuỗi lặp hoặc ép Ấn quá sớm | Xem nhịp nào hoàn Lực, mở lại chiêu hoặc làm mất cửa đáp. Thử thu hẹp điều kiện ở nhịp đó, kể cả trong đội ghép |
+| Phát hiện combo mới | Ghi nước và điều kiện tái hiện, thử cách đối phương đáp. Đưa vào khung nếu nó tạo lựa chọn hợp với bản sắc |
+
+Đổi một giả định mỗi vòng rồi chạy lại cùng thế và kèo đối chứng. Ghi kết quả lần chạy và quyết định giữ, chỉnh tiếp hoặc hoàn tác. Khi đổi vai trò của một chiêu, quay lại khung combo trước khi sửa các chiêu liên quan.
+
+### Kiểm tra trước khi bàn giao
 
 - **Thiết kế** · So dấu hiệu nhận diện TV0, điểm rẽ, giới hạn từng nhánh và cách QN. Thử ít nhất một đường khả thi đến đích cuối cho mỗi quân. Kiểm tra phí, Lực, Ấn và thế cờ trên cùng đường đi.
 - **Từng mã** · So danh sách ID với `npm run content:check` và [chỉ mục sinh từ mã](SKILLS.md). Với mỗi mã kể cả `0L` và Thăng Vị, kiểm tra kết quả cụ thể khi đủ điều kiện, khi mất đích và khi đối thủ can thiệp. Đối chiếu phạm vi kịch bản tự động với danh sách mã.
-- **Phối hợp** · Thử từ khai cuộc tới thế đặc trưng, đội thuần và đội ghép, đổi phe, đòn nối mạnh nhất và cách phá. Khi thêm quân, kiểm tra cả cách chọn đội của bài so AI. Cố định cặp so sánh bằng ID.
+- **Phối hợp** · Thử tuyến chính, đường bị ngắt và đường phát hiện thêm. Khi thêm quân, kiểm tra cách chọn đội của bài so AI. Cố định cặp so sánh bằng ID.
 - **Giao diện và dữ liệu kín** · Thử dọc hẹp, ngang và PC. So góc nhìn từng ghế và khán giả khi ẩn, lộ, ẩn lại và phát lại. Kiểm tra Vương Lệnh giữ kín thân phận.
-- **Lệnh** · Chọn [nhóm kiểm thử theo tính năng](QA.md#chọn-ca-kiểm-thử). Chạy `npm run league:vault` khi thêm quân hoặc chỉnh đội ghép, `npm run league:levels` khi thay chiến lược. Sau thay đổi cuối, chạy lại ca liên quan trên cùng thế.
+- **Lệnh** · Chọn [nhóm kiểm thử theo tính năng](QA.md#chọn-ca-kiểm-thử). Sau thay đổi cuối, chạy lại ca liên quan trên cùng thế.
 
 ## 5. Bàn giao
 
@@ -173,5 +214,6 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 
 1. So yêu cầu, ID và kết quả với [bảng rà](#rà-phần-dễ-sót). Phân biệt phần thiết kế, phần chơi được và phần đã kiểm tra.
 2. Khi phát hiện điểm dễ sót, sửa ngay mục hướng dẫn liên quan. Ghi dấu hiệu, cách xử lý và một ca có thể lặp lại. Đặt kịch bản tự động vào `tests/`, thao tác thủ công vào [QA](QA.md).
-3. Kiểm tra liên kết, lệnh và chỉ mục. Khi sửa mã, chạy `npm run format` rồi `npm run release`. Khi được giao xuất bản, theo [quy trình triển khai](../README.md#cập-nhật-bản-công-khai).
-4. Trong báo cáo bàn giao, ghi **ID và phạm vi · thay đổi và đối sách · ca đã chạy và kết quả lần cuối · việc còn mở và bước tiếp theo · đường dẫn đã kiểm tra nếu có**.
+   Khi thêm bộ, pack hoặc nhánh, kiểm tra mục Định hướng và Banlist trong [Luật chơi](../src/data/rulesData.json). Đối chiếu tên và trạng thái với [danh mục](../src/data/catalog.json) và [nhánh đang chơi](../src/data/promotions.json). Dùng chỉ mục sinh tự động khi cần số chiêu.
+3. Kiểm tra liên kết, lệnh và chỉ mục. Sau khi sửa Vue hoặc TypeScript, chạy `npm run format`. Trước bàn giao, chạy `npm run release`. Khi được giao xuất bản, theo [quy trình triển khai](../README.md#cập-nhật-bản-công-khai).
+4. Trong báo cáo bàn giao, ghi **ID và phạm vi · thay đổi và đối sách · combo dự kiến và combo phát hiện thêm · các lần chạy và kết quả trước sau · quyết định giữ, chỉnh tiếp hoặc hoàn tác · việc còn mở và đường dẫn đã kiểm tra nếu có**.

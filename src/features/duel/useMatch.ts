@@ -13,6 +13,8 @@ import {
 } from 'vue'
 import { afterFall } from '../../core/orders.ts'
 import { formById } from '../../core/promotion'
+import { replayArena } from '../../core/replay.ts'
+import { RULES_REVISION, TU_SAC_REVISION } from '../../core/skills/types.ts'
 import { sideOf } from '../../core/model.ts'
 import { isDifficulty } from '../../core/difficulty'
 import { isProfile } from '../../core/strategies'
@@ -161,6 +163,7 @@ type Clip = {
   next?: State
   notes?: string[]
   action?: Action
+  revision?: number
 }
 export const playSpeeds = [1, 1.6, 2.5] as const
 const blocked = () => document.hidden || !!document.querySelector('dialog[open]')
@@ -294,16 +297,17 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     }
     timer = window.setTimeout(attempt, delay)
   }
-  function trigger(a: Action) {
+  function trigger(a: Action, revision: number = RULES_REVISION) {
     stop()
     const before = match.s,
       notes: string[] = [],
       frames: Frame[] = []
-    const next = perform(before, a, frames, notes)
+    const next = perform(before, a, frames, notes, replayArena(E, revision))
     // Save the end before playing the final animation, including on page reload.
     if (next.won >= 0) localTime.value = match.timing = finishTime(match.timing, Date.now())
-    clip = { frames, next, notes, action: a, at: 0, replay: false, wasPaused: false }
+    clip = { frames, next, notes, action: a, revision, at: 0, replay: false, wasPaused: false }
     match.playing = a
+    match.playingRevision = revision
     store(key, match)
     advance()
   }
@@ -312,7 +316,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       accept(f.update)
       pause.value = false
     } else if (!f.replay && f.action && f.next) {
-      const beat = recordAction(match, f.action)
+      const beat = recordAction(match, f.action, f.revision)
       if (f.action.kind !== 'pass') {
         const extend =
           ['allow', 'pick', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
@@ -329,6 +333,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       }
       match.s = f.next
       delete match.playing
+      delete match.playingRevision
       store(key, match)
     } else pause.value = f.wasPaused
     if (f.replay && parked) {
@@ -530,9 +535,13 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     }
     const saved = match.playing
     if (saved) {
-      const a = choices.value.find((v) => actionKey(v) === actionKey(saved))
-      if (a) return trigger(a)
+      const revision = match.playingRevision ?? TU_SAC_REVISION
+      const engine = replayArena(E, revision)
+      const candidates = engine === E ? choices.value : engine.legal(s)
+      const a = candidates.find((v) => actionKey(v) === actionKey(saved))
+      if (a) return trigger(a, revision)
       delete match.playing
+      delete match.playingRevision
     }
     if (choices.value.length === 1 && ['pass', 'allow', 'gift'].includes(choices.value[0].kind))
       return trigger(choices.value[0])

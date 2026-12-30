@@ -301,18 +301,23 @@ export const basics: Chapter[] = [
       {
         id: 'truy-kich',
         name: 'Xung Phong · Nối vó',
-        objective: 'Tích đúng đèn thứ hai để truy kích quân vừa đi.',
-        setup: { start: 'move', cmd: 5, force: { 1: 1 } },
+        objective: 'Nhập hàng với đồng minh để tích đèn thứ hai và truy kích.',
+        setup: { start: 'move', cmd: 5, pos: [0, 0, 0, 3] },
         steps: [
           step(
             push(5, 2),
-            'Kỵ binh có 1 Lực. Tạo sự kiện địch vừa đi cú chính 2 bước.',
+            'Kỵ binh chưa có Lực. Tạo sự kiện địch vừa đi cú chính 2 bước.',
             'Quân Q · Xanh nhạt đã tới ô 2. Kỵ binh còn ẩn nên dùng được Nối vó.',
           ),
           step(
             use('XP-K:0'),
             'Dùng Sân của Kỵ binh để đẩy quân đó thêm 1 bước.',
-            'Nối vó đưa địch tới ô 3 và thắp đèn thứ hai. Địch vẫn ở trên cầu nên sự kiện cú chính còn hợp lệ.',
+            'Nối vó đưa địch tới ô 3 và thắp đèn đầu tiên. Thám mã đang đợi ở cùng hàng 3.',
+          ),
+          step(
+            use('XP-K:1'),
+            'Dùng Chạy đà để Kỵ binh tới hàng của quân địch vừa đi.',
+            'Hàng đến có Thám mã nên Kỵ binh nhận Lực thứ hai. Nếu Thám mã ở hàng khác, Kỵ binh vẫn tiến được nhưng chỉ có 1 Lực.',
           ),
           step(
             use('XP-K:2'),

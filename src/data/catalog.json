@@ -72,8 +72,8 @@
           {
             "type": "U",
             "name": "Chạy đà",
-            "brief": "Kỵ binh tiến ngang hàng địch",
-            "text": "Bản thân tiến tới hàng của quân địch đó.",
+            "brief": "Theo địch · Nhập hàng có bạn thì +1 Lực",
+            "text": "Bản thân tiến tới hàng của quân địch đó. Nếu đã có đồng minh ở hàng đến, Kỵ binh nhận 1 Lực.",
             "cost": 0,
             "trigger": "ahead",
             "when": "Quân địch vừa đi cú chính vẫn còn trên cầu và ở trước bản thân."
@@ -340,8 +340,8 @@
           {
             "type": "L",
             "name": "Xử án",
-            "brief": "Ép lộ một quân, quân kia tiến 1 · Tự +1 Lực",
-            "text": "Chọn 2 quân địch cùng hàng. Ép lộ 1 quân, cho quân kia tiến 1 bước, tối đa đến ô 4. Bản thân nhận 1 Lực.",
+            "brief": "Soi 1 địch trong hàng · Phán quan +1 Lực",
+            "text": "Chọn một địch có đồng đội cùng hàng. Ép lộ địch đã chọn và cho Phán quan 1 Lực. Đích phải còn ẩn hoặc Phán quan chưa đủ 3 Lực.",
             "cost": 0,
             "when": ""
           },
@@ -397,10 +397,10 @@
           {
             "type": "U",
             "name": "Hậu cần",
-            "brief": "Đồng minh +1 Lực",
-            "text": "Cho đồng minh đó 1 Lực.",
+            "brief": "Chọn đồng minh ở gốc · +1 Lực",
+            "text": "Cho 1 đồng minh ở gốc chưa đủ 3 Lực nhận 1 Lực.",
             "cost": 1,
-            "when": "Một đồng minh vừa lùi về gốc."
+            "when": "Có một đồng minh vừa lùi và đang ở gốc."
           },
           {
             "type": "X",
@@ -590,15 +590,15 @@
           {
             "type": "U",
             "name": "Bám đuôi",
-            "brief": "Đưa địch đến hàng quân vừa bị đẩy",
+            "brief": "Sau đẩy đơn · Kéo thêm một địch vào hàng",
             "cost": 1,
             "when": "Một quân địch vừa bị chiêu đẩy đơn của phe mình đẩy, còn trên cầu và chưa di chuyển thêm.",
-            "text": "Chọn 1 quân địch khác ở sau quân đó 1 hoặc 2 ô. Cho quân được chọn tiến đến ngang hàng quân vừa bị đẩy."
+            "text": "Chọn một địch ở sau quân vừa bị đẩy 1 hoặc 2 ô. Cho địch được chọn tiến đến ngang hàng với quân đó. Cặp cùng hàng có thể mở Đồng án của Phán quan."
           },
           {
             "type": "X",
             "name": "Ly gián",
-            "brief": "Đẩy một quân 3 bước · Quân kia mất tối đa 1 Lực",
+            "brief": "Đối thủ chọn quân chịu đẩy trước khi chặn",
             "cost": 2,
             "when": "Chọn 2 quân địch cùng hàng ngoài gốc. Khi khai, đối thủ chỉ định 1 trong 2 quân chịu đẩy trước khi quyết định chặn.",
             "text": "Đẩy quân được chỉ định 3 bước. Rút 1 Lực của quân còn lại nếu có. Đây là chiêu đẩy đơn."
@@ -622,15 +622,15 @@
           {
             "type": "X",
             "name": "Chuyền khiên",
-            "brief": "Đồng minh +1 Lực",
+            "brief": "Chuyền 1 Lực cho đồng minh cùng hàng",
             "cost": 1,
             "when": "Có 1 đồng minh cùng hàng ngoài gốc và chưa đủ 3 Lực.",
-            "text": "Cho đồng minh đó 1 Lực."
+            "text": "Cho đồng minh đó 1 Lực. Kết khiên cần giữ đủ 2 Lực để chặn đòn nhắm cả cặp."
           },
           {
             "type": "C",
             "name": "Kết khiên",
-            "brief": "Chặn cả chiêu đẩy",
+            "brief": "Giữ cặp cùng hàng · Chặn cả chiêu đẩy",
             "cost": 2,
             "when": "Địch khai chiêu đẩy ít nhất 2 quân nhà, gồm Hộ vệ và ít nhất 1 đồng minh đang cùng hàng với Hộ vệ.",
             "text": "Chặn toàn bộ chiêu đó. Không chặn cú chính hoặc Vương Uy."
@@ -654,10 +654,10 @@
           {
             "type": "S",
             "name": "Rút nhanh",
-            "brief": "Đồng minh lùi 1 bước",
+            "brief": "Đồng minh lùi 1 · Về gốc thì Du kích +1 Lực",
             "cost": 0,
             "when": "Một quân địch vừa đi cú chính 2 bước và vẫn còn trên cầu.",
-            "text": "Cho 1 đồng minh ngoài gốc lùi 1 bước.",
+            "text": "Cho một đồng minh ngoài gốc lùi 1 bước. Nếu đồng minh về gốc do lần lùi này, Du kích nhận 1 Lực.",
             "trigger": "two"
           },
           {
@@ -713,18 +713,18 @@
           {
             "type": "X",
             "name": "Đoạt kỳ",
-            "brief": "Cướp 1 Lực rồi đẩy 1 bước",
+            "brief": "Cướp 1 Lực, đẩy 1 · Có thể hồi L2",
             "cost": 1,
             "when": "Có quân địch còn Lực đứng trên ô cùng màu với bản thân.",
-            "text": "Cướp 1 Lực từ quân địch đó rồi đẩy nó 1 bước."
+            "text": "Cướp 1 Lực từ địch đó rồi đẩy nó 1 bước. Khai từ đúng 2 Lực và cướp thành công sẽ hồi L2 trong đợt. Muốn khai tiếp, cần địch còn Lực trên ô cùng màu với Chưởng kỳ."
           },
           {
             "type": "X",
             "name": "Tam kỳ",
-            "brief": "Đẩy cả ba địch 2 bước mỗi quân",
+            "brief": "Gom 3 quân cùng màu · Đẩy 3 quân đối diện +2",
             "cost": 3,
             "when": "Bản thân và 2 đồng minh đứng trên 3 ô cùng màu. Cả 3 quân địch đối diện còn trên cầu.",
-            "text": "Chọn 2 đồng minh đó. Đẩy cả 3 quân địch đối diện mỗi quân 2 bước."
+            "text": "Chọn 2 đồng minh cùng màu ô với Chưởng kỳ. Đẩy mỗi địch đối diện ba quân nhà ấy 2 bước."
           }
         ]
       }
@@ -803,9 +803,9 @@
           {
             "type": "X",
             "name": "Dệt lối",
-            "brief": "Tiến vào màu còn thiếu · Bạn +1 Lực",
+            "brief": "Sang màu còn thiếu · Bạn +1 Lực",
             "cost": 1,
-            "text": "Chọn một đồng minh có thể tiến 1 bước trên cầu tới màu ô chưa có quân nhà đứng. Cho họ tiến 1 bước rồi nhận 1 Lực."
+            "text": "Chọn một đồng minh đi 1 bước trên cầu tới màu ô chưa có quân nhà. Có thể tiến, hoặc lùi nếu đồng minh đang cùng màu ô với Thợ dệt. Sau khi đi, đồng minh nhận 1 Lực."
           },
           {
             "type": "X",

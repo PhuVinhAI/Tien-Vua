@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { tileColor } from '../../core/orders'
-import { sideOf } from '../../core/model'
+import { castStepText, sideOf } from '../../core/model'
 import { aftershockSteps } from '../../core/skills/promotionXP'
 import { colorVolleySteps } from '../../core/skills/deckTS'
 import type { CastAction, State } from '../../core/model'
@@ -42,6 +42,11 @@ const effect = computed(() => {
   if (p.draft && (a.code === 'TS-D:0' || a.code === 'TS-X:1')) {
     return specificCaption(p.s, a) + (a.code === 'TS-D:0' ? ' · +1 Lực' : '')
   }
+  if (p.draft && a.code === 'TS-D:2') {
+    const x = a.a[0]
+    const dest = p.s.men[x].p + (a.distance ?? 1)
+    return castStepText(a) + ' · Ô ' + dest + ' ' + colors[tileColor(x, dest)] + ' · +1 Lực'
+  }
   if (p.draft && (a.code === 'TS-X:3' || a.code === 'TS-V:0')) {
     const i = a.a[0]
     const n = a.code === 'TS-X:3' ? 2 : 1
@@ -70,6 +75,7 @@ const targets = computed(() => {
     case 'LT-A:0':
       return { lanes: [a.a[0], a.a[0] ^ 4] }
     case 'TC-V:0':
+    case 'TS-D:2':
     case 'TC-L:0':
     case 'TC-L:1':
     case 'TC-L:2':

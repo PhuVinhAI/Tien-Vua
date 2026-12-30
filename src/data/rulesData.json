@@ -96,7 +96,7 @@
       "VL là Vương Lệnh của Vua gốc, miễn phí và giữ kín màu. L0–L3 là các chiêu thường cần tối thiểu 0–3 Lực. Phí thực trả ghi riêng trên thẻ. Khi Vua lên TV1, chiêu đầu tiên chuyển thành L0.",
       "Ấn là tài nguyên chung của phe, tối đa 3. Dùng 1 Ấn để Hộ Giá, Kháng Chỉ hoặc Quy Nguyên. QN là Quy Nguyên. VU là Vương Uy, tuyệt kỹ riêng của Vua.",
       "TV: Thăng Vị. TV0 là thân phận gốc; TV1-A, TV1-B là hai nhánh ở tầng thăng vị thứ nhất; TV2-A.1 và TV2-A.2 là các nhánh con đi từ TV1-A. Mã đường nhánh có thể nối dài, độc lập với ID của quân, mã chiêu L0–L3 và lượng Lực hiện có. Ví dụ TV1-A · 0 Lực nghĩa là quân ở thân phận thăng vị nhánh A, hiện không có tài nguyên Lực. Số nhánh và số tầng không cố định.",
-      "TV★ · Thăng Vị Tối Thượng. Dạng này có thể nằm ở bất kỳ tầng nào của cây Thăng Vị. TV★ không dùng Lực và chỉ có một chiêu duy nhất.",
+      "TV★ · Thăng Vị Tối Thượng. Theo thiết kế, Thiên Đế ở cuối Đế Lộ, sau Thần Vương TV2. TV★ không dùng Lực, chỉ có Thiên Mệnh và chưa áp dụng trong ván.",
       "TM · Thiên Mệnh. Chiêu riêng của TV★, nằm ngoài L0–L3 và Vương Uy. Chủ quân có thể khai ngay khi chuyển dạng. Thiên Mệnh không thể bị chặn. Phe sở hữu thắng khi chiêu có hiệu lực.",
       "Mỗi Vua gốc có hai nhánh TV1. Xem từng nhánh trong Sổ quân. Đội hình luôn dùng ID gốc."
     ],
@@ -127,7 +127,7 @@
     [
       "Định hướng phát triển theo mùa",
       "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
-      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Đã mở 6 nhánh TV1 của ba Vua. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua trong bốn bộ có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
       "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
       "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
     ],
@@ -144,7 +144,7 @@
       "Hạn chế: quân vẫn được chọn, nhưng không được xếp cùng một hay nhiều quân khác thuộc tổ hợp bị hạn chế. Ghi rõ ID các quân trong tổ hợp; không tự động cấm toàn bộ quân thành phần.",
       "Cấm: quân không được chọn trong đội hình thi đấu chính thức của mùa áp dụng. Có thể chơi thử riêng ngoài giải nếu hai người đồng ý.",
       "Banlist có thể thay đổi theo meta, kể cả gỡ hạn chế hoặc đưa quân cũ trở lại. Mỗi lần cập nhật ghi mùa/phiên bản, thời điểm hiệu lực, ID quân hoặc tổ hợp, lý do và trạng thái mới; áp dụng từ ván hoặc giải tiếp theo đã công bố, không đổi giữa ván.",
-      "Cả 12 quân gốc và 4 tướng Hợp Binh đều Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên tiếp tục dùng luật xếp đội chung."
+      "Tất cả quân gốc trong các bộ và pack đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
     ]
   ],
   "ideas": [

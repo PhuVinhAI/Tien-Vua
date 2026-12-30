@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Cue } from '../learn/player'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import type { State, Action } from '../../core/model'
+import { castStepText, type State, type Action, type CastAction } from '../../core/model'
 import { by, inks, bname, costText, types } from '../../domain/catalog'
 import { formsOf, formById } from '../../core/promotion'
 import { forecastMove, lockHint } from './prompts'
@@ -11,6 +11,7 @@ import Commands from './Commands.vue'
 import OrderPreview from './OrderPreview.vue'
 import { quickSkills } from './quickSkills'
 import { activeUnit, caption, titles } from './match'
+import { choiceDistance } from './targeting'
 const p = defineProps<{
   s: State
   guide?: Cue['action']
@@ -82,6 +83,9 @@ const stepOptions = computed(() =>
 )
 const fallingStep = computed(() =>
   stepOptions.value.find((a) => forecastMove(p.s, p.me, a).color == null),
+)
+const castDirections = computed(() =>
+  p.exact.filter((a): a is CastAction => a.kind === 'cast' && choiceDistance(a) != null),
 )
 // Course exercises keep their own compact palette and instructions.
 const preview = computed(() => {
@@ -305,16 +309,18 @@ onBeforeUnmount(() => {
             +{{ a.n }}
           </button>
         </template>
-        <template v-else-if="exact.length > 1 && chosen.kind === 'cast'">
+        <template v-else-if="castDirections.length > 1 && chosen.kind === 'cast'">
           <button
-            v-for="a in exact"
-            :key="a.distance"
+            v-for="a in castDirections"
+            :key="choiceDistance(a)"
+            type="button"
             class="distance"
-            :class="{ 'study-glow': guide?.distance === a.distance }"
+            :class="{ 'study-glow': guide && choiceDistance(guide) === choiceDistance(a) }"
+            :aria-label="castStepText(a)"
             :aria-pressed="a === complete"
-            @click="$emit('distance', a.distance!)"
+            @click="$emit('distance', choiceDistance(a)!)"
           >
-            −{{ a.distance }}
+            {{ a.code === 'TS-D:2' ? (a.distance === -1 ? 'Lùi 1' : 'Tiến 1') : '−' + a.distance }}
           </button>
         </template>
         <button
@@ -338,7 +344,15 @@ onBeforeUnmount(() => {
           {{ commit }}
         </button>
         <button v-else-if="docked" class="wait-target" disabled>
-          {{ chosen.kind === 'move' ? 'Chọn bước' : exact.length > 1 ? 'Chọn cự ly' : 'Thi triển' }}
+          {{
+            chosen.kind === 'move'
+              ? 'Chọn bước'
+              : exact.length > 1
+                ? chosen.code === 'TS-D:2'
+                  ? 'Chọn hướng'
+                  : 'Chọn cự ly'
+                : 'Thi triển'
+          }}
         </button>
         <span v-else-if="chosen.kind === 'move'" class="select-distance">
           Chạm +1 hoặc +2 trên cầu

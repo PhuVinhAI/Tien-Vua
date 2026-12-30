@@ -34,7 +34,15 @@ import {
   responses,
 } from './prompts'
 import FieldTray from './FieldTray.vue'
-import { roleHint, aimOptions, narrowAim, landings, route, roleBadges } from './targeting'
+import {
+  roleHint,
+  aimOptions,
+  choiceDistance,
+  narrowAim,
+  landings,
+  route,
+  roleBadges,
+} from './targeting'
 import { formsOf } from '../../core/promotion'
 import {
   botTitle,
@@ -201,7 +209,7 @@ const field = computed(() =>
 )
 const target = computed(() => {
   const list = field.value.exact
-  return list.length === 1 ? list[0] : list.find((a) => (a.n ?? a.distance) === distance.value)
+  return list.length === 1 ? list[0] : list.find((a) => choiceDistance(a) === distance.value)
 })
 
 const solePath = computed(() => {
@@ -280,7 +288,8 @@ const marks = computed(() => {
 const hint = computed(() => {
   const a = selected.value
   if (!a) return ''
-  if (field.value.exact.length > 1 && !target.value) return 'Chọn số bước'
+  if (field.value.exact.length > 1 && !target.value)
+    return a.code === 'TS-D:2' ? 'Chọn tiến hay lùi' : 'Chọn số bước'
   if (target.value && a.kind !== 'cast') return 'Xác nhận'
   if (a.kind === 'cast') {
     if (target.value) return field.value.next.length ? 'Có thể chọn thêm' : 'Xác nhận đích'

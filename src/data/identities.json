@@ -112,7 +112,7 @@
     "mark": "M16 27S0 20 4 10Q9 1 16 10 23 1 28 10q4 10-12 17zm-9-11h5l3-4 3 8 2-4h5",
     "needs": [
       "Cần quân nhà ngoài gốc",
-      "Bạn vừa lùi về gốc",
+      "Cần bạn vừa lùi và người nhận ở gốc",
       "Cần bạn ở ô 3–4",
       "2 quân nhà ngoài gốc",
       "Vua ở gốc, 2 bạn ở mép"
@@ -166,7 +166,7 @@
     "needs": [
       "Cần 2 địch cách 1 ô",
       "Cặp địch lộ có Lực ngoài gốc",
-      "Địch vừa bị đánh, có quân sau",
+      "Địch vừa trúng đẩy đơn, có quân sau",
       "Cặp địch ngoài gốc"
     ],
     "revealNeed": "Cặp địch ẩn ngoài gốc"
@@ -207,7 +207,7 @@
       "Bạn đứng khác màu ô",
       "Ngoài gốc, bạn cùng màu thiếu Lực",
       "Địch cùng màu ô có Lực",
-      "Cần 3 cặp cùng màu ô nhà"
+      "Cần 3 quân nhà cùng màu và đủ đối diện"
     ]
   },
   "XP-A": {
@@ -299,7 +299,7 @@
     "needs": [
       "Đồng minh khác màu ô với Thợ dệt",
       "Bạn cùng màu ô, ngoài gốc và thiếu Lực",
-      "Bạn tiến 1 đến màu phe nhà chưa có",
+      "Cần bạn có thể tiến hoặc lùi tới màu trống",
       "Hai quân nhà cùng màu ô, đều ngoài gốc"
     ]
   },

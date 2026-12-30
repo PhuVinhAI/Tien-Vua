@@ -1,4 +1,4 @@
-import type { Action, Side, State } from '../../core/model'
+import { castStepText, type Action, type Side, type State } from '../../core/model'
 import { E, list, recognised, skillOf, type Frame, type Match } from '../duel/match'
 import { by, label } from '../../domain/catalog'
 import { formById } from '../../core/promotion'
@@ -133,12 +133,13 @@ function gesture(a: Action, s: State, me: Side) {
       const unit = s.men[i!]
       const caster = formById(unit.form)?.name ?? who
       const pick = E.legal(s).filter((b) => b.code === a.code).length > 1
+      const distance = castStepText(a)
       return (
         caster +
         ' · ' +
         skillOf(a).name +
         (target && pick ? ' · ' + target : '') +
-        (a.distance ? ' · −' + a.distance : '') +
+        (distance ? ' · ' + distance : '') +
         ' · ' +
         (a.b === 4 ? 'Khai VU' : 'Thi triển')
       )

@@ -1,6 +1,6 @@
 import { branches, formById } from '../src/core/promotion.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
-import { castSkill } from '../src/core/model.ts'
+import { castSkill, castStepText } from '../src/core/model.ts'
 import sets from '../src/data/catalog.json'
 import { createArena, type Action, type State } from '../src/core/engine.ts'
 import type { Profile } from '../src/core/ai.ts'
@@ -109,9 +109,10 @@ export function describe(s: State, a: Action) {
   if (a.kind === 'promote') return 'Thăng Vị · ' + formById(a.form)!.name + ' · ' + from
   if (a.kind === 'cast') {
     const skill = castSkill(engine.cards, a)
+    const distance = castStepText(a)
     return (
       skill.name +
-      (a.distance ? ' · Lùi ' + a.distance : '') +
+      (distance ? ' · ' + distance : '') +
       ' · ' +
       from +
       (a.a?.length ? ' → ' + a.a.map(lane).join(' + ') : '')

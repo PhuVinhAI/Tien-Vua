@@ -1,4 +1,4 @@
-import type { SkillTable } from './types.ts'
+import { COMBO_REVISION, type SkillTable } from './types.ts'
 import { blockOnly, giveOneForce, other, pairs, pushAllTwo, revealTarget } from './shared.ts'
 import { tileColor, flagSquare } from '../orders.ts'
 
@@ -92,8 +92,9 @@ export const packHB1 = {
     targets({ state, allies, last, out, one }) {
       if (last >= 0 && state.steps === 2) one(allies.filter(out))
     },
-    resolve({ x, pos, move }) {
+    resolve({ revision, caster, x, pos, move, force }) {
       move(x, pos(x) - 1)
+      if (revision >= COMBO_REVISION && pos(x) === 0) force(caster, 1)
     },
   },
   'HB1-DK:1': {

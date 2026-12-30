@@ -42,7 +42,9 @@ export function createProfiles({
           const h = unit(s, t, 'XP-K')
           return h.p < 5 && (!h.f || available(h, 3) || (available(h, 2) && a.n === 2))
         }
-        return a.code === 'XP-T:0' || a.code === 'XP-K:0' || a.code === 'XP-G:0'
+        return (
+          a.code === 'XP-T:0' || a.code === 'XP-K:0' || a.code === 'XP-K:1' || a.code === 'XP-G:0'
+        )
       },
       shape(s, t) {
         const m = s.men,
@@ -105,6 +107,7 @@ export function createProfiles({
         if (a.code === 'XP-V:0' && countAt(s, foe, m[a.a[0]].p) > 1 && m[a.a[0]].p > 1) return 8
         if (a.code === 'XP-G:0' && !m[a.i ^ 4].known) return 10
         if (a.code === 'XP-K:0' || a.code === 'XP-K:2') return 9
+        if (a.code === 'XP-K:1' && h.n < 3 && countAt(s, t, m[a.a[0]].p)) return 9
         return 0
       },
     },
@@ -162,8 +165,7 @@ export function createProfiles({
           return (j.p < 2 ? 8 : 0) + (k.p === 2 || countAt(s, 1 - t, 2) ? 9 : 0)
         if (a.code === 'LT-H:0' || a.code === 'LT-H:2')
           return (j.id === 'LT-V' ? 11 : j.id === 'LT-P' ? 9 : 3) + (j.n > 0 && j.n < 3 ? 6 : 0)
-        if (a.code === 'LT-P:0')
-          return (!j.known ? 6 : 0) + (m[a.a[1]].p === 1 && countAt(s, 1 - t, 2) > 0 ? 8 : 0)
+        if (a.code === 'LT-P:0') return (!j.known ? 6 : 0) + (j.p >= 2 ? 8 : 0)
         return a.hits.length >= 2 ? 8 : 0
       },
     },
@@ -173,7 +175,8 @@ export function createProfiles({
       extend(s, a, t) {
         // Resolve the riposte after an exchange or defensive withdrawal.
         if (s.ask === 'block') return a.kind === 'cast'
-        if (['TC-S:0', 'TC-S:2', 'TC-V:0', 'TC-V:2', 'TC-V:3'].includes(a.code ?? '')) return true
+        if (['TC-S:0', 'TC-S:2', 'TC-V:0', 'TC-V:1', 'TC-V:2', 'TC-V:3'].includes(a.code ?? ''))
+          return true
         return a.kind === 'pass' && troop(s, t).some((i) => s.men[i].d === 'back')
       },
       shape(s, t) {
@@ -227,6 +230,7 @@ export function createProfiles({
             (isKing(m[a.a[0]]) ? 6 : 0)
           )
         if (a.code === 'TC-V:2' || a.code === 'TC-V:3') return 16
+        if (a.code === 'TC-V:1' && m[a.a[0]].id === 'TC-C' && m[a.a[0]].n === 2) return 9
         if (a.code === 'TC-L:0') return m[a.a[0]].p >= 2 || isKing(m[a.a[0]]) ? 15 : -3
         if (a.code === 'TC-C:0' || a.code === 'TC-C:3') return 11
         if (a.kind === 'gift' && ['TC-L', 'TC-C'].includes(m[a.i].id)) return 8

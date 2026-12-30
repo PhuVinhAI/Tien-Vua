@@ -1,4 +1,4 @@
-import type { SkillTable, SkillRule } from './types.ts'
+import { COMBO_REVISION, type SkillTable, type SkillRule } from './types.ts'
 import { distinctRows, giveOneForce, other, pairs, pushTwo, strikeAndCharge } from './shared.ts'
 const lastPushedEnemy: SkillRule['targets'] = ({ last, push }) => {
   if (last >= 0) push([last])
@@ -63,8 +63,9 @@ export const deckXP = {
     targets({ actor, last, pos, add }) {
       if (last >= 0 && pos(last) > actor.p) add([last])
     },
-    resolve({ caster, x, pos, move }) {
+    resolve({ revision, caster, x, pos, move, paired, force }) {
       move(caster, pos(x))
+      if (revision >= COMBO_REVISION && paired(caster)) force(caster, 1)
     },
   },
   'XP-K:2': {
