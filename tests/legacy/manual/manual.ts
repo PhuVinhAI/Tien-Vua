@@ -1,23 +1,15 @@
 import { openingKey, registerStart } from '../../../src/core/repetition'
-import type { ForwardKind } from '../../../src/domain/types'
+import type { ForwardKind, ManualGame } from '../types'
 import { formById, promotionError } from '../../../src/core/promotion.ts'
 import { createArena } from '../../../src/core/engine.ts'
 import books from '../../../src/data/catalog.json'
 import { afterFall, canPush, resolveCommand, nextCommand } from '../../../src/core/orders.ts'
 import { shallowRef } from 'vue'
-import {
-  blank,
-  desk as d,
-  mayMark,
-  cleanMarks,
-  ownMarks,
-  gameForSeat,
-  validSeat,
-  ready,
-} from '../../../src/domain/desk'
+import { blank, desk as d, mayMark, cleanMarks, ownMarks, gameForSeat, ready } from '../desk'
+import { validSeat } from '../../../src/domain/codes'
 import { label, orderLabel, sides, by, colors, four } from '../../../src/domain/catalog'
 import { say } from '../../../src/domain/navigation'
-import type { ManualGame, Unit } from '../../../src/domain/types'
+import type { Unit } from '../../../src/domain/types'
 const rules = createArena(books)
 export const lanes = Array.from({ length: 8 }, (_, i) => i),
   zones = ['Gốc 0', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']

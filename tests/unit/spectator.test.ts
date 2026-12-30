@@ -14,7 +14,7 @@ import { createBotHandler, type ThinkRequest } from '../../src/features/duel/bot
 import { framesFrom } from '../../src/features/duel/recording'
 import Arena from '../../src/features/duel/Arena.vue'
 import WatchSetup from '../../src/features/duel/WatchSetup.vue'
-import { desk, restore } from '../../src/domain/desk'
+import { desk, loadDesk } from '../../src/domain/desk'
 import { prefix } from '../../src/domain/storage'
 
 const trace = vi.hoisted(() => ({ requests: [] as ThinkRequest[] }))
@@ -54,7 +54,7 @@ function session(m: Match) {
 beforeEach(() => {
   localStorage.clear()
   document.body.innerHTML = '<div id="app"></div>'
-  Object.assign(desk, restore({}))
+  Object.assign(desk, loadDesk())
   trace.requests = []
   pair = [
     { bot: 'custom', team: team(), difficulty: 'easy' },

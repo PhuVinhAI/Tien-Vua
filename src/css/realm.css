@@ -360,9 +360,6 @@ body:not(.in-match) #app #main.shell[data-page='pvp'] {
   background: #0a1629;
   scrollbar-gutter: auto;
 }
-body:not(.in-match) #app #main .palace-setup {
-  display: none;
-}
 #app #main .between.heading,
 #app #main .academy .study-heading {
   display: flex;

@@ -1,8 +1,17 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it } from 'vitest'
-import { desk, restore, assign, swap, cleanMeters, resetTeam } from '../../src/domain/desk'
+import {
+  desk,
+  restore,
+  assign,
+  swap,
+  cleanMeters,
+  resetTeam,
+  importTeams,
+  publicSheet,
+} from '../legacy/desk'
 import { units, four } from '../../src/domain/catalog'
-import { teamCode, parseTeamCodes, importTeams, publicSheet } from '../../src/domain/codes'
+import { teamCode, parseTeamCodes } from '../../src/domain/codes'
 import { manual, newGame } from '../legacy/manual/manual'
 beforeEach(() => Object.assign(desk, restore({})))
 it('107.520 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () => {

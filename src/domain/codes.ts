@@ -1,5 +1,9 @@
 import { by, sides } from './catalog'
-import { desk, HOST, valid, validSeat, resetTeam } from './desk'
+import { valid } from './desk'
+
+export const HOST = 2
+export const validSeat = (r: number) => [0, 1, 2].includes(r)
+
 // Permanent first-edition codebook. New packs must not change the order or these radices.
 // Each half of 32^3 holds 3 kings × 4 slots × 12 × 11 × 10 ordered lineups.
 const codeLetters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -121,24 +125,4 @@ export function parseTeamCodes(raw: string, r: number) {
     if (!valid(ids)) throw Error('Phe ' + sides[t] + ' cần đúng một Vua và ba tướng khác nhau.')
     return { t, ids }
   })
-}
-export function publicSheet(s: string[][]) {
-  return s
-    .map(
-      (a, t) =>
-        'Phe ' +
-        sides[t] +
-        '\\n' +
-        a.map((id, k) => k + 1 + ' · ' + by(id).name + ' (' + id + ')').join('\\n'),
-    )
-    .join('\\n\\n')
-    .replaceAll('\\n', '\n')
-}
-
-export function importTeams(raw: string) {
-  const entries = parseTeamCodes(raw, desk.seat)
-  for (const { t, ids } of entries) {
-    resetTeam(t, ids, desk.seat === HOST)
-    desk.receivedCodes[t] = teamCode(t, ids)
-  }
 }

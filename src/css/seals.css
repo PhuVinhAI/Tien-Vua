@@ -1,9 +1,1 @@
 
-.sealactions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.sealactions button{flex:1 1 auto;padding:8px 6px;min-height:40px}
-.sealactions .qnopen{color:var(--accent);background:var(--mint);border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
-.sealactions .qnopen:hover:not(:disabled),.qnrow:hover:not(:disabled){border-color:var(--accent);background:var(--mint);color:var(--accent)}
-.qnlist{display:grid;gap:8px}
-.qnrow{justify-content:space-between;flex-wrap:wrap;padding:12px 14px;text-align:left;gap:5px 12px}
-.qnrow span{display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
-.qnrow small{font-weight:500}

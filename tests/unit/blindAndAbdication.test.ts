@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, afterEach, vi, expect, it } from 'vitest'
 import { createApp, nextTick, type App } from 'vue'
-import { desk, restore, gameForSeat } from '../../src/domain/desk'
+import { desk, restore, gameForSeat } from '../legacy/desk'
+import { desk as library } from '../../src/domain/desk'
 import { teamCode } from '../../src/domain/codes'
 import { E, sealedBot, start, list, type Setup } from '../../src/features/duel/match'
 import DuelSetup from '../../src/features/duel/DuelSetup.vue'
@@ -52,7 +53,7 @@ it('Máy rút cả đội Kho, bỏ đội không hợp lệ và giữ bản ch�
 it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới đổi màu', async (t) => {
   const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
   const selected: Setup[] = []
-  desk.pairs = [{ name: 'Đội tuyệt mật', ids: aa.slice() }]
+  library.pairs = [{ name: 'Đội tuyệt mật', ids: aa.slice() }]
   app = createApp(DuelSetup, {
     match: null,
     onStart: (x: Setup) => selected.push(x),
@@ -63,7 +64,7 @@ it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới 
     all('.dv-general, .bot-vault, .tv-hue, .color-layout, .reveal-id, .deal-sides'),
   ).toHaveLength(0)
   expect(document.body.textContent).not.toContain('Đội tuyệt mật')
-  desk.pairs = []
+  library.pairs = []
   await tap('.lock-roster')
   expect(all('.reveal-id')).toHaveLength(8)
   expect(document.body.textContent).toContain('Đội tuyệt mật')

@@ -559,43 +559,10 @@ body.palace-active {
 .highcourt .dv-caption .board-note > b {
   font: 700 clamp(16px, 1.29vw, 22px) / 1.25 var(--serif);
 }
-.highcourt .court-phase,
-.highcourt .court-phase em,
 .court-readout,
 .court-skill {
   display: flex;
   align-items: center;
-}
-.highcourt .court-phase {
-  gap: 9px;
-  margin-right: 1.2vw;
-}
-.highcourt .court-phase em {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  font:
-    700 13px/1.2 Nunito,
-    sans-serif;
-  color: #a8c5d6;
-}
-.highcourt .court-phase em:before {
-  content: '';
-  display: block;
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
-  border: 1px solid #8097a6;
-}
-.highcourt .court-phase em.current {
-  color: #ffe1a3;
-}
-.highcourt .court-phase em.current:before {
-  box-shadow:
-    0 0 9px #ffcc6f99,
-    inset 0 0 0 1px #674424;
-  background: #ffe09a;
-  border-color: #ffcc77;
 }
 .court-readout {
   width: min(96%, 1800px);
@@ -689,25 +656,6 @@ body.palace-active {
 body.palace-active .duel-page {
   isolation: isolate;
 }
-.cloud-pass.palace-setup {
-  position: fixed;
-  inset: 0;
-  /* Keep the moon and banners behind the setup cards, clear of the title. */
-  mask-image: linear-gradient(transparent 136px, black 315px);
-}
-.palace-setup .mountains {
-  background-position: center 0;
-  opacity: 0.86;
-}
-.palace-setup:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #050e204d, transparent 22%, #03132980 54%, #060f20c2);
-}
-.palace-setup .silk {
-  top: 55px;
-}
 body.palace-active
   .duel-page
   :is(.box, .machine, .dv-help, .watch-foot, .watch-return, .dv-levels, .mode-row) {
@@ -731,9 +679,6 @@ body.palace-active .duel-page .dv-enter {
 }
 body.palace-active .duel-page .dv-enter:hover {
   filter: brightness(1.14);
-}
-body.palace-active .duel-page .watch-help {
-  color: #eae4cf;
 }
 
 body.palace-active .duel-page .dv-levels {

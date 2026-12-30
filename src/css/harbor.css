@@ -318,6 +318,3 @@
 #shelf .bookbar .row { gap: 8px; }
 #shelf .bookbar [data-team] > span::first-letter { text-transform: uppercase; }
 #shelf .bookbar [data-team] > span { display: block; }
-@media (max-width: 459px) {
-  #shelf .bookbar .shelf-verb { display: none; }
-}

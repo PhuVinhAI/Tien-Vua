@@ -5,7 +5,8 @@ import Game from '../../src/App.vue'
 import { profileOf, realms } from '../../src/domain/origins'
 import { branches } from '../../src/core/promotion'
 import { roster, search, reset, rosterRows, skillRows } from '../../src/features/library/useFilters'
-import { desk, loadDesk, restore, teamKey } from '../../src/domain/desk'
+import { desk, loadDesk, star, teamKey } from '../../src/domain/desk'
+import { list } from '../../src/features/duel/match'
 import { go } from '../../src/domain/navigation'
 import { teamCode } from '../../src/domain/codes'
 import { books } from '../../src/domain/catalog'
@@ -47,7 +48,7 @@ async function navigate(name: string) {
 beforeEach(() => {
   document.body.innerHTML = '<div id="app"></div>'
   localStorage.clear()
-  Object.assign(desk, restore({}))
+  Object.assign(desk, loadDesk())
   reset(roster)
   reset(search)
   go('home')
@@ -330,8 +331,9 @@ it('Danh mục lớn tải theo đợt, tìm xuyên các đợt. Đấu máy ch�
         name: 'Tướng ' + i,
       })),
     })
-    desk.slots[1][2] = 'NEW-64'
-    desk.pairs = [{ name: 'Đội tự tạo', ids: desk.slots[1].slice() }]
+    const ids = list('LT')
+    ids[2] = 'NEW-64'
+    desk.pairs = [{ name: 'Đội tự tạo', ids }]
     await navigate('Đội hình')
     await at('.team-presets button')
     await at('.draft-slots button', 2)
@@ -431,9 +433,9 @@ it('Đổi tên trùng bị chặn. Xóa cần xác nhận và chỉ ảnh hư�
   await at('.save-actions button.red')
   expect(loadDesk().pairs.map((t) => t.name)).toEqual(['Bộ A'])
 })
-it('Đội lưu v39 vẫn đọc được, cập nhật kho ở tab khác chỉ đồng bộ tên và ID, không ghi đè bàn', async () => {
+it('Đọc kho từ desk và chỉ đồng bộ tên, ID giữa các tab', async () => {
   await nextTick()
-  const saved = { name: 'Đội cũ', ids: desk.slots[1].slice() }
+  const saved = { name: 'Đội cũ', ids: list('LT') }
   localStorage.setItem(
     prefix + 'desk',
     JSON.stringify({
@@ -447,19 +449,32 @@ it('Đội lưu v39 vẫn đọc được, cập nhật kho ở tab khác chỉ 
   )
   expect(loadDesk().pairs).toEqual([saved])
   const before = localStorage.getItem(prefix + 'desk')
-  const other = { name: 'Mới', ids: desk.slots[0].slice() }
+  const other = { name: 'Mới', ids: list('XP') }
   localStorage.setItem(prefix + teamKey, JSON.stringify([other, saved]))
   window.dispatchEvent(new StorageEvent('storage', { key: prefix + teamKey }))
   await nextTick()
   expect(desk.pairs).toEqual([other, saved])
-  expect(desk.marks[0]).toEqual([-1, -1, -1, -1])
+  expect(desk).not.toHaveProperty('marks')
   expect(localStorage.getItem(prefix + 'desk')).toBe(before)
   expect(updateSaved(saved, undefined)).toBe('')
   expect(loadDesk().pairs).toEqual([other])
 })
+it('Yêu thích chỉ cập nhật fav và tôn trọng kho đội đã dọn trống', async () => {
+  const saved = { name: 'Đội mẫu', ids: list('LT') }
+  const data = { pairs: [saved], marks: [[1, 0, 3, 2]], past: ['snapshot'] }
+  localStorage.setItem(prefix + 'desk', JSON.stringify(data))
+  localStorage.setItem(prefix + teamKey, '[]')
+  expect(loadDesk()).toEqual({ fav: [], pairs: [] })
+  star('LT-V')
+  await nextTick()
+  expect(loadDesk()).toEqual({ fav: ['LT-V'], pairs: [] })
+  expect(JSON.parse(localStorage.getItem(prefix + 'desk')!)).toEqual({ ...data, fav: ['LT-V'] })
+  star('LT-V')
+  expect(loadDesk().fav).toEqual([])
+})
 it('Không đổi kho khi bộ nhớ đầy hoặc có bản mới từ tab khác', async () => {
   await nextTick()
-  const mine = { name: 'Thử ghi', ids: desk.slots[1].slice() }
+  const mine = { name: 'Thử ghi', ids: list('LT') }
   vi.stubGlobal('localStorage', {
     getItem: () => null,
     setItem: () => {
@@ -473,9 +488,7 @@ it('Không đổi kho khi bộ nhớ đầy hoặc có bản mới từ tab khá
   }
   expect(desk.pairs).toEqual([])
   localStorage.setItem(prefix + teamKey, JSON.stringify([mine]))
-  expect(updateSaved(undefined, { name: 'Mới', ids: desk.slots[0].slice() })).toContain(
-    'đã thay đổi',
-  )
+  expect(updateSaved(undefined, { name: 'Mới', ids: list('XP') })).toContain('đã thay đổi')
   expect(loadDesk().pairs).toEqual([mine])
 })
 
@@ -486,7 +499,7 @@ async function fillValue(selector: string, value: string) {
   await nextTick()
 }
 it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi Đấu máy', async () => {
-  const before = desk.slots.map((a) => a.slice())
+  const before = localStorage.getItem(prefix + 'desk')
   await navigate('Đội hình')
   expect(all('.game-hud h1')[0].textContent?.trim()).toBe('Quản lý đội hình')
   await at('.new-team')
@@ -501,7 +514,7 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi
   await at('.draft-apply')
   const ids = ['TC-V', 'XP-K', 'HB1-QS', 'TC-C']
   expect(desk.pairs).toEqual([{ name: 'Đội gốc', ids }])
-  expect(desk.slots).toEqual(before)
+  expect(localStorage.getItem(prefix + 'desk')).toBe(before)
   await at('[aria-label="Nhân bản Đội gốc"]')
   await fillValue('.draft-edit-name input', 'Biến thể')
   await at('.draft-apply')
@@ -513,18 +526,18 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi
   await at('.draft-slots button', 1)
   await at('[aria-label="Chọn Họa sư"]')
   await at('.draft-apply')
-  expect(desk.slots).toEqual(before)
+  expect(localStorage.getItem(prefix + 'desk')).toBe(before)
   expect(loadDesk().pairs[1]).toEqual({ name: 'Đội gốc', ids })
   await fillValue('.vault-tools input', 'bien the')
   expect(all('.vault-card')).toHaveLength(1)
   await at('.team-manager .vault-use button')
   await vi.waitFor(() => expect(all('.lineup-launch strong')[0]?.textContent).toBe('Biến thể'))
   expect(all('.duel-change')[1].textContent).toContain('Họa sư')
-  expect(desk.slots).toEqual(before)
+  expect(localStorage.getItem(prefix + 'desk')).toBe(before)
 })
 it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xóa đội trong kho', async () => {
   const team = { name: 'Rút nhanh', ids: ['TC-C', 'XP-T', 'LT-V', 'HB1-DK'] }
-  const manual = JSON.stringify(desk.slots)
+  const before = localStorage.getItem(prefix + 'desk')
   updateSaved(undefined, team)
   await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
@@ -568,7 +581,7 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   expect(save().s.won).toBe(-1)
   expect(save().botName).toBe(team.name)
   expect(save().difficulty).toBe('hard')
-  expect(JSON.stringify(desk.slots)).toBe(manual)
+  expect(localStorage.getItem(prefix + 'desk')).toBe(before)
 })
 
 it('Bản đồ mở đủ chín điểm đến trên điện thoại, chỉ vị trí, hỗ trợ phím và đóng bằng Esc', async () => {

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { shuffle } from '../../../src/features/formation/shuffle'
-import { by, four, seats, sides, group } from '../../../src/domain/catalog'
-import { blank, HOST, valid, setup } from '../../../src/domain/desk'
-import { parseTeamCodes, teamCode } from '../../../src/domain/codes'
+import { by, four, sides, group } from '../../../src/domain/catalog'
+import { blank, seats } from '../desk'
+import { valid, setup } from '../../../src/domain/desk'
+import { HOST, parseTeamCodes, teamCode } from '../../../src/domain/codes'
 import Modal from '../../../src/ui/Modal.vue'
 import Icon from '../../../src/ui/Icon.vue'
 import TeamDraft from '../../../src/features/formation/TeamDraft.vue'

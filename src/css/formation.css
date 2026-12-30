@@ -9,11 +9,6 @@
 .duel-change {padding:6px 11px;text-align:left;justify-content:space-between;background:var(--paper2);font-size:16px}
 .duel-change .ic {color:var(--accent)}
 .duel-change small {font-size:13px;font-weight:400}
-@container roster (max-width:510px){
- .lineup-launch{gap:7px;padding-inline:7px}
- .lineup-launch strong{font-size:16px}
- .lineup-launch .dv-crest{width:30px}
-}
 
 /* A dedicated full-screen workspace. The content grid is the scroll surface. */
 body#tv-game dialog.formation{
@@ -230,7 +225,6 @@ body#tv-game dialog.formation::backdrop {background:var(--bg);backdrop-filter:no
 }
 
 /* Vault and its independent, editable copies. */
-button.open-vault { min-height:39px;color:var(--accent);background:var(--mint);border-color:color-mix(in srgb,var(--accent) 44%,var(--mint)); }
 .vault .draft-shell {width:min(1190px,96%)}
 .vault-content{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
 .vault-tools{display:flex;align-items:center;gap:12px;padding:20px 8px 8px}
@@ -294,7 +288,6 @@ button.open-vault { min-height:39px;color:var(--accent);background:var(--mint);b
  .vault-tools button .ic{display:none}
  .vault-tools input::placeholder{font-size:13px}
  .dv-pick .dv-config .config-tools h2{font-size:16px}
- .dv-pick .dv-config .config-tools .open-vault .ic{display:inline}
 }
 @media(max-height:480px) {
  .vault-tools{padding-block:7px 3px}

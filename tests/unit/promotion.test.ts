@@ -4,7 +4,7 @@ import { initial, scenario, engine as E, type Preset } from '../../studio/scenar
 import { branches, formById } from '../../src/core/promotion'
 import type { State, Action } from '../../src/core/model'
 import type { Profile } from '../../src/core/strategies'
-import { desk, restore } from '../../src/domain/desk'
+import { desk, restore } from '../legacy/desk'
 import { newGame, manual } from '../legacy/manual/manual'
 import { restoreMatch } from '../../src/features/duel/useMatch'
 import { store } from '../../src/domain/storage'

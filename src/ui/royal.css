@@ -127,10 +127,6 @@ body dialog.sky-window[open] .lane-details span {
 .sky-window .sky-actions > .row button {
   min-height: 40px;
 }
-.sky-window .sky-colors button[aria-pressed='true'] {
-  background: var(--guild);
-  color: #181b28;
-}
 .sky-book {
   display: grid;
   position: relative;
@@ -846,7 +842,6 @@ body dialog.sky-window .mp .sky-commit button.study-glow {
     padding-top: 10px;
   }
   .sky-condition,
-  .sky-compare-intro,
   .sky-book .codex-desc {
     margin-bottom: 11px;
   }
@@ -1077,9 +1072,6 @@ body dialog.sky-window .sky-tools button:is(:hover, :focus-visible) {
     top: 99%;
   }
 }
-.sky-window .sky-colors b span {
-  display: none;
-}
 body#tv-game dialog.sky-window[open] .mbar button.sky-toggle {
   display: inline-flex;
   flex: none;
@@ -1136,49 +1128,6 @@ body#tv-game dialog.sky-reading[open] .sky-panel > .sky-scroll.comparing {
   body#tv-game dialog.sky-window[open] .mbar button.mini {
     height: 36px;
     width: 36px;
-  }
-}
-@media (max-width: 580px), (max-height: 540px) {
-  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors {
-    gap: 6px;
-    flex-wrap: nowrap;
-  }
-  .sky-window .sky-colors b {
-    display: grid;
-    min-width: 90px;
-    text-align: left;
-    line-height: 1.25;
-    font-size: 14px;
-  }
-  .sky-window .sky-colors b span {
-    display: block;
-    color: var(--soft);
-    font-size: 13px;
-  }
-  .sky-window .sky-colors button span {
-    display: none;
-  }
-  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors button {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    width: 40px;
-    height: 38px;
-    background: #102137;
-    border-color: #476078;
-  }
-  .sky-window .sky-colors button .dot {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-  }
-  body dialog.sky-window[open] > .mp > .stack > .row.sky-colors button[aria-pressed='true'] {
-    border-color: #ffe3a6;
-    background: #35475c;
-  }
-  .sky-window .sky-colors button[aria-pressed='true'] .dot {
-    outline: 2px solid #ffdf9b;
-    outline-offset: 3px;
   }
 }
 @media (max-width: 360px) {

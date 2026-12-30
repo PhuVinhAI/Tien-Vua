@@ -178,26 +178,12 @@ body.in-match .battle-roster .dv-listbtn {
   color: #bdd7e9;
   font-size: 14px;
 }
-body.in-match dialog .codex-head {
-  background: linear-gradient(114deg, #132f48, #112338);
-  border: 1px solid #92784e7d;
-  border-radius: 10px;
-  padding: 12px;
-}
-body.in-match dialog .codex-mark {
-  color: #ffe09a;
-  background: linear-gradient(135deg, #1f4958, #122338);
-  box-shadow:
-    inset 0 0 0 1px #dbb578,
-    inset 0 0 0 4px #122238;
-}
 body.in-match dialog .codex-title h2 {
   color: #ffebc3;
 }
 body.in-match dialog .codex-title small {
   color: #b2cfdf;
 }
-body.in-match dialog .codex .branch-tabs button,
 body.in-match dialog .rune-row button,
 body.in-match dialog .codex-compare article {
   background: linear-gradient(155deg, #1a3850, #10213a);
@@ -205,25 +191,10 @@ body.in-match dialog .codex-compare article {
   box-shadow: none;
   color: #e4f3ff;
 }
-body.in-match dialog .codex :is(.rune-row, .branch-tabs) button[aria-pressed='true'] {
-  background: linear-gradient(160deg, #245561, #112e41);
-  color: #fff0c6;
-  border-color: #f2c378;
-  box-shadow:
-    inset 0 0 0 2px #102032,
-    inset 0 -3px 0 #ffdb967a;
-}
-body.in-match dialog .codex .rune-row .ultimate {
-  background: linear-gradient(150deg, #644034, #2c2030);
-  border-color: #b58360;
-}
-body.in-match dialog .codex :is(.rune-row, .branch-tabs) button[aria-pressed='true'] small {
-  color: #ffedc6;
-}
 body.in-match dialog .branch-tabs span {
   color: #90eed5;
 }
-body.in-match dialog :is(.ability, .codex-require, .codex-fee, .tv-info) {
+body.in-match dialog :is(.ability, .tv-info) {
   background: #10243b;
   color: #edf4fa;
   border-color: #3f5871;
@@ -314,7 +285,6 @@ body.in-match dialog .ability .costs b {
   color: #ffeabb;
 }
 .dv-arena .dv-board .piece-rites button,
-.dv-arena .dv-board .branch-pair button,
 .dv-arena .dv-board .pop-choices :is(.tray-back, .tray-close, .wait-target, .distance),
 .dv-arena .dv-board .reply-choices .tray-pass,
 .dv-arena .dv-board .study-controls button:not(.study-go) {
@@ -322,14 +292,12 @@ body.in-match dialog .ability .costs b {
   color: #e3edf7;
   border-color: #47627c;
 }
-.dv-arena .dv-board :is(.piece-rites, .branch-pair) button.available,
-.dv-arena .dv-board .distance[aria-pressed='true'] {
+.dv-arena .dv-board :is(.piece-rites) button.available, .dv-arena .dv-board .distance[aria-pressed='true'] {
   background: linear-gradient(160deg, #594329, #402c28);
   border-color: #fbd18a;
   color: #ffe1a5;
 }
-.dv-arena .dv-board .piece-rites button .ic,
-.dv-arena .dv-board .branch-pair button .ic {
+.dv-arena .dv-board .piece-rites button .ic {
   color: #ffcf7f;
 }
 .dv-arena .dv-board .dv-caption.response-bar {
@@ -579,9 +547,6 @@ body.in-match .turn-list .ic {
   .dv-arena .dv-board .field-result button {
     font-size: 14px;
     padding-inline: 9px;
-  }
-  body.in-match dialog .codex-head {
-    padding: 8px;
   }
   body.in-match .battle-roster .dv-listbtn {
     padding: 8px;

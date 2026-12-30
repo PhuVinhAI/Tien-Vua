@@ -139,7 +139,6 @@ html[data-mode] body.in-lobby {
 }
 #main .heading h1,
 .study-heading h1,
-.boardTop h2,
 .vault-empty h3 {
   color: var(--guild);
 }
@@ -232,39 +231,6 @@ body:not(.in-match) .mbar button {
   min-width: 37px;
   border-radius: 50%;
 }
-body:not(.in-match) :is(.codex-head, .codex .tv-info) {
-  background: linear-gradient(120deg, var(--paper2), var(--inset));
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  padding: 12px;
-}
-body:not(.in-match) .codex-head {
-  padding: 16px 18px;
-  gap: 16px;
-  color: var(--guild);
-  box-shadow: inset 0 0 0 4px var(--inset);
-}
-body:not(.in-match) .codex-head .codex-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-body:not(.in-match) .codex-head .codex-title :is(span, small) {
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.4;
-}
-body:not(.in-match) .codex-head .codex-title h2 {
-  color: var(--guild);
-  margin-block: 4px;
-}
-body:not(.in-match) .codex-mark {
-  color: var(--brass);
-  background: var(--paper);
-  flex-shrink: 0;
-  box-shadow:
-    0 0 0 3px var(--inset),
-    0 0 0 4px var(--rim);
-}
 body:not(.in-match) .ability .costs {
   background: var(--inset);
   border-radius: 7px;
@@ -278,16 +244,6 @@ body:not(.in-match) .ability dt {
 }
 body:not(.in-match) .ability .costs b {
   color: var(--brass);
-}
-body:not(.in-match) .nav-extras .ic:first-child {
-  color: var(--brass);
-}
-body:not(.in-match) .nav-extras button {
-  background: linear-gradient(135deg, var(--paper2), var(--inset));
-}
-body:not(.in-match) .nav-extras button[aria-current] {
-  color: var(--accent);
-  background: var(--mint);
 }
 /* Collections and reference pages */
 #main .char {
@@ -397,7 +353,7 @@ body:not(.in-match) .nav-extras button[aria-current] {
   color: var(--accent);
   background: var(--mint);
 }
-/* Formation, vault, manual desk */
+/* Formation and vault */
 body#tv-game dialog.formation {
   background: radial-gradient(ellipse 85% 440px at 65% 0, var(--halo), transparent), var(--bg);
 }
@@ -443,31 +399,6 @@ body#tv-game dialog.formation {
   border: 1px solid var(--rim);
   border-radius: 50%;
 }
-#main .tv-rolebar {
-  border: 0;
-  padding: 0 0 6px;
-}
-#main .tv-team {
-  background: linear-gradient(
-    164deg,
-    color-mix(in srgb, var(--badge) 10%, var(--paper)),
-    var(--paper) 36%
-  );
-}
-.tv-teamtop h3 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.tv-teamtop h3:before {
-  content: '';
-  width: 14px;
-  height: 18px;
-  background: var(--badge);
-  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
-  flex: none;
-}
-.tv-team .lineup-launch,
 .dv-pick .lineup-launch {
   background: linear-gradient(
     120deg,
@@ -475,23 +406,6 @@ body#tv-game dialog.formation {
     var(--inset)
   );
   border-color: var(--edge);
-}
-.tv-grid .slotname span {
-  font-family: var(--serif);
-}
-.tv-team .tv-switch,
-.tv-team .tv-choose {
-  border-radius: 7px;
-}
-.tv-team .tv-switch[aria-pressed='false'] {
-  background: var(--inset);
-}
-#main .boardTop {
-  background: var(--bg);
-  padding-block: 12px;
-}
-#main .game .sidehead {
-  background: linear-gradient(135deg, var(--paper2), var(--paper));
 }
 #main .game .lane.ordered {
   box-shadow: inset 0 0 0 1.5px var(--brass);
@@ -558,17 +472,13 @@ body#tv-game dialog.formation {
     color: var(--onbrand);
   }
   #rulelist summary:hover,
-  .academy .study-list button:hover,
-  body:not(.in-match) .nav-extras button:hover {
+  .academy .study-list button:hover {
     background: var(--mint);
     color: var(--accent);
   }
   body:not(.in-match) button.primary:not(:disabled):hover {
     color: #21190e;
     filter: brightness(1.14);
-  }
-  #main .tv-line .slotname:hover {
-    background: var(--mint);
   }
   .dv-pick .dv-generals .dv-general:hover {
     border-color: var(--brass);
@@ -655,9 +565,6 @@ body#tv-game dialog.formation {
   .mp .mode:before {
     width: 47px;
   }
-  #main .tv-teamtop h3:before {
-    display: none;
-  }
 }
 @media (forced-colors: active) {
   .dv-out .zone-name {
@@ -735,7 +642,6 @@ body.in-match .dv-arena .dv-board .quick-rune.decree.usable {
 body.in-match .dv-arena .dv-board .quick-rune.decree .rune-symbol,
 body.in-match .dv-arena .dv-order-mark,
 body.in-match .highcourt small.decree { color:#e3c8ff }
-
 
 /* Fullscreen covers the document so menus, chat and confirmation dialogs stay visible. */
 .headerin .toptools .screen-toggle {

@@ -18,7 +18,7 @@ it('every printed skill has one rule, including Lộ and all promoted forms', ()
   expect(() => registerRules([duplicate, duplicate])).toThrow(/trùng/)
 })
 
-// Same bridge order and resource budget as the XP-B review in docs/CONTENT.md.
+// Hold P at 0123 with full king force while varying Q's four positions.
 function setup(row: string) {
   const teams = [list('XP'), list('XP')]
   const s = E.init(teams, teams.flat())

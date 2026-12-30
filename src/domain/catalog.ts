@@ -24,7 +24,6 @@ export function orderLabel(cmd: number) {
       ? 'Chờ chỉ định'
       : 'Chọn màu phe ' + sides[team]
 }
-export const seats = ['Tôi là P', 'Tôi là Q', 'Chủ trò']
 export const full = (b: Book) => b.kind === 'deck'
 export const squad = (b: Book) =>
   !full(b) && [3, 4].includes(b.members.length) && b.members.every((u) => !u.king)

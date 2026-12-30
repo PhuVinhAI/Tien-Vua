@@ -1201,37 +1201,6 @@ html.in-match {
 .field-pop[data-side='']:before {
   display: none;
 }
-.branch-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.field-pop .branch-pair button {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  padding: 6px;
-  background: #0c262a;
-  color: #c6dbd1;
-}
-.field-pop .branch-pair button.available {
-  background: linear-gradient(145deg, #5a4324, #3e321f);
-  box-shadow: inset 0 0 0 1px #d7b16e;
-  color: var(--sun);
-}
-.branch-pair button span {
-  display: flex;
-  align-items: center;
-  font-size: 11px;
-  gap: 4px;
-}
-.branch-pair b {
-  font: 700 17px var(--serif);
-}
-.branch-pair small {
-  color: inherit;
-  font-size: 12px;
-}
 
 /* Arena buttons change state at each beat. Do not interpolate every border
    and shadow on all forty cells during a target selection. */

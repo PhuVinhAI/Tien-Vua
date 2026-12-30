@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { assign, desk, mayMark } from '../../../src/domain/desk'
+import { assign, desk, mayMark } from '../desk'
 import { manual } from '../manual/manual'
 import { swatches, inks, colors, sides, by } from '../../../src/domain/catalog'
 import Modal from '../../../src/ui/Modal.vue'

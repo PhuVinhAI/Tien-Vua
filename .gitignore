@@ -1,11 +1,9 @@
 node_modules/
 .build/
 dist/
-artifacts/
 coverage/
 *.log
 *.tmp
-__pycache__/
 .env*
 .dev.vars
 .dev.vars.*
@@ -17,6 +15,5 @@ __pycache__/
 *.sqlite
 *.sqlite-*
 .DS_Store
-/SHA256SUMS
 
 /drafts/

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { sides, by, group } from '../../../src/domain/catalog'
-import { desk, mayMark } from '../../../src/domain/desk'
+import { desk, mayMark } from '../desk'
 import { show, close } from '../../../src/domain/navigation'
 import { boardTarget, manual, zones } from '../manual/manual'
 import Modal from '../../../src/ui/Modal.vue'

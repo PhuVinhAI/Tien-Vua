@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
-import { desk, restore, gameForSeat } from '../../src/domain/desk'
+import { desk, restore, gameForSeat } from '../legacy/desk'
 import { manual, newGame } from '../legacy/manual/manual'
 import { E, type Match } from '../../src/features/duel/match'
 import { restoreMatch } from '../../src/features/duel/useMatch'

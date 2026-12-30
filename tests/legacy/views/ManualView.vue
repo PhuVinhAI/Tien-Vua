@@ -2,9 +2,9 @@
 import BlindBoard from '../manual/BlindBoard.vue'
 import { ref } from 'vue'
 import Icon from '../../../src/ui/Icon.vue'
-import { desk as d, validSeat, gameForSeat } from '../../../src/domain/desk'
+import { desk as d, gameForSeat, seats } from '../desk'
+import { validSeat } from '../../../src/domain/codes'
 import { go } from '../../../src/domain/navigation'
-import { seats } from '../../../src/domain/catalog'
 import RecordBoard from '../manual/RecordBoard.vue'
 const blind = ref(false)
 function resume(t: number) {
