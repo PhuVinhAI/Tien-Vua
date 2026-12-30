@@ -67,11 +67,21 @@ it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới 
   library.pairs = []
   await tap('.lock-roster')
   expect(all('.reveal-id')).toHaveLength(8)
+  expect(all('.sealed-roster [data-mark="lock"]')).toHaveLength(2)
+  expect(all('.reveal-id .insignia')).toHaveLength(8)
+  expect(all('.sealed-color-scene [data-mark="lock"]')).toHaveLength(1)
+  expect(all('.opening-roles [data-team="P"] dd')[0].textContent).toBe('Đi lượt đầu')
+  expect(all('.opening-roles [data-team="Q"] dd')[0].textContent).toBe('Chọn cầu P phải đẩy')
   expect(document.body.textContent).toContain('Đội tuyệt mật')
   expect(all('.duel-change,.lineup-launch,.dv-enter,.color-layout,.choose-format')).toHaveLength(0)
   random.mockReturnValue(t ? 0.75 : 0.25)
   await tap('.deal-sides')
   expect(all('.deal-sides')).toHaveLength(0)
+  expect(all('.opening-roles, .sealed-color-scene')).toHaveLength(0)
+  expect(all('.sealed-seat').map((seat) => seat.textContent?.trim())).toEqual(
+    t ? ['Q', 'P'] : ['P', 'Q'],
+  )
+  expect(all('.sealed-roster [data-mark="lock"]')).toHaveLength(0)
   expect(all('.private-id')).toHaveLength(4)
   expect(all('.private-options .private-option')).toHaveLength(16)
   expect(all('.private-options .private-option[aria-pressed="true"]')).toHaveLength(4)

@@ -248,22 +248,19 @@ body.palace-active {
   white-space: nowrap;
   color: #fff0cb;
 }
-.van-hai .dv-bank .dv-teamlabel b {
-  position: relative;
+.van-hai .dv-bank .dv-teamlabel .bank-seat {
+  --mark-stone: var(--sash);
   flex: none;
-  border-radius: 50%;
   height: clamp(38px, 5.4dvh, 68px);
   width: auto;
-  aspect-ratio: 1;
   font: 700 clamp(19px, 2.6dvh, 32px) / 1 var(--serif);
-  border: 2px solid #eabe73;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
   color: #fff3cb;
-  background: radial-gradient(ellipse at 36% 20%, var(--sash) 30%, #0a0c1e);
-  box-shadow:
-    inset 0 0 0 2px #070f25,
-    inset 0 0 0 3px #fee1ac85,
-    0 3px 0 #412918,
-    0 4px 11px #030721;
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 1px 3px #020818;
 }
 .highcourt .dv-bank .dv-level-tag {
   color: var(--thread);

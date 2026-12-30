@@ -1642,6 +1642,13 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
     url('../assets/imperial-valley.svg') 64% 35% / cover;
   padding: clamp(20px, 3vh, 44px) 22px;
 }
+#app #main .locked-game .sealed-roster-panel {
+  padding: clamp(18px, 2.1vw, 30px);
+  gap: clamp(13px, 1.4vw, 19px);
+  background:
+    linear-gradient(160deg, #132c4187, #0a1930e8 46%, #08162cf5),
+    url('../assets/van-hai-river.svg') center 35% / cover;
+}
 #app #main .sealed-back i {
   position: relative;
   width: clamp(53px, 6vw, 94px);
@@ -2456,6 +2463,19 @@ body.in-match .dv-arena .dv-board .dv-chasm .reply-tip .relic {
     padding: 6px 3px;
     max-width: 100%;
     white-space: normal;
+  }
+}
+@media (min-width: 981px) and (min-height: 560px) and (orientation: landscape) {
+  body.in-match .dv-arena .dv-board .dv-chasm .reply-tip {
+    width: min(100%, clamp(104px, 9.6vw, 156px));
+    min-height: 76px;
+    padding: 8px 5px;
+    font: 700 clamp(14px, 1.28vw, 20px) / 1.2 var(--serif);
+  }
+  body.in-match .dv-arena .dv-board .dv-chasm .reply-tip .relic {
+    width: clamp(32px, 3vw, 45px);
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {

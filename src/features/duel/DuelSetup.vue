@@ -25,6 +25,8 @@ import {
   type Match,
 } from './match'
 import Icon from '../../ui/Icon.vue'
+import Relic from '../../ui/Relic.vue'
+import VanHaiMark from '../../ui/VanHaiMark.vue'
 import Modal from '../../ui/Modal.vue'
 import TeamVault from '../formation/TeamVault.vue'
 import type { SavedTeam } from '../../domain/types'
@@ -134,10 +136,16 @@ function begin() {
     </button>
   </div>
   <section v-if="sealed" class="dv-pick locked-game">
-    <div class="box stack">
-      <div class="between">
+    <div class="box stack sealed-roster-panel">
+      <div class="sealed-stage-head">
+        <Relic name="teams" />
         <h2>Hai đội đã chốt</h2>
-        <span class="chip">{{ levelNames[sealed.difficulty] }}</span>
+        <span
+          class="lineup-difficulty van-hai-plaque"
+          :aria-label="'Độ khó ' + levelNames[sealed.difficulty]"
+        >
+          {{ levelNames[sealed.difficulty] }}
+        </span>
       </div>
       <SealedLineups
         :teams="publicTeams"
@@ -145,14 +153,15 @@ function begin() {
         :first="drawn ? sealed.me : undefined"
         @draw="draw"
       />
-      <small>
+      <small class="sealed-opponent">
         {{ sealed.opponent?.name ?? group(sealed.bot).name }} ·
         {{ sealed.bot === 'custom' ? 'AI linh hoạt' : 'AI chuyên bộ' }}
       </small>
     </div>
-    <div class="box stack dv-config">
+    <div class="box stack dv-config sealed-color-panel">
       <template v-if="drawn">
-        <div class="between">
+        <div class="sealed-stage-head">
+          <Relic name="roster" />
           <h2>Màu kín của bạn</h2>
           <button class="sm" @click="sealed.hues = shuffle(four)">
             <Icon name="mix" />
@@ -166,10 +175,28 @@ function begin() {
         </button>
       </template>
       <template v-else>
-        <h2>Gán màu sau khi bốc thăm</h2>
-        <p>P thực hiện lượt đầu. Q chọn cầu P phải đẩy. Máy sẽ tự xếp màu kín.</p>
+        <div class="sealed-stage-head">
+          <Relic name="roster" />
+          <h2>Gán màu sau khi bốc thăm</h2>
+        </div>
+        <div class="sealed-color-scene" aria-hidden="true">
+          <VanHaiMark kind="lock" />
+        </div>
+        <dl class="opening-roles">
+          <div v-for="side in ['P', 'Q']" :key="side" :data-team="side">
+            <dt class="van-hai-seat">
+              <VanHaiMark kind="seat" />
+              {{ side }}
+            </dt>
+            <dd>{{ side === 'P' ? 'Đi lượt đầu' : 'Chọn cầu P phải đẩy' }}</dd>
+          </div>
+        </dl>
+        <p class="sealed-color-note">Máy tự xếp màu kín.</p>
       </template>
-      <button class="textbtn" @click="restart">Hủy cặp đấu và chọn mới</button>
+      <button type="button" class="textbtn sealed-reset" @click="restart">
+        <Icon name="back" :size="17" />
+        Hủy cặp đấu và chọn mới
+      </button>
     </div>
   </section>
   <section v-else class="dv-pick" :class="{ 'blind-game': blind }">
@@ -500,6 +527,94 @@ function begin() {
 }
 .locked-game {
   align-items: start;
+}
+.sealed-stage-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1vw, 12px);
+}
+.sealed-stage-head .relic {
+  flex: none;
+  width: clamp(25px, 3vw, 39px);
+  height: auto;
+}
+.sealed-stage-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #ffe5ae;
+  font: 700 clamp(17px, 1.8vw, 27px) / 1.18 var(--serif);
+  text-wrap: balance;
+}
+.lineup-difficulty {
+  flex: none;
+  padding: 4px 14px;
+  color: #ffe9ba;
+  font-size: clamp(12px, 1.15vw, 15px);
+  font-weight: 800;
+}
+.sealed-opponent {
+  margin: 0;
+  color: #c5d8e8;
+  overflow-wrap: anywhere;
+}
+.sealed-color-scene {
+  display: grid;
+  place-items: center;
+  height: clamp(65px, 10dvh, 104px);
+  background: #193752 url('../../assets/van-hai-opening.svg') center / cover no-repeat;
+  border: 1px solid #a4875e;
+  border-radius: 10px 4px;
+  box-shadow: inset 0 0 0 2px #07162bd9;
+}
+.sealed-color-scene .van-hai-mark {
+  --mark-stone: #284f60;
+  width: clamp(38px, 5vw, 58px);
+  height: auto;
+  filter: drop-shadow(0 4px 5px #061429);
+}
+.opening-roles {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(6px, 1vw, 11px);
+  margin: 0;
+}
+.opening-roles > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 0.8vw, 10px);
+  padding: 6px clamp(5px, 1.1vw, 12px);
+  border: 1px solid color-mix(in srgb, var(--badge) 45%, #b29268);
+  border-radius: 8px 3px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--badge) 22%, #0c1c31), #0c1c31);
+}
+.opening-roles dt {
+  --mark-stone: color-mix(in srgb, var(--badge) 50%, #102339);
+  width: clamp(24px, 2.9vw, 36px);
+  flex: none;
+  color: #fff1c6;
+  font: 700 clamp(13px, 1.3vw, 19px) / 1 var(--serif);
+}
+.opening-roles dd {
+  margin: 0;
+  color: #fff1d6;
+  font:
+    700 clamp(12px, 1.18vw, 15px) / 1.3 Nunito,
+    sans-serif;
+}
+.sealed-color-note {
+  margin: 0;
+  color: #c5d8e8;
+  font-size: clamp(13px, 1.15vw, 15px);
+}
+.sealed-color-panel .sealed-reset {
+  justify-self: stretch;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 2px 2px;
+  border-radius: 0;
+  border-top: 1px solid #d6ad6c4d;
+  font-size: clamp(13px, 1.25vw, 16px);
 }
 @media (max-width: 805px) {
   .choose-format {

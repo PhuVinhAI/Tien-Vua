@@ -93,7 +93,9 @@ it.each([0, 1] as const)('Thanh tên báo quyền mở màn Q trong Đấu máy 
   await mount(m)
   expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
   expect(get('.dv-bank[data-phe="1"] .dv-bankhead')?.dataset.turn).toBe(me === 1 ? 'you' : 'active')
-  expect(text('.dv-bank[data-phe="1"] .bank-turn')).toBe(me === 1 ? 'Đến lượt bạn' : 'Đến quyền')
+  expect(text('.dv-bank[data-phe="1"] .bank-turn')?.trim()).toBe(
+    me === 1 ? 'Đến lượt bạn' : 'Đến quyền',
+  )
 })
 it('Dự kiến rơi không suy ra quân ẩn hoặc áp lệnh lên cầu không hợp lệ', () => {
   const { s } = game('seal')
@@ -441,6 +443,8 @@ it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả 
   remote.value = { ...remote.value, elapsedMs: 12_400 }
   await nextTick()
   expect(get('.dv-bank[data-phe="0"] .dv-bankhead')?.dataset.turn).toBe('you')
+  expect(get('.bank-turn [data-mark="turn"]')).toBeTruthy()
+  expect(get('.turn-command .match-clock [data-mark="clock"]')).toBeTruthy()
   expect(text('.match-clock')).toBe('00:12')
   await vi.advanceTimersByTimeAsync(1_000)
   expect(text('.match-clock')).toBe('00:13')
@@ -462,7 +466,7 @@ it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả 
   await nextTick()
   await vi.advanceTimersByTimeAsync(8_000)
   expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
-  expect(text('.dv-bank[data-phe="1"] .bank-turn')).toBe('Đến quyền')
+  expect(text('.dv-bank[data-phe="1"] .bank-turn')?.trim()).toBe('Đến quyền')
 
   remote.value = {
     ...remote.value,
@@ -474,6 +478,7 @@ it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả 
   await nextTick()
   expect(get('.bank-turn')).toBeNull()
   expect(text('.final-banner .match-clock b')).toBe('00:26')
+  expect(get('.final-banner .match-clock [data-mark="clock"]')).toBeTruthy()
   await vi.advanceTimersByTimeAsync(3_000)
   expect(text('.turn-command .match-clock')).toBe('00:26')
   expect(text('.final-banner .match-clock b')).toBe('00:26')

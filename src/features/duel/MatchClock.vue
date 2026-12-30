@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import Icon from '../../ui/Icon.vue'
+import VanHaiMark from '../../ui/VanHaiMark.vue'
 
 const p = defineProps<{ elapsedMs: number; running?: boolean; summary?: boolean }>()
 const seconds = ref(0)
@@ -30,15 +30,15 @@ const display = computed(() => {
 
 <template>
   <time
-    class="match-clock"
+    class="match-clock van-hai-plaque"
     :class="{ 'match-clock-summary': summary }"
     :datetime="'PT' + seconds + 'S'"
     :role="summary ? undefined : 'timer'"
     :aria-label="summary ? undefined : 'Thời gian trận'"
     title="Thời gian trận"
   >
-    <Icon name="clock" :size="summary ? 17 : 14" />
-    <template v-if="summary">Thời gian trận</template>
+    <VanHaiMark kind="clock" />
+    <span v-if="summary">Thời gian trận</span>
     <b>{{ display }}</b>
   </time>
 </template>

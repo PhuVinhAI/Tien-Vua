@@ -9,6 +9,7 @@ import { inks, levels, colors, by, label, sides } from '../../domain/catalog'
 import { pilotAt } from './watch'
 import { ALL_PIECES, E, botTitle, zones, identity, known, type Match } from './match'
 import Icon from '../../ui/Icon.vue'
+import VanHaiMark from '../../ui/VanHaiMark.vue'
 import ZoneMark from '../../ui/ZoneMark.vue'
 import Pips from '../../ui/Pips.vue'
 import Seal from '../../ui/Seal.vue'
@@ -86,9 +87,15 @@ const infoLabel = (i: number) =>
         :aria-label="'Đội hình phe ' + sides[t] + (turn ? ' · ' + turn.label : '')"
         @click="$emit('roster', t)"
       >
-        <b>{{ sides[t] }}</b>
+        <b class="bank-seat" :class="{ 'van-hai-seat': art }">
+          <VanHaiMark v-if="art" kind="seat" />
+          {{ sides[t] }}
+        </b>
         <span class="bank-name">{{ match.audience?.[t] ?? (bot ? botTitle(bot) : 'Bạn') }}</span>
-        <span v-if="turn" class="bank-turn">{{ turn.label }}</span>
+        <span v-if="turn" class="bank-turn van-hai-plaque">
+          <VanHaiMark kind="turn" />
+          {{ turn.label }}
+        </span>
         <Icon v-else name="more" :size="16" />
       </button>
       <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
