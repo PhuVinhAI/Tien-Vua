@@ -248,7 +248,7 @@
     "king": true,
     "role": "Tận dụng cầu trống",
     "min": 1,
-    "condition": "Ít nhất hai tướng nhà đang ở Vực hoặc đã trục xuất (hai cầu trống). Phe còn tối đa 1 Ấn.",
+    "condition": "Ít nhất hai tướng nhà đang ở Vực hoặc đã trục xuất (hai cầu trống). Phe của Vua còn tối đa 1 Ấn.",
     "skills": [
       {
         "name": "Độc hành",
