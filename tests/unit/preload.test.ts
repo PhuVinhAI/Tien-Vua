@@ -4,10 +4,12 @@ import { nextTick, createApp } from 'vue'
 import { warmResources, decodeArt, type Progress } from '../../src/preload'
 import { prepareScreen, screen } from '../../src/screens'
 import { go } from '../../src/domain/navigation'
+import * as replays from '../../src/features/replay/vault'
 import App from '../../src/App.vue'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   document.body.replaceChildren()
 })
 
@@ -61,10 +63,13 @@ it('Đọc và giải mã mỗi URL đúng một lần, cho phép thử lại kh
 it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai và không tự vào phòng', async () => {
   const api = vi.fn()
   vi.stubGlobal('fetch', api)
-  await Promise.all((['duel', 'pvp', 'learn', 'court'] as const).map(prepareScreen))
+  const list = vi.spyOn(replays, 'listReplays').mockResolvedValue([])
+  await Promise.all((['duel', 'pvp', 'learn', 'replays', 'court'] as const).map(prepareScreen))
   expect(screen('duel')).toBe((await import('../../src/views/DuelView.vue')).default)
   expect(screen('pvp')).toBe((await import('../../src/views/PvpView.vue')).default)
   expect(screen('learn')).toBe((await import('../../src/views/LearnView.vue')).default)
+  expect(screen('replays')).toBe((await import('../../src/views/ReplayView.vue')).default)
+  expect(list).not.toHaveBeenCalled()
   document.body.innerHTML = '<div id="app"></div>'
   localStorage.clear()
   go('home')
@@ -75,6 +80,7 @@ it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai
       'duel',
       'learn',
       'pvp',
+      'replays',
       'teams',
       'library',
       'skills',
@@ -88,6 +94,7 @@ it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai
       expect(document.querySelector('main')!.textContent!.length).toBeGreaterThan(35)
       expect(document.querySelector('.tv-dawn,[role="alert"]')).toBeNull()
     }
+    expect(list).toHaveBeenCalledOnce()
     expect(api).not.toHaveBeenCalled()
   } finally {
     app.unmount()

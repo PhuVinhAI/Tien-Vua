@@ -62,7 +62,7 @@ function pick(k: number, c: number) {
 .private-options {
   display: grid;
   grid-template-columns: repeat(4, clamp(44px, 10cqw, 54px));
-  gap: 4px;
+  gap: 7px;
 }
 @container (max-width: 255px) {
   .private-id {

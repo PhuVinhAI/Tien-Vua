@@ -35,8 +35,8 @@ async function launch() {
       run: async () => document.fonts?.load(font, 'Tiễn Vua'),
     })),
     { label: 'Đang chuẩn bị Quân sư', run: warmBot },
-    ...(['duel', 'pvp', 'learn', 'court'] as const).map((key) => ({
-      label: 'Đang chuẩn bị các sân đấu',
+    ...(['duel', 'pvp', 'learn', 'replays', 'court'] as const).map((key) => ({
+      label: key === 'replays' ? 'Đang chuẩn bị Tàng Ảnh Các' : 'Đang chuẩn bị các sân đấu',
       run: async () => (await game).prepareScreen(key),
     })),
     ...Array.from(new Set(Object.values(files)), (url) => ({

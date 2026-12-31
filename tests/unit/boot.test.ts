@@ -40,12 +40,30 @@ async function start() {
   await vi.advanceTimersByTimeAsync(1)
 }
 it('Chỉ đạt 100% khi tải xong cả hình, màn hình và gắn ứng dụng', async () => {
+  let openArchive!: () => void
+  const archive = new Promise<void>((resolve) => {
+    openArchive = resolve
+  })
+  hooks.prepare.mockImplementation(async (key) => {
+    if (key === 'replays') await archive
+  })
   expect(gauge()).toBe(0)
   await start()
-  expect(hooks.prepare.mock.calls.flat().sort()).toEqual(['court', 'duel', 'learn', 'pvp'])
+  expect(hooks.prepare.mock.calls.flat().sort()).toEqual([
+    'court',
+    'duel',
+    'learn',
+    'pvp',
+    'replays',
+  ])
   expect(hooks.image.mock.calls.length).toBeGreaterThan(30)
+  expect(hooks.image.mock.calls.flat().some((url) => url.includes('tang-anh-cac.svg'))).toBe(true)
   expect(new Set(hooks.image.mock.calls.flat()).size).toBe(hooks.image.mock.calls.length)
   expect(fetch).toHaveBeenCalledTimes(1)
+  expect(gauge()).toBeLessThan(100)
+  expect(hooks.mount).not.toHaveBeenCalled()
+  openArchive()
+  await vi.advanceTimersByTimeAsync(1)
   expect(hooks.mount).toHaveBeenCalledOnce()
   expect(gauge()).toBe(100)
   await vi.advanceTimersByTimeAsync(600)
