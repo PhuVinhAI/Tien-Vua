@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Cue } from '../learn/player'
+import type { Cue } from '../learn/course'
 import { computed } from 'vue'
 import { label } from '../../domain/catalog'
 import type { Action, State } from '../../core/model'

@@ -6,6 +6,7 @@ import { beatName } from '../duel/ceremony'
 import { labels } from '../duel/effects'
 import { skillOf } from '../duel/match'
 import { sides } from '../../domain/catalog'
+import { scrollStage } from '../../domain/navigation'
 import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Icon from '../../ui/Icon.vue'
 import Modal from '../../ui/Modal.vue'
@@ -26,6 +27,7 @@ const {
   match,
   rounds,
   round,
+  demotedLanes,
   index,
   beat,
   practice,
@@ -48,14 +50,19 @@ const {
   stop,
 } = usePlayer(lesson, initialMode, progress)
 const notes = ref(false)
-const opening = ref(lesson.id === 'chot-doi' && index.value === 0)
+const hasOpening = lesson.id === 'chot-doi'
+const opening = ref(hasOpening && index.value === 0)
 async function deploy(play: boolean) {
+  scrollStage()
   opening.value = false
   await nextTick()
   if (play && !practice.value) toggle()
 }
 const { state: s } = player
 const pending = computed(() => (s.value.pending ? skillOf(s.value.pending).name : ''))
+const showOrder = computed(
+  () => !round.value.title || (round.value.action.kind === 'move' && !demotedLanes.value.length),
+)
 const stage = computed(() => {
   if (frame.value)
     return (
@@ -66,6 +73,7 @@ const stage = computed(() => {
       round.value.frames.length
     )
   if (result.value) return end.value ? (practice.value ? 'Đã thực hành' : 'Đã xem hết') : 'Kết quả'
+  if (round.value.title) return round.value.title
   if (s.value.ask) return { block: 'Phản ứng', fork: 'Chọn đích', gift: 'Trao Lực' }[s.value.ask]
   return { open: 'Mở màn', pre: 'Trước cú chính', move: 'Cú chính', post: 'Sau cú chính' }[
     s.value.phase
@@ -80,7 +88,8 @@ const message = computed(() => {
 const detail = computed(() => {
   if (error.value) return hints.value ? round.value.hint : 'Thử lại trên sân hoặc bật chỉ dẫn.'
   if (frame.value) return annotation.value
-  if (result.value) return command.value
+  if (result.value) return showOrder.value ? command.value : ''
+  if (round.value.title && showOrder.value && s.value.phase === 'move') return command.value
   if (!practice.value || hints.value) return round.value.hint
   return pending.value ? 'Đang chờ · ' + pending.value : command.value
 })
@@ -90,7 +99,11 @@ function showNotes() {
 }
 function switchMode() {
   change(practice.value ? 'watch' : 'practice')
-  if (lesson.id === 'chot-doi' && index.value === 0) opening.value = true
+  if (hasOpening && index.value === 0) opening.value = true
+}
+function restart() {
+  seek(0, -1)
+  opening.value = hasOpening
 }
 function key(e: KeyboardEvent) {
   if (opening.value) return
@@ -118,6 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
   <OpeningLesson
     v-if="opening"
     :match="match"
+    :title="lesson.name"
     :practice="practice"
     @ready="deploy"
     @leave="emit('leave')"
@@ -155,7 +169,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
           </template>
           <template v-else>
             <button aria-label="Tốc độ diễn biến" @click="pace">×{{ speed }}</button>
-            <button aria-label="Học lại từ đầu" title="Học lại từ đầu" @click="seek(0, -1)">
+            <button aria-label="Học lại từ đầu" title="Học lại từ đầu" @click="restart">
               <Icon name="history" :size="20" />
             </button>
           </template>
@@ -166,7 +180,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
       <section class="study-console" aria-label="Điều khiển bài học" @click.stop>
         <div class="study-line">
           <b>{{ practice ? 'Tự tập' : 'Xem mẫu' }} · {{ index + 1 }}/{{ rounds.length }}</b>
-          <div class="study-track" aria-label="Các bước trong bài">
+          <progress
+            v-if="round.title"
+            class="study-example-progress"
+            :max="rounds.length"
+            :value="index + 1"
+            aria-label="Tiến độ bài học"
+          />
+          <div v-else class="study-track" aria-label="Các bước trong bài">
             <button
               v-for="(r, i) in rounds"
               :key="i"
@@ -187,13 +208,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
         </div>
         <button
           class="study-note"
-          :class="{ mistake: error }"
+          :class="{ mistake: error, 'opening-note': hasOpening }"
           aria-live="polite"
           @click="showNotes"
         >
           <span>
             <b>{{ message }}</b>
-            <small>{{ detail }}</small>
+            <small v-if="detail">{{ detail }}</small>
           </span>
           <Icon name="more" :size="18" />
         </button>
@@ -222,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
               @click="
                 () => {
                   switchMode()
-                  seek(0, -1)
+                  restart()
                 }
               "
             >
@@ -285,16 +306,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
   </Arena>
   <Modal v-if="notes" :title="'Bài ' + number + ' · ' + lesson.name" @close="notes = false">
     <h3>{{ lesson.objective }}</h3>
-    <p>
+    <template v-if="lesson.overview">
+      <p v-for="rule in lesson.overview" :key="rule">{{ rule }}</p>
+    </template>
+    <p v-else>
       Bạn là phe {{ sides[match.me] }}. Đối thủ đi theo kịch bản của bài này. Các nước đi và phản
       ứng đều dùng luật Đấu máy.
     </p>
     <div class="hint">
-      <b>{{ stage }} · {{ command }}</b>
+      <b>
+        {{ stage }}
+        <template v-if="showOrder">· {{ command }}</template>
+      </b>
       <p>{{ message }}</p>
-      <p>{{ detail }}</p>
+      <p v-if="detail">{{ detail }}</p>
     </div>
-    <p v-if="practice">
+    <p v-if="round.title">Chọn một bước dưới đây để xem lại diễn biến trên sân.</p>
+    <p v-else-if="practice">
       Chạm mặt cầu để ra lệnh và chạm bảng tên để đọc chiêu. Khi chỉ có một đích, sân chọn sẵn. Đi
       sai không mất Lực hay Ấn.
     </p>
@@ -304,7 +332,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
     </p>
     <div class="study-outline">
       <details v-for="(r, i) in rounds" :key="i" :open="i === index">
-        <summary>Bước {{ i + 1 }} · {{ r.goal }}</summary>
+        <summary>Bước {{ i + 1 }} · {{ r.title ?? r.goal }}</summary>
+        <p v-if="r.title">{{ r.goal }}</p>
         <p>{{ r.hint }}</p>
         <p>{{ r.note }}</p>
         <button
@@ -317,7 +346,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
             }
           "
         >
-          Xem bước này
+          {{ lesson.steps[i].example ? 'Xem thế này' : 'Xem bước này' }}
         </button>
       </details>
     </div>

@@ -8,7 +8,7 @@
 
 1. Chọn các dòng phù hợp trong bảng dưới. Đọc phần liên quan trong [Luật chơi](../src/data/rulesData.json). Tra quân và chiêu trong [danh mục](../src/data/catalog.json), [dữ liệu nhánh](../src/data/promotions.json) và [chỉ mục chiêu](SKILLS.md).
 2. Lập khung combo rồi viết chiêu theo mục 1. Với nội dung đã có, tìm ID ở `src`, `server`, `studio` và `tests`. Ghi cả hàm dùng chung và nhánh phụ thuộc. Chọn thế để so trước và sau.
-3. Khi triển khai, [cài dự án](../README.md#phát-triển-trên-máy) và chạy `npm run content:check`. Tạo nháp theo mục 2 nếu là bộ hoặc pack mới. Với ID đã nhập, sửa tại nguồn chính. Nối luật, giao diện và AI theo mục 3.
+3. Khi triển khai, [cài dự án](../README.md#phát-triển-trên-máy) và chạy `npm run content:check`. Tạo nháp theo mục 2 nếu là bộ hoặc pack mới. Với ID đã nhập, sửa tại nguồn chính. Nối luật, giao diện và AI theo mục 3. Chỉ làm bài [Học chơi](#học-chơi-theo-yêu-cầu) khi người dùng giao riêng.
 4. Chạy mô phỏng, xem các lượt quyền và thử lại sau mỗi lần chỉnh theo mục 4. Ghi kết quả khi bàn giao.
 
 ### Rà phần dễ sót
@@ -174,12 +174,18 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 | Chọn đích | `src/features/duel/targeting.ts`, `match.ts`, `Commands.vue` | Rà `profiles`, `orderedRoles`, lời nhắc và vai trò mục tiêu, `aimOptions`, `landings`, `caption` và `specificCaption`. Thử chọn ngược, đổi ý, hủy, chọn lại. Hiện đúng tên, nguồn, đích, phí và kết quả dự kiến trước khi xác nhận |
 | Trên sân | `prompts.ts`, `FieldTray.vue`, `Arena.vue`, `Bank.vue`, `Chasm.vue`, `effects.ts` | Kiểm tra thẻ, chờ, phản ứng, nhịp hoạt ảnh và phát lại. Giữ kín lựa chọn của đối thủ đến khi chốt |
 | Hồ sơ và kho | `src/features/library/`, `src/features/formation/`, `src/ui/SkillBook.vue`, `SkyMap.vue`, `Insignia.vue` | Lọc theo tên, nguồn, vai, địa danh, bậc, phí. Mở đúng quân từ danh sách và sân. Thử 2D, Đối chiếu, toàn cảnh, dự bị và lưu đội |
-| Học chơi | `src/features/learn/course.ts`, `basics.ts`, `advanced.ts`, `rulings.ts` | Khi có bài học liên quan, chạy lại từng bước bằng nước hợp lệ, kiểm tra lời nhắc và điều kiện hoàn thành |
+| [Học chơi theo yêu cầu](#học-chơi-theo-yêu-cầu) | `src/features/learn/index.ts`, `basics.ts`, `advanced.ts`, `course.ts` | Chạy từng bước bằng nước hợp lệ, kiểm tra lời nhắc và điều kiện hoàn thành |
 | Chiến thuật bộ | `src/core/strategies.ts`, `ai.ts` | Thêm ID bộ vào `profiles`, cài `width`, `depth`, `extend`, `shape`, `plan` trong `createProfiles`. Xác nhận máy nhận đúng bốn quân và biết tạo, phá thế |
 | Đội ghép và pack | `src/core/adaptive.ts`, `src/features/formation/` | Thử `custom` với đội ghép, quân dự bị và tổ hợp có khả năng nối chiêu liên tục |
 | Đấu máy và gợi ý | `src/features/duel/bot.ts`, `bot.worker.ts`, `advisor.ts`, `useMatch.ts`, `watch.ts` | Chỉ cấp `visible` cho máy. Thử ba độ khó, hai ghế, máy đấu máy, rút kín, Kho đội và dự phòng khi Worker lỗi. Kiểm tra mọi gợi ý thuộc tập nước hợp lệ |
 | PvP và lưu | `server/game.ts`, `src/features/pvp/`, `src/domain/codes.ts` | Chốt đội hai ghế, kiểm quyền và đích tại máy chủ. Thử kết nối lại, góc nhìn khán giả và phát lại. Giữ nguyên bảng mã ngắn, dùng mã dài để mở rộng |
 | Kiểm thử | `tests/unit/`, `tests/mobile-coverage.ts`, `studio/scenarios.ts` | Bổ sung thế có thể tái hiện và kỳ vọng cụ thể cho từng mã. Rà bộ lọc, số lượng, danh sách chiến thuật và cặp đấu trong mẫu AI |
+
+### Học chơi theo yêu cầu
+
+Khi tạo hoặc chỉnh bộ, pack, dùng `/studio/` hoặc ca kiểm thử để thử thế cờ. Người dùng quyết định có thêm hoặc chỉnh bài Học chơi hay không. Nếu có, chỉ triển khai sau khi người dùng chốt cách xây bài, như mục tiêu, thế mở đầu và các bước thực hành.
+
+Nếu thay đổi tác động đến bài đang có, chạy lại bài liên quan và ghi bước bị ảnh hưởng khi bàn giao để người dùng quyết định cách cập nhật.
 
 ## 4. Mô phỏng và chỉnh thiết kế
 

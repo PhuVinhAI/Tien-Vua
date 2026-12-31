@@ -114,6 +114,22 @@ it('Dự kiến rơi không suy ra quân ẩn hoặc áp lệnh lên cầu khôn
   fallback.men[1].p = 0
   expect(commandText(fallback, 0)).toContain('Kỵ binh')
 })
+it.each([
+  [1, 1, 5, 'P · Xanh nhạt', 'Q'],
+  [2, 6, 6, 'Q · Xanh dương', 'P'],
+] as const)(
+  'Dự báo +%i mở cầu phe đối diện khi quân nhận lệnh vắng',
+  (n, i, position, missing, side) => {
+    const s = initial()
+    Object.assign(s, { phase: 'move', at: 0, who: 0, cmd: 0 })
+    s.men[i].p = position
+    const a = E.legal(s).find((a) => a.kind === 'move' && a.i === 0 && a.n === n)
+    if (a?.kind !== 'move') throw Error('Thiếu cú chính')
+    const next = 'Chọn màu phe ' + side
+    expect(forecastMove(s, 0, a)).toMatchObject({ detail: missing + ' vắng quân', next })
+    expect(commandText(E.step(s, a), 0)).toBe('Lệnh kế · ' + next)
+  },
+)
 it('Xem +1 và +2 đổi cả ô đáp lẫn lệnh tại vị trí xác nhận', async () => {
   const m = game('seal')
   m.s.men[4].p = 2

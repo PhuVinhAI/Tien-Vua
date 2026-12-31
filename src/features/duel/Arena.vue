@@ -22,6 +22,7 @@ import DuelOptions from './DuelOptions.vue'
 import type { Action } from '../../core/engine.ts'
 import { by, sides, colors, inks, label, orderLabel } from '../../domain/catalog'
 import { say, show } from '../../domain/navigation'
+import { read } from '../../domain/storage'
 import SkillBook from '../../ui/SkillBook.vue'
 import TurnLog from './TurnLog.vue'
 import {
@@ -57,6 +58,7 @@ import {
   caption,
   helps,
   titles,
+  type Frame,
   type Match,
 } from './match'
 import { labels } from './effects'
@@ -77,13 +79,15 @@ import Relic from '../../ui/Relic.vue'
 import Icon from '../../ui/Icon.vue'
 import Modal from '../../ui/Modal.vue'
 import Ability from '../../ui/Ability.vue'
-import type { Player, Cue } from '../learn/player'
+import type { Player } from '../learn/player'
+import type { Cue } from '../learn/course'
 import type { Online } from '../pvp/useRoom'
 import { useReplay } from '../replay/useReplay'
 import type { ReplayArchive } from '../replay/format'
-const { match, training, online, archive } = defineProps<{
+const { match, training, guide, online, archive } = defineProps<{
   match: Match
   training?: Player
+  guide?: Cue
   online?: Online
   archive?: ReplayArchive
 }>()
@@ -136,11 +140,18 @@ function swapCourt() {
   dialog.value = ''
 }
 const arena = training?.arena ?? ref<HTMLElement>()
-// Each board has one controller. A replay has no live match, network or bot.
-const game = training || archive ? undefined : useMatch(match, arena, online)
+const guided = guide !== undefined
+const studying = !!training || guided
+const game = studying || archive ? undefined : useMatch(match, arena, online)
 const playback = archive ? useReplay(archive, arena, me) : undefined
 const review = playback && proxyRefs(playback)
-const { state: s, frame, choices, canAct, counter, play, lite } = training ?? playback ?? game!
+const controller = training ?? playback ?? game
+const s = controller?.state ?? shallowRef(match.s)
+const frame = controller?.frame ?? shallowRef<Frame | null>(null)
+const choices = controller?.choices ?? shallowRef<Action[]>([])
+const canAct = controller?.canAct ?? ref(false)
+const counter = controller?.counter ?? ref('')
+const lite = controller?.lite ?? ref(read('duel-lite', false))
 const resultTitle = computed(() =>
   s.value.won === 2
     ? online && game?.settled.value?.outcome === 'Hai bên đồng ý hòa.'
@@ -163,7 +174,7 @@ const bankTurn = computed(() => {
       label: s.value.ask === 'block' ? 'Đáp chiêu' : 'Đến quyền',
     }
   if (
-    training ||
+    studying ||
     replaying.value ||
     s.value.won >= 0 ||
     s.value.drawWindow ||
@@ -281,7 +292,7 @@ const advisorCue = computed<Cue | undefined>(() => {
   }
 })
 const cue = computed<Cue | undefined>(() => {
-  const c = training?.cue.value ?? advisorCue.value
+  const c = guide ?? training?.cue.value ?? advisorCue.value
   const a = c?.action
   if (!a || !canAct.value || !c) return c
   if (aim.value && a.kind === 'cast' && selected.value?.code === a.code) {
@@ -501,7 +512,7 @@ const localDecision = computed(() => {
 const waiting = computed(() => {
   const v = s.value
   if (
-    training ||
+    studying ||
     watching ||
     frame.value ||
     replaying.value ||
@@ -825,7 +836,7 @@ function cancel() {
 }
 function act(a: Action) {
   cancel()
-  play(a)
+  controller?.play(a)
 }
 function pick(a: Action | false | undefined) {
   if (!a || !canAct.value) return
@@ -880,13 +891,13 @@ function hold() {
       'cloud-mobile': !!art && !wide,
       'dd-aim': aim,
       'dv-lite': lite,
-      'study-arena': !!training,
+      'study-arena': studying,
     }"
   >
     <div class="dv-board" @click="dismissSurface">
       <component v-if="art" :is="art.Backdrop" />
       <slot
-        v-if="training"
+        v-if="studying"
         name="crown"
         :aim="aim"
         :hand="hand"
@@ -1060,11 +1071,12 @@ function hold() {
           <button v-else aria-label="Hủy thao tác" @click="cancel"><Icon name="close" /></button>
         </div>
       </header>
-      <div class="dv-field">
+      <div class="dv-field" :inert="guided || undefined">
         <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
         <template v-for="(t, k) in [me, 1 - me]" :key="t">
           <Chasm
             v-if="k === 1"
+            :class="{ 'study-glow': cue?.area === 'chasm' }"
             :me="me"
             :men="s.men"
             :steps="steps"
@@ -1138,6 +1150,7 @@ function hold() {
             :match="match"
             :viewer="viewer"
             :cue="cue"
+            :guided="guided"
             :turn="bankTurn?.side === t ? bankTurn : undefined"
             :ready="aim ? emptyLanes : ready"
             :picks="path"
@@ -1156,7 +1169,7 @@ function hold() {
         </template>
       </div>
       <slot
-        v-if="training"
+        v-if="studying"
         name="coach"
         :aim="aim"
         :cancel="cancel"
@@ -1388,7 +1401,7 @@ function hold() {
         </div>
       </div>
       <div
-        v-if="!training && !archive && !frame && s.won >= 0"
+        v-if="!studying && !archive && !frame && s.won >= 0"
         class="field-result final-banner"
         role="status"
         :data-result="s.won === 2 ? 'draw' : watching || s.won === me ? 'win' : 'loss'"

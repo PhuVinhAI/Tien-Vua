@@ -9,7 +9,7 @@ import DuelSetup from '../../src/features/duel/DuelSetup.vue'
 import ManualView from '../legacy/views/ManualView.vue'
 import BlindBoard from '../legacy/manual/BlindBoard.vue'
 import { manual } from '../legacy/manual/manual'
-import { course } from '../../src/features/learn'
+import { rulings } from '../../src/features/learn/rulings'
 import { prepare } from '../../src/features/learn/course'
 import { branches } from '../../src/core/promotion'
 import { prefix } from '../../src/domain/storage'
@@ -185,8 +185,9 @@ it.each(branches)('Dạng $id mất nhánh nhưng giữ cả bốn mức Lực v
       }
 })
 it('Cùng thế có thể chuyển nhánh hoặc dùng VU, không cộng dồn 3 Lực', () => {
-  const a = prepare(course.find((l) => l.id === 'doi-nhanh')!),
-    b = prepare(course.find((l) => l.id === 'giu-luc')!)
+  const exercises = rulings.lessons
+  const a = prepare(exercises.find((l) => l.id === 'doi-nhanh')!),
+    b = prepare(exercises.find((l) => l.id === 'giu-luc')!)
   expect(a.rounds[0].after).toEqual(b.rounds[0].after)
   const after = a.rounds[0].after
   expect(after.men[0].n).toBe(3)

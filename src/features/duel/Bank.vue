@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fixedBridge, tileColor } from '../../core/orders.ts'
-import type { Cue } from '../learn/player'
+import type { Cue } from '../learn/course'
 import { formById } from '../../core/promotion'
 import { levelNames } from '../../core/difficulty'
 import { computed } from 'vue'
@@ -19,6 +19,7 @@ const p = defineProps<{
   t: number
   art?: CourtKit
   cue?: Cue
+  guided?: boolean
   turn?: { yours: boolean; label: string }
   viewer?: number
   match: Match
@@ -56,7 +57,9 @@ function position(i: number, j: number) {
   else emit('inspect', i)
 }
 const rows = computed(() => (p.match.me === 0 ? E.indices[p.t] : E.indices[p.t].slice().reverse()))
-const ordered = computed(() => (p.s.won < 0 && p.s.phase !== 'open' ? E.pushTargets(p.s) : []))
+const ordered = computed(() =>
+  !p.guided && p.s.won < 0 && p.s.phase !== 'open' ? E.pushTargets(p.s) : [],
+)
 const command = computed(() => (fixedBridge(E.currentOrder(p.s)) ? E.currentOrder(p.s) : -1))
 const pinned = (i: number) => command.value === i && ordered.value.includes(i)
 const marker = (i: number) => (p.s.phase === 'post' ? 'Kế' : 'Lệnh') + ' · ' + label(i)
@@ -84,6 +87,7 @@ const infoLabel = (i: number) =>
     <div class="dv-bankhead" :data-turn="turn ? (turn.yours ? 'you' : 'active') : undefined">
       <button
         class="dv-teamlabel"
+        :class="{ 'study-glow': cue?.area === 'teams' }"
         :aria-label="'Đội hình phe ' + sides[t] + (turn ? ' · ' + turn.label : '')"
         @click="$emit('roster', t)"
       >
@@ -99,7 +103,7 @@ const infoLabel = (i: number) =>
         <Icon v-else name="more" :size="16" />
       </button>
       <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
-      <span class="dv-level-tag" v-else-if="!cue?.tag && bot">
+      <span class="dv-level-tag" v-else-if="!guided && !cue?.tag && bot">
         {{ levelNames[bot.difficulty] }}
       </span>
       <span class="dd-rule"></span>
@@ -154,6 +158,7 @@ const infoLabel = (i: number) =>
           moves[i],
           cue?.lanes.includes(i),
           cue?.cell,
+          cue?.area,
           cue?.power,
           cue?.tag,
           cue?.origin,
@@ -240,7 +245,9 @@ const infoLabel = (i: number) =>
             :class="{
               'study-glow':
                 cue?.lanes.includes(i) &&
-                (cue.cell === j || (cue.action?.code?.startsWith('HB1-CK:') && j === s.men[i].p)),
+                (cue.cell === j ||
+                  (cue.area === 'bridge' && (j === 0 || j === 4)) ||
+                  (cue.action?.code?.startsWith('HB1-CK:') && j === s.men[i].p)),
               'dv-here': s.men[i].p === j,
               'has-step': landing(i, j),
               'ghost-step': landings.get(i) === j,
@@ -275,6 +282,7 @@ const infoLabel = (i: number) =>
           <b
             v-if="s.men[i].p >= 5 && (landings.get(i) ?? 5) >= 5"
             class="dv-out"
+            :class="{ 'study-glow': guided && cue?.lanes.includes(i) && cue.cell === s.men[i].p }"
             aria-hidden="true"
           >
             <i class="zone-end"></i>

@@ -1189,3 +1189,39 @@ it('Chọn kín dùng thanh lật Vân Hải khi màn hình chỉ tràn vài pix
   expect(stage.classList.contains('has-turns')).toBe(true)
   expect(rail.querySelectorAll('span i')).toHaveLength(2)
 })
+
+it('Bài Chốt đội dùng thanh lật Vân Hải ở màn chuẩn bị và ẩn thanh khi vào sân', async () => {
+  await navigate('Học chơi')
+  await vi.waitFor(() => expect(all('.study-banner')).toHaveLength(1))
+  const stage = all('main[data-page=learn]')[0]
+  const rail = all('.page-turns.stage-turns')[0]
+  Object.defineProperties(stage, {
+    clientHeight: { value: 500, configurable: true },
+    scrollHeight: { value: 630, configurable: true },
+  })
+  await at('.study-banner .onink')
+  await vi.waitFor(() => expect(rail.style.display).not.toBe('none'))
+  expect(stage.nextElementSibling).toBe(rail)
+  expect(stage.classList.contains('has-turns')).toBe(true)
+  expect(all('.lesson-opening [aria-current=step]')[0].textContent?.trim()).toBe('Chốt đội')
+  expect(all('.opening-units li')).toHaveLength(4)
+  expect(all('.reveal-id,.private-option')).toHaveLength(0)
+
+  stage.scrollTop = 100
+  await at('.study-lock')
+  expect(stage.scrollTop).toBe(0)
+  expect(all('.reveal-id')).toHaveLength(8)
+  expect(all('.private-option')).toHaveLength(0)
+  await at('.deal-sides')
+  expect(all('.opening-result .van-hai-seat')[0].textContent?.trim()).toBe('Q')
+  expect(all('.private-option')).toHaveLength(16)
+  expect(all('.study-deploy:disabled')).toHaveLength(1)
+  await at('[aria-label="Nhân Vương · Xanh nhạt"]')
+  await at('.study-deploy')
+  expect(all('.study-arena')).toHaveLength(1)
+  await vi.waitFor(() => expect(rail.style.display).toBe('none'))
+
+  await at('[aria-label="Học lại từ đầu"]')
+  expect(all('.lesson-opening [aria-current=step]')[0].textContent?.trim()).toBe('Chốt đội')
+  await vi.waitFor(() => expect(rail.style.display).not.toBe('none'))
+})

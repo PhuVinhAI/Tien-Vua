@@ -154,12 +154,7 @@ const reload = () => location.reload()
     </Suspense>
   </main>
   <main v-if="teamReturn" id="main" class="shell" data-page="teams"><TeamsView /></main>
-  <PageTurns
-    v-if="page !== 'home' && !lessonId"
-    :key="page + String(!!teamReturn)"
-    stage
-    label="Lật màn hình"
-  />
+  <PageTurns v-if="page !== 'home'" :key="page + String(!!teamReturn)" stage label="Lật màn hình" />
   <LibraryDialog v-for="(item, i) in modal" :key="i" :entry="item" :previous="i > 0" />
   <div id="toast" role="status" :class="{ open: !!toast }">{{ toast }}</div>
 </template>

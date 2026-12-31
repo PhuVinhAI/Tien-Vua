@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { scrollStage, stageY } from '../domain/navigation'
-import { computed, ref, nextTick, onMounted, onBeforeUnmount, watchPostEffect } from 'vue'
+import { computed, ref, nextTick, onMounted, onBeforeUnmount, watch, watchPostEffect } from 'vue'
 import { course, chapters } from '../features/learn'
 import { useProgress } from '../features/learn/progress'
 import type { Mode } from '../features/learn/player'
-import { lessonHints, type Lesson } from '../features/learn/course'
+import { lessonHints, type CourseLesson, type GuideLesson } from '../features/learn/course'
+import BoardGuide from '../features/learn/BoardGuide.vue'
 import LessonRoom from '../features/learn/LessonRoom.vue'
 import Icon from '../ui/Icon.vue'
 import Finder from '../ui/Finder.vue'
@@ -14,8 +15,13 @@ import { go, lessonId } from '../domain/navigation'
 import '../css/learn.css'
 const progress = useProgress(),
   { log, saved } = progress
-const record = (l: Lesson) => log.value.records[l.id]
-const done = (l: Lesson) => record(l).practiced === l.steps.length
+const record = (l: CourseLesson) => log.value.records[l.id]
+const done = (l: CourseLesson) =>
+  (l.kind === 'guide' ? record(l).guideStep : record(l).practiced) === l.steps.length
+function guideLabel(l: GuideLesson) {
+  if (done(l)) return 'Xem lại'
+  return record(l).guideStep ? 'Xem tiếp' : 'Xem sân'
+}
 const finished = computed(() => course.filter(done).length)
 function nextChapter() {
   chapter.value++
@@ -28,13 +34,20 @@ const nextLesson = computed(
     course[0],
 )
 const current = computed(() => course.find((l) => l.id === lessonId.value))
+const following = computed(() => current.value && course[course.indexOf(current.value) + 1])
 const initialMode = ref<Mode>('watch')
-const chapter = ref(
-  chapters.findIndex((c) => c.lessons.includes(current.value ?? nextLesson.value)),
-)
+const chapterIndex = (l: CourseLesson) => chapters.findIndex((c) => c.lessons.includes(l))
+const chapter = ref(chapterIndex(current.value ?? nextLesson.value))
 const selected = computed(() => chapters[chapter.value])
 const query = ref('')
-const number = (l: Lesson) => course.indexOf(l) + 1
+const number = (l: CourseLesson) => chapters[chapterIndex(l)].lessons.indexOf(l) + 1
+watch(
+  lessonId,
+  (id) => {
+    if (id && !current.value) go('learn')
+  },
+  { immediate: true },
+)
 const focusLesson = ref('')
 const aim = computed(
   () =>
@@ -59,8 +72,9 @@ const matching = searchable(
     [
       l.name,
       l.objective,
-      lessonHints(l),
-      ...l.steps.flatMap((s) => [s.goal, s.note]),
+      ...(l.kind === 'guide'
+        ? l.steps.flatMap((s) => [s.title, s.text])
+        : [lessonHints(l), ...l.steps.flatMap((s) => [s.title, s.goal, s.note])]),
       ...[l.setup.p ?? 'XP', l.setup.q ?? 'LT'].flatMap((t) =>
         (Array.isArray(t) ? t : list(t)).map((i) => E.cards[i].name),
       ),
@@ -69,23 +83,26 @@ const matching = searchable(
 )
 const rows = computed(() => (query.value.trim() ? matching.value : selected.value.lessons))
 let scrollY = 0
-function pickLesson(l: Lesson) {
+function pickLesson(l: CourseLesson) {
   if (query.value.trim()) return open(l)
   focusLesson.value = l.id
   void nextTick(() =>
     document.querySelector('.study-banner')?.scrollIntoView?.({ block: 'nearest' }),
   )
 }
-function open(l: Lesson, mode: Mode = 'watch') {
+function open(l: CourseLesson, mode: Mode = 'watch') {
   if (!current.value) scrollY = stageY()
   focusLesson.value = l.id
   initialMode.value = mode
   go('learn', false, l.id)
-  chapter.value = chapters.findIndex((c) => c.lessons.includes(l))
+  chapter.value = chapterIndex(l)
   scrollStage()
 }
+function openNext(mode: Mode = 'watch') {
+  if (following.value) open(following.value, mode)
+}
 function leave() {
-  if (current.value) chapter.value = chapters.findIndex((c) => c.lessons.includes(current.value!))
+  if (current.value) chapter.value = chapterIndex(current.value)
   go('learn')
   nextTick(() => scrollStage(scrollY))
 }
@@ -101,16 +118,26 @@ onMounted(() => window.addEventListener('keydown', key))
 onBeforeUnmount(() => window.removeEventListener('keydown', key))
 </script>
 <template>
+  <BoardGuide
+    v-if="current?.kind === 'guide'"
+    :key="'guide-' + current.id"
+    :lesson="current"
+    :number="number(current)"
+    :has-next="!!following"
+    :progress="progress"
+    @leave="leave"
+    @next="openNext()"
+  />
   <LessonRoom
-    v-if="current"
+    v-else-if="current"
     :key="current.id"
     :lesson="current"
     :number="number(current)"
-    :has-next="number(current) < course.length"
+    :has-next="!!following"
     :initial-mode="initialMode"
     :progress="progress"
     @leave="leave"
-    @next="open(course[number(current!)], $event)"
+    @next="openNext"
   />
   <div v-else class="academy">
     <div class="study-heading">
@@ -130,7 +157,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
         </svg>
         <span>
           <b>{{ finished }} / {{ course.length }}</b>
-          bài đã thực hành
+          bài đã hoàn thành
         </span>
       </div>
     </div>
@@ -231,16 +258,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
                     ? 'Đang học'
                     : 'Chương ' + (chapter + 1)
               }}
-              · Bài {{ number(aim) }} / {{ course.length }}
+              · Bài {{ number(aim) }} / {{ selected.lessons.length }}
             </b>
             <h2>{{ aim.name }}</h2>
             <p>{{ aim.objective }}</p>
             <div class="row">
               <button class="accent" @click="open(aim)">
                 <Icon name="resume" :size="16" />
-                {{ record(aim).watchStep ? 'Xem tiếp' : 'Xem trên sân' }}
+                {{
+                  aim.kind === 'guide'
+                    ? guideLabel(aim)
+                    : record(aim).watchStep
+                      ? 'Xem tiếp'
+                      : 'Xem trên sân'
+                }}
               </button>
-              <button class="onink" @click="open(aim, 'practice')">
+              <button v-if="aim.kind !== 'guide'" class="onink" @click="open(aim, 'practice')">
                 <Icon name="target" :size="17" />
                 {{ record(aim).practiced && !done(aim) ? 'Tập tiếp' : 'Tự tập' }}
               </button>
@@ -269,7 +302,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
               <span class="study-label">
                 <strong>{{ l.name }}</strong>
                 <span>{{ l.objective }}</span>
-                <small>
+                <small v-if="l.kind === 'guide'">
+                  {{ l.steps.length }} mục ·
+                  {{ done(l) ? 'Đã xem' : record(l).guideStep ? 'Đang xem' : 'Nhận diện sân' }}
+                </small>
+                <small v-else>
+                  <template v-if="query.trim()">{{ chapters[chapterIndex(l)].name }} ·</template>
                   {{ l.steps.length }} bước ·
                   {{
                     done(l)
@@ -287,6 +325,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
               <Icon name="resume" :size="16" />
             </button>
             <button
+              v-if="l.kind === 'guide'"
+              class="study-train"
+              :aria-label="'Xem sân · ' + l.name"
+              @click="open(l)"
+            >
+              <Icon name="eye" />
+              {{ guideLabel(l) }}
+            </button>
+            <button
+              v-else
               class="study-train"
               :aria-label="'Tự tập · ' + l.name"
               @click="open(l, 'practice')"

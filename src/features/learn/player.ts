@@ -1,22 +1,14 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Action } from '../../core/model'
+import { fixedBridge, tileColor } from '../../core/orders.ts'
 import { orderLabel, sides } from '../../domain/catalog'
 import { E, type Frame } from '../duel/match'
 import { read } from '../../domain/storage'
 import { beatName } from '../duel/ceremony'
 import { beatDuration, effects, labels } from '../duel/effects'
-import { prepare, type Lesson } from './course'
+import { prepare, type Cue, type Lesson, type Round } from './course'
 import type { Progress } from './progress'
 
-export interface Cue {
-  lanes: number[]
-  tag?: string
-  origin?: number
-  cell?: number
-  seal?: number
-  power?: boolean
-  action?: Action
-}
 export type Mode = 'watch' | 'practice'
 export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress) {
   const { match, rounds } = prepare(lesson)
@@ -38,7 +30,11 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     error = ref('')
   const lite = ref(read('duel-lite', false))
   const practice = computed(() => mode.value === 'practice')
-  const round = computed(() => rounds[index.value])
+  const playedMove = shallowRef<Round>()
+  const round = computed(() => playedMove.value ?? rounds[index.value])
+  const demotedLanes = computed(() =>
+    round.value.frames.flatMap((f) => (f.fx === 'demote' ? f.targets : [])),
+  )
   const first = computed(() => beat.value < 0)
   const result = computed(() => beat.value === round.value.frames.length)
   const end = computed(() => result.value && index.value === rounds.length - 1)
@@ -62,6 +58,21 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     const s = state.value
     if (s.won >= 0) return 'Phe ' + sides[s.won] + ' thắng'
     if (s.phase === 'open') return 'Q chỉ định cầu P'
+    if (
+      round.value.title &&
+      round.value.action.kind === 'move' &&
+      result.value &&
+      s.phase === 'post'
+    ) {
+      const order = E.currentOrder(s)
+      return (
+        'Lượt kế ' +
+        sides[1 - s.who] +
+        ' · ' +
+        (fixedBridge(order) ? 'Đẩy ' : '') +
+        orderLabel(order)
+      )
+    }
     return (
       (s.phase === 'post' ? 'Lệnh sau · ' : 'Lệnh · ') +
       orderLabel(s.phase === 'move' ? E.currentOrder(s) : s.cmd)
@@ -80,6 +91,10 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
         return { lanes, tag: 'Đẩy', cell: s.men[f.action.i].p + f.action.n }
       if (f.fx === 'order' && !lanes.length)
         return { lanes: E.pushTargets(s), tag: s.phase === 'post' ? 'Lệnh kế' : 'Lệnh' }
+      if (r.title && f.fx === 'travel' && a.kind === 'move') {
+        const cell = s.men[a.i].p
+        return { lanes, cell, tag: cell < f.from + a.n ? 'Mép 4' : 'Ô đáp' }
+      }
       if (f.fx === 'seal' || f.fx === 'return' || (f.fx === 'block' && f.action?.kind === 'decree'))
         return { lanes, tag, seal: f.fx === 'block' ? f.actor : (lanes[0] ?? 0) >> 2 }
       return {
@@ -91,6 +106,10 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     }
     if (result.value) {
       if (s.won >= 0) return { lanes: [s.men.findIndex((m) => m.p === 6 && E.cards[m.id].king)] }
+      if (demotedLanes.value.length)
+        return { lanes: demotedLanes.value, tag: 'TV0', cell: 0, power: true }
+      if (a.kind === 'reset')
+        return { lanes: [a.i], tag: 'QN', cell: 0, power: true, seal: match.me }
       if (a.kind === 'move' || a.kind === 'pass' || a.kind === 'open')
         return { lanes: E.pushTargets(s), tag: s.phase === 'post' ? 'Lệnh kế' : 'Lệnh' }
       const changes = s.men.flatMap((m, i) =>
@@ -101,10 +120,12 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
       return {
         lanes: changes,
         tag: 'Kết quả',
+        power: a.kind === 'gift',
         seal: s.seals.findIndex((v, i) => v !== r.before.seals[i]),
       }
     }
     if (practice.value && !hints.value) return { lanes: [] }
+    if (practice.value && r.playMove) return { lanes: E.pushTargets(s), tag: 'Chọn màu' }
     const lanes = r.source == null ? [] : [r.source]
     if (a.kind === 'pass') lanes.push(...E.pushTargets(s))
     if (!practice.value && a.kind === 'cast') lanes.push(...a.a)
@@ -113,6 +134,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
       lanes,
       action: a,
       origin: r.source,
+      power: a.kind === 'gift',
       tag:
         a.kind === 'cast'
           ? 'Đích'
@@ -130,7 +152,9 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
                     ? 'Thăng Vị'
                     : a.kind === 'gift'
                       ? 'Nhận Lực'
-                      : 'Đích',
+                      : a.kind === 'banish'
+                        ? 'Tiễn tướng'
+                        : 'Đích',
       cell: a.kind === 'move' ? s.men[a.i].p + a.n : undefined,
       seal: ['reset', 'decree'].includes(a.kind) ? match.me : undefined,
     }
@@ -160,15 +184,15 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
         : 'Ô ' +
             p +
             ' màu ' +
-            E.colours[(i + p) % 4] +
+            E.colours[tileColor(i, p)] +
             '. Đi ' +
             a.n +
-            ' bước nên lệnh kế thuộc phe ' +
+            ' bước nên lệnh theo ô đáp thuộc phe ' +
             sides[a.n === 1 ? f.actor : 1 - f.actor] +
             '.'
     }
     if (f.fx === 'charge')
-      return f.text.includes('hồi')
+      return f.detail === 'recharge'
         ? 'Đúng đèn của chiêu vừa sáng lại. Kiểm tra lại điều kiện trước khi dùng.'
         : 'Ba đèn cạnh tên quân biểu thị Lực. Mỗi đèn sáng là 1 Lực.'
     if (f.fx === 'spend')
@@ -180,10 +204,12 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     if (f.fx === 'block')
       return 'Bỏ hiệu ứng gốc, giữ phí đã trả và trạng thái lộ. Không chặn lồng nhau.'
     if (f.fx === 'ult') return 'Vương Uy cần đủ 3 Lực và đúng thế. Kháng Chỉ không chặn được.'
-    if (f.fx === 'pass')
-      return f.state.pass
-        ? 'Hai lần nhường liên tiếp khép đợt chiêu.'
-        : 'Phe kia nhận quyền. Nếu họ cũng nhường, đợt này khép lại.'
+    if (f.fx === 'pass') {
+      if (!f.state.pass) return 'Phe kia nhận quyền. Nếu họ cũng nhường, đợt này khép lại.'
+      return f.state.phase === 'post'
+        ? 'Khép lượt, hai phe xóa dấu đã dùng chiêu thường và giữ Lực hiện có.'
+        : 'Hai lần nhường liên tiếp khép đợt chiêu.'
+    }
     if (f.fx === 'flip')
       return 'Thân phận trên cầu này vừa được công khai. Các cầu còn ẩn vẫn giữ dấu hỏi.'
     if (f.fx === 'cast' && f.action?.i === -1)
@@ -231,6 +257,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     stop()
     fx.clearFx()
     error.value = ''
+    if (k !== index.value || b < 0) playedMove.value = undefined
     index.value = k
     beat.value = b
     const r = record.value
@@ -283,8 +310,9 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
   }
   function play(action: Action) {
     if (!canAct.value || !choices.value.includes(action)) return
-    const target = round.value.action
-    if (E.actionKey(target) !== E.actionKey(action) || target.code !== action.code) {
+    const { action: target, playMove } = round.value
+    if (action.kind === 'move' && playMove) playedMove.value = playMove(action)
+    else if (E.actionKey(target) !== E.actionKey(action) || target.code !== action.code) {
       error.value =
         action.kind === 'move' && target.kind === 'move' && target.i === action.i
           ? 'Thử số bước khác. Hãy so màu ô đáp và phe nhận lệnh.'
@@ -321,6 +349,7 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
     match,
     rounds,
     round,
+    demotedLanes,
     index,
     beat,
     mode,

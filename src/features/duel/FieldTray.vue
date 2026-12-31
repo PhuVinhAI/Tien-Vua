@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Cue } from '../learn/player'
+import type { Cue } from '../learn/course'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { castStepText, type State, type Action, type CastAction } from '../../core/model'
 import { by, inks, bname, costText, types } from '../../domain/catalog'
@@ -92,8 +92,12 @@ const preview = computed(() => {
   const x = p.complete
   if (!x) return p.hint
   if (x.kind === 'promote') return formById(x.form)!.name + ' · Mất ' + p.s.men[x.i].n + ' Lực'
-  if (move.value)
-    return [move.value.destination, move.value.detail, move.value.next].filter(Boolean).join(' · ')
+  if (move.value) {
+    const { destination, detail, next, terminal } = move.value
+    return [destination, detail, (terminal ? 'Kết quả ' : 'Lệnh kế ') + next]
+      .filter(Boolean)
+      .join(' · ')
+  }
   if (x.kind === 'decree')
     return p.s.seals[p.me] === 1
       ? 'Ấn cuối · Vua rơi sẽ thua'

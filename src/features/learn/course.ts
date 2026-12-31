@@ -3,7 +3,18 @@ import { E, list, recognised, skillOf, type Frame, type Match } from '../duel/ma
 import { by, label } from '../../domain/catalog'
 import { formById } from '../../core/promotion'
 
+export interface Cue {
+  lanes: number[]
+  tag?: string
+  origin?: number
+  cell?: number
+  seal?: number
+  power?: boolean
+  area?: 'teams' | 'bridge' | 'chasm'
+  action?: Action
+}
 type Intent = (a: Action) => boolean
+type MoveAction = Extract<Action, { kind: 'move' }>
 export const use =
   (code: string, ...targets: number[]): Intent =>
   (a) =>
@@ -40,11 +51,15 @@ export interface Setup {
   lead?: Intent[]
 }
 export interface Instruction {
+  title?: string
+  freeMove?: boolean
   choose: Intent
   goal: string
   note: string
   responses: Intent[]
+  example?: Example
 }
+export type Example = Omit<Setup, 'me'>
 export const doStep = (
   choose: Intent,
   goal: string,
@@ -52,26 +67,37 @@ export const doStep = (
   ...responses: Intent[]
 ): Instruction => ({ choose, goal, note, responses })
 export interface Lesson {
+  kind?: undefined
+  version?: number
   id: string
   name: string
   objective: string
+  overview?: string[]
   setup: Setup
   steps: Instruction[]
 }
-export interface Chapter {
+export interface GuideLesson extends Omit<Lesson, 'kind' | 'steps'> {
+  kind: 'guide'
+  version: number
+  steps: { title: string; text: string; cue: Omit<Cue, 'action' | 'origin'> }[]
+}
+export type CourseLesson = Lesson | GuideLesson
+export interface Chapter<T extends CourseLesson = Lesson> {
   name: string
   icon: string
-  lessons: Lesson[]
+  lessons: T[]
 }
 export interface Round {
   before: State
   after: State
   action: Action
   frames: Frame[]
+  title?: string
   goal: string
   note: string
   source?: number
   hint: string
+  playMove?: (move: MoveAction) => Round
 }
 export interface Exercise {
   match: Match
@@ -194,62 +220,88 @@ export function lessonHints(lesson: Lesson) {
 export function prepare(lesson: Lesson) {
   return simulate(lesson, true)
 }
-function simulate(lesson: Lesson, record: boolean): Exercise {
-  const { setup } = lesson,
-    me = setup.me ?? 0
+function studyState(setup: Setup, id: string) {
   let s = initial(setup)
-  for (const lead of setup.lead ?? []) s = E.step(s, getAction(s, lead, lesson.id))
-  const match: Match = {
-    me,
-    s,
+  for (const lead of setup.lead ?? []) s = E.step(s, getAction(s, lead, id))
+  return s
+}
+export function studyMatch({ setup, id }: Pick<CourseLesson, 'setup' | 'id'>): Match {
+  return {
+    me: setup.me ?? 0,
+    s: studyState(setup, id),
     history: [],
     bot: 'custom',
     botName: 'Đối thủ',
     difficulty: 'normal',
   }
-  const rounds = lesson.steps.map(({ choose, goal, note, responses }, k) => {
-    const id = lesson.id + ' #' + (k + 1)
-    if (s.at !== me || s.won !== -1) throw Error(id + ' · Chưa đến quyền')
-    const before = s,
-      action = getAction(s, choose, id),
-      frames: Frame[] = []
-    function apply(a: Action) {
-      if (!record) {
-        s = E.step(s, a)
-        return
+}
+function simulate(lesson: Lesson, record: boolean): Exercise {
+  const setup = (example?: Example) => ({ ...lesson.setup, ...example })
+  const match = studyMatch({ setup: setup(lesson.steps[0]?.example), id: lesson.id })
+  const { me } = match
+  let s = match.s
+  const rounds = lesson.steps.map(
+    ({ title, choose, goal, note, responses, example, freeMove }, k) => {
+      const id = lesson.id + ' #' + (k + 1)
+      if (k && example) s = studyState(setup(example), id)
+      if (s.at !== me || s.won !== -1) throw Error(id + ' · Chưa đến quyền')
+      const before = s
+      const next = lesson.steps[k + 1]
+      if (freeMove && (s.phase !== 'move' || (next && !next.example)))
+        throw Error(id + ' · Chọn màu cần một cú chính và thế riêng nếu còn bước tiếp.')
+      function play(action: Action): Round {
+        let after = before
+        const frames: Frame[] = []
+        function apply(a: Action) {
+          const state = after
+          after = E.step(
+            state,
+            a,
+            undefined,
+            record
+              ? (snapshot, text, fx, targets, from, detail) => {
+                  frames.push({
+                    state: snapshot,
+                    text,
+                    fx,
+                    detail,
+                    targets,
+                    from: a.kind === 'reset' ? state.men[a.i].p : from,
+                    actor: a.kind === 'allow' ? 1 - state.at : state.at,
+                    action: a.kind === 'allow' ? state.pending : a,
+                  })
+                }
+              : undefined,
+          )
+        }
+        apply(action)
+        for (const answer of responses) {
+          if (after.at === me || after.won >= 0) throw Error(id + ' · Sai quyền phản ứng')
+          apply(getAction(after, answer, id))
+        }
+        if (after.won < 0 && after.at !== me && after.ask === 'block')
+          apply(getAction(after, allow, id))
+        if (after.won < 0 && after.at !== me && !after.ask && next && !next.example)
+          apply(getAction(after, pass, id))
+        return {
+          before,
+          after,
+          action,
+          frames,
+          title,
+          goal,
+          note,
+          source: sourceOf(action, before, me),
+          hint: freeMove
+            ? 'Chạm một cầu được chọn rồi xác nhận số bước.'
+            : gesture(action, before, me),
+          playMove: freeMove && record ? play : undefined,
+        }
       }
-      const state = s
-      s = E.step(s, a, undefined, (snapshot, text, fx, targets, from, detail) => {
-        frames.push({
-          state: snapshot,
-          text,
-          fx,
-          detail,
-          targets,
-          from: a.kind === 'reset' ? state.men[a.i].p : from,
-          actor: a.kind === 'allow' ? 1 - state.at : state.at,
-          action: a.kind === 'allow' ? state.pending : a,
-        })
-      })
-    }
-    apply(action)
-    for (const answer of responses) {
-      if (s.at === me || s.won >= 0) throw Error(id + ' · Sai quyền phản ứng')
-      apply(getAction(s, answer, id))
-    }
-    if (s.won < 0 && s.at !== me && s.ask === 'block') apply(getAction(s, allow, id))
-    if (s.won < 0 && s.at !== me && !s.ask && k + 1 < lesson.steps.length)
-      apply(getAction(s, pass, id))
-    return {
-      before,
-      after: s,
-      action,
-      frames,
-      goal,
-      note,
-      source: sourceOf(action, before, me),
-      hint: gesture(action, before, me),
-    }
-  })
+      const round = play(getAction(before, choose, id))
+      s = round.after
+      return round
+    },
+  )
   return { match, rounds }
 }

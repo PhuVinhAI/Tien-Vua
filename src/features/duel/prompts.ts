@@ -1,8 +1,8 @@
 import { identityOf } from '../../domain/identities'
 import type { Action, State } from '../../core/model'
 import { E, activeUnit, identity, known, skillOf } from './match'
-import { choiceSide, fixedBridge, nextCommand, tileColor } from '../../core/orders'
-import { colors, label, sides, orderLabel } from '../../domain/catalog'
+import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/orders'
+import { colors, sides, orderLabel } from '../../domain/catalog'
 import { canRespondWithDiemSac } from '../../core/skills/deckTS'
 
 // Only the public decision point is shared. A player can change their aim locally.
@@ -94,11 +94,12 @@ export function commandText(s: State, me: number) {
 }
 export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'move' }>) {
   const end = s.men[x.i].p + x.n
-  const order = nextCommand(s.who, x.i, x.n, end)
+  const command = nextCommand(s.who, x.i, x.n, end)
+  const order = resolveCommand(command, (i) => s.men[i].p < 5)
   const side = x.i >> 2
   const king = known(s, me, x.i) && E.cards[s.men[x.i].id].king
   const lost = end > 4 && king && !s.seals[side]
-  let detail = ''
+  let detail = order === command ? '' : orderLabel(command) + ' vắng quân'
   if (end > 4 && king && !lost) {
     detail =
       (s.seals[side] === 1 ? 'Ấn cuối' : '−1 Ấn') +
@@ -110,11 +111,7 @@ export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'm
   }
   return {
     destination: end > 4 ? 'Rơi xuống Vực' : 'Ô ' + end + ' · ' + colors[tileColor(x.i, end)],
-    next: lost
-      ? 'Phe ' + sides[side] + ' thua'
-      : choiceSide(order) != null
-        ? orderLabel(order)
-        : label(order),
+    next: lost ? 'Phe ' + sides[side] + ' thua' : orderLabel(order),
     detail: lost ? 'Vua hết Ấn' : detail,
     terminal: lost,
     color: end > 4 ? undefined : tileColor(x.i, end),
