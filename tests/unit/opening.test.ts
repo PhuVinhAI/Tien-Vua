@@ -2,7 +2,7 @@
 import { expect, it, beforeEach } from 'vitest'
 import { engine as E, initial } from '../../studio/scenarios'
 import { type Action, type State } from '../../src/core/engine.ts'
-import type { Profile } from '../../src/core/strategies.ts'
+import { profiles, type Profile } from '../../src/core/strategies.ts'
 import { castSkill } from '../../src/core/model.ts'
 import { desk, restore } from '../legacy/desk'
 import { manual, newGame } from '../legacy/manual/manual'
@@ -29,10 +29,10 @@ beforeEach(() => {
   Object.assign(desk, restore({}))
 })
 
-it('20 quân, 84 ô, 3 L0 kép và không còn Tự Lộ', () => {
+it('24 quân, 101 ô, 3 L0 kép và không còn Tự Lộ', () => {
   const cards = Object.values(E.cards)
-  expect(cards).toHaveLength(20)
-  expect(cards.flatMap((c) => c.skills)).toHaveLength(84)
+  expect(cards).toHaveLength(24)
+  expect(cards.flatMap((c) => c.skills)).toHaveLength(101)
   expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
     'XP-T',
     'LT-C',
@@ -49,42 +49,39 @@ it('20 quân, 84 ô, 3 L0 kép và không còn Tự Lộ', () => {
   bad.members[1].skills[1].type = 'L'
   expect(() => checkSet(bad, [])).toThrow()
 })
-it.each(['XP', 'LT', 'TC', 'TS'] as const)(
-  '%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, phản ứng và góc nhìn máy',
-  (p) => {
-    const project = (other: number) => {
-      const s = start(p)
-      s.seals[0] = 0
-      s.men[1].p = s.men[2].p = 2
-      const ids = s.men.map((x) => x.id)
-      s.men[0].id = ids[other]
-      s.men[other].id = ids[0]
-      const act = choose(s, p + '-V:0')
-      const notes: string[] = [],
-        frames: unknown[] = []
-      const x = E.step(s, act, notes, (v, txt, fx, to, from) =>
-        frames.push([E.visible(v, 1), txt, fx, to, from]),
-      )
-      expect(x.pending?.i).toBe(-1)
-      expect(x.men).toEqual(s.men)
-      expect(x.orders[0]).toBe(true)
-      expect(s.orders[0]).toBe(false)
-      expect(x.seals[0]).toBe(0)
-      const el = document.createElement('div')
-      const app = createApp(Commands, { s: x, me: 1, action: x.pending! })
-      app.mount(el)
-      const ui = el.textContent
-      expect(ui).toContain('Vương Lệnh')
-      expect(el.querySelector('.spell-rank')?.textContent?.trim()).toBe('VL')
-      expect(el.querySelector('.spell-effect')?.textContent?.trim()).toBeTruthy()
-      app.unmount()
-      const after = use(x, 'allow')
-      expect(after.men[other].f).toBe(false)
-      return [act, notes, frames, E.visible(x, 1), E.legal(x), ui, E.visible(after, 1)]
-    }
-    for (const i of [1, 2, 3]) expect(project(i)).toEqual(project(0))
-  },
-)
+it.each(profiles)('%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, phản ứng và góc nhìn máy', (p) => {
+  const project = (other: number) => {
+    const s = start(p)
+    s.seals[0] = 0
+    s.men[1].p = s.men[2].p = 2
+    const ids = s.men.map((x) => x.id)
+    s.men[0].id = ids[other]
+    s.men[other].id = ids[0]
+    const act = choose(s, p + '-V:0')
+    const notes: string[] = [],
+      frames: unknown[] = []
+    const x = E.step(s, act, notes, (v, txt, fx, to, from) =>
+      frames.push([E.visible(v, 1), txt, fx, to, from]),
+    )
+    expect(x.pending?.i).toBe(-1)
+    expect(x.men).toEqual(s.men)
+    expect(x.orders[0]).toBe(true)
+    expect(s.orders[0]).toBe(false)
+    expect(x.seals[0]).toBe(0)
+    const el = document.createElement('div')
+    const app = createApp(Commands, { s: x, me: 1, action: x.pending! })
+    app.mount(el)
+    const ui = el.textContent
+    expect(ui).toContain('Vương Lệnh')
+    expect(el.querySelector('.spell-rank')?.textContent?.trim()).toBe('VL')
+    expect(el.querySelector('.spell-effect')?.textContent?.trim()).toBeTruthy()
+    app.unmount()
+    const after = use(x, 'allow')
+    expect(after.men[other].f).toBe(false)
+    return [act, notes, frames, E.visible(x, 1), E.legal(x), ui, E.visible(after, 1)]
+  }
+  for (const i of [1, 2, 3]) expect(project(i)).toEqual(project(0))
+})
 it('Xé hàng không nhân đôi và Đẩy trả chỉ chặn khi nguồn ẩn', () => {
   const s = start()
   s.men[4].p = s.men[5].p = 2

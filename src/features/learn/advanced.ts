@@ -251,6 +251,33 @@ export const advanced: Chapter[] = [
     icon: 'king',
     lessons: [
       {
+        id: 'hoi-trieu',
+        name: 'Hồi Triều · Kéo Thợ lặn',
+        objective: 'Đổi chỗ đứng của Mỏ neo lấy nhịp đánh trả sau khi Thợ lặn rơi.',
+        setup: {
+          p: 'HT',
+          q: ['TC-C', 'TC-L', 'TC-V', 'TC-S'],
+          start: 'move',
+          who: 1,
+          cmd: 2,
+          pos: [0, 2, 4, 0, 0, 0, 3, 0],
+          force: { 1: 1, 2: 2 },
+          lead: [push(2, 1)],
+        },
+        steps: [
+          step(
+            use('HT-N:1', 2),
+            'Dùng Kéo dây của Mỏ neo lên Thợ lặn trong Vực.',
+            'Mỏ neo từ ô 2 lên mép 4. Thợ lặn về ô 2 và giữ 2 Lực. Nhân Vương có thể dùng Rút quân để né đòn. Trong bài này, đối phương nhường.',
+          ),
+          step(
+            use('HT-L:2', 6),
+            'Dùng Đòn ngược của Thợ lặn nhắm quân ở cầu đối diện.',
+            'Nhân Vương vượt mép, mất 1 Ấn Hộ Giá. Mỏ neo còn ở mép, nên vẫn cần đường rút để chuẩn bị lần cứu tiếp theo.',
+          ),
+        ],
+      },
+      {
         id: 'tan-ky',
         name: 'Tứ Sắc · Dệt đủ bốn màu',
         objective: 'Từ hai quân trùng màu, mở Tán Kỳ Vương rồi hồi 2 Lực.',

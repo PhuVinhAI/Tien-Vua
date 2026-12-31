@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import type { Action, CastAction, Side, State } from '../../src/core/model'
 import { replayArena } from '../../src/core/replay'
-import { COMBO_REVISION, TU_SAC_REVISION } from '../../src/core/skills/types'
+import { COMBO_REVISION, RULES_REVISION, TU_SAC_REVISION } from '../../src/core/skills/types'
 import { E, list, type Match } from '../../src/features/duel/match'
 import { framesFrom, recordAction } from '../../src/features/duel/recording'
 import { restoreMatch } from '../../src/features/duel/useMatch'
@@ -209,35 +209,37 @@ for (const side of [0, 1] as const) {
   })
 }
 
-it('Một Xử án luật 86 đang chờ đáp giữ hai đích khi tải và khi phát lại qua mốc 87', () => {
-  localStorage.clear()
-  const { s } = setup('LT', 'XP', '20002200', 0)
-  Object.assign(s.men[3], { f: true, known: true, l: true, n: 1 })
-  const a = cast(s, 'LT-P:0', [4, 5], undefined, old)
-  const match: Match = { s, bot: 'XP', me: 0, history: [], difficulty: 'normal' }
-  recordAction(match, a)
-  match.recording![0].revisions = [{ from: 0, revision: TU_SAC_REVISION }]
-  match.s = old.step(s, a)
-  expect(match.s.pendingRevision).toBeUndefined()
-  store('duel.v1', match)
-  const restored = restoreMatch()!
-  const allow = assertAction(
-    E.legal(restored.s).find((move) => move.kind === 'allow'),
-    'Cho qua',
-  )
-  recordAction(restored, allow)
-  restored.s = E.step(restored.s, allow)
-  expect(restored.s.men[5].p).toBe(3)
-  expect(restored.recording![0].revisions).toEqual([
-    { from: 0, revision: TU_SAC_REVISION },
-    { from: 1, revision: COMBO_REVISION },
-  ])
-  expect(framesFrom(restored, s.turn, 1).at(-1)!.state.men[5].p).toBe(3)
-  const modern = E.step(s, cast(s, 'LT-P:0', [4]))
-  expect(modern.pendingRevision).toBe(COMBO_REVISION)
-  expect(act(JSON.parse(JSON.stringify(modern)), 'allow').men[5].p).toBe(2)
-  localStorage.clear()
-})
+it.each([COMBO_REVISION, RULES_REVISION])(
+  'Một Xử án luật 86 đang chờ đáp giữ hai đích khi phát tiếp theo luật %i',
+  (revision) => {
+    localStorage.clear()
+    const { s } = setup('LT', 'XP', '20002200', 0)
+    Object.assign(s.men[3], { f: true, known: true, l: true, n: 1 })
+    const a = cast(s, 'LT-P:0', [4, 5], undefined, old)
+    const match: Match = { s, bot: 'XP', me: 0, history: [], difficulty: 'normal' }
+    recordAction(match, a, TU_SAC_REVISION)
+    match.s = old.step(s, a)
+    expect(match.s.pendingRevision).toBeUndefined()
+    store('duel.v1', match)
+    const restored = restoreMatch()!
+    const allow = assertAction(
+      E.legal(restored.s).find((move) => move.kind === 'allow'),
+      'Cho qua',
+    )
+    recordAction(restored, allow, revision)
+    restored.s = replayArena(E, revision).step(restored.s, allow)
+    expect(restored.s.men[5].p).toBe(3)
+    expect(restored.recording![0].revisions).toEqual([
+      { from: 0, revision: TU_SAC_REVISION },
+      { from: 1, revision },
+    ])
+    expect(framesFrom(restored, s.turn, 1).at(-1)!.state.men[5].p).toBe(3)
+    const modern = E.step(s, cast(s, 'LT-P:0', [4]))
+    expect(modern.pendingRevision).toBe(RULES_REVISION)
+    expect(act(JSON.parse(JSON.stringify(modern)), 'allow').men[5].p).toBe(2)
+    localStorage.clear()
+  },
+)
 
 it('PvP nhận đúng hướng Dệt lối và phát lại với góc nhìn riêng của hai ghế và khán giả', () => {
   const { s } = setup('TS', 'XP', '10100000', 0)
@@ -252,8 +254,8 @@ it('PvP nhận đúng hướng Dệt lối và phát lại với góc nhìn riê
   apply(room, 1, { op: 'play', key: rules.actionKey({ kind: 'allow' }) })
   expect(room.game!.men[0]).toMatchObject({ p: 0, n: 1, f: false })
   expect(room.tape.slice(0, 2).map((entry) => entry.revision)).toEqual([
-    COMBO_REVISION,
-    COMBO_REVISION,
+    RULES_REVISION,
+    RULES_REVISION,
   ])
   for (const seat of [-1, 0, 1] as const) {
     const battle = present(room, seat, 'TEST', 1, 0).battle!

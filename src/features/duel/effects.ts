@@ -18,6 +18,7 @@ export const beats: Record<string, number> = {
   fall: 1070,
   seal: 1040,
   return: 1130,
+  rescue: 1130,
   charge: 920,
   spend: 850,
   block: 1440,
@@ -36,6 +37,7 @@ const holds: Record<string, number> = {
   seal: 1080,
   demote: 1460,
   return: 1020,
+  rescue: 870,
   fall: 700,
   abyss: 670,
   end: 1130,
@@ -60,6 +62,7 @@ export const labels: Record<string, string> = {
   fall: 'Vượt mép',
   seal: 'Ấn',
   return: 'Về gốc',
+  rescue: 'Kéo từ Vực',
   charge: 'Nhận Lực',
   spend: 'Tiêu Lực',
   block: 'Chặn',
@@ -254,7 +257,7 @@ export function effects() {
       f.from < 5
         ? line(i)?.querySelectorAll('.dv-step')[f.from]
         : line(i)?.querySelector('.dv-road')
-    const river = f.fx === 'fall' ? field.querySelector('.dv-chasm') : null
+    const river = f.fx === 'fall' || f.fx === 'rescue' ? field.querySelector('.dv-chasm') : null
     // Cache geometry before writing a class, particle or animation.
     if (!reduced) {
       rect(field)
@@ -344,9 +347,11 @@ export function effects() {
       const source =
         f.fx === 'travel'
           ? center(origin(i))
-          : f.detail === 'steal' && target(f.from)
-            ? center(target(f.from))
-            : undefined
+          : f.fx === 'rescue' && river
+            ? center(river)
+            : f.detail === 'steal' && target(f.from)
+              ? center(target(f.from))
+              : undefined
       paintAccent({
         frame: f,
         index: i,
@@ -359,7 +364,7 @@ export function effects() {
         add: (el) => attach(field, el),
         animate: anim,
       })
-      if (f.fx === 'travel') {
+      if (f.fx === 'travel' || (f.fx === 'rescue' && source)) {
         const [ox, oy] = source!
         anim(
           obj,

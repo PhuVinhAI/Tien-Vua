@@ -1,8 +1,9 @@
 import { signalStrategy } from './signalStrategy.ts'
+import { tideStrategy } from './tideStrategy.ts'
 import { commandSide } from './orders.ts'
 import type { Action, Man, State, Side } from './model.ts'
 import type { Engine } from './engine.ts'
-export const profiles = ['XP', 'LT', 'TC', 'TS'] as const
+export const profiles = ['XP', 'LT', 'TC', 'TS', 'HT'] as const
 export type Profile = (typeof profiles)[number]
 export type BotProfile = Profile | 'custom'
 export function isProfile(id: string): id is Profile {
@@ -33,6 +34,7 @@ export function createProfiles({
   // Each general evaluates different future formations, and orders its own tactical lines.
   const generals: Record<Profile, Strategy> = {
     TS: signalStrategy(indices),
+    HT: tideStrategy(indices),
     XP: {
       width: 4,
       depth: 6,

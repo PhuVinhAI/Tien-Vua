@@ -14,10 +14,11 @@ import { units, four } from '../../src/domain/catalog'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
 import { manual, newGame } from '../legacy/manual/manual'
 beforeEach(() => Object.assign(desk, restore({})))
-it('107.520 mã bảo toàn thứ tự ID cho người chơi và chủ trò', () => {
+it('Mã dài và mã ngắn bảo toàn thứ tự ID cho người chơi và chủ trò', () => {
   const officers = units.value.filter((u) => !u.king).map((u) => u.id)
+  const kings = units.value.filter((u) => u.king)
   const used = new Set<string>()
-  for (const k of units.value.filter((u) => u.king))
+  for (const k of kings)
     for (const a of officers)
       for (const b of officers)
         for (const c of officers) {
@@ -27,7 +28,7 @@ it('107.520 mã bảo toàn thứ tự ID cho người chơi và chủ trò', ()
               const ids = [a, b, c]
               ids.splice(i, 0, k.id)
               const code = teamCode(t, ids)
-              const long = ids.some((id) => id.startsWith('TS-'))
+              const long = ids.some((id) => /^(TS|HT)-/.test(id))
               if (
                 used.has(code) ||
                 (long
@@ -42,7 +43,9 @@ it('107.520 mã bảo toàn thứ tự ID cho người chơi và chủ trò', ()
               }
             }
         }
-  expect(used.size).toBe(107520)
+  expect(used.size).toBe(
+    kings.length * officers.length * (officers.length - 1) * (officers.length - 2) * 8,
+  )
   expect([...used].filter((code) => code.length <= 4)).toHaveLength(41184)
   expect([...used].filter((code) => code.length === 3)).toHaveLength(31680)
   const lineup = ['XP-V', 'HB1-CK', 'TC-C', 'HB1-HV']

@@ -43,6 +43,7 @@ export function tint(f: Frame) {
       return f.state.men[f.targets[0]]?.p < f.from ? '#86ebff' : '#ffdf84'
     case 'seal':
     case 'fall':
+    case 'rescue':
     case 'flip':
       return '#9befff'
     case 'abyss':
@@ -195,6 +196,7 @@ export function paintAccent({
       else pulse(glyph('aegis', 1.34), '1.35', '.48')
       break
     case 'return':
+    case 'rescue':
       pulse(glyph('aegis', 1.19), '1.66', '.1')
       wave()
       break

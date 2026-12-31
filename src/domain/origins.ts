@@ -37,6 +37,18 @@ export const realms = [
           },
         ],
       },
+      {
+        name: 'Nubimare',
+        bio: 'Vùng đảo thấp ở rìa biển mây, nơi các cầu treo chạy qua những dòng triều bên dưới chân đảo.',
+        countries: [
+          {
+            name: 'Aestuaria',
+            crest: 'wave',
+            paint: '#245f7a',
+            bio: 'Vương quốc của những bến treo. Người Aestuaria dùng dây neo kéo đồng đội từ Vực trở lại đúng cây cầu họ vừa rơi.',
+          },
+        ],
+      },
     ],
   },
 ] as const

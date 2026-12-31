@@ -32,8 +32,13 @@ export interface Man {
   /** Unconsumed reveal / fall events for this window. */
   l: boolean
   fallen?: boolean
+  /** Rescue in this window. Moving or resetting spends the follow-up, but keeps the rescue limit. */
+  rescue?: 'fresh' | 'spent'
   r: number
 }
+
+export const canRescue = (man: Pick<Man, 'p' | 'fallen' | 'rescue'>) =>
+  man.p === 5 && !!man.fallen && !man.rescue
 
 export interface CastAction {
   kind: 'cast'
@@ -112,6 +117,7 @@ export type Effect =
   | 'abyss'
   | 'seal'
   | 'return'
+  | 'rescue'
   | 'end'
   | 'cast'
   | 'ult'

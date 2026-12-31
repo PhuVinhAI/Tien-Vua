@@ -16,6 +16,7 @@ import { updateSaved } from '../../src/features/formation/savedTeams'
 
 const rosterBase = official.flatMap((c) => c.members)
 const kingCount = rosterBase.filter((u) => u.king).length
+const deckCount = official.filter((c) => c.kind === 'deck').length
 const countSkills = (group: { skills: { type: string }[] }[]) =>
   group.reduce(
     (n, u) => n + u.skills.length + u.skills.filter((s) => 'reveal' in s && s.reveal).length,
@@ -171,7 +172,7 @@ it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chi
   await at('.filter-toggle')
   await click('Nhánh A', '.skill-scopes button')
   await click('VU', '.skill-scopes button')
-  expect(all('.record')).toHaveLength(4)
+  expect(all('.record')).toHaveLength(kingCount)
   await click('Đặt lại', '.tools button')
   expect(all('.skill-scopes button[aria-pressed=true]')[0].textContent).toContain('Tất cả')
 })
@@ -203,8 +204,8 @@ it('Sổ quân mở từng cây tại hồ sơ và chỉ gắn VL cho Vương L�
   await at('.modal-close')
   await navigate('Tra chiêu')
   await click('VL', '.skill-scopes button')
-  expect(all('.record')).toHaveLength(4)
-  expect(all('.record .chip.decree')).toHaveLength(4)
+  expect(all('.record')).toHaveLength(kingCount)
+  expect(all('.record .chip.decree')).toHaveLength(kingCount)
   await click('L0', '.skill-scopes button')
   expect(all('.record .chip.decree')).toHaveLength(0)
   expect(all('.record').length).toBeGreaterThan(0)
@@ -270,7 +271,7 @@ it('Chọn Q, vào trận và chọn màu mở màn từ bàn cờ', async () =>
   await navigate('Đấu máy')
   await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
   await click('Đấu tập', '.choose-format button')
-  await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(4))
+  await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(deckCount))
   expect(all('.dv-level-pick [aria-pressed=true]')[0].textContent?.trim()).toBe('Vừa')
   expect(all('.dv-pick input[type=checkbox]')).toHaveLength(0)
   await click('Dễ', '.dv-level-pick button')
@@ -349,12 +350,12 @@ it('Danh mục lớn tải theo đợt, tìm xuyên các đợt. Đấu máy ch�
     await navigate('Đấu máy')
     await vi.waitFor(() => expect(all('.choose-format button')).toHaveLength(2))
     await click('Đấu tập', '.choose-format button')
-    await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(4))
+    await vi.waitFor(() => expect(all('.dv-general')).toHaveLength(deckCount))
     await at('.bot-vault')
     expect((all('.vault-use button')[0] as HTMLButtonElement).disabled).toBe(true)
     await at('button[aria-label="Đóng kho đội"]')
     await at('.lineup-launch')
-    expect(all('.vault-defaults button')).toHaveLength(4)
+    expect(all('.vault-defaults button')).toHaveLength(deckCount)
     expect(all('.draft-piece,.vault-actions,.new-team')).toHaveLength(0)
     expect((all('.vault-use button')[0] as HTMLButtonElement).disabled).toBe(true)
     await at('button[aria-label="Đóng kho đội"]')
@@ -504,7 +505,7 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi
   expect(all('.game-hud h1')[0].textContent?.trim()).toBe('Quản lý đội hình')
   await at('.new-team')
   expect(all('.draft-vacant')).toHaveLength(4)
-  expect(all('.draft-pick')).toHaveLength(4)
+  expect(all('.draft-pick')).toHaveLength(kingCount)
   expect(all('.draft-apply:disabled')).toHaveLength(1)
   await fillValue('.draft-edit-name input', 'Đội gốc')
   for (const unit of ['Nhân Vương', 'Kỵ binh', 'Quân sư', 'Cung thủ']) {
@@ -900,6 +901,7 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     Vitrea: ['Vua Gương', 'Người vẽ cầu', 'Họa sư', 'Phán quan', 'Quân sư'],
     Vexillia: ['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ', 'Chưởng kỳ'],
     Vigilia: ['Nhân Vương', 'Lính gác', 'Cung thủ', 'Sứ thần', 'Hộ vệ'],
+    Aestuaria: ['Triều Vương', 'Mỏ neo', 'Thợ lặn', 'Hoa tiêu'],
   }
   expect(branches.map((x) => x.name).slice(0, 6)).toEqual([
     'Liệp Vương',
@@ -925,13 +927,14 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
     expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(10)
   }
-  for (const country of realms.flatMap((w) => w.regions.flatMap((r) => r.countries))) {
-    search.origin = country.name
-    for (const { u, r, b } of skillRows.value) {
-      expect(profileOf(u.id)?.country.name).toBe(country.name)
-      keys.add(u.id + '/' + b + '/' + r.type)
+  for (const region of realms.flatMap((w) => w.regions))
+    for (const country of region.countries) {
+      search.origin = country.name
+      for (const { u, r, b } of skillRows.value) {
+        expect(profileOf(u.id)?.country.name).toBe(country.name)
+        keys.add(u.id + '/' + b + '/' + r.type)
+      }
     }
-  }
   expect(keys.size).toBe(skillTotal)
   search.origin = 'Vitrea'
   search.set = 'HB1'
@@ -946,7 +949,11 @@ it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ
   await navigate('Sổ quân')
   await at('.filter-toggle')
   await at('.origin-filter')
-  expect(all('.realm-parents b').map((e) => e.textContent)).toEqual(['Aetheria', 'Valdoria'])
+  expect(all('.realm-parents b').map((e) => e.textContent)).toEqual([
+    'Aetheria',
+    'Valdoria',
+    'Nubimare',
+  ])
   await at('[data-land="Vitrea"]')
   expect(roster.origin).toBe('Vitrea')
   expect(all('.filter-toggle span')[0].textContent?.trim()).toBe('1')
@@ -1045,8 +1052,9 @@ it('Bộ lọc cũ có huy hiệu từng bộ, giữ xuất thân và thao tác 
   expect(roster.set).toBe('')
   await key('ArrowDown')
   await key('End')
-  for (let i = official.length - 1; i > official.findIndex((c) => c.id === 'HB1'); i--)
-    await key('ArrowUp')
+  const options = all('.pickItem .pname').map((e) => e.textContent)
+  for (let i = options.length - 1; i > options.indexOf('Hợp Binh'); i--) await key('ArrowLeft')
+  expect(all('.pickItem.pactive .pname')[0].textContent).toBe('Hợp Binh')
   await key('Enter')
   expect(roster.origin).toBe('Vitrea')
   expect(rosterRows.value.map((u) => u.name)).toEqual(['Quân sư'])

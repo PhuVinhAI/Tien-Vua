@@ -111,6 +111,10 @@ export function createStrategists(E: Engine) {
         )
       case 'TC-B':
         return 92 + (4 - home.length) * 24 + (!s.seals[t] && charged && home.length === 1 ? 56 : 0)
+      case 'HT-A':
+        return 106 + home.filter((k) => k !== i && p(k) === 3).length * 14 + (charged ? 16 : 0)
+      case 'HT-B':
+        return 108 + home.filter((k) => k !== i && p(k) >= 3 && p(k ^ 4) < 5).length * 15
       default:
         return 0
     }

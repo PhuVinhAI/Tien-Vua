@@ -255,6 +255,16 @@ it('Phe Q, màu khác ID, đối phương có quyền đáp trước khi dùng L
 })
 // Hand-checked positions for each promoted skill. Digits run P0..P3, Q0..Q3 in lane order.
 const cases = [
+  ['HT-A:0', '13500000', '14200000'],
+  ['HT-A:1', '14500000', '13500000'],
+  ['HT-A:2', '14200000', '13200000'],
+  ['HT-A:3', '14000000', '14000000'],
+  ['HT-A:4', '13500000', '23200000'],
+  ['HT-B:0', '13000200', '14000300'],
+  ['HT-B:1', '10200030', '10200040'],
+  ['HT-B:2', '10400030', '10300050'],
+  ['HT-B:3', '10500030', '10500050'],
+  ['HT-B:4', '10200020', '10200050'],
   ['TS-A:0', '10000000', '10000000'],
   ['TS-A:1', '10000000', '10001000'],
   ['TS-A:2', '10000000', '10000200'],
@@ -322,6 +332,8 @@ it.each(cases)(
     if (code === 'TC-B:1') s.men[5].d = 'up'
     if (code === 'TC-A:2') s.men[1].d = 'back'
     if (code === 'XP-B:3') s.men[7].fallen = true
+    if (['HT-A:0', 'HT-A:1', 'HT-A:4', 'HT-B:3'].includes(code)) s.men[2].fallen = true
+    if (['HT-A:2', 'HT-B:1', 'HT-B:4'].includes(code)) s.men[2].rescue = 'fresh'
     if (f.skills[+b].type === 'C') {
       s.who = s.at = 1
       s.men[4].f = s.men[4].known = false

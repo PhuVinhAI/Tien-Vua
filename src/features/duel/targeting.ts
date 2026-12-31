@@ -8,6 +8,22 @@ type AimProfile = { hints: string[]; orderedRoles?: [string, string] }
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
 const profiles = {
+  'HT-N:1': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
+  'HT-N:3': { hints: ['Chọn Tướng vừa rơi có địch đối diện ở ô 2–4'] },
+  'HT-V:3': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
+  'HT-A:0': {
+    hints: ['Chọn đồng minh ở ô 3 để giữ dây', 'Chọn Tướng vừa rơi trong Vực'],
+    orderedRoles: ['Giữ dây', 'Kéo lên'],
+  },
+  'HT-A:2': {
+    hints: ['Chọn đồng minh ở mép 4', 'Chọn đồng minh vừa được kéo lên'],
+    orderedRoles: ['Lùi 1', 'Nhận Lực'],
+  },
+  'HT-A:4': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
+  'HT-H:2': {
+    hints: ['Chọn đồng minh ở mép 4', 'Chọn đồng minh ở ô 1–2'],
+    orderedRoles: ['Rời mép', 'Lên mép'],
+  },
   'TS-V:2': {
     hints: ['Chọn bạn cùng màu ô với Vua', 'Chọn địch cùng màu ô với Vua'],
     orderedRoles: ['Nhận Lực', 'Đẩy 2'],
@@ -137,7 +153,8 @@ export function landings(s: State, a: Action | undefined, me: number) {
     if (result.ask === 'block') result = forecast(result, { kind: 'allow' })
     s.men.forEach((m, i) => {
       const p = result.men[i].p
-      if (m.p !== p && m.p < 5 && !marks.has(i)) marks.set(i, Math.min(5, p))
+      if (m.p !== p && (m.p < 5 || result.men[i].rescue === 'fresh') && !marks.has(i))
+        marks.set(i, Math.min(5, p))
     })
   }
   return marks

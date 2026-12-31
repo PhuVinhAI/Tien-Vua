@@ -125,9 +125,14 @@
       "Đấu máy cho bạn chọn hòa hoặc chơi tiếp ở lần ba. Nếu chính thế đó xuất hiện lần bốn, máy yêu cầu hòa. Ván cũ chưa ghi lịch sử bắt đầu đếm từ đầu lượt tiếp theo."
     ],
     [
+      "Kéo Tướng từ Vực · Hồi Triều",
+      "Chiêu kéo quân chọn Tướng nhà vừa rơi trong đợt hiện tại và còn trong Vực. Tướng về ô 2 trên cầu cũ, giữ nguyên thân phận đã lộ, Lực và dấu chiêu đã dùng. Mỗi Tướng được kéo lên tối đa một lần mỗi đợt, kể cả khi đã Quy Nguyên.",
+      "Kéo lên xóa cơ hội Rơi của Tướng. Kéo lên không tính là tiến, lùi, bị đẩy, Lộ hoặc Quy Nguyên. Mốc vừa được kéo lên hết hiệu lực khi Tướng di chuyển thêm, Quy Nguyên hoặc sang đợt mới. Vương Lệnh và lệnh đẩy chính vẫn theo luật chung."
+    ],
+    [
       "Định hướng phát triển theo mùa",
       "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
-      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua trong bốn bộ có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
       "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
       "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
     ],
@@ -150,7 +155,7 @@
   "ideas": [
     [
       "TV · Cây thăng vị trong trận",
-      "Đã mở TV1-A và TV1-B cho bốn Vua. Các nhánh của Tướng, TV2 và TV★ để dành cho các mùa sau. Từ TV1, chiêu thường không dùng Sân hay Lộ."
+      "Đã mở TV1-A và TV1-B cho mỗi Vua. Các nhánh của Tướng, TV2 và TV★ để dành cho các mùa sau. Từ TV1, chiêu thường không dùng Sân hay Lộ."
     ],
     [
       "TV★ · Thiên Mệnh (TM)",
@@ -182,7 +187,7 @@
     ],
     [
       "Vực và trục xuất",
-      "QN đã cho phép đưa tướng từ Vực hoặc khu trục xuất về gốc với phí 1 Ấn. Có thể thử thêm chiêu gọi quân về với điều kiện riêng, di ngôn, kích hoạt từ khu trục xuất, hiến tế và mượn chiêu của quân đã mất."
+      "QN cho phép đưa Tướng từ Vực hoặc khu trục xuất về gốc với phí 1 Ấn. Hồi Triều có thể kéo Tướng vừa rơi lên ô 2 bằng chiêu. Những hướng để thử thêm gồm di ngôn, kích hoạt từ khu trục xuất, hiến tế và mượn chiêu của quân đã mất."
     ],
     [
       "Can thiệp và quyền lựa chọn",
@@ -210,7 +215,7 @@
     ],
     [
       "Lộ trình mùa và meta",
-      "Ưu tiên chơi thử bốn bộ chính thức và Hợp Binh, cân bằng theo dữ liệu và đánh giá lại tương tác của quân cũ khi mở bộ/pack mới. Mỗi mùa có một hướng tương tác hoặc lối chơi riêng; xem quy định cập nhật và danh sách Banlist trong Luật chơi. Chưa đặt lịch phát hành hoặc thời lượng cố định cho các mùa."
+      "Ưu tiên chơi thử các bộ chính thức và Hợp Binh, cân bằng theo dữ liệu và đánh giá lại tương tác của quân cũ khi mở bộ hoặc pack mới. Mỗi mùa có một hướng tương tác hoặc lối chơi riêng. Xem quy định cập nhật và danh sách Banlist trong Luật chơi. Chưa đặt lịch phát hành hoặc thời lượng cố định cho các mùa."
     ]
   ],
   "types": {

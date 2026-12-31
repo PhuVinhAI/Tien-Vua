@@ -52,18 +52,25 @@ for (let r = 0; r < 7000; r++) {
     s = init(teams, teams.flat())
   s.at = 0
   s.phase = 'post'
-  s.main = 4 + roll(4)
+  s.main = (r % 2 ? 4 : 0) + roll(4)
   s.steps = 1 + roll(2)
   for (const m of s.men) {
     if (rand() < 0.14 && !cards[m.id].king) {
       m.p = 5
       m.r = 3
+      m.fallen = true
       m.known = m.f = true
     } else m.p = roll(5)
     m.n = rand() < 0.55 ? 3 : roll(3)
     if (m.p < 5) m.f = m.known = rand() < 0.45
     m.l = m.f && m.p < 5
     m.d = pick<Man['d']>(['back', 'hit', 'swap'])
+    if (m.p === 2 && !cards[m.id].king && r % 3 === 0) {
+      m.rescue = 'fresh'
+      m.f = m.known = true
+      m.d = ''
+      m.l = false
+    }
   }
   if (s.men[s.main].p === 5) s.main = -1
   for (const a of legal(s)) {
@@ -99,6 +106,7 @@ assert.equal(new Set(all).size, all.length)
 // Retain the original 70 and require every newly registered skill as well.
 assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 70)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
+assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.deepEqual(Object.keys(coverage).sort(), all.sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],

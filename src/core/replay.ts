@@ -1,5 +1,10 @@
 import { createArena, type Engine } from './engine.ts'
-import { RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
+import {
+  COMBO_REVISION,
+  HOI_TRIEU_REVISION,
+  RULES_REVISION,
+  TU_SAC_REVISION,
+} from './skills/types.ts'
 import catalog from '../data/catalog.json' with { type: 'json' }
 
 // Only recorded actions use old rules. A save can span an upgrade in the middle
@@ -7,7 +12,7 @@ import catalog from '../data/catalog.json' with { type: 'json' }
 const oldArenas = new Map<number, Engine>()
 export function replayArena(live: Engine, revision: number = 84): Engine {
   if (revision === RULES_REVISION) return live
-  if (revision !== 84 && revision !== 85 && revision !== TU_SAC_REVISION)
+  if (![84, 85, TU_SAC_REVISION, COMBO_REVISION, HOI_TRIEU_REVISION].includes(revision))
     throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')
   let engine = oldArenas.get(revision)
   if (!engine) {

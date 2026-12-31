@@ -162,6 +162,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 2. Mỗi mã có đúng một cặp `targets` và `resolve`. `targets` chỉ đọc trạng thái. `add(a, hits)` tách thứ tự chọn khỏi quân bị đẩy, `one` tạo lựa chọn đơn, `push` chọn một đích đẩy. Dùng `chooseVictim` khi đối thủ chọn nạn nhân trước quyền chặn.
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
 4. Giữ thứ tự ô và `0L` trong `slots.ts`. Lấy hành động từ `legal` rồi gọi `step`. Kiểm tra lại đích khi giải quyết, thứ tự hiệu ứng, giới hạn và nhật ký.
+   Với chiêu kéo Tướng trong Vực, dùng `canRescue` khi chọn và `rescue` khi giải quyết. Thử giữ Lực, xóa cửa Rơi, mất mốc sau khi di chuyển, giới hạn một lần cứu mỗi đợt và giữ lệnh nếu cú chính đã làm quân rơi. Dùng thế Hồi Triều trong [QA](QA.md#thử-luật-và-ván-lưu).
 5. Khi đổi kết quả nước đi, xác định mốc luật trong `skills/types.ts` và giữ cách phát lại trong `core/replay.ts`. Đấu máy ghi mốc trong lượt, PvP ghi theo hành động. Máy chủ chọn luật áp dụng. Thử đổi mốc khi chiêu đã được chọn và đang chạy hoạt ảnh, rồi thử khi chiêu đã khai và đang chờ đáp. [Ca thử qua hai mốc luật](QA.md#thử-luật-và-ván-lưu)
 
 ### Các điểm tích hợp

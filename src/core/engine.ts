@@ -15,6 +15,7 @@ import {
 } from './orders.ts'
 import {
   opposite,
+  canRescue,
   castSkill,
   casterId,
   sideOf as side,
@@ -325,6 +326,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       h.l = false
       h.r = -1
       delete h.fallen
+      if (h.rescue) h.rescue = 'spent'
       h.d = ''
       if (s.main === j) {
         s.main = -1
@@ -333,7 +335,10 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     }
     function fresh() {
       s.pass = false
-      for (const j of all) clear(j)
+      for (const j of all) {
+        clear(j)
+        delete m[j].rescue
+      }
     }
     function force(j: number, n: number, stolenFrom = -1) {
       if (s.won >= 0 || val(j) === 6) return
@@ -381,6 +386,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       to = Math.max(0, to)
       if (to === old) return false
       if (to <= 4) {
+        if (h.rescue) h.rescue = 'spent'
         h.d = to < old ? 'back' : direction
         if (to < old) previewRetreat?.(j)
         h.p = to
@@ -462,6 +468,14 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       m[j].n = 0
       s.reward = side(j)
       if (log) log(label(j) + ' bị trục xuất', 'abyss', [j])
+    }
+    function rescue(j: number) {
+      const h = m[j]
+      if (s.won >= 0 || !canRescue(h) || cards[h.id].king) return
+      clear(j)
+      h.p = 2
+      h.rescue = 'fresh'
+      if (log) log(label(j) + ' được kéo từ Vực lên ô 2 · giữ ' + h.n + ' Lực', 'rescue', [j])
     }
     function finish(next: Side) {
       s.ask = ''
@@ -575,6 +589,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         force,
         steal,
         banish,
+        rescue,
         intoLine,
         log,
         seats,

@@ -1,4 +1,4 @@
-# Chỉ mục 127 chiêu
+# Chỉ mục 154 chiêu
 
 Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.
 
@@ -114,6 +114,28 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Kỳ vệ | TS-H:2 | Ứng viện | Chặn | 1 Lực | [deckTS.ts · 211](../src/core/skills/deckTS.ts#L211) |
 | Kỳ vệ | TS-H:3 | Dội cờ | Ứng | 2 Lực | [deckTS.ts · 219](../src/core/skills/deckTS.ts#L219) |
 
+## Hồi Triều · HT
+
+| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
+|---|---|---|---|---|---|
+| Triều Vương | HT-V:0 | Dẫn triều | Vương Lệnh | Miễn phí · 1/lượt | [deckHT.ts · 25](../src/core/skills/deckHT.ts#L25) |
+| Triều Vương | HT-V:1 | Bắt dây | Ứng | 1 Lực | [deckHT.ts · 36](../src/core/skills/deckHT.ts#L36) |
+| Triều Vương | HT-V:2 | Dồn triều | Chủ động | 2 Lực | [deckHT.ts · 42](../src/core/skills/deckHT.ts#L42) |
+| Triều Vương | HT-V:3 | Dây dự phòng | Ứng | 3 Lực | [deckHT.ts · 54](../src/core/skills/deckHT.ts#L54) |
+| Triều Vương | HT-V:4 | Đổi con nước | Vương Uy | 3 Lực | [deckHT.ts · 55](../src/core/skills/deckHT.ts#L55) |
+| Mỏ neo | HT-N:0 | Thả neo | Sân | Lộ | [deckHT.ts · 63](../src/core/skills/deckHT.ts#L63) |
+| Mỏ neo | HT-N:1 | Kéo dây | Ứng | 1 Lực | [deckHT.ts · 72](../src/core/skills/deckHT.ts#L72) |
+| Mỏ neo | HT-N:2 | Giữ dây | Chặn | 2 Lực | [deckHT.ts · 73](../src/core/skills/deckHT.ts#L73) |
+| Mỏ neo | HT-N:3 | Kéo giằng | Ứng | 3 Lực | [deckHT.ts · 83](../src/core/skills/deckHT.ts#L83) |
+| Thợ lặn | HT-L:0 | Lặn thử | Sân | Lộ | [deckHT.ts · 98](../src/core/skills/deckHT.ts#L98) |
+| Thợ lặn | HT-L:1 | Nén hơi | Ứng | 0 Lực | [deckHT.ts · 107](../src/core/skills/deckHT.ts#L107) |
+| Thợ lặn | HT-L:2 | Đòn ngược | Ứng | 2 Lực | [deckHT.ts · 115](../src/core/skills/deckHT.ts#L115) |
+| Thợ lặn | HT-L:3 | Báo đáy | Rơi | 1 Lực | [deckHT.ts · 121](../src/core/skills/deckHT.ts#L121) |
+| Hoa tiêu | HT-H:0 | Đọc nước | Sân · Ứng | Lộ | [deckHT.ts · 130](../src/core/skills/deckHT.ts#L130) |
+| Hoa tiêu | HT-H:1 | Hạ dây | Ứng | 1 Lực | [deckHT.ts · 137](../src/core/skills/deckHT.ts#L137) |
+| Hoa tiêu | HT-H:2 | Đổi ca | Chủ động | 1 Lực | [deckHT.ts · 145](../src/core/skills/deckHT.ts#L145) |
+| Hoa tiêu | HT-H:3 | Dẫn bến | Chủ động | 2 Lực | [deckHT.ts · 154](../src/core/skills/deckHT.ts#L154) |
+
 ## Thăng Vị · TV1
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
@@ -158,4 +180,14 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Tán Kỳ Vương | TS-B:2 | Giữ sắc | Chặn | 1 Lực | [promotionTS.ts · 79](../src/core/skills/promotionTS.ts#L79) |
 | Tán Kỳ Vương | TS-B:3 | Tam tuyến | Chủ động | 2 Lực | [promotionTS.ts · 89](../src/core/skills/promotionTS.ts#L89) |
 | Tán Kỳ Vương | TS-B:4 | Tứ phương hợp kích | Vương Uy | 3 Lực | [promotionTS.ts · 90](../src/core/skills/promotionTS.ts#L90) |
+| Hải Đăng Vương | HT-A:0 | Đứng bến | Chủ động | 0 Lực | [promotionHT.ts · 7](../src/core/skills/promotionHT.ts#L7) |
+| Hải Đăng Vương | HT-A:1 | Thu neo | Ứng | 1 Lực | [promotionHT.ts · 18](../src/core/skills/promotionHT.ts#L18) |
+| Hải Đăng Vương | HT-A:2 | Tiếp đèn | Chủ động | 1 Lực | [promotionHT.ts · 27](../src/core/skills/promotionHT.ts#L27) |
+| Hải Đăng Vương | HT-A:3 | Chắn bến | Chặn | 2 Lực | [promotionHT.ts · 37](../src/core/skills/promotionHT.ts#L37) |
+| Hải Đăng Vương | HT-A:4 | Đèn qua Vực | Vương Uy | 3 Lực | [promotionHT.ts · 45](../src/core/skills/promotionHT.ts#L45) |
+| Nghịch Triều Vương | HT-B:0 | Ép bờ | Chủ động | 0 Lực | [promotionHT.ts · 57](../src/core/skills/promotionHT.ts#L57) |
+| Nghịch Triều Vương | HT-B:1 | Ngược nước | Ứng | 1 Lực | [promotionHT.ts · 69](../src/core/skills/promotionHT.ts#L69) |
+| Nghịch Triều Vương | HT-B:2 | Viện đòn | Chủ động | 2 Lực | [promotionHT.ts · 75](../src/core/skills/promotionHT.ts#L75) |
+| Nghịch Triều Vương | HT-B:3 | Cắt sóng | Ứng | 3 Lực | [promotionHT.ts · 87](../src/core/skills/promotionHT.ts#L87) |
+| Nghịch Triều Vương | HT-B:4 | Triều xoáy | Vương Uy | 3 Lực | [promotionHT.ts · 98](../src/core/skills/promotionHT.ts#L98) |
 

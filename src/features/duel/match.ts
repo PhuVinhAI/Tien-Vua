@@ -170,6 +170,35 @@ export function specificCaption(s: State, a: CastAction) {
   const mark = label
   const tags = (list: number[]) => list.map(label).join(' + ')
   switch (a.code) {
+    case 'HT-V:0':
+      return mark(x) + (s.men[x].p >= 3 ? ' về gốc' : ' tiến 1') + ' · +1 Lực'
+    case 'HT-V:2':
+      return mark(x) + ' tiến 1 · Đẩy ' + mark(x ^ 4) + ' 2'
+    case 'HT-V:3':
+    case 'HT-N:1':
+      return mark(a.i) + ' lên mép · Kéo ' + mark(x) + ' về ô 2'
+    case 'HT-V:4':
+      return mark(x) + ' về ô 1 · Đẩy ' + mark(x ^ 4) + ' 3'
+    case 'HT-N:2':
+      return 'Giữ ' + mark(x) + ' · Mỏ neo về ô 3'
+    case 'HT-N:3':
+      return 'Kéo ' + mark(x) + ' về ô 2 · Đẩy ' + mark(x ^ 4) + ' 1'
+    case 'HT-H:2':
+      return 'Rời mép ' + mark(x) + ' · Lên mép ' + mark(y)
+    case 'HT-A:0':
+      return mark(x) + ' lên mép · Kéo ' + mark(y) + ' về ô 2'
+    case 'HT-A:2':
+      return mark(x) + ' lùi 1 · ' + mark(y) + ' +1 Lực'
+    case 'HT-A:4':
+      return 'Kéo ' + mark(x) + ' về ô 2 · +1 Lực'
+    case 'HT-B:0':
+      return mark(x) + ' lên mép · Đẩy ' + mark(x ^ 4) + ' 1'
+    case 'HT-B:2':
+      return mark(x) + ' về ô 3 · Đẩy ' + mark(x ^ 4) + ' 2'
+    case 'HT-B:1':
+    case 'HT-B:3':
+    case 'HT-B:4':
+      return 'Theo ' + mark(x) + ' · Đẩy ' + mark(x ^ 4)
     case 'TS-V:2':
       return mark(x) + ' +1 Lực · Đẩy ' + mark(y) + ' 2 bước'
     case 'TS-X:3':

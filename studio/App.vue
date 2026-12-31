@@ -65,6 +65,9 @@ function reset() {
   if (f) left.value = f.set as Profile
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
   if (preset.value === 'ts-missing') left.value = 'TS'
+  if (preset.value === 'ht-rescue' || preset.value === 'ht-retreat') left.value = 'HT'
+  if (preset.value === 'ht-rescue') right.value = 'TC'
+  if (preset.value === 'ht-retreat') right.value = 'XP'
   if (preset.value === 'block') right.value = 'TC'
   current.value = scenario(preset.value, left.value, right.value)
   snapshots.value = []

@@ -44,6 +44,10 @@ export function qualifies(
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
   const allies = home.filter((x) => p[x] < 5)
   switch (id) {
+    case 'HT-A':
+      return home.some((x) => p[x] === 5) && allies.some((x) => x !== i && p[x] === 3)
+    case 'HT-B':
+      return allies.some((x) => x !== i && p[x] === 4 && p[x ^ 4] >= 3 && p[x ^ 4] < 5)
     case 'TS-A':
       return gathering((k) => p[k], i, allies, foe)
     case 'TS-B':

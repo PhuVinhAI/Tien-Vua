@@ -382,5 +382,101 @@
     "tag": "TV1-B",
     "min": 3,
     "condition": "Còn ba hoặc bốn quân nhà trên cầu, mỗi quân giữ một màu ô khác nhau và ít nhất hai quân ngoài gốc."
+  },
+  {
+    "id": "HT-A",
+    "name": "Hải Đăng Vương",
+    "king": true,
+    "role": "Tổ chức kéo quân và bảo vệ người giữ mép",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Đứng bến",
+        "brief": "Đồng minh ô 3 lên mép · Tướng về ô 2",
+        "cost": 0,
+        "text": "Chọn một đồng minh ở ô 3, rồi chọn một Tướng nhà vừa rơi, còn trong Vực và chưa được cứu trong đợt này. Đồng minh tiến lên ô 4 rồi kéo Tướng về ô 2 trên cầu cũ."
+      },
+      {
+        "type": "U",
+        "name": "Thu neo",
+        "brief": "Đồng minh mép về ô 3",
+        "cost": 1,
+        "text": "Nếu còn Tướng nhà vừa rơi có thể cứu hoặc quân nhà vừa được kéo lên chưa di chuyển thêm, chọn một đồng minh ở ô 4 và cho lùi về ô 3."
+      },
+      {
+        "type": "X",
+        "name": "Tiếp đèn",
+        "brief": "Đồng minh mép lùi 1 · Người vừa cứu +1 Lực",
+        "cost": 1,
+        "text": "Chọn một đồng minh ở ô 4 rồi chọn một đồng minh vừa được kéo lên, chưa di chuyển thêm và còn chỗ nhận Lực. Cho quân thứ nhất lùi 1 bước và quân thứ hai nhận 1 Lực."
+      },
+      {
+        "type": "C",
+        "name": "Chắn bến",
+        "brief": "Chặn đẩy đơn đồng minh ở mép · Bạn +1 Lực",
+        "cost": 2,
+        "text": "Chặn chiêu đẩy đơn nhắm một đồng minh đang ở ô 4. Cho đồng minh đó 1 Lực."
+      },
+      {
+        "type": "B",
+        "name": "Đèn qua Vực",
+        "brief": "Vua tiến 1 · Kéo Tướng về ô 2 và +1 Lực",
+        "cost": 3,
+        "text": "Khi Vua ở ô 1–2, chọn một Tướng nhà vừa rơi, còn trong Vực và chưa được cứu trong đợt này. Vua tiến 1 bước, kéo Tướng về ô 2 trên cầu cũ rồi cho Tướng 1 Lực."
+      }
+    ],
+    "base": "HT-V",
+    "set": "HT",
+    "tag": "TV1-A",
+    "min": 2,
+    "condition": "Có ít nhất một đồng minh ở ô 3 và một Tướng nhà trong Vực."
+  },
+  {
+    "id": "HT-B",
+    "name": "Nghịch Triều Vương",
+    "king": true,
+    "role": "Ép địch đối diện quân nhà ở mép hoặc vừa rơi",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Ép bờ",
+        "brief": "Đồng minh ô 3 lên mép · Đối diện +1",
+        "cost": 0,
+        "text": "Chọn một đồng minh ở ô 3 có địch đối diện ở ô 2–3. Cho đồng minh lên ô 4 rồi đẩy địch đối diện 1 bước."
+      },
+      {
+        "type": "U",
+        "name": "Ngược nước",
+        "brief": "Địch đối diện quân vừa cứu +1",
+        "cost": 1,
+        "text": "Chọn một đồng minh vừa được kéo lên, chưa di chuyển thêm và có địch đối diện ngoài gốc. Đẩy địch đối diện 1 bước."
+      },
+      {
+        "type": "X",
+        "name": "Viện đòn",
+        "brief": "Đồng minh mép lùi 1 · Đối diện +2",
+        "cost": 2,
+        "text": "Chọn một đồng minh ở ô 4 có địch đối diện ngoài gốc. Cho đồng minh lùi về ô 3 rồi đẩy địch đối diện 2 bước."
+      },
+      {
+        "type": "U",
+        "name": "Cắt sóng",
+        "brief": "Địch đối diện Tướng vừa rơi +2",
+        "cost": 3,
+        "text": "Chọn một Tướng nhà vừa rơi, còn trong Vực, chưa được cứu trong đợt này và có địch đối diện ở ô 3–4. Đẩy địch đối diện 2 bước."
+      },
+      {
+        "type": "B",
+        "name": "Triều xoáy",
+        "brief": "Đối diện quân vừa cứu +3 · Đồng minh +1 Lực",
+        "cost": 3,
+        "text": "Chọn một đồng minh vừa được kéo lên, chưa di chuyển thêm và có địch đối diện ngoài gốc. Đẩy địch đối diện 3 bước rồi cho đồng minh 1 Lực nếu ván còn tiếp."
+      }
+    ],
+    "base": "HT-V",
+    "set": "HT",
+    "tag": "TV1-B",
+    "min": 3,
+    "condition": "Có đồng minh ở ô 4 với một quân địch đối diện ở ô 3–4."
   }
 ]

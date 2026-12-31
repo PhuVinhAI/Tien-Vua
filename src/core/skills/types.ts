@@ -1,7 +1,9 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 export const TU_SAC_REVISION = 86
 export const COMBO_REVISION = 87
-export const RULES_REVISION = COMBO_REVISION
+export const HOI_TRIEU_REVISION = 88
+export const HOI_TRIEU_BALANCE_REVISION = 89
+export const RULES_REVISION = HOI_TRIEU_BALANCE_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
@@ -67,6 +69,7 @@ export interface EffectContext {
   force: (index: number, amount: number, source?: number) => void
   steal: (source: number, limit: number) => number
   banish: (index: number) => void
+  rescue: (index: number) => void
   intoLine: (index: number) => void
   log:
     | ((

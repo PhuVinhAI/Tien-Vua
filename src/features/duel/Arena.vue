@@ -529,6 +529,8 @@ const headerLine = computed(() => {
     if (playing.value && ['cast', 'strike', 'spell', 'ult', 'spend'].includes(frame.value.fx))
       return playing.value.name
     if (frame.value.fx === 'demote') return 'TV0 · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
+    if (frame.value.fx === 'rescue')
+      return 'Về ô 2 · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
     if (frame.value.fx === 'seal' && frame.value.detail !== 'restore') return 'Hộ Giá · −1 Ấn'
   }
   if (v.won >= 0) return 'Kết trận'
@@ -591,6 +593,7 @@ const beatIcons: Record<string, string> = {
   demote: 'tree',
   ult: 'king',
   return: 'qn',
+  rescue: 'step',
   end: 'king',
   strike: 'duel',
 }

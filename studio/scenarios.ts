@@ -13,6 +13,8 @@ export const presets = [
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
+  { id: 'ht-rescue', name: 'Hồi Triều · Kéo Thợ lặn' },
+  { id: 'ht-retreat', name: 'Hồi Triều · Rút về gốc' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
   { id: 'qn', name: 'Quy Nguyên' },
   { id: 'ult', name: 'Vương Uy' },
@@ -25,6 +27,24 @@ export function initial(p: Profile = 'XP', q: Profile = 'LT') {
 }
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
   const f = formById(id)
+  if (id === 'ht-rescue') {
+    const s = initial('HT', 'TC')
+    ;[s.men[4], s.men[6]] = [s.men[6], s.men[4]]
+    s.phase = 'move'
+    s.at = s.who = 1
+    s.cmd = 2
+    Object.assign(s.men[1], { p: 2, n: 1 })
+    Object.assign(s.men[2], { p: 4, n: 2 })
+    s.men[6].p = 3
+    return s
+  }
+  if (id === 'ht-retreat') {
+    const s = initial('HT', 'XP')
+    Object.assign(s, { phase: 'pre', at: 0, cmd: 0 })
+    s.men[0].p = 3
+    s.men[1].p = 4
+    return s
+  }
   const s = initial(f ? (f.set as Profile) : id === 'ts-missing' ? 'TS' : p, q)
   if (id === 'open') return s
   s.at = 0
@@ -40,6 +60,8 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       'TC-B': [2, 5, 6, 0, 1, 2, 1, 0],
       'TS-A': [1, 0, 3, 0, 1, 1, 2, 3],
       'TS-B': [1, 1, 1, 1, 0, 1, 2, 3],
+      'HT-A': [1, 3, 5, 1, 1, 0, 3, 0],
+      'HT-B': [1, 3, 4, 1, 0, 2, 3, 0],
     }
     if (!setups[id]) throw Error('Thiếu thế Thăng Vị trong studio/scenarios.ts cho ' + id)
     setups[id].forEach((pos, i) => {
@@ -55,6 +77,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       s.cmd = 6
     }
     if (id === 'TC-B') s.seals[0] = 1
+    if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
     return s
   }
   if (id === 'seal') {

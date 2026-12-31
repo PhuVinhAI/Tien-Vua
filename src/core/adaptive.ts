@@ -3,6 +3,7 @@
 import type { Engine } from './engine.ts'
 import type { Action, Side, State } from './model.ts'
 import { signalValue } from './signalStrategy.ts'
+import { tidePlan, tideValue } from './tideStrategy.ts'
 import { tileColor } from './orders.ts'
 import type { Strategy } from './strategies.ts'
 
@@ -20,7 +21,12 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       if (a.kind !== 'cast') return 0
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
-      return (timely ? 4 : 0) + Math.max(0, a.hits.length - 1) * 5 + (s.ask === 'block' ? 5 : 0)
+      return (
+        (timely ? 4 : 0) +
+        Math.max(0, a.hits.length - 1) * 5 +
+        (s.ask === 'block' ? 5 : 0) +
+        tidePlan(s, a)
+      )
     },
     shape(s, t) {
       const home = indices[t],
@@ -134,7 +140,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
             break
         }
       }
-      return v
+      return s.teams[t].some((id) => id.startsWith('HT-')) ? v + tideValue(s, home) : v
     },
   }
 }

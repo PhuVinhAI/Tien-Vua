@@ -350,5 +350,79 @@
       "Ba màu ô khác nhau đều có quân hai phe",
       "Còn 3–4 quân trên cầu, đều ngoài gốc và khác màu ô. Thiếu tướng thì cần địch trùng màu nhà."
     ]
+  },
+  "HT-V": {
+    "realName": "Aurelianus Marinus",
+    "country": "Aestuaria",
+    "bio": "Triều Vương phân Lực cho từng bến treo, chờ thủy thủ vượt qua con nước xiết.",
+    "mark": "M3 24l3-13 5 5 5-9 5 9 5-5 3 13ZM8 27h16",
+    "needs": [
+      "Cần quân nhà ngoài gốc",
+      "Cần đồng minh vừa được cứu còn chỗ nhận Lực",
+      "Cần đồng minh ở ô 1–2 có địch đối diện ngoài gốc",
+      "Cần Vua ở ô 3 và Tướng vừa rơi có thể cứu",
+      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc"
+    ]
+  },
+  "HT-N": {
+    "realName": "Sextus Ferratus",
+    "country": "Aestuaria",
+    "bio": "Mỏ neo tự đứng sát mép để kéo đồng đội lên từng người một.",
+    "mark": "M16 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM16 11v17M10 15h12M4 20l3 5q9 8 18 0l3-5",
+    "emblem": "M48 11a11 11 0 1 0 0 22 11 11 0 0 0 0-22ZM48 33v52M30 44h36M13 59l8 17q27 23 54 0l8-17M13 59l17 5m53-5-17 5",
+    "needs": [
+      "Cần Mỏ neo còn ẩn ở gốc",
+      "Cần ở ô 2–3 và có Tướng nhà vừa rơi để cứu",
+      "Cần ở mép và địch đẩy đơn đồng minh vừa được cứu",
+      "Cần ô 3 và Tướng vừa rơi có địch đối diện ở ô 2–4"
+    ]
+  },
+  "HT-L": {
+    "realName": "Livia Profunda",
+    "country": "Aestuaria",
+    "bio": "Thợ lặn nén hơi trước khi thả mình khỏi cầu, rồi đánh lên theo dây cứu.",
+    "mark": "M16 4c7 9 9 13 9 17a9 9 0 0 1-18 0c0-4 2-8 9-17ZM10 20q6 5 12 0",
+    "emblem": "M48 11C67 35 80 51 80 65a32 25 0 0 1-64 0c0-14 13-30 32-54ZM25 62q23 19 46 0M35 71q13 8 26 0",
+    "needs": [
+      "Cần Thợ lặn còn ẩn ở ô 1–3",
+      "Cần vừa nhận cú chính, còn trên cầu và còn chỗ nhận Lực",
+      "Cần vừa được kéo lên và có địch đối diện ở ô 3–4",
+      "Cần địch đối diện ở ô 2–3"
+    ]
+  },
+  "HT-H": {
+    "realName": "Vespera Polaris",
+    "country": "Aestuaria",
+    "bio": "Hoa tiêu theo dõi nhịp cầu và thay người giữ dây khi triều dâng.",
+    "mark": "M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4ZM16 12v8m-4-4h8",
+    "emblem": "M48 9l10 26 29 13-29 12-10 27-12-27L9 48l27-13ZM48 31v34M31 48h34M20 20l10 11m46-11L65 31m11 45L65 65M20 76l10-11",
+    "needs": [
+      "Cần đồng minh là Tướng vừa nhận cú chính 2 bước và còn chỗ nhận Lực",
+      "Cần quân nhà vừa được cứu và đồng minh ở mép",
+      "Cần một đồng minh ở mép và một đồng minh ở ô 1–2",
+      "Cần một đồng minh ở ô 1–2"
+    ]
+  },
+  "HT-A": {
+    "formName": "Aurelianus Pharus",
+    "emblem": "M38 85l4-49h12l4 49ZM35 36h26L48 21ZM48 10v6M11 31l17 4m40 0 17-4M15 52l15-6m36 0 15 6M15 85q12-7 24 0t24 0t18 0",
+    "needs": [
+      "Cần đồng minh ở ô 3 và Tướng vừa rơi có thể cứu",
+      "Cần hiện có nhịp cứu và đồng minh ở mép",
+      "Cần đồng minh ở mép và đồng minh vừa được cứu còn chỗ nhận Lực",
+      "Cần địch đẩy đơn một đồng minh ở mép",
+      "Cần Vua ở ô 1–2 và Tướng vừa rơi có thể cứu"
+    ]
+  },
+  "HT-B": {
+    "formName": "Aurelianus Refluens",
+    "emblem": "M16 55c0-22 16-37 37-37 15 0 27 8 27 20 0 12-10 19-19 19-8 0-13-5-13-11s5-10 11-10M11 69q12-8 24 0t24 0t24 0M13 80q12-8 24 0t24 0t22 0",
+    "needs": [
+      "Cần đồng minh ở ô 3 có địch đối diện ở ô 2–3",
+      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc",
+      "Cần đồng minh ở mép có địch đối diện ngoài gốc",
+      "Cần Tướng vừa rơi có thể cứu và có địch đối diện ở ô 3–4",
+      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc"
+    ]
   }
 }

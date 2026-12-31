@@ -8,6 +8,8 @@ import { deckTC } from './deckTC.ts'
 import { deckTS } from './deckTS.ts'
 import { promotionTS } from './promotionTS.ts'
 import { packHB1 } from './packHB1.ts'
+import { deckHT } from './deckHT.ts'
+import { promotionHT } from './promotionHT.ts'
 
 // Registration order never affects the order of available actions.
 export function registerRules(tables: readonly SkillTable[]) {
@@ -32,6 +34,8 @@ const tables = [
   packHB1,
   deckTS,
   promotionTS,
+  deckHT,
+  promotionHT,
 ] as const
 type CodeOf<T> = T extends SkillTable ? keyof T : never
 export type SkillCode = CodeOf<(typeof tables)[number]>

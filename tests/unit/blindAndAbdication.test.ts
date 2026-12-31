@@ -46,9 +46,10 @@ it('Máy rút cả đội Kho, bỏ đội không hợp lệ và giữ bản ch�
   team.ids[1] = 'XP-G'
   expect(pick).toEqual({ bot: 'custom', opponent: { name: 'Đội A', ids: aa } })
   expect(sealedBot([], () => 0.01).bot).toBe('XP')
-  expect(sealedBot([], () => 0.45).bot).toBe('LT')
-  expect(sealedBot([], () => 0.65).bot).toBe('TC')
-  expect(sealedBot([], () => 0.95).bot).toBe('TS')
+  expect(sealedBot([], () => 0.25).bot).toBe('LT')
+  expect(sealedBot([], () => 0.45).bot).toBe('TC')
+  expect(sealedBot([], () => 0.65).bot).toBe('TS')
+  expect(sealedBot([], () => 0.95).bot).toBe('HT')
 })
 it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới đổi màu', async (t) => {
   const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)

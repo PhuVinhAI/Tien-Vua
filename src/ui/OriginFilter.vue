@@ -51,9 +51,10 @@ function size(place: string) {
         chọn.
       </p>
       <template v-for="world in realms" :key="world.name">
-        <div class="realm-line" v-for="region in world.regions" :key="region.name">
+        <div class="realm-line" v-for="(region, index) in world.regions" :key="region.name">
           <div class="realm-parents">
             <button
+              v-if="index === 0"
               type="button"
               :aria-pressed="selected === world.name"
               @click="choose(world.name)"
@@ -154,6 +155,9 @@ body#tv-game .origin-choice {
 }
 .origin-choice .realm-countries {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.origin-choice .realm-parents button:only-child {
+  grid-column: 1 / -1;
 }
 @media (max-width: 510px) {
   .origin-choice .realm-countries {
