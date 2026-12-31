@@ -161,6 +161,44 @@ it('Xem đấu chỉ cần mã X, biểu cảm mang tên Khán giả', async () 
   expect(replies.at(-1)?.social?.events[0].seat).toBe(-1)
 })
 
+it('Khi gán màu, bảng đối thủ hiện đúng phe và thứ tự ID công khai', async () => {
+  await open()
+  await input(nameBox, 'Lạc Vân')
+  await tap(submit)
+  await waitForRoom()
+  const host = replies[0].room!
+  const token = 'c'.repeat(64)
+  const guest = await post(
+    JSON.stringify({ op: 'join', name: 'Bến Ngọc', code: host.playCode, token }),
+  )
+  expect(((await guest.json()) as Reply).room?.seat).toBe(1)
+
+  await tap('.seal-action')
+  await vi.waitFor(() => expect(get('.seal-wait')).toBeTruthy())
+  expect(get('.opposing')).toBeNull()
+  const locked = await post(
+    JSON.stringify({
+      op: 'team',
+      token,
+      code: host.code,
+      round: host.round,
+      ids: ['TS-V', 'TS-H', 'TS-D', 'TS-X'],
+    }),
+  )
+  const pair = ((await locked.json()) as Reply).room!
+  const opponent = pair.first === 1 ? 'P' : 'Q'
+  window.dispatchEvent(new Event('online'))
+
+  await vi.waitFor(() => expect(get('#opposing-title')?.textContent).toContain('Đội đối thủ'))
+  expect(get('.opposing-seat').getAttribute('aria-label')).toBe('Phe ' + opponent)
+  expect(
+    Array.from(document.querySelectorAll('.opposing-list strong'), (el) => el.textContent),
+  ).toEqual(['Kỳ Vương', 'Kỳ vệ', 'Thợ dệt', 'Xạ kỳ'])
+  expect(document.querySelectorAll('.opposing-list .insignia')).toHaveLength(4)
+  expect(get('.opposing .bridge-color')).toBeNull()
+  expect(document.querySelectorAll('.color-layout .private-option')).toHaveLength(16)
+})
+
 it('Sảnh chỉ có một bảng biểu cảm trên thanh điều hướng, đủ nhóm và giữ thời gian chờ', async () => {
   await open()
   await input(nameBox, 'Hải')

@@ -3,6 +3,7 @@ import AdvisorToggle from '../duel/AdvisorToggle.vue'
 import MainNav from '../../ui/MainNav.vue'
 import Relic from '../../ui/Relic.vue'
 import Insignia from '../../ui/Insignia.vue'
+import VanHaiMark from '../../ui/VanHaiMark.vue'
 import { scrollStage } from '../../domain/navigation'
 import { computed, ref, watch } from 'vue'
 import { by, group, sides } from '../../domain/catalog'
@@ -110,6 +111,8 @@ async function copyInvite(text: string, play: boolean, link = false) {
 }
 const me = computed(() => room.value?.seat ?? 0)
 const opp = computed(() => 1 - me.value)
+const opposingSide = computed(() => (room.value?.first === opp.value ? 'P' : 'Q'))
+const opposingTeam = computed(() => room.value?.teams?.[opp.value]?.map(by) ?? [])
 const team = computed(() => room.value?.ids ?? ids.value)
 const locked = computed(() => !!room.value?.locked[me.value])
 const ready = computed(() => !!room.value?.ready[me.value])
@@ -496,12 +499,34 @@ watch(colorStage, () => scrollStage())
             <b>{{ sides[toSide(room)] }}</b>
             . P đi trước, Q chọn màu mở màn của P.
           </p>
-          <div class="opposing">
-            <b>Đội đối thủ</b>
-            <span v-for="(id, i) in room.teams?.[opp]" :key="id">
-              {{ i + 1 }} · {{ by(id).name }}
-            </span>
-          </div>
+          <section
+            v-if="opposingTeam.length"
+            class="opposing"
+            :data-team="opposingSide"
+            aria-labelledby="opposing-title"
+          >
+            <div class="opposing-head">
+              <h3 id="opposing-title">
+                <Relic name="teams" />
+                Đội đối thủ
+              </h3>
+              <span
+                class="opposing-seat van-hai-seat"
+                role="img"
+                :aria-label="'Phe ' + opposingSide"
+              >
+                <VanHaiMark kind="seat" />
+                {{ opposingSide }}
+              </span>
+            </div>
+            <ol class="opposing-list" role="list" aria-labelledby="opposing-title">
+              <li v-for="(unit, i) in opposingTeam" :key="unit.id">
+                <span class="opposing-id">{{ i + 1 }}</span>
+                <Insignia :id="unit.id" :king="unit.king" :class="group(unit.set).style" />
+                <strong>{{ unit.name }}</strong>
+              </li>
+            </ol>
+          </section>
           <SecretColors
             :ids="team"
             :hues="room.hues ?? hues"
