@@ -897,7 +897,7 @@
     "style": "wave",
     "tagline": "Triều Vương · 3 tướng",
     "plays": [
-      "Tích Lực cho người giữ dây và người chuẩn bị rơi.",
+      "Dùng Dẫn triều cho Tướng đang lộ tiến lên, nhận Lực và đẩy địch đối diện.",
       "Kéo Tướng vừa rơi về đúng cầu, rồi phản công quân đối diện trước khi địch kịp lùi."
     ],
     "members": [
@@ -910,9 +910,9 @@
           {
             "type": "I",
             "name": "Dẫn triều",
-            "brief": "Ô 1–2 tiến 1 · Ô 3–4 về gốc · +1 Lực",
+            "brief": "Tiến hoặc về gốc · +1 Lực · Tướng lộ tiến đẩy +2",
             "cost": 0,
-            "text": "Chọn một quân nhà ngoài gốc. Từ ô 1–2, quân đó tiến 1 bước. Từ ô 3–4, quân đó lùi về gốc. Sau khi di chuyển, quân đó nhận 1 Lực."
+            "text": "Chọn một quân nhà ngoài gốc. Từ ô 1–2, quân đó tiến 1 bước. Từ ô 3–4, quân đó lùi về gốc. Sau khi di chuyển, quân đó nhận 1 Lực. Nếu quân vừa tiến là Tướng đang lộ thân phận, đẩy quân địch đối diện còn trên cầu 2 bước."
           },
           {
             "type": "U",

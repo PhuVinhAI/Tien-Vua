@@ -1,6 +1,7 @@
 import { createArena, type Engine } from './engine.ts'
 import {
   COMBO_REVISION,
+  HOI_TRIEU_BALANCE_REVISION,
   HOI_TRIEU_REVISION,
   RULES_REVISION,
   TU_SAC_REVISION,
@@ -12,7 +13,16 @@ import catalog from '../data/catalog.json' with { type: 'json' }
 const oldArenas = new Map<number, Engine>()
 export function replayArena(live: Engine, revision: number = 84): Engine {
   if (revision === RULES_REVISION) return live
-  if (![84, 85, TU_SAC_REVISION, COMBO_REVISION, HOI_TRIEU_REVISION].includes(revision))
+  if (
+    ![
+      84,
+      85,
+      TU_SAC_REVISION,
+      COMBO_REVISION,
+      HOI_TRIEU_REVISION,
+      HOI_TRIEU_BALANCE_REVISION,
+    ].includes(revision)
+  )
     throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')
   let engine = oldArenas.get(revision)
   if (!engine) {

@@ -118,23 +118,23 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Triều Vương | HT-V:0 | Dẫn triều | Vương Lệnh | Miễn phí · 1/lượt | [deckHT.ts · 25](../src/core/skills/deckHT.ts#L25) |
-| Triều Vương | HT-V:1 | Bắt dây | Ứng | 1 Lực | [deckHT.ts · 36](../src/core/skills/deckHT.ts#L36) |
-| Triều Vương | HT-V:2 | Dồn triều | Chủ động | 2 Lực | [deckHT.ts · 42](../src/core/skills/deckHT.ts#L42) |
-| Triều Vương | HT-V:3 | Dây dự phòng | Ứng | 3 Lực | [deckHT.ts · 54](../src/core/skills/deckHT.ts#L54) |
-| Triều Vương | HT-V:4 | Đổi con nước | Vương Uy | 3 Lực | [deckHT.ts · 55](../src/core/skills/deckHT.ts#L55) |
-| Mỏ neo | HT-N:0 | Thả neo | Sân | Lộ | [deckHT.ts · 63](../src/core/skills/deckHT.ts#L63) |
-| Mỏ neo | HT-N:1 | Kéo dây | Ứng | 1 Lực | [deckHT.ts · 72](../src/core/skills/deckHT.ts#L72) |
-| Mỏ neo | HT-N:2 | Giữ dây | Chặn | 2 Lực | [deckHT.ts · 73](../src/core/skills/deckHT.ts#L73) |
-| Mỏ neo | HT-N:3 | Kéo giằng | Ứng | 3 Lực | [deckHT.ts · 83](../src/core/skills/deckHT.ts#L83) |
-| Thợ lặn | HT-L:0 | Lặn thử | Sân | Lộ | [deckHT.ts · 98](../src/core/skills/deckHT.ts#L98) |
-| Thợ lặn | HT-L:1 | Nén hơi | Ứng | 0 Lực | [deckHT.ts · 107](../src/core/skills/deckHT.ts#L107) |
-| Thợ lặn | HT-L:2 | Đòn ngược | Ứng | 2 Lực | [deckHT.ts · 115](../src/core/skills/deckHT.ts#L115) |
-| Thợ lặn | HT-L:3 | Báo đáy | Rơi | 1 Lực | [deckHT.ts · 121](../src/core/skills/deckHT.ts#L121) |
-| Hoa tiêu | HT-H:0 | Đọc nước | Sân · Ứng | Lộ | [deckHT.ts · 130](../src/core/skills/deckHT.ts#L130) |
-| Hoa tiêu | HT-H:1 | Hạ dây | Ứng | 1 Lực | [deckHT.ts · 137](../src/core/skills/deckHT.ts#L137) |
-| Hoa tiêu | HT-H:2 | Đổi ca | Chủ động | 1 Lực | [deckHT.ts · 145](../src/core/skills/deckHT.ts#L145) |
-| Hoa tiêu | HT-H:3 | Dẫn bến | Chủ động | 2 Lực | [deckHT.ts · 154](../src/core/skills/deckHT.ts#L154) |
+| Triều Vương | HT-V:0 | Dẫn triều | Vương Lệnh | Miễn phí · 1/lượt | [deckHT.ts · 30](../src/core/skills/deckHT.ts#L30) |
+| Triều Vương | HT-V:1 | Bắt dây | Ứng | 1 Lực | [deckHT.ts · 57](../src/core/skills/deckHT.ts#L57) |
+| Triều Vương | HT-V:2 | Dồn triều | Chủ động | 2 Lực | [deckHT.ts · 63](../src/core/skills/deckHT.ts#L63) |
+| Triều Vương | HT-V:3 | Dây dự phòng | Ứng | 3 Lực | [deckHT.ts · 75](../src/core/skills/deckHT.ts#L75) |
+| Triều Vương | HT-V:4 | Đổi con nước | Vương Uy | 3 Lực | [deckHT.ts · 76](../src/core/skills/deckHT.ts#L76) |
+| Mỏ neo | HT-N:0 | Thả neo | Sân | Lộ | [deckHT.ts · 84](../src/core/skills/deckHT.ts#L84) |
+| Mỏ neo | HT-N:1 | Kéo dây | Ứng | 1 Lực | [deckHT.ts · 93](../src/core/skills/deckHT.ts#L93) |
+| Mỏ neo | HT-N:2 | Giữ dây | Chặn | 2 Lực | [deckHT.ts · 94](../src/core/skills/deckHT.ts#L94) |
+| Mỏ neo | HT-N:3 | Kéo giằng | Ứng | 3 Lực | [deckHT.ts · 104](../src/core/skills/deckHT.ts#L104) |
+| Thợ lặn | HT-L:0 | Lặn thử | Sân | Lộ | [deckHT.ts · 119](../src/core/skills/deckHT.ts#L119) |
+| Thợ lặn | HT-L:1 | Nén hơi | Ứng | 0 Lực | [deckHT.ts · 128](../src/core/skills/deckHT.ts#L128) |
+| Thợ lặn | HT-L:2 | Đòn ngược | Ứng | 2 Lực | [deckHT.ts · 136](../src/core/skills/deckHT.ts#L136) |
+| Thợ lặn | HT-L:3 | Báo đáy | Rơi | 1 Lực | [deckHT.ts · 142](../src/core/skills/deckHT.ts#L142) |
+| Hoa tiêu | HT-H:0 | Đọc nước | Sân · Ứng | Lộ | [deckHT.ts · 151](../src/core/skills/deckHT.ts#L151) |
+| Hoa tiêu | HT-H:1 | Hạ dây | Ứng | 1 Lực | [deckHT.ts · 158](../src/core/skills/deckHT.ts#L158) |
+| Hoa tiêu | HT-H:2 | Đổi ca | Chủ động | 1 Lực | [deckHT.ts · 166](../src/core/skills/deckHT.ts#L166) |
+| Hoa tiêu | HT-H:3 | Dẫn bến | Chủ động | 2 Lực | [deckHT.ts · 175](../src/core/skills/deckHT.ts#L175) |
 
 ## Thăng Vị · TV1
 

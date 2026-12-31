@@ -171,8 +171,11 @@ export function specificCaption(s: State, a: CastAction) {
   const mark = label
   const tags = (list: number[]) => list.map(label).join(' + ')
   switch (a.code) {
-    case 'HT-V:0':
-      return mark(x) + (s.men[x].p >= 3 ? ' về gốc' : ' tiến 1') + ' · +1 Lực'
+    case 'HT-V:0': {
+      const movement = s.men[x].p >= 3 ? ' về gốc' : ' tiến 1'
+      const push = a.hits.length ? ' · Đẩy ' + tags(a.hits) + ' 2 bước' : ''
+      return mark(x) + movement + ' · +1 Lực' + push
+    }
     case 'HT-V:2':
       return mark(x) + ' tiến 1 · Đẩy ' + mark(x ^ 4) + ' 2'
     case 'HT-V:3':

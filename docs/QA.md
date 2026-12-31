@@ -39,6 +39,8 @@ Với Tứ Sắc, mở thế **Tứ Sắc thiếu tướng** ở `/studio/`. T�
 
 Với Hồi Triều, mở thế **Hồi Triều · Kéo Thợ lặn** ở `/studio/`. Đẩy Thợ lặn rơi rồi khai Kéo dây từ ô 2. Sau khi cho qua, nhường để thấy Đòn ngược hoặc dùng Rút quân lùi Nhân Vương về ô 2 để cắt đòn. Ở thế **Hồi Triều · Rút về gốc**, dùng Dẫn triều cho một quân ở ô 3–4. Cho qua để thấy quân về gốc, nhận 1 Lực và lệnh Cú chính giữ nguyên. Hoàn tác để thử Kháng Chỉ. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/promotion.test.ts tests/unit/studio.test.ts` để lặp lại với hai phe, đội ghép Cung thủ và bản ghi đang chờ đáp.
 
+Ở thế **Hồi Triều · Dẫn triều**, chọn Mỏ neo đã lộ ở ô 1 rồi cho qua. Mỏ neo lên ô 2, nhận 1 Lực và đẩy địch đối diện từ gốc lên ô 2. Hoàn tác để thử Kháng Chỉ và thử Dẫn triều lên Thợ lặn đang ẩn, khi đó chỉ quân nhà di chuyển và nhận Lực. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/opening.test.ts tests/unit/studio.test.ts` để so hai phe, Hộ Giá, dự báo đích và phát lại lệnh luật 89 qua mốc 90.
+
 Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.ts tests/unit/controls.test.ts`. So hai phe từ thế đối chứng, kiểm Dệt lối khi cùng một đích có cả ô tiến lẫn ô lùi và tải lại khi Xử án hai đích theo luật 86 đang chờ đáp hoặc đang hiện hoạt ảnh. Phát tiếp qua mốc luật 87 và so lại đích, Lực, dấu lùi và lịch sử ở hai ghế PvP.
 
 ## Thử giao diện

@@ -5,6 +5,8 @@ import { useMatch, restoreMatch } from '../../src/features/duel/useMatch'
 import { E, start, type Match } from '../../src/features/duel/match'
 import { scenario } from '../../studio/scenarios'
 import type { Side } from '../../src/core/engine.ts'
+import { replayArena } from '../../src/core/replay'
+import { HOI_TRIEU_BALANCE_REVISION } from '../../src/core/skills/types'
 import { profiles } from '../../src/core/strategies'
 import { store } from '../../src/domain/storage'
 import Arena from '../../src/features/duel/Arena.vue'
@@ -39,6 +41,28 @@ afterEach(() => {
   release = () => {}
   vi.useRealTimers()
 })
+it('Tải lại hoạt ảnh đang khai Dẫn triều theo luật 89', () => {
+  const s = scenario('ht-order')
+  const old = replayArena(E, HOI_TRIEU_BALANCE_REVISION)
+  const order = old.legal(s).find((a) => a.code === 'HT-V:0' && a.a[0] === 1)!
+  const m: Match = {
+    difficulty: 'normal',
+    me: 0,
+    bot: 'TC',
+    s,
+    history: [],
+    playing: order,
+    playingRevision: HOI_TRIEU_BALANCE_REVISION,
+  }
+  store('duel.v1', m)
+  const saved = restoreMatch()!
+  const game = mount(saved)
+  for (let n = 0; n < 12 && saved.playing; n++) game.nextBeat()
+  expect(saved.playing).toBeUndefined()
+  expect(saved.s.pendingRevision).toBe(HOI_TRIEU_BALANCE_REVISION)
+  expect(saved.s.pending).toMatchObject({ code: 'HT-V:0', a: [1], hits: [] })
+})
+
 it('Giữ thời gian Đấu máy khi tải lại giữa nước kết liễu và xem lại', () => {
   const now = vi.spyOn(Date, 'now').mockReturnValue(1_500)
   try {

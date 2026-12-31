@@ -165,6 +165,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
    Với chiêu kéo Tướng trong Vực, dùng `canRescue` khi chọn và `rescue` khi giải quyết. Thử giữ Lực, xóa cửa Rơi, mất mốc sau khi di chuyển, giới hạn một lần cứu mỗi đợt và giữ lệnh nếu cú chính đã làm quân rơi. Dùng thế Hồi Triều trong [QA](QA.md#thử-luật-và-ván-lưu).
 5. Khi đổi kết quả nước đi, xác định mốc luật trong `skills/types.ts` và giữ cách phát lại trong `core/replay.ts`. Đấu máy ghi mốc trong lượt, PvP ghi theo hành động. Máy chủ chọn luật áp dụng. Thử đổi mốc khi chiêu đã được chọn và đang chạy hoạt ảnh, rồi thử khi chiêu đã khai và đang chờ đáp. [Ca thử qua hai mốc luật](QA.md#thử-luật-và-ván-lưu)
 
+   Với Vương Lệnh có hiệu ứng phụ theo thân phận đích như Dẫn triều, chỉ mở hiệu ứng khi thân phận đó đang công khai. Đổi màu Vua rồi so đích, nhật ký, hoạt ảnh và quyền đáp ở góc nhìn địch bằng `npm run test:unit -- tests/unit/opening.test.ts`.
+
 ### Các điểm tích hợp
 
 | Phần | Nơi làm việc | Dấu hiệu hoàn tất |

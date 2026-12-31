@@ -1,6 +1,11 @@
 import { canRescue } from '../model.ts'
 import { giveOneForce, other, pushTwo } from './shared.ts'
-import { HOI_TRIEU_BALANCE_REVISION, type SkillRule, type SkillTable } from './types.ts'
+import {
+  DAN_TRIEU_REVISION,
+  HOI_TRIEU_BALANCE_REVISION,
+  type SkillRule,
+  type SkillTable,
+} from './types.ts'
 
 const edgeRescue: SkillRule = {
   targets({ revision, tier, actor, home, men, one }) {
@@ -23,14 +28,30 @@ export const rescuedOpposite: SkillRule['targets'] = ({ allies, men, pos, on, ad
 
 export const deckHT = {
   'HT-V:0': {
-    targets({ revision, friendly, pos, one }) {
+    targets({ revision, friendly, men, cards, pos, on, add }) {
       const limit = revision >= HOI_TRIEU_BALANCE_REVISION ? 4 : 2
-      one(friendly.filter((x) => pos(x) >= 1 && pos(x) <= limit))
+      for (const x of friendly) {
+        const start = pos(x)
+        if (start < 1 || start > limit) continue
+        const unit = men[x]
+        const enemy = other(x)
+        // The extra push depends on a general whose identity is already public.
+        const pushes =
+          revision >= DAN_TRIEU_REVISION &&
+          start <= 2 &&
+          unit.f &&
+          unit.known &&
+          !cards[unit.id].king &&
+          on(enemy)
+        add([x], pushes ? [enemy] : [])
+      }
     },
-    resolve({ revision, x, pos, move, force }) {
+    resolve({ revision, x, pos, move, force, hits, push }) {
       const start = pos(x)
       move(x, revision >= HOI_TRIEU_BALANCE_REVISION && start >= 3 ? 0 : start + 1)
       force(x, 1)
+      const [enemy] = hits
+      if (revision >= DAN_TRIEU_REVISION && enemy !== undefined) push(enemy, 2)
     },
   },
   'HT-V:1': {

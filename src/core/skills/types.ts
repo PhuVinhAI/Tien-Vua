@@ -3,7 +3,8 @@ export const TU_SAC_REVISION = 86
 export const COMBO_REVISION = 87
 export const HOI_TRIEU_REVISION = 88
 export const HOI_TRIEU_BALANCE_REVISION = 89
-export const RULES_REVISION = HOI_TRIEU_BALANCE_REVISION
+export const DAN_TRIEU_REVISION = 90
+export const RULES_REVISION = DAN_TRIEU_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number

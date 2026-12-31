@@ -15,6 +15,7 @@ export const presets = [
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
   { id: 'ht-rescue', name: 'Hồi Triều · Kéo Thợ lặn' },
   { id: 'ht-retreat', name: 'Hồi Triều · Rút về gốc' },
+  { id: 'ht-order', name: 'Hồi Triều · Dẫn triều' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
   { id: 'qn', name: 'Quy Nguyên' },
   { id: 'ult', name: 'Vương Uy' },
@@ -43,6 +44,13 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     Object.assign(s, { phase: 'pre', at: 0, cmd: 0 })
     s.men[0].p = 3
     s.men[1].p = 4
+    return s
+  }
+  if (id === 'ht-order') {
+    const s = initial('HT', 'TC')
+    Object.assign(s, { phase: 'pre', at: 0, cmd: 0 })
+    Object.assign(s.men[1], { p: 1, n: 1, f: true, known: true })
+    s.men[2].p = 1
     return s
   }
   const s = initial(f ? (f.set as Profile) : id === 'ts-missing' ? 'TS' : p, q)

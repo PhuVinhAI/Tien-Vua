@@ -77,3 +77,15 @@ it('Thế Hồi Triều cho kéo Thợ lặn, phản công và hoàn tác', asyn
   await click('Cho qua')
   expect(document.querySelector('.actions')?.textContent).not.toContain('Đòn ngược')
 })
+it('Thế Dẫn triều phân biệt Tướng đang lộ và quân đang ẩn', async () => {
+  await click('Hồi Triều · Dẫn triều')
+  await click('Dẫn triều · Vương Lệnh → P Xanh nhạt')
+  await click('Cho qua')
+  expect(document.querySelector('ol')?.textContent).toContain('Q Xanh nhạt · Tiến từ ô 0 đến ô 2')
+
+  await click('Hồi Triều · Dẫn triều')
+  await click('Dẫn triều · Vương Lệnh → P Xanh dương')
+  await click('Cho qua')
+  expect(document.querySelector('ol')?.textContent).toContain('P Xanh dương · Tiến từ ô 1 đến ô 2')
+  expect(document.querySelector('ol')?.textContent).not.toContain('Q Xanh dương · Tiến')
+})

@@ -6,7 +6,12 @@ import { canRescue, opposite, type CastAction, type Side, type State } from '../
 import { afterFall } from '../../src/core/orders'
 import { formsOf } from '../../src/core/promotion'
 import { replayArena } from '../../src/core/replay'
-import { COMBO_REVISION, HOI_TRIEU_REVISION, RULES_REVISION } from '../../src/core/skills/types'
+import {
+  COMBO_REVISION,
+  HOI_TRIEU_BALANCE_REVISION,
+  HOI_TRIEU_REVISION,
+  RULES_REVISION,
+} from '../../src/core/skills/types'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
 import { store } from '../../src/domain/storage'
 import { caption, list, skillOf, type Match } from '../../src/features/duel/match'
@@ -231,6 +236,90 @@ it('Lực đầu tiên đến từ Sân ở gốc, lệnh Vua tiến cả khi đ
   expect(E.visible(s, 1).men[0].id).toBeNull()
 })
 
+it.each([0, 1] as const)('Phe %i · Dẫn triều đẩy đối diện Tướng đang lộ', (side) => {
+  const s = E.step(side ? initial('TC', 'HT') : initial('HT', 'TC'), { kind: 'open', i: 0 })
+  s.at = s.who = side
+  const ally = 4 * side + 1,
+    enemy = ally ^ 4
+  Object.assign(s.men[ally], { p: 1, n: 1, f: true, known: true })
+  s.ult = [true, false]
+
+  const order = skill(s, 'HT-V:0', [ally])
+  expect(order).toMatchObject({ i: -1, a: [ally], hits: [enemy] })
+  expect(aimOptions(E.legal(s), order, [ally]).exact).toEqual([order])
+  expect(landings(s, order, side)).toEqual(
+    new Map([
+      [ally, 2],
+      [enemy, 2],
+    ]),
+  )
+  expect(caption(s, side, order)).toContain('Đẩy')
+
+  const pending = E.step(s, order)
+  expect(pending.at).toBe(opposite(side))
+  const blocked = act(pending, 'decree')
+  expect(blocked.men).toEqual(s.men)
+  expect(blocked.orders[side]).toBe(true)
+  const allowed = act(pending, 'allow')
+  expect(allowed.men[ally]).toMatchObject({ p: 2, n: 2 })
+  expect(allowed.men[enemy]).toMatchObject({ p: 2, n: 0, f: false })
+  expect(allowed.cmd).toBe(s.cmd)
+  expect(allowed.seals).toEqual(s.seals)
+  expect(allowed.ult).toEqual(s.ult)
+  expect(E.visible(allowed, opposite(side)).men[4 * side].id).toBeNull()
+})
+
+it.each([
+  { from: 1, revealed: false, across: 0, to: 2 },
+  { from: 3, revealed: true, across: 0, to: 0 },
+  { from: 2, revealed: true, across: 5, to: 3 },
+  { from: 2, revealed: true, across: 6, to: 3 },
+])(
+  'Dẫn triều từ ô $from, lộ $revealed, đối diện ô $across chỉ di chuyển quân nhà',
+  ({ from, revealed, across, to }) => {
+    const s = scenario('ht-order')
+    Object.assign(s.men[1], { p: from, f: revealed, known: revealed })
+    s.men[5].p = across
+    const order = skill(s, 'HT-V:0', [1])
+    expect(order.hits).toEqual([])
+    expect(caption(s, 0, order)).not.toContain('Đẩy')
+    const allowed = act(E.step(s, order), 'allow')
+    expect(allowed.men[1]).toMatchObject({ p: to, n: 2 })
+    expect(allowed.men[5]).toEqual(s.men[5])
+  },
+)
+
+it('Dẫn triều qua mép mở cửa Đỡ hộ và xử lý Ấn cuối', () => {
+  const s = scenario('ht-order')
+  ;[s.men[4], s.men[5]] = [s.men[5], s.men[4]]
+  s.men[1].p = 2
+  s.men[4].n = 1
+  s.men[5].p = 3
+  s.seals[1] = 1
+  s.ult[1] = true
+  const order = skill(s, 'HT-V:0', [1])
+  expect(landings(s, order, 0)).toEqual(
+    new Map([
+      [1, 3],
+      [5, 5],
+    ]),
+  )
+  const pending = E.step(s, order)
+  const blocked = cast(pending, 'TC-L:1', [5])
+  expect(cells(blocked)).toBe(cells(s))
+  expect(blocked.men[1].n).toBe(1)
+
+  const guarded = act(pending, 'allow')
+  expect(guarded.men[5]).toMatchObject({ p: 0, known: true })
+  expect(guarded.seals[1]).toBe(0)
+  expect(guarded.ult).toEqual(s.ult)
+  expect(guarded.won).toBe(-1)
+
+  const unguarded = act({ ...pending, seals: [3, 0] }, 'allow')
+  expect(unguarded.men[5].p).toBe(6)
+  expect(unguarded.won).toBe(0)
+})
+
 it.each([3, 4])('Dẫn triều rút quân ở ô %i, giữ kín Vua và cho địch quyền chặn', (from) => {
   const s = E.step(initial('HT', 'TC'), { kind: 'open', i: 0 })
   s.men[0].p = from
@@ -276,27 +365,34 @@ it('Ở ô 2 chỉ mở Kéo dây, giữ cơ hội chặn và giới hạn một
   expect(has(s, 'HT-N:1')).toBe(false)
 })
 
-it('Phát lệnh Dẫn triều cũ đang chờ đáp theo luật 88 rồi tiếp tục theo luật mới', () => {
+it.each([
+  [HOI_TRIEU_REVISION, 0],
+  [HOI_TRIEU_BALANCE_REVISION, 0],
+  [RULES_REVISION, 2],
+] as const)('Tải lại Dẫn triều đang chờ đáp đã khai theo luật %i', (revision, enemyPosition) => {
   localStorage.clear()
-  const s = E.step(initial('HT', 'TC'), { kind: 'open', i: 1 })
+  const s = scenario('ht-order')
   s.men[1].p = 2
-  const old = replayArena(E, HOI_TRIEU_REVISION)
-  const order = old.legal(s).find((a) => a.code === 'HT-V:0')!
+  const arena = replayArena(E, revision)
+  const order = arena.legal(s).find((a) => a.code === 'HT-V:0' && a.a[0] === 1)!
   const m: Match = { s, me: 0, bot: 'TC', history: [], difficulty: 'normal' }
-  recordAction(m, order, HOI_TRIEU_REVISION)
-  m.s = old.step(s, order)
+  recordAction(m, order, revision)
+  m.s = arena.step(s, order)
   store('duel.v1', m)
   const saved = restoreMatch()!
   expect(saved.s).toEqual(m.s)
+  expect(saved.s.pendingRevision).toBe(revision)
   const allow = E.legal(saved.s).find((a) => a.kind === 'allow')!
   recordAction(saved, allow)
   saved.s = E.step(saved.s, allow)
-  expect(saved.s.men[1]).toMatchObject({ p: 3, n: 1, d: 'up' })
-  expect(saved.recording?.[0].revisions).toEqual([
-    { from: 0, revision: HOI_TRIEU_REVISION },
-    { from: 1, revision: RULES_REVISION },
-  ])
-  expect(framesFrom(saved, s.turn).at(-1)?.state.men[1]).toMatchObject({ p: 3, n: 1 })
+  expect(saved.s.men[1]).toMatchObject({ p: 3, n: 2, d: 'up' })
+  expect(saved.s.men[5].p).toBe(enemyPosition)
+  const revisions = [{ from: 0, revision }]
+  if (revision !== RULES_REVISION) revisions.push({ from: 1, revision: RULES_REVISION })
+  expect(saved.recording?.[0].revisions).toEqual(revisions)
+  const frame = framesFrom(saved, s.turn).at(-1)
+  expect(frame?.state.men[1]).toMatchObject({ p: 3, n: 2 })
+  expect(frame?.state.men[5].p).toBe(enemyPosition)
   localStorage.clear()
 })
 
