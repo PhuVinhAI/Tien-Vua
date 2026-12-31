@@ -179,87 +179,185 @@ body.in-match :is(dialog, .dv-arena) button:focus-visible {
   outline-offset: 2px;
 }
 /* Team panel. An unknown unit deliberately has no marker for its lane. */
-.team-strip,
-.lane-details,
-.lane-details span,
-.battle-roster :is(.seen-lane b, .roster-name small, .unseen-lane) {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+.arena-roster {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 .team-strip {
-  --faction: #236e77;
-  --shade: #112e47;
-  min-height: 56px;
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 1.2vw, 14px);
+  min-height: 58px;
+  padding: 7px clamp(8px, 1.65vw, 16px);
+  border: 1px solid #bd9862;
+  border-radius: 13px 5px;
+  background:
+    linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--badge) 24%, #11283e) 2%,
+      #0a1c31bb 70%
+    ),
+    url('../../assets/van-hai-river.svg') center / cover;
+  box-shadow:
+    inset 0 0 0 2px #09162c,
+    inset 0 0 0 3px #dbb7793f;
 }
-.team-strip .opt-flag {
-  height: 43px;
-  font-size: 19px;
+.roster-seat {
+  --mark-stone: color-mix(in srgb, var(--badge) 47%, #172b43);
+  flex: none;
+  width: clamp(35px, 5vw, 45px);
+  color: #fff1c5;
+  font: 700 clamp(18px, 2.1vw, 24px)/1 var(--serif);
+  text-shadow: 0 1px 3px #061025;
 }
 .team-strip strong {
-  color: #ffe6ae;
-  font: 700 21px/1.25 var(--serif);
+  flex: 1;
+  min-width: 0;
+  color: #fff0c7;
+  font: 700 clamp(17px, 2.3vw, 23px)/1.18 var(--serif);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 3px #071528;
 }
 .team-strip .opt-seals {
-  margin-left: auto;
+  flex: none;
+  margin: 0;
+  padding: 3px clamp(9px, 1.35vw, 14px);
 }
 .team-strip .opt-seals svg {
-  width: 24px;
-  height: 26px;
+  width: clamp(15px, 2vw, 22px);
+  height: auto;
 }
 .battle-roster {
   display: grid;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
 }
 body.in-match .battle-roster .dv-listbtn {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto 16px;
+  align-items: center;
   width: 100%;
-  padding: 11px 14px;
-  gap: 13px;
-  min-height: 65px;
-  border-radius: 9px;
-  border: 1px solid #355471;
-  background: linear-gradient(105deg, #1b3850, #0f233c);
-  box-shadow: inset 0 0 0 2px #07152754;
-  color: #f9efe0;
+  padding: 6px clamp(8px, 1.5vw, 16px);
+  gap: clamp(7px, 1.35vw, 15px);
+  min-height: 62px;
+  border: 1px solid #a98656;
+  border-radius: 10px 5px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--badge) 14%, #1b3b51),
+    #10283f 54%,
+    #0a1b30
+  );
+  box-shadow:
+    inset 0 0 0 2px #07152994,
+    0 2px 5px #050e227a;
+  color: #fff0d2;
+  white-space: normal;
 }
-.battle-roster .slot-number {
+.battle-roster .dv-listbtn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url('../../assets/bridge-color-frame.svg') 20 24 / 15px 17px stretch;
+  pointer-events: none;
+  opacity: 0.78;
+}
+body.in-match .battle-roster .dv-listbtn:disabled {
+  opacity: 1;
+  border-color: #5b6677;
+  background: linear-gradient(105deg, #142c43, #0e2036);
+  color: #c4d4e5;
+}
+.battle-roster .dv-listbtn:disabled::before {
+  opacity: 0.4;
+}
+.roster-emblem {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
+  width: clamp(37px, 4.5vw, 51px);
+  aspect-ratio: 84 / 96;
+}
+.roster-emblem :is(.insignia, .van-hai-mark) {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px #050e23);
+}
+.battle-roster .slot-number {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(17px, 2vw, 21px);
   aspect-ratio: 1;
-  border-radius: 50%;
-  font: 700 17px var(--serif);
-  border: 1px solid #d2aa73;
-  color: #ffe1a4;
-  background: linear-gradient(135deg, #3b4341, #16233a);
-  box-shadow: inset 0 0 0 2px #071830;
+  border: 1px solid #c29a5d;
+  border-radius: 5px 2px;
+  background: #111e30;
+  color: #fbdfa5;
+  font: 800 12px/1 Nunito, sans-serif;
 }
 .battle-roster .roster-name b {
-  font: 700 17px var(--serif);
+  display: block;
+  font: 700 clamp(14px, 1.6vw, 19px)/1.17 var(--serif);
+  overflow-wrap: anywhere;
 }
 .battle-roster .roster-name small {
-  margin-top: 3px;
-  color: #bdd3e9;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: #c4d8e8;
+  font-size: 12px;
 }
-.battle-roster .roster-name .ic {
-  color: #e7c993;
+.battle-roster :is(.roster-name .ic, .roster-arrow) {
+  color: #e9c483;
 }
 .battle-roster .seen-lane {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
   text-align: right;
 }
-.battle-roster .seen-lane b {
-  justify-content: flex-end;
+.battle-roster .seen-lane small {
+  color: #c6d9e8;
+  font-size: clamp(10px, 1.4vw, 12px);
 }
-.battle-roster .seen-lane .dot {
-  width: 10px;
-  height: 10px;
+.roster-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid #aa94636b;
+  border-radius: 8px 3px;
+  background: #0c1d32;
+  color: #cedeeb;
+  font: 800 clamp(11px, 1.2vw, 13px)/1.2 Nunito, sans-serif;
 }
-.battle-roster .unseen-lane {
-  color: #adc3dc;
+.seen-lane .roster-chip {
+  border-color: color-mix(in srgb, var(--lane-ink) 56%, #9d8963);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lane-ink) 28%, #13243b), #112339);
+  color: #fff0d4;
+}
+.roster-gem {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: 2px;
+  transform: rotate(45deg);
+  border: 1px solid #f9e3ae;
+  border-radius: 2px;
+  background: var(--lane-ink);
+}
+.lane-details,
+.lane-details span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 .lane-details {
   color: #ffe5ac;
@@ -624,11 +722,14 @@ body.in-match .turn-list .ic {
 }
 @media (hover: hover) {
   .dv-arena .dv-board .field-pop button:not(:disabled, .tray-commit):hover,
-  body.in-match .turn-list li > button:hover,
-  body.in-match .battle-roster button:hover {
+  body.in-match .turn-list li > button:hover {
     color: #fff4cf;
     box-shadow: inset 0 0 0 1px #ffd386;
     background-color: #234761;
+  }
+  body.in-match .battle-roster .dv-listbtn:enabled:hover {
+    filter: brightness(1.13);
+    border-color: #ffe1a3;
   }
 }
 @media (max-width: 500px) {
@@ -641,21 +742,20 @@ body.in-match .turn-list .ic {
     padding-inline: 9px;
   }
   body.in-match .battle-roster .dv-listbtn {
-    padding: 8px;
-    gap: 7px;
-    font-size: 13px;
+    grid-template-columns: auto minmax(0, 1fr) auto 12px;
+    min-height: 55px;
+    padding-block: 5px;
   }
-  .battle-roster .slot-number {
-    width: 26px;
-  }
-  .battle-roster .roster-name b {
-    font-size: 15px;
-  }
-  .battle-roster small {
-    font-size: 12px;
+  .battle-roster .roster-arrow {
+    width: 12px;
   }
   .field-guide summary {
     padding: 10px;
+  }
+}
+@media (min-width: 620px) and (max-height: 460px) and (orientation: landscape) {
+  .battle-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-height: 460px) and (orientation: landscape) {

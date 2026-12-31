@@ -20,7 +20,7 @@ import { useAdvisor, explain } from './advisor'
 import AdvisorToggle from './AdvisorToggle.vue'
 import DuelOptions from './DuelOptions.vue'
 import type { Action } from '../../core/engine.ts'
-import { by, sides, colors, inks, label, orderLabel } from '../../domain/catalog'
+import { by, group, sides, colors, inks, label, orderLabel } from '../../domain/catalog'
 import { say, show } from '../../domain/navigation'
 import { read } from '../../domain/storage'
 import SkillBook from '../../ui/SkillBook.vue'
@@ -76,6 +76,8 @@ import Chasm from './Chasm.vue'
 import DuelHelp from './DuelHelp.vue'
 import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Relic from '../../ui/Relic.vue'
+import Insignia from '../../ui/Insignia.vue'
+import VanHaiMark from '../../ui/VanHaiMark.vue'
 import Icon from '../../ui/Icon.vue'
 import Modal from '../../ui/Modal.vue'
 import Ability from '../../ui/Ability.vue'
@@ -1576,11 +1578,19 @@ function hold() {
       :b="s.pending.b"
     />
     <Ability single v-else-if="dialog === 'Chi tiết chiêu' && spell" :r="spell" :b="selected!.b!" />
-    <template v-else-if="dialog === 'Đội hình'">
+    <section
+      v-else-if="dialog === 'Đội hình'"
+      class="arena-roster"
+      :data-team="sides[index]"
+      :aria-label="'Đội hình phe ' + sides[index]"
+    >
       <div class="team-strip">
-        <span class="opt-flag">{{ sides[index] }}</span>
+        <span class="roster-seat van-hai-seat" role="img" :aria-label="'Phe ' + sides[index]">
+          <VanHaiMark kind="seat" />
+          {{ sides[index] }}
+        </span>
         <strong>{{ seatName(index) }}</strong>
-        <span class="opt-seals" :aria-label="s.seals[index] + ' Ấn'">
+        <span class="opt-seals van-hai-plaque" role="img" :aria-label="s.seals[index] + ' Ấn'">
           <Seal v-for="n in 3" :key="n" :on="n <= s.seals[index]" />
         </span>
       </div>
@@ -1589,32 +1599,42 @@ function hold() {
           class="dv-listbtn"
           v-for="{ id, slot, king, title, i } in lineup"
           :key="slot"
+          type="button"
           :disabled="!id"
           @click="id && show('card', id)"
         >
-          <span class="slot-number">{{ slot }}</span>
+          <span class="roster-emblem">
+            <Insignia
+              v-if="id"
+              :id="i === undefined ? id : activeUnit(s, i).id"
+              :king="king"
+              :class="group(by(id).set).style"
+            />
+            <VanHaiMark v-else kind="lock" />
+            <span class="slot-number">{{ slot }}</span>
+          </span>
           <span class="roster-name">
             <b>{{ title }}</b>
-            <small>
-              <Icon :name="!id ? 'hide' : king ? 'king' : 'pawn'" :size="15" />
-              {{ id ? (king ? 'Vua' : 'Tướng') : 'Chưa công khai' }}
+            <small v-if="id">
+              <Icon :name="king ? 'king' : 'pawn'" :size="14" />
+              {{ king ? 'Vua' : 'Tướng' }}
             </small>
           </span>
-          <span class="seen-lane" v-if="i !== undefined">
-            <b>
-              <i class="dot" :style="{ background: inks[i % 4] }"></i>
+          <span v-if="i !== undefined" class="seen-lane" :style="{ '--lane-ink': inks[i % 4] }">
+            <b class="roster-chip">
+              <i class="roster-gem" aria-hidden="true"></i>
               {{ colors[i % 4] }}
             </b>
             <small>{{ zones[s.men[i].p] }} · {{ s.men[i].n }} Lực</small>
           </span>
-          <span class="unseen-lane" v-else>
-            <Icon name="hide" :size="16" />
+          <span v-else class="unseen-lane roster-chip">
+            <Icon name="hide" :size="15" />
             Chưa lộ
           </span>
-          <Icon name="more" :size="16" />
+          <Icon v-if="id" class="roster-arrow" name="more" :size="16" />
         </button>
       </div>
-    </template>
+    </section>
     <template v-else-if="dialog === 'Thông tin cầu' || dialog === 'Thăng Vị'">
       <div class="lane-details">
         <i class="dot" :style="{ background: inks[index % 4] }"></i>

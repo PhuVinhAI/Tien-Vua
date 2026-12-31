@@ -345,6 +345,12 @@ it('Tra hồ sơ giữa hai đích của Vương Uy không thêm, xóa hay đổ
   await tap('[data-lane="7"] .dv-unit')
   expect(document.querySelector('dialog .tv-tree')).toBeNull()
   expect(document.querySelector('dialog .mt')?.textContent).toContain('Đội hình')
+  const roster = document.querySelector('.arena-roster')!
+  expect(roster.getAttribute('data-team')).toBe('Q')
+  expect(roster.querySelectorAll('.insignia')).toHaveLength(4)
+  expect(roster.querySelectorAll('.unseen-lane')).toHaveLength(3)
+  expect(roster.querySelectorAll('.roster-gem')).toHaveLength(1)
+  expect(roster.querySelector('.seen-lane')?.textContent).toContain('Xanh dương')
   await closeInfo()
   expect(document.querySelector('.tray-commit')).toBeNull()
   await tap('[data-lane="7"] .dv-road')
