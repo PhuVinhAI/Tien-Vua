@@ -1746,6 +1746,7 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 }
 #app #main .war-band .duel-change > span {
   width: 100%;
+  text-align: center;
   white-space: normal;
   text-overflow: clip;
   overflow: visible;
