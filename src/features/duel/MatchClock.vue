@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import VanHaiMark from '../../ui/VanHaiMark.vue'
+import { clockText } from './matchTime'
 
 const p = defineProps<{ elapsedMs: number; running?: boolean; summary?: boolean }>()
 const seconds = ref(0)
@@ -20,12 +21,7 @@ watch(
   },
   { immediate: true },
 )
-const padded = (n: number) => String(n).padStart(2, '0')
-const display = computed(() => {
-  const hours = Math.floor(seconds.value / 3600)
-  const minutes = Math.floor(seconds.value / 60) % 60
-  return (hours ? padded(hours) + ':' : '') + padded(minutes) + ':' + padded(seconds.value % 60)
-})
+const display = computed(() => clockText(seconds.value))
 </script>
 
 <template>

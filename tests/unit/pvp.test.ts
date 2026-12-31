@@ -6,6 +6,7 @@ import { rules, apply, create, present } from '../../server/game'
 import { faces, type Command, type Reply, type RoomView } from '../../src/features/pvp/protocol'
 import catalog from '../../src/data/catalog.json'
 import { scenario } from '../../studio/scenarios'
+import { decodeReplays, displayBoard, encodeReplays } from '../../src/features/replay/format'
 const [xp, lt, tc] = catalog.map((x) => x.members.map((m) => m.id))
 const hues = [1, 3, 2, 0]
 const dbs: ReturnType<typeof localDatabase>[] = []
@@ -321,6 +322,48 @@ it('Kết thúc vì nhận thua, giữ kết quả khi một người rời phò
   const report = (await send(q, { op: 'read' }, end)).room!
   expect(report.closed).toBe(true)
   expect(report.battle?.s.won).toBe(1)
+  expect(report.battle?.replay).toEqual(end.battle?.replay)
+})
+it('PvP chỉ giao đủ replay sau kết quả cho hai ghế, kể cả ghế đã bỏ lỡ hơn 32 hành động', () => {
+  const r = create('Chủ')
+  r.seats.push({ name: 'Khách' })
+  apply(r, 0, { op: 'team', ids: xp })
+  apply(r, 1, { op: 'team', ids: tc })
+  apply(r, 0, { op: 'ready', hues }, 1_000)
+  apply(r, 1, { op: 'ready', hues }, 2_000)
+  for (let i = 0; i < 90 && r.seq < 45 && r.game!.won < 0; i++) {
+    const s = r.game!
+    if (s.drawWindow) {
+      apply(r, 0, { op: 'continue' })
+      apply(r, 1, { op: 'continue' })
+      continue
+    }
+    const choices = rules.legal(s)
+    const choice =
+      choices.find((a) => a.kind === 'pass' || (a.kind === 'move' && a.n === 1)) ?? choices[0]
+    apply(r, s.at === r.first ? 0 : 1, { op: 'play', key: rules.actionKey(choice) })
+  }
+  expect(r.seq).toBeGreaterThan(32)
+  expect(r.game!.won).toBe(-1)
+  const view = (seat: -1 | 0 | 1, since = 0) =>
+    present(r, seat, 'XABCDF', 10, since, 12_000).battle!
+  for (const seat of [-1, 0, 1] as const) expect(view(seat).replay).toBeUndefined()
+  apply(r, r.first!, { op: 'resign' }, 7_000)
+  const replay = view(0, r.seq).replay!
+  expect(view(0, r.seq).events).toEqual([])
+  expect(view(1).replay).toEqual(replay)
+  expect(view(-1).replay).toBeUndefined()
+  const file = encodeReplays([replay])
+  expect(file).not.toMatch(/XABCDF|inviteVersion|token|playCode|lastRemoved/)
+  expect(replay).toMatchObject({ mode: 'pvp', elapsedMs: 5_000, endedAt: 7_000 })
+  expect(replay.partial).toBeUndefined()
+  expect(decodeReplays(file)).toEqual([replay])
+  const first = displayBoard(replay.beats[0].board, replay)
+  expect(first.phase).toBe('open')
+  expect(first.men.map((m) => m.id)).toEqual(r.game!.men.map((m) => m.id))
+  expect(first.men.every((m) => !m.f)).toBe(true)
+  expect(replay.beats.some((b) => b.text.includes('mở màn'))).toBe(true)
+  expect(replay.beats.at(-1)?.board.won).toBe(1)
 })
 it('Thời gian PvP lấy từ máy chủ cho cả hai ghế và khán giả, tái đấu đếm lại', () => {
   const r = create('A')

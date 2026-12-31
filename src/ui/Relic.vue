@@ -51,6 +51,16 @@ defineProps<{ name: string }>()
       <circle cx="36" cy="23" r="4" fill="white" stroke="none" />
       <path d="m19 43 5 12h16l5-12-9 5-4-7-4 7Z" fill="#ec994b" stroke="#ffe693" />
     </g>
+    <g v-else-if="name === 'replays'">
+      <path d="M5 18Q19 15 32 3q13 12 27 15l-8 7H13Z" fill="#1b6473" stroke="#f2c474" />
+      <path d="M14 22h36l3 26H11Z" fill="#bc6248" stroke="#ffd790" />
+      <path d="M19 24h26v23H19Z" fill="#0b3147" />
+      <path d="M9 46h46l5 9-28 6L4 55Z" fill="#1a4855" stroke="#eab56e" />
+      <path d="M17 49h30l6 5-21 4-21-4Z" fill="#75cbb5" stroke="#a4eccd" />
+      <circle cx="32" cy="34" r="12" fill="#136477" stroke="#f7de90" />
+      <path d="M29 28l9 6-9 6Z" fill="#e0fff0" stroke="none" />
+      <path d="M13 19q11 1 19-7 8 8 19 7M17 26v17m30-17v17" fill="none" stroke="#ffe1a1" />
+    </g>
     <g v-else-if="name === 'rules'">
       <path
         d="M28 8h8l3 12h-14Z M31 17h3v32l16 8H14l17-8Z"

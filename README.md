@@ -15,6 +15,8 @@ Dùng Node.js 24 và npm. Từ thư mục chứa `package.json`, chạy `npm ci 
 
 Mỗi địa chỉ có kho đội và ván lưu riêng trong trình duyệt. Để thử hai ghế trên cùng máy, mở hai hồ sơ trình duyệt cùng địa chỉ.
 
+**Tàng Ảnh Các** có ở sảnh chính và bản đồ Vân Hải. Kho tự lưu các ván Đấu máy và PvP đã kết thúc trên thiết bị. Mở một replay để xem đủ hai đội trên sân Vân Hải. Dùng **Xuất** trong kho để lấy tệp JSON và **Nhập replay** để xem ván từ thiết bị hoặc kỳ thủ khác.
+
 ## Kết nối Cloudflare
 
 1. Chạy `npm run cf:login` và cấp quyền trong trình duyệt. Kiểm tra tài khoản bằng `npx wrangler whoami`.

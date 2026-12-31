@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { scrollStage } from '../domain/navigation'
+import { say, scrollStage } from '../domain/navigation'
 import { shallowRef, watch } from 'vue'
 import { provideCourt } from '../features/duel/useCourt'
 import { useRoom } from '../features/pvp/useRoom'
@@ -7,14 +7,24 @@ import { toSide } from '../features/pvp/protocol'
 import { type Match } from '../features/duel/match'
 import Arena from '../features/duel/Arena.vue'
 import Lobby from '../features/pvp/Lobby.vue'
+import { addReplays } from '../features/replay/vault'
 import '../features/pvp/online.css'
 provideCourt()
 const net = useRoom()
 const match = shallowRef<Match>()
+let archived = ''
 watch(net.room, (r) => {
   if (!r?.battle) {
     match.value = undefined
     return
+  }
+  const replay = r.battle.replay
+  if (r.seat !== -1 && r.battle.s.won >= 0 && replay && archived !== replay.id) {
+    archived = replay.id
+    void addReplays([replay], toSide(r)).catch(() => {
+      if (archived === replay.id) archived = ''
+      say('Chưa lưu được replay vào Tàng Ảnh Các.')
+    })
   }
   if (!match.value || match.value.round !== r.round) {
     match.value = {

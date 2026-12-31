@@ -79,10 +79,13 @@ import Modal from '../../ui/Modal.vue'
 import Ability from '../../ui/Ability.vue'
 import type { Player, Cue } from '../learn/player'
 import type { Online } from '../pvp/useRoom'
-const { match, training, online } = defineProps<{
+import { useReplay } from '../replay/useReplay'
+import type { ReplayArchive } from '../replay/format'
+const { match, training, online, archive } = defineProps<{
   match: Match
   training?: Player
   online?: Online
+  archive?: ReplayArchive
 }>()
 const net = online && proxyRefs(online)
 const rival = online ? 'Đối thủ' : 'Máy'
@@ -90,7 +93,7 @@ function command(op: 'resign' | 'offer' | 'decline' | 'accept') {
   dialog.value = ''
   if (online) void online.send({ op })
 }
-defineEmits<{ restart: []; prepare: [] }>()
+defineEmits<{ restart: []; prepare: []; closeReplay: [] }>()
 const emptyLanes: number[] = []
 const { me } = match,
   enemy = botTitle(match)
@@ -98,7 +101,15 @@ const audience = match.audience
 const watching = !!match.nearBot || !!audience
 const publicOnly = ref(false)
 const viewer = computed(() =>
-  audience ? PUBLIC_ONLY : watching ? (publicOnly.value ? PUBLIC_ONLY : ALL_PIECES) : me,
+  archive
+    ? ALL_PIECES
+    : audience
+      ? PUBLIC_ONLY
+      : watching
+        ? publicOnly.value
+          ? PUBLIC_ONLY
+          : ALL_PIECES
+        : me,
 )
 const teamName = (t: number) =>
   audience ? audience[t] : t === me && match.nearBot ? botTitle(match.nearBot) : enemy
@@ -125,9 +136,11 @@ function swapCourt() {
   dialog.value = ''
 }
 const arena = training?.arena ?? ref<HTMLElement>()
-// Exactly one owner for this board. Lessons never mount the bot, timers or autosave.
-const game = training ? undefined : useMatch(match, arena, online)
-const { state: s, frame, choices, canAct, counter, play, lite } = training ?? game!
+// Each board has one controller. A replay has no live match, network or bot.
+const game = training || archive ? undefined : useMatch(match, arena, online)
+const playback = archive ? useReplay(archive, arena, me) : undefined
+const review = playback && proxyRefs(playback)
+const { state: s, frame, choices, canAct, counter, play, lite } = training ?? playback ?? game!
 const resultTitle = computed(() =>
   s.value.won === 2
     ? online && game?.settled.value?.outcome === 'Hai bên đồng ý hòa.'
@@ -140,9 +153,15 @@ const resultTitle = computed(() =>
         : 'Thất bại',
 )
 const duel = game && proxyRefs(game)
-const pause = computed(() => duel?.pause ?? false)
-const replaying = computed(() => duel?.replaying ?? false)
+const pause = computed(() => review?.pause ?? duel?.pause ?? false)
+const replaying = computed(() => !!archive || !!duel?.replaying)
 const bankTurn = computed(() => {
+  if (archive && s.value.won < 0)
+    return {
+      side: s.value.at,
+      yours: false,
+      label: s.value.ask === 'block' ? 'Đáp chiêu' : 'Đến quyền',
+    }
   if (
     training ||
     replaying.value ||
@@ -832,9 +851,10 @@ onBeforeUnmount(() => {
   clearTimeout(peekTimer)
   window.removeEventListener('keydown', keyboard)
 })
-function watchTurn(turn: number, offset = 0) {
+function watchTurn(turn: number, offset?: number) {
   dialog.value = ''
-  duel?.review(turn, offset)
+  if (review) review.seek(turn, offset)
+  else duel?.review(turn, offset)
 }
 function replayFromMenu() {
   dialog.value = ''
@@ -874,6 +894,62 @@ function hold() {
         :undo="undoTarget"
         :can-undo="!!path.length && !solePath && selected?.kind === 'cast'"
       />
+      <header v-else-if="review" class="battle-crown replay-crown">
+        <div class="battle-tools">
+          <button
+            aria-label="Về Tàng Ảnh Các"
+            title="Về Tàng Ảnh Các"
+            @click="$emit('closeReplay')"
+          >
+            <Icon name="back" />
+          </button>
+          <FullscreenButton />
+          <button class="battle-speed" aria-label="Tốc độ phát lại" @click="review.pace">
+            ×{{ String(review.speed).replace('.', ',') }}
+          </button>
+        </div>
+        <div class="turn-seal">
+          <div class="turn-meta">
+            <span>Lượt {{ s.turn }}</span>
+            <strong>{{ review.done ? 'Kết trận' : review.pause ? 'Tạm dừng' : 'Phát lại' }}</strong>
+          </div>
+          <div class="turn-command">
+            <span class="turn-line">{{ archive!.names[0] }} · {{ archive!.names[1] }}</span>
+          </div>
+        </div>
+        <div class="battle-tools">
+          <button
+            aria-label="Chọn lượt xem lại"
+            title="Chọn lượt xem lại"
+            @click="dialog = 'Diễn biến'"
+          >
+            <Icon name="history" />
+          </button>
+          <button
+            class="beat-prev"
+            aria-label="Lùi một nhịp"
+            :disabled="!review.cursor"
+            @click="review.step(-1)"
+          >
+            <Icon name="prevBeat" />
+          </button>
+          <button
+            :aria-label="review.done ? 'Phát từ đầu' : review.pause ? 'Phát replay' : 'Tạm dừng'"
+            :disabled="review.done && !review.cursor"
+            @click="review.toggle"
+          >
+            <Icon :name="review.pause ? 'resume' : 'hold'" />
+          </button>
+          <button
+            class="beat-next"
+            aria-label="Tiến một nhịp"
+            :disabled="review.done"
+            @click="review.step(1)"
+          >
+            <Icon name="step" />
+          </button>
+        </div>
+      </header>
       <header v-else-if="duel" class="battle-crown">
         <div class="battle-tools">
           <button
@@ -1312,7 +1388,7 @@ function hold() {
         </div>
       </div>
       <div
-        v-if="!training && !frame && s.won >= 0"
+        v-if="!training && !archive && !frame && s.won >= 0"
         class="field-result final-banner"
         role="status"
         :data-result="s.won === 2 ? 'draw' : watching || s.won === me ? 'win' : 'loss'"
@@ -1473,8 +1549,8 @@ function hold() {
     </template>
     <DuelHelp v-else-if="dialog === 'Cách chơi'" :online="!!net" />
     <TurnLog
-      v-else-if="duel && dialog === 'Diễn biến'"
-      :history="duel.history"
+      v-else-if="(review || duel) && dialog === 'Diễn biến'"
+      :history="review?.history ?? duel!.history"
       @watch="watchTurn"
     />
     <template v-else-if="dialog === 'Diễn biến chiêu' && frame">

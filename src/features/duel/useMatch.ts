@@ -28,9 +28,10 @@ import { beatDuration, small, effects } from './effects'
 import { framesFrom, perform, recordAction, trimRecording } from './recording'
 import { built, E, recognised, type Frame, type Match } from './match'
 import { elapsedTime, finishTime } from './matchTime'
+import { archiveMatch, playerKey } from '../replay/fromMatch'
+import { replayId } from '../replay/format'
 
 import { pilotAt, spectatorKey, validPilot } from './watch'
-const playerKey = 'duel.v1'
 export function restoreMatch(watching = false) {
   const m = read<Match | null>(watching ? spectatorKey : playerKey, null)
   if (
@@ -140,6 +141,7 @@ export function restoreMatch(watching = false) {
     if (String(m.playing?.kind) === 'expose') delete m.playing
   }
   if (!isDifficulty(m.difficulty)) m.difficulty = 'hard'
+  if (m.replayId != null && !/^[0-9a-f]{32}$/.test(m.replayId)) delete m.replayId
   if (
     m.timing &&
     (!Number.isFinite(m.timing.startedAt) ||
@@ -309,6 +311,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     match.playing = a
     match.playingRevision = revision
     store(key, match)
+    if (next.won >= 0 && !watching) void archiveMatch(match, { action: a, revision, next })
     advance()
   }
   function finish(f: Clip) {
@@ -328,7 +331,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
           text: f.notes!.join(' · '),
         })
         if (match.history.length > 250) match.history.shift()
-        trimRecording(match)
+        if (watching) trimRecording(match)
         history.value = match.history.slice().reverse()
       }
       match.s = f.next
@@ -511,11 +514,12 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
           '.',
       })
       if (match.history.length > 250) match.history.shift()
-      trimRecording(match)
+      if (watching) trimRecording(match)
       history.value = match.history.slice().reverse()
     }
     state.value = match.s
     store(key, match)
+    if (match.s.won >= 0 && !watching) void archiveMatch(match)
     run()
   }
   function run() {
@@ -649,6 +653,10 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     if (online?.battle.value) {
       accept(online.battle.value)
       return
+    }
+    if (!watching) {
+      match.replayId ??= replayId()
+      if (match.s.won >= 0) void archiveMatch(match)
     }
     store(key, match)
     run()

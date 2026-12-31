@@ -38,10 +38,10 @@ export async function warmCourt() {
 }
 // Both layouts share the artwork. The original preference key also preserves
 // earlier players' choice. Rotation never replaces a board or its owner.
-function createCourt() {
+function createCourt(forceVanHai = false) {
   const query = typeof matchMedia === 'function' ? matchMedia(wideScreen) : undefined
   const wide = ref(!!query?.matches)
-  const classic = ref(read('classic-pc', false))
+  const classic = ref(!forceVanHai && read<boolean>('classic-pc', false))
   const pack = shallowRef<CourtKit | undefined>(loaded)
   const art = computed(() => (!classic.value ? pack.value : undefined))
   let alive = true
@@ -71,8 +71,8 @@ function createCourt() {
 }
 
 const shared: InjectionKey<ReturnType<typeof createCourt>> = Symbol('court')
-export function provideCourt() {
-  const court = createCourt()
+export function provideCourt(forceVanHai = false) {
+  const court = createCourt(forceVanHai)
   provide(shared, court)
   return court
 }

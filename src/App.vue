@@ -37,6 +37,7 @@ import LibraryDialog from './features/library/LibraryDialog.vue'
 import { screen } from './screens'
 const views = {
   pvp: screen('pvp'),
+  replays: screen('replays'),
   learn: screen('learn'),
   home: MenuView,
   library: LibraryView,
@@ -108,7 +109,7 @@ const reload = () => location.reload()
           <span>Sảnh chính</span>
         </button>
         <MainNav v-if="!lessonId" />
-        <h1 class="hud-title">
+        <h1 v-if="page !== 'replays'" class="hud-title">
           <Relic :name="page === 'duel' && watchingBots ? 'watch' : page" />
           <span v-if="page === 'teams'" class="hud-teams">
             <span>Quản lý</span>
@@ -138,7 +139,7 @@ const reload = () => location.reload()
     v-show="!teamReturn"
     :id="teamReturn ? undefined : 'main'"
     :data-page="owner"
-    :class="{ 'duel-page': owner === 'duel' || owner === 'pvp' }"
+    :class="{ 'duel-page': owner === 'duel' || owner === 'pvp' || owner === 'replays' }"
   >
     <div v-if="failed" role="alert">
       Chưa hiển thị được bàn cờ.

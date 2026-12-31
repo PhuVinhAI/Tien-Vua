@@ -117,11 +117,43 @@ function step(event: KeyboardEvent) {
           <span>Học chơi</span>
         </button>
       </div>
-      <button class="watch-match" @click="spectate">
-        <Icon name="eye" :size="21" />
-        Máy đấu máy
-      </button>
+      <div class="menu-side-trails">
+        <button class="watch-match" @click="spectate">
+          <Icon name="eye" :size="19" />
+          Máy đấu máy
+        </button>
+        <button class="watch-match" @click="go('replays')">
+          <Relic name="replays" />
+          Tàng Ảnh Các
+        </button>
+      </div>
     </div>
     <MainNav />
   </nav>
 </template>
+<style scoped>
+.menu-side-trails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  width: 100%;
+}
+#nav .menu-side-trails .watch-match {
+  font-size: clamp(13px, 1.2vw, 18px);
+  margin: 0;
+  padding: 4px 2px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.menu-side-trails .relic {
+  width: 24px;
+  height: 24px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #nav .menu-side-trails .watch-match {
+    min-height: 32px;
+  }
+}
+</style>

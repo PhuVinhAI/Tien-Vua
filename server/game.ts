@@ -3,7 +3,7 @@ import { RULES_REVISION } from '../src/core/skills/types.ts'
 import { historyText } from '../src/core/historyNames.ts'
 import { decisivePush } from '../src/core/farewell.ts'
 import { createArena } from '../src/core/engine.ts'
-import type { Action, Side, State } from '../src/core/model.ts'
+import type { Action, Recorder, Side, State } from '../src/core/model.ts'
 import catalog from '../src/data/catalog.json' with { type: 'json' }
 import {
   cleanName,
@@ -13,6 +13,13 @@ import {
 } from '../src/features/pvp/protocol.ts'
 import type { Frame } from '../src/features/duel/match.ts'
 import { elapsedTime, finishTime, type MatchTime } from '../src/features/duel/matchTime.ts'
+import {
+  captureBeat,
+  replayId,
+  replayLineup,
+  settledBeat,
+  type ReplayBeat,
+} from '../src/features/replay/format.ts'
 
 export const rules = createArena(catalog)
 export class Notice extends Error {}
@@ -36,6 +43,7 @@ export type Room = {
   history: Battle['history']
   seq: number
   tape: { id: number; before: State; action: Action; revision?: number }[]
+  replay?: { id: string; beats: ReplayBeat[]; bytes: number; partial?: true }
   offered?: Side
   outcome?: string
 }
@@ -67,16 +75,75 @@ function slim(s: State) {
   return board
 }
 const hasFarewell = (s: State, legal: Action[]) => !!decisivePush(rules.cards, s, legal)
+const encoder = new TextEncoder()
+// A D1 row also has to fit the current game, the recent live events and room data.
+const archiveBudget = 1_000_000
+function archiveSize(beat: ReplayBeat) {
+  return encoder.encode(JSON.stringify(beat)).length + 1
+}
+function archiveBeat(replay: NonNullable<Room['replay']>, beat?: ReplayBeat) {
+  if (!beat) return
+  replay.beats.push(beat)
+  replay.bytes += archiveSize(beat)
+  while (replay.bytes > archiveBudget && replay.beats.length > 1) {
+    replay.bytes -= archiveSize(replay.beats.shift()!)
+    replay.partial = true
+  }
+}
+function archiveStart(r: Room) {
+  if (r.replay) return r.replay
+  const start = r.tape[0]?.before ?? r.game!
+  const replay = (r.replay = {
+    id: replayId(),
+    beats: [],
+    bytes: 0,
+    ...(start.phase !== 'open' || (r.tape[0]?.id ?? 1) !== 1 ? { partial: true as const } : {}),
+  })
+  archiveBeat(replay, captureBeat(start, 'Thế cờ trước nước đầu tiên.'))
+  // A room created by an earlier build still has its most recent actions.
+  for (const item of r.tape) {
+    const engine = replayArena(rules, item.revision)
+    const next = engine.step(
+      item.before,
+      item.action,
+      undefined,
+      archiveAction(replay, item.before, item.action),
+      false,
+    )
+    archiveBeat(replay, settledBeat(next, replay.beats.at(-1)))
+  }
+  return replay
+}
+function archiveAction(replay: NonNullable<Room['replay']>, before: State, a: Action): Recorder {
+  const actor = a.kind === 'allow' ? 1 - before.at : before.at
+  return (snap, text, fx, targets, from, detail) => {
+    archiveBeat(
+      replay,
+      captureBeat(
+        snap,
+        text,
+        fx,
+        actor,
+        targets,
+        a.kind === 'reset' ? before.men[a.i].p : from,
+        detail,
+        a.kind,
+      ),
+    )
+  }
+}
 function move(r: Room, initial: Action, now: number) {
   let a = initial
   delete r.offered
+  const replay = archiveStart(r)
   for (;;) {
     const s = r.game!,
       notes: string[] = []
     r.tape.push({ id: ++r.seq, before: slim(s), action: a, revision: RULES_REVISION })
     if (r.tape.length > 32) r.tape.shift()
-    const next: State = rules.step(s, a, notes)
+    const next: State = rules.step(s, a, notes, archiveAction(replay, s, a))
     r.game = next
+    archiveBeat(replay, settledBeat(next, replay.beats.at(-1)))
     if (a.kind !== 'pass')
       record(r, s.turn, a.kind === 'allow' ? 1 - s.at : s.at, notes.join(' · '), r.seq)
     if (next.won >= 0) r.timing = finishTime(r.timing, now)
@@ -87,6 +154,7 @@ function move(r: Room, initial: Action, now: number) {
   }
 }
 function finish(r: Room, side: Side, won: Side | 2, text: string, now: number) {
+  archiveStart(r)
   const s = r.game!
   r.game = { ...s, won, drawWindow: undefined }
   r.timing = finishTime(r.timing, now)
@@ -127,6 +195,7 @@ export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
         pair.flatMap((x) => [0, 1, 2, 3].map((color) => x.ids![x.hues!.indexOf(color)])),
       )
       r.timing = { startedAt: now }
+      archiveStart(r)
     }
     return
   }
@@ -140,6 +209,7 @@ export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
       r.seats = r.seats.map(({ name }) => ({ name }))
       r.history = []
       r.tape = []
+      delete r.replay
       r.seq = 0
       delete r.first
       delete r.game
@@ -157,6 +227,8 @@ export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
     p.continuing = true
     if (r.seats.every((x) => x.continuing)) {
       r.game = rules.decideDraw(s, false)
+      const replay = archiveStart(r)
+      archiveBeat(replay, settledBeat(r.game, replay.beats.at(-1)))
       for (const person of r.seats) delete person.continuing
     }
     return
@@ -190,6 +262,24 @@ function publicText(text: string) {
   let line = text.replace(/Vương Lệnh của [^·]+ · [^→]+→/gu, 'Vương Lệnh →')
   for (const name of orderNames) line = line.replaceAll(name, 'Vương Lệnh')
   return line
+}
+
+function finishedReplay(r: Room, s: State): Battle['replay'] {
+  const replay = r.replay
+  if (!replay || r.first == null || s.won === -1) return
+  const text =
+    r.outcome ?? (s.won === 2 ? 'Hai phe hòa.' : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
+  return {
+    id: replay.id,
+    mode: 'pvp',
+    names: [r.seats[r.first].name, r.seats[1 - r.first].name],
+    endedAt: r.timing?.finishedAt ?? null,
+    elapsedMs:
+      r.timing?.finishedAt == null ? undefined : elapsedTime(r.timing, r.timing.finishedAt),
+    ...(replay.partial ? { partial: true } : {}),
+    ...replayLineup(s),
+    beats: [...replay.beats, captureBeat(s, text, 'end')],
+  }
 }
 function project(s: State, side: Viewer): State {
   if (side === -1) {
@@ -281,6 +371,7 @@ export function present(
         return { ...h, text: seat === -1 ? publicText(text) : text }
       }),
       ...(r.timing ? { elapsedMs: elapsedTime(r.timing, now) } : {}),
+      ...(seat !== -1 && s.won >= 0 ? { replay: finishedReplay(r, s) } : {}),
       outcome: r.outcome,
       offered: seat === -1 ? undefined : r.offered,
       continuing: seat !== -1 && !!p.continuing,

@@ -191,6 +191,24 @@
  <path d="m0-53 16 19L0-11-16-34Z" fill="#41d9eb" stroke="#ffcf6d" stroke-width="4"/>
  <circle r="33" cy="-34" fill="url(#blue)"/>
 </g>
+<!-- Tàng Ảnh Các, on a lantern-lit island reached by boat. -->
+<g transform="translate(1150 766)">
+ <ellipse cy="11" rx="98" ry="33" fill="#153752" stroke="#4d9dad" stroke-opacity=".52" stroke-width="4"/>
+ <path d="M-91 0-62-39 10-44 72-22 94 10 38 38-41 33Z" fill="#223b50" stroke="#8a9674" stroke-width="3"/>
+ <path d="m-82 1 23-30 68-14 58 22 16 28-46 21-79-4Z" fill="#477777" stroke="#c3ad77" stroke-width="2"/>
+ <use href="#hall" transform="translate(0 -8) scale(1.02)"/>
+ <use href="#hall" transform="translate(0 -52) scale(.65)"/>
+ <path d="M-52-61Q-23-61 0-92q23 31 52 31L0-41Z" fill="#215468" stroke="#ffce83" stroke-width="2.6"/>
+ <path d="M-54 8-30-4H32L56 8 0 24Z" fill="#275e68" stroke="#e8c78a" stroke-width="2"/>
+ <circle cy="-20" r="32" fill="url(#blue)"/>
+ <circle cy="-20" r="18" fill="#176e78" stroke="#ffe197" stroke-width="3"/>
+ <path d="m-5-28 13 8-13 8Z" fill="#baffeb"/>
+ <use href="#pine" transform="translate(-70 3) scale(.6)" color="#285960"/>
+ <use href="#pine" transform="translate(68 5) scale(.54)" color="#285960"/>
+ <use href="#lantern" transform="translate(-46 12) scale(.65)"/>
+ <use href="#lantern" transform="translate(46 12) scale(.65)"/>
+ <use href="#boat" transform="translate(-92 35) scale(.43)"/>
+</g>
 <!-- Crystal shrine. -->
 <g transform="translate(1260 594)">
  <ellipse rx="90" ry="34" fill="#1b1936" stroke="#f29bb6" stroke-width="3"/><ellipse rx="70" ry="26" stroke="#faaf65" fill="none" stroke-width="5" stroke-dasharray="6 7"/>

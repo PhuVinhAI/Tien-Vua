@@ -119,7 +119,7 @@ const timings: Record<string, string> = {
 export function whenText(r: Skill) {
   return timings[r.type] + (r.when ? '. ' + r.when : '')
 }
-const download = (n: string, s: string, m: string) => {
+export const download = (n: string, s: string, m: string) => {
   let a = document.createElement('a'),
     u = URL.createObjectURL(new Blob([s], { type: m }))
   a.href = u

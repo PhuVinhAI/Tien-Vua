@@ -23,6 +23,7 @@ Tên trong bảng là phần đứng trước `.test.ts` ở `tests/unit/`.
 | Chiêu và nhánh | `skillRegistry`, `content`, `promotion`, `tuSac`, `combo` | Luật khớp từng mã, Lực, phí, hồi, đổi dạng, Quy Nguyên, màu ô và kết quả phát lại |
 | Chọn đích | `targeting`, `controls`, `ceremony` | Nguồn, đích theo thứ tự, dự báo, hủy, xác nhận, từng nhịp và kết quả cuối |
 | Ván lưu và AI | `match`, `adaptive`, `advisor`, `strength`, `spectator` | Khôi phục, quyền Vương Uy, độ khó, lựa chọn hợp lệ, dữ liệu máy được thấy |
+| Tàng Ảnh Các | `replay`, `pvp`, `web` | Chỉ lưu ván xong, lưu giữa nhịp kết liễu, giữ toàn bộ diễn biến qua giới hạn 32 hành động trực tiếp, phát lại đủ quân và nhập tệp |
 | Đội hình | `web`, `desk`, `blindAndAbdication` | Mã ngắn và dài, thứ tự ID, kho đội, yêu thích, đổi tab, đầy bộ nhớ, rút kín và Thoái Vị |
 | Giao diện | `boot`, `preload`, `court`, `learn`, `studio` | Tải trang, bàn đấu, bài học, thế thử, điều khiển trên hai hướng màn hình |
 | Trực tuyến | `hosting`, `worker`, `pvp`, `lobby` | Cấu hình triển khai, API, hai ghế, khán giả, kết nối lại, hết hạn và đóng phòng |
@@ -49,6 +50,12 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 - Cho Q mở màn rồi thử một chiêu cần đối thủ đáp. Thanh tên sáng theo phe có quyền, kể cả khi chủ lượt là phe kia. Tải lại giữa trận, đối chiếu đồng hồ ở hai ghế PvP và phía khán giả. Khi hết ván, đồng hồ giữ số trên kết quả và bắt đầu từ 00:00 ở ván tái đấu.
 - Bật Quân sư rồi thử một đợt đáp chiêu trên PC. Nút Quân sư phải dễ bấm ở Vực và mở đúng lời gợi ý. Thử lại trên màn hình ngang thấp để kiểm tra nút vừa khoảng giữa hai cầu.
 - Khi đo hiệu suất, dùng cùng máy, trình duyệt và bộ thao tác. Tách lần mở đầu, lần mở lại, đường từ sảnh và từ bản đồ. Chạy sáu vòng, bỏ vòng làm nóng, lấy trung vị từ lúc bấm đến lần vẽ sau cập nhật Vue. Ghi số lần tính kiểu và kích thước màn hình. Đo FPS và độ trễ cảm ứng trực tiếp trên thiết bị đích.
+
+### Tàng Ảnh Các
+
+1. Dùng thế `seal` của Phòng thử, đặt Ấn Q về 0 và xác nhận cú đẩy quyết định. Kiểm bản ghi khi tải lại giữa hoạt ảnh, và xác nhận ván đang chơi chưa có trong kho. Với PvP, cho một ghế mất kết nối rồi vào lại sau khi bên kia nhận thua.
+2. Vào Tàng Ảnh Các từ sảnh và bản đồ, so thời lượng, lượt, kết quả và Ấn. Mở replay, kiểm tám quân ở nhịp đầu, chuyển lượt, tiến, lùi, tạm dừng, và quay về vị trí danh sách cũ.
+3. Xuất JSON trong kho và nhập ở hồ sơ trình duyệt mới. Nhập lần hai, thử tệp hỏng, hủy xóa một ván, rồi xác nhận xóa một, nhiều và toàn kho. Tải lại hoặc nối lại phòng cũ để xác nhận các replay đã xóa không quay trở lại.
 
 ## Kiểm tra bản dựng và dịch vụ PvP
 

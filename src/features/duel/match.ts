@@ -52,6 +52,7 @@ export interface Pilot {
   difficulty: Difficulty
 }
 export interface Match extends Pilot {
+  replayId?: string
   online?: boolean
   round?: number
   audience?: string[]

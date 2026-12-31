@@ -82,6 +82,7 @@ const terrain: Record<Stop, [number, number]> = {
   rules: [215, 686],
   roster: [538, 752],
   skills: [1260, 594],
+  replays: [1150, 766],
 }
 const map = ref<HTMLElement>()
 const width = ref(0),

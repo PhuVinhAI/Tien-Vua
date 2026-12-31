@@ -1,0 +1,100 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, ref } from 'vue'
+import { scenario } from '../../studio/scenarios'
+import { E, type Match } from '../../src/features/duel/match'
+import { restoreMatch, useMatch } from '../../src/features/duel/useMatch'
+import { store } from '../../src/domain/storage'
+import { addReplays } from '../../src/features/replay/vault'
+import {
+  decodeReplays,
+  displayBoard,
+  encodeReplays,
+  type ReplayArchive,
+} from '../../src/features/replay/format'
+import { localReplay, recoverReplay } from '../../src/features/replay/fromMatch'
+
+vi.mock('../../src/features/replay/vault', () => ({ addReplays: vi.fn(async () => []) }))
+let unmount: () => void = () => {}
+function mount(match: Match) {
+  let controller!: ReturnType<typeof useMatch>
+  const app = createApp(
+    defineComponent({
+      setup() {
+        controller = useMatch(match, ref<HTMLElement>())
+        return () => null
+      },
+    }),
+  )
+  app.mount(document.createElement('div'))
+  unmount = () => app.unmount()
+  return controller
+}
+function finishing(): Match {
+  const s = scenario('seal', 'XP', 'LT')
+  s.seals[1] = 0
+  s.ult = [true, false]
+  return { bot: 'LT', difficulty: 'normal', me: 0, s, history: [] }
+}
+beforeEach(() => {
+  localStorage.clear()
+  vi.clearAllMocks()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+})
+afterEach(() => {
+  unmount()
+  unmount = () => {}
+  vi.useRealTimers()
+})
+
+it('Đấu máy lưu ván kết liễu trước hoạt ảnh, dùng cùng ID khi tải lại và giữ Vương Uy hai phe', () => {
+  const match = finishing()
+  const game = mount(match)
+  expect(addReplays).not.toHaveBeenCalled()
+  expect(localReplay(match)).toBeUndefined()
+  const action = game.choices.value[0]
+  expect(E.step(match.s, action).won).toBe(0)
+  game.play(action)
+  expect(match.s.won).toBe(-1)
+  expect(match.playing).toEqual(action)
+  const replay: ReplayArchive = vi.mocked(addReplays).mock.calls[0][0][0]
+  expect(replay.mode).toBe('bot')
+  expect(replay.partial).toBe(true)
+  expect(replay.lineup).toEqual(match.s.men.map((m) => m.id))
+  expect(displayBoard(replay.beats.at(-1)!.board, replay).ult).toEqual([true, false])
+  expect(replay.beats.at(-1)?.board.won).toBe(0)
+  expect(decodeReplays(encodeReplays([replay]))[0]).toEqual(replay)
+  unmount()
+  mount(restoreMatch()!)
+  expect(vi.mocked(addReplays).mock.calls[1][0][0].id).toBe(replay.id)
+})
+
+it('Khu xem lại không nhận ván chưa kết thúc, tệp sai và dữ liệu ngoài định dạng', () => {
+  const match = finishing()
+  match.replayId = '1'.repeat(32)
+  store('duel.v1', match)
+  expect(localReplay(restoreMatch()!)).toBeUndefined()
+  match.s = { ...match.s, won: 2 }
+  const replay = localReplay(match)!
+  const valid = JSON.parse(encodeReplays([replay]))
+  valid.replays[0].token = 'not part of a replay'
+  valid.replays[0].beats[0].board.starts = { private: 1 }
+  const copy = decodeReplays(JSON.stringify(valid))[0]
+  expect(copy).toEqual(replay)
+  valid.replays[0].beats.at(-1).board.won = -1
+  expect(() => decodeReplays(JSON.stringify(valid))).toThrow()
+  expect(() => decodeReplays('<html>')).toThrow()
+})
+
+it('Mở thẳng kho sau khi đóng giữa hoạt ảnh kết quả vẫn khôi phục đúng replay', async () => {
+  const match = finishing()
+  const game = mount(match)
+  game.play(game.choices.value[0])
+  const saved = restoreMatch()!
+  expect(saved.s.won).toBe(-1)
+  vi.clearAllMocks()
+  await recoverReplay(saved)
+  expect(addReplays).toHaveBeenCalledOnce()
+  expect(vi.mocked(addReplays).mock.calls[0][0][0].beats.at(-1)?.board.won).toBe(0)
+  expect(restoreMatch()).toEqual(saved)
+})

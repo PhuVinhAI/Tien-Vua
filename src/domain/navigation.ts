@@ -9,6 +9,7 @@ export const sections = {
   teams: 'Đội hình',
   duel: 'Đấu máy',
   pvp: 'Đấu người',
+  replays: 'Tàng Ảnh Các',
   rules: 'Luật chơi',
 }
 export type Page = keyof typeof sections
@@ -22,12 +23,14 @@ export const places = [
   'rules',
   'roster',
   'skills',
+  'replays',
 ] as const
 const routes = {
   '#thu-vien': 'library',
   '#so-quan': 'roster',
   '#tra-chieu': 'skills',
   '#luat-choi': 'rules',
+  '#tang-anh-cac': 'replays',
 } as const
 export function linkedPage(): Page | undefined {
   return routes[location.hash as keyof typeof routes]

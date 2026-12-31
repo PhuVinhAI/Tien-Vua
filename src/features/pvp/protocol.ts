@@ -1,5 +1,6 @@
 import type { Action, Side, State } from '../../core/model.ts'
 import type { Frame, Match } from '../duel/match.ts'
+import type { ReplayArchive } from '../replay/format.ts'
 
 export const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export const codePattern = /^[A-HJ-NP-Z2-9]{6}$/
@@ -99,6 +100,8 @@ export interface Battle {
   history: Match['history']
   /** Server elapsed milliseconds for this round, fixed once the match ends. */
   elapsedMs?: number
+  /** Only delivered to the two authenticated seats after the result is final. */
+  replay?: ReplayArchive
   outcome?: string
   offered?: Side
   continuing: boolean

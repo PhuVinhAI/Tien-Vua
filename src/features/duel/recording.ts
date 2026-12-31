@@ -56,20 +56,28 @@ export function perform(before: State, a: Action, frames: Frame[], notes?: strin
     !!notes,
   )
 }
+export function recordedState(m: Match, { start }: TurnRecord): State {
+  return {
+    ...start,
+    teams: m.s.teams,
+    men: start.men.map((lane, i) => ({ ...lane, id: m.s.men[i].id })),
+  }
+}
 // No worker, live cursor or save writes. Replay only validated engine actions,
 // including passes. A turn can start mid-window in a migrated save.
-export function framesFrom(m: Match, turn: number, offset = 0) {
+export function framesFrom(
+  m: Match,
+  turn: number,
+  offset = 0,
+  boundary?: (s: State, frames: Frame[]) => void,
+) {
   const records = m.recording ?? []
   const first = records.findIndex((r) => r.start.turn === turn)
   if (first < 0 || offset < 0 || offset >= records[first].keys.length) return []
   const frames: Frame[] = []
   for (let k = first; k < records.length; k++) {
-    const { start, keys, revisions = [] } = records[k]
-    let s: State = {
-      ...start,
-      teams: m.s.teams,
-      men: start.men.map((lane, i) => ({ ...lane, id: m.s.men[i].id })),
-    }
+    const { keys, revisions = [] } = records[k]
+    let s = recordedState(m, records[k])
     let change = 0,
       revision: number | undefined
     for (const [j, key] of keys.entries()) {
@@ -77,10 +85,11 @@ export function framesFrom(m: Match, turn: number, offset = 0) {
       const engine = replayArena(E, revision)
       const a = engine.legal(s).find((v) => engine.actionKey(v) === key)
       if (!a) throw Error('Dữ liệu xem lại không còn khớp.')
-      s =
-        k === first && j < offset
-          ? engine.step(s, a, undefined, undefined, false)
-          : perform(s, a, frames, undefined, engine)
+      if (k === first && j < offset) s = engine.step(s, a, undefined, undefined, false)
+      else {
+        s = perform(s, a, frames, undefined, engine)
+        boundary?.(s, frames)
+      }
     }
   }
   return frames

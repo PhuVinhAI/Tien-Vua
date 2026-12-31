@@ -17,6 +17,7 @@
 | Học chơi | `LearnView.vue` | `features/learn/course.ts`, `player.ts` |
 | Đấu máy và Máy đấu máy | `DuelView.vue` | `features/duel/DuelSetup.vue`, `WatchSetup.vue`, `useMatch.ts` |
 | Đấu người và Xem đấu | `PvpView.vue` | `features/pvp/Lobby.vue`, `useRoom.ts`, `protocol.ts` |
+| Tàng Ảnh Các | `ReplayView.vue` | `features/replay/`, `features/duel/Arena.vue` |
 
 Đặt thành phần theo tính năng trong `src/features/`, phần dùng chung trong `src/ui/`. Dùng `Modal.vue` cho hộp thoại và `features/library/LibraryDialog.vue` cho hồ sơ. Ưu tiên thao tác chạm trên màn dọc nhỏ, giữ chuột và bàn phím trên máy tính.
 
@@ -42,8 +43,9 @@
 | Mã đội | Vua mặc định số 1, các Tướng số 2–4. Số trên sân và ID nội dung độc lập. Giữ thứ tự, kích thước và cách giải bảng mã ngắn trong `domain/codes.ts`. Dùng mã dài khi ID nằm ngoài bảng. |
 | Ván tại máy | `domain/storage.ts` tách dữ liệu theo đường dẫn. Giữ khóa lưu riêng của người chơi, Máy đấu máy và Phòng thử. Ván và màu kín lưu trên máy. Mốc thời gian lưu cùng ván. Duy trì `ult` từng phe qua Hộ Giá, lưu và phát lại. Quy Nguyên chính Vua cấp lại quyền ở dạng gốc. |
 | Đấu người | Chỉ hai ghế gửi màu tới `/api/pvp`. Máy chủ xác thực vé, lượt, quyền, đích và trạng thái phòng. Thời lượng lấy từ mốc bắt đầu và kết thúc của vòng đấu trên máy chủ. Mã K cấp ghế và chỉ gửi cho chủ phòng khi còn chỗ. Mã X dùng để xem. |
-| Khán giả | Dùng phiên chỉ đọc riêng. Máy chủ che ID quân ẩn của cả hai phe ở mọi nhịp, kể cả kết quả và phát lại. Biểu cảm, hiện diện và lượng người xem độc lập với tiến trình ván. |
-| Dữ liệu chia sẻ | Liên kết khán giả chỉ mang mã công khai. Giữ vé xác thực, bản ghi phòng và màu kín ngoài URL, nhật ký và tệp chia sẻ. |
+| Khán giả | Dùng phiên chỉ đọc riêng. Máy chủ che ID quân ẩn của cả hai phe ở mọi nhịp trong phòng, kể cả kết quả và phát lại ở sân trực tuyến. Biểu cảm, hiện diện và lượng người xem độc lập với tiến trình ván. |
+| Tàng Ảnh Các | IndexedDB theo địa chỉ giữ danh mục và diễn biến riêng. Đấu máy dùng các mốc luật đã lưu. PvP chỉ giao bản ghi đầy đủ đội và màu cho hai ghế đã xác thực khi ván có kết quả. Trình xem dùng bàn Vân Hải ở chế độ chỉ đọc. ID replay giữ nguyên khi tải lại, nối lại hoặc nhập lại. |
+| Dữ liệu chia sẻ | Liên kết khán giả chỉ mang mã công khai. Tệp replay xuất từ Tàng Ảnh Các chỉ chứa thông tin ván đã kết thúc và các thế cờ cần thiết để phát lại. Vé xác thực, mã phòng và dữ liệu phòng nằm ngoài tệp. |
 
 ## Ứng dụng Windows và Android
 
