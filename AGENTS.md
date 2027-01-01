@@ -2,13 +2,16 @@
 
 Trả lời bằng tiếng Việt dễ hiểu. Tự xử lý mã và kiểm thử để người thiết kế tập trung vào luật, chiến thuật và trải nghiệm. Giữ giao diện thích ứng cho máy tính và điện thoại. Viết Markdown ngắn, theo công việc và quy tắc hiện hành. Đặt kết quả từng lần chạy trong báo cáo bàn giao.
 
-## Bắt đầu
+## Commit và push
+
+Khi yêu cầu chỉ là commit hoặc push, dùng Git để kiểm tra phạm vi thay đổi, thực hiện các thao tác được yêu cầu rồi báo mã commit. CI tự chạy theo cấu hình của kho. Chỉ kiểm tra bản công khai và báo kết quả triển khai khi được giao việc đó.
+
+## Khi phát triển hoặc sửa tính năng
 
 1. Đọc [README](README.md), [kiến trúc](docs/ARCHITECTURE.md) và phần liên quan trong `src/data/{rulesData,catalog,promotions}.json`. Giữ các thay đổi của người dùng.
 2. Cài `npm ci --ignore-scripts`. Chạy `npm run dev:cf` với [D1 thật](README.md#kết-nối-cloudflare) hoặc `npm run dev` với SQLite tạm.
 3. Tái hiện lỗi bằng thế cờ giả trong `/studio/` hoặc ca kiểm thử xác định. Bổ sung ca kiểm thử khi đổi hành vi.
-4. Chạy `npm run format` sau khi sửa Vue hoặc TypeScript. Làm theo [QA](docs/QA.md), chạy `npm run release` trước khi giao. Ghi kết quả và phần chưa xác minh.
-5. Khi được giao push lên `main`, [kiểm tra cả Vercel và Cloudflare](docs/QA.md#kiểm-tra-bản-dựng-và-dịch-vụ-pvp) rồi gửi đường dẫn đã thử.
+4. Chạy `npm run format` sau khi sửa Vue hoặc TypeScript. Chọn bài [QA](docs/QA.md) theo thay đổi và ghi kết quả cùng phần chưa xác minh.
 
 ## Bộ, pack, Thăng Vị và chỉnh chiêu
 

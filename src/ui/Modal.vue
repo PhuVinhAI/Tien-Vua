@@ -29,10 +29,18 @@ watch(
 )
 onMounted(() => dialog.value?.showModal())
 onBeforeUnmount(() => dialog.value?.close())
-function outside(e: MouseEvent) {
+function isOutside(e: MouseEvent) {
   const r = dialog.value!.getBoundingClientRect()
-  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-    emit('close')
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+}
+let pressedBackdrop = false
+function press(e: PointerEvent) {
+  pressedBackdrop = e.target === dialog.value && isOutside(e)
+}
+function outside(e: MouseEvent) {
+  // A sheet may open at pointerup, before the opening touch's native click reaches its backdrop.
+  if ((!props.bottomSheet || pressedBackdrop) && isOutside(e)) emit('close')
+  pressedBackdrop = false
 }
 </script>
 <template>
@@ -48,6 +56,7 @@ function outside(e: MouseEvent) {
       }"
       :aria-labelledby="id"
       @cancel.prevent="cancel"
+      @pointerdown="press"
       @click.self="outside"
     >
       <div class="mbar">

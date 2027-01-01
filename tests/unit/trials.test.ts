@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
+import { createApp, h, nextTick, ref } from 'vue'
 import catalog from '../../src/data/catalog.json'
 import { createArena } from '../../src/core/engine'
 import type { Side } from '../../src/core/model'
@@ -14,6 +15,7 @@ import { trialPlans } from '../../src/core/trials/plans'
 import { thinkTrial } from '../../src/core/trials/search'
 import { course } from '../../src/features/learn'
 import { createBotHandler } from '../../src/features/duel/bot'
+import TrialAtlas from '../../src/features/trials/TrialAtlas.vue'
 
 const E = createArena(catalog)
 const xungPhong = [...trialOf('xe-hang')!.team]
@@ -158,4 +160,89 @@ test('the Vân Môn pilot moves on after using Cầu nối and Chuyền khiên t
     played = s.turn === turn ? [...played, E.actionKey(action)] : []
   }
   expect(s.turn).toBeGreaterThanOrEqual(4)
+})
+
+test('chạm ải sau khi kéo mở bảng dưới và click của cùng lần chạm không đóng bảng', async () => {
+  const matchMedia = vi
+    .spyOn(window, 'matchMedia')
+    .mockImplementation(() => Object.assign(new EventTarget(), { matches: true }) as MediaQueryList)
+  const selected = ref<TrialId>('don-may')
+  const select = vi.fn((id: TrialId) => (selected.value = id))
+  const enter = vi.fn()
+  const root = document.body.appendChild(document.createElement('div'))
+  const app = createApp({
+    render: () =>
+      h(TrialAtlas, {
+        selected: trialOf(selected.value)!,
+        resume: false,
+        onSelect: select,
+        onEnter: enter,
+      }),
+  })
+  app.mount(root)
+  try {
+    const marker = document.querySelector<HTMLElement>('[data-trial="don-may"] .trial-marker')!
+    const map = document.querySelector<HTMLElement>('.trial-viewport')!
+    const sheet = () => document.querySelector<HTMLDialogElement>('dialog.bottom-sheet[open]')
+    const pointer = (target: Element, type: string, id: number, x: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: id,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          clientX: x,
+          clientY: 519,
+        }),
+      )
+    pointer(marker, 'pointerdown', 1, 119)
+    pointer(map, 'pointermove', 1, 175)
+    pointer(map, 'pointerup', 1, 175)
+    await nextTick()
+    expect(sheet()).toBeNull()
+
+    // Some touch engines finish pointer capture on the map instead of its button.
+    pointer(marker, 'pointerdown', 2, 119)
+    pointer(map, 'pointerup', 2, 119)
+    await nextTick()
+    expect(sheet()).toBeTruthy()
+    expect(select).toHaveBeenCalledExactlyOnceWith('don-may')
+
+    vi.spyOn(sheet()!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 600, 390, 244))
+    const outsideClick = () =>
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        detail: 1,
+        clientX: 119,
+        clientY: 519,
+      })
+    sheet()!.dispatchEvent(outsideClick())
+    await nextTick()
+    expect(sheet()).toBeTruthy()
+    sheet()!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        pointerId: 3,
+        pointerType: 'touch',
+        clientX: 119,
+        clientY: 519,
+      }),
+    )
+    sheet()!.dispatchEvent(outsideClick())
+    await nextTick()
+    expect(sheet()).toBeNull()
+
+    pointer(marker, 'pointerdown', 4, 119)
+    pointer(marker, 'pointerup', 4, 119)
+    await nextTick()
+    sheet()!.querySelector<HTMLButtonElement>('.trial-enter')!.click()
+    expect(enter).toHaveBeenCalledOnce()
+  } finally {
+    app.unmount()
+    root.remove()
+    matchMedia.mockRestore()
+  }
 })

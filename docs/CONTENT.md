@@ -224,5 +224,5 @@ Nếu thay đổi tác động đến bài đang có, chạy lại bài liên qu
 1. So yêu cầu, ID và kết quả với [bảng rà](#rà-phần-dễ-sót). Phân biệt phần thiết kế, phần chơi được và phần đã kiểm tra.
 2. Khi phát hiện điểm dễ sót, sửa ngay mục hướng dẫn liên quan. Ghi dấu hiệu, cách xử lý và một ca có thể lặp lại. Đặt kịch bản tự động vào `tests/`, thao tác thủ công vào [QA](QA.md).
    Khi thêm bộ, pack hoặc nhánh, kiểm tra mục Định hướng và Banlist trong [Luật chơi](../src/data/rulesData.json). Đối chiếu tên và trạng thái với [danh mục](../src/data/catalog.json) và [nhánh đang chơi](../src/data/promotions.json). Dùng chỉ mục sinh tự động khi cần số chiêu.
-3. Kiểm tra liên kết, lệnh và chỉ mục. Sau khi sửa Vue hoặc TypeScript, chạy `npm run format`. Trước bàn giao, chạy `npm run release`. Khi được giao xuất bản, theo [quy trình triển khai](../README.md#cập-nhật-bản-công-khai).
+3. Kiểm tra liên kết, lệnh và chỉ mục. Sau khi sửa Vue hoặc TypeScript, chạy `npm run format`. Chạy lại ca liên quan đến nội dung đã đổi. Khi được giao xuất bản, theo [quy trình triển khai](../README.md#cập-nhật-bản-công-khai).
 4. Trong báo cáo bàn giao, ghi **ID và phạm vi · thay đổi và đối sách · combo dự kiến và combo phát hiện thêm · các lần chạy và kết quả trước sau · quyết định giữ, chỉnh tiếp hoặc hoàn tác · việc còn mở và đường dẫn đã kiểm tra nếu có**.

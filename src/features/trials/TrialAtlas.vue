@@ -109,17 +109,31 @@ function backdropKey(event: KeyboardEvent) {
 }
 let lastTouch: HTMLButtonElement | undefined
 let touchAt = 0
-function tap(event: PointerEvent, selector: string) {
-  if (event.pointerType !== 'touch' || !event.isPrimary) return
-  const button = (event.target as Element).closest<HTMLButtonElement>(selector)
-  if (!button) return
+let trialTouch: { pointer: number; button: HTMLButtonElement } | undefined
+const isTouch = (event: PointerEvent) => event.pointerType === 'touch' && event.isPrimary
+function beginGesture(event: PointerEvent) {
+  start(event)
+  if (!isTouch(event)) return
+  const button = (event.target as Element).closest<HTMLButtonElement>('button[data-trial]')
+  trialTouch = button ? { pointer: event.pointerId, button } : undefined
+}
+function activateTouch(button: HTMLButtonElement) {
   lastTouch = button
   touchAt = performance.now()
-  // A browser can suppress the compatibility click immediately after panning.
+  // Some browsers skip the click following a touch right after panning.
   button.click()
 }
+function tapControl(event: PointerEvent) {
+  if (!isTouch(event)) return
+  const button = (event.target as Element).closest<HTMLButtonElement>('button[data-trial-control]')
+  if (button) activateTouch(button)
+}
 function release(event: PointerEvent) {
-  if (end(event)) tap(event, 'button[data-trial]')
+  const completed = end(event)
+  if (trialTouch?.pointer !== event.pointerId) return
+  const { button } = trialTouch
+  trialTouch = undefined
+  if (completed) activateTouch(button)
 }
 function filterTouchClick(event: MouseEvent) {
   if (
@@ -141,7 +155,7 @@ function filterTouchClick(event: MouseEvent) {
       :class="{ 'trial-compact': compact }"
       aria-label="Thí Luyện Đài"
       @keydown="backdropKey"
-      @pointerup="tap($event, 'button[data-trial-control]')"
+      @pointerup="tapControl"
       @click.capture="filterTouchClick"
     >
       <section
@@ -149,11 +163,11 @@ function filterTouchClick(event: MouseEvent) {
         class="trial-viewport"
         aria-label="Không gian 2D Thí Luyện Đài"
         tabindex="0"
-        @pointerdown="start"
+        @pointerdown="beginGesture"
         @pointermove="drag"
         @pointerup="release"
-        @pointercancel="end"
-        @lostpointercapture="end"
+        @pointercancel="release"
+        @lostpointercapture="release"
         @click.capture="guard"
         @click="detail = false"
         @wheel.prevent="wheel"

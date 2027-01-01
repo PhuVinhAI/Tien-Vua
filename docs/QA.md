@@ -2,6 +2,8 @@
 
 Chọn bài theo thay đổi. Dùng thế cờ giả và ghi lại điều kiện để người khác có thể thử lại.
 
+Yêu cầu chỉ commit hoặc push dùng quy trình Git trong [AGENTS.md](../AGENTS.md#commit-và-push). CI chạy kiểm thử tự động.
+
 ## Lệnh kiểm tra
 
 | Khi nào | Lệnh | Nội dung |
@@ -11,7 +13,7 @@ Chọn bài theo thay đổi. Dùng thế cờ giả và ghi lại điều kiệ
 | Đổi luật | `npm run test:game` | Duyệt chuyển trạng thái và các chiêu trong kịch bản tự động |
 | Đổi AI | `npm run league:levels`, `npm run league:vault` | So độ khó và kiểm tra đội ghép |
 | Thử PvP thật | `npm run test:cf` | Dùng D1 phát triển khi `npm run dev:cf` đang chạy |
-| Trước bàn giao | `npm run release` | Kiểm tra nội dung, kiểu, Vitest, luật, dựng web, Phòng thử và dựng thử Worker |
+| Kiểm tra bản dựng đầy đủ | `npm run release` | CI chạy kiểm tra nội dung, kiểu, Vitest, luật, dựng web, Phòng thử và dựng thử Worker |
 
 ## Chọn ca kiểm thử
 
@@ -71,7 +73,9 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 
 ### Thí Luyện Đài
 
-1. Mở **Vân Hải → Thí Luyện Đài** trên máy tính và điện thoại. Kéo từ Bến Mây tới Vân Môn, cuộn chuột hoặc chụm hai ngón để phóng thu và bấm **Toàn cảnh** để xem cả đài. Kiểm tra nền phủ kín ở rìa bản đồ. Chọn **Đọc lệnh** khi chưa thắng **Đón mây** để xem điều kiện mở. Bảng bám phía trên ô được chọn trên máy tính và hiện từ mép dưới trên điện thoại. Chọn **Đón mây**, bốc phe, gán màu kín và bắt đầu ván.
+Tải mới web với bộ nhớ đệm sạch. Kiểm tra màn Thí Luyện Đài và SVG bản đồ được nạp trước khi vào sảnh. Mở đài ngay từ bản đồ để kiểm lần vào đầu tiên.
+
+1. Mở **Vân Hải → Thí Luyện Đài** trên máy tính và điện thoại. Kéo từ Bến Mây tới Vân Môn, cuộn chuột hoặc chụm hai ngón để phóng thu và bấm **Toàn cảnh** để xem cả đài. Kiểm tra nền phủ kín ở rìa bản đồ. Chạm **Đọc lệnh** ngay sau khi kéo để xem điều kiện mở khi chưa thắng **Đón mây**. Bảng bám phía trên ô được chọn trên máy tính và hiện từ mép dưới trên điện thoại. Chạm ngoài bảng để đóng, rồi chọn **Đón mây**, bốc phe, gán màu kín và bắt đầu ván.
 2. Qua một Cú chính rồi mở **Tùy chọn trận → Về bản đồ**. Chọn tiếp tục ván, tải lại và so vị trí, Ấn, thời gian cùng người có quyền. Kiểm tra bằng một thế thắng sát mép để **Đọc lệnh** sáng đường ngay khi trận kết thúc.
 3. Thử chủ đài và trận ghép bằng `npm run test:unit -- tests/unit/trials.test.ts`. So quyết định Worker với luồng chính. Mở Tàng Ảnh Các sau trận và kiểm lại Đấu máy ở ván lưu riêng.
 
@@ -83,8 +87,10 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 
 ## Kiểm tra bản dựng và dịch vụ PvP
 
+Dùng khi được giao xác minh bản công khai hoặc khi thử thay đổi liên quan đến hạ tầng hay PvP. Chọn các mục phù hợp với phạm vi.
+
 1. Theo [hướng dẫn Cloudflare](../README.md#kết-nối-cloudflare), chạy `npm run test:cf`. Kiểm tra phòng qua kết nối D1 độc lập, hai ghế, mã X/K, khán giả và đóng phòng.
-2. Sau khi push `main`, đối chiếu commit trên Vercel và GitHub Actions. Xem kết quả SQL, Worker và API. Thử trang chính, JS, CSS, biểu tượng, manifest, `/studio/` trả 404 và `POST /api/pvp` trả JSON với `private, no-store`.
+2. Khi xác minh bản đã triển khai, đối chiếu commit trên Vercel và GitHub Actions. Xem kết quả SQL, Worker và API. Thử trang chính, JS, CSS, biểu tượng, manifest, `/studio/` trả 404 và `POST /api/pvp` trả JSON với `private, no-store`.
 3. Dùng ba hồ sơ trình duyệt. Chủ phòng mời bằng K, khán giả xem bằng X. Xác minh X chỉ xem, chủ phòng nhận K khi còn ghế, phòng đủ hai người ngừng cấp ghế.
 4. Chốt đội, gán màu, thử quyền mở màn của Q, nước sai quyền, mất mạng và kết nối lại. So từng nhịp ở hai ghế và khán giả khi quân ẩn, lộ rồi ẩn lại. Thử biểu cảm, nhận thua, phát lại, tái đấu và đóng phòng.
 

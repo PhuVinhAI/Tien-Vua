@@ -64,11 +64,14 @@ it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai
   const api = vi.fn()
   vi.stubGlobal('fetch', api)
   const list = vi.spyOn(replays, 'listReplays').mockResolvedValue([])
-  await Promise.all((['duel', 'pvp', 'learn', 'replays', 'court'] as const).map(prepareScreen))
+  await Promise.all(
+    (['duel', 'pvp', 'learn', 'replays', 'trials', 'court'] as const).map(prepareScreen),
+  )
   expect(screen('duel')).toBe((await import('../../src/views/DuelView.vue')).default)
   expect(screen('pvp')).toBe((await import('../../src/views/PvpView.vue')).default)
   expect(screen('learn')).toBe((await import('../../src/views/LearnView.vue')).default)
   expect(screen('replays')).toBe((await import('../../src/views/ReplayView.vue')).default)
+  expect(screen('trials')).toBe((await import('../../src/views/TrialsView.vue')).default)
   expect(list).not.toHaveBeenCalled()
   document.body.innerHTML = '<div id="app"></div>'
   localStorage.clear()
@@ -79,6 +82,7 @@ it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai
     for (const key of [
       'duel',
       'learn',
+      'trials',
       'pvp',
       'replays',
       'teams',
@@ -91,7 +95,9 @@ it('Đã nạp đủ thì đi qua mọi trang không hiện màn chờ thứ hai
       go(key)
       await nextTick()
       expect(document.querySelector('main')?.dataset.page).toBe(key)
-      expect(document.querySelector('main')!.textContent!.length).toBeGreaterThan(35)
+      if (key === 'trials')
+        expect(document.querySelectorAll('.trial-atlas [data-trial]')).toHaveLength(18)
+      else expect(document.querySelector('main')!.textContent!.length).toBeGreaterThan(35)
       expect(document.querySelector('.tv-dawn,[role="alert"]')).toBeNull()
     }
     expect(list).toHaveBeenCalledOnce()

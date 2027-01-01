@@ -4,7 +4,7 @@
 
 ## Màn hình
 
-`index.html` hiển thị tiến trình khởi động. `src/boot.ts` chuẩn bị tài nguyên, `src/main.ts` gắn Vue và CSS. `src/domain/navigation.ts` quản lý trang, liên kết và hộp thoại. `src/App.vue` ánh xạ trang tới `src/views/`. Đăng ký màn hình tải theo nhu cầu trong `src/screens.ts`.
+`index.html` hiển thị tiến trình khởi động. `src/boot.ts` nạp tài nguyên và các màn hình trong danh sách chuẩn bị, gồm Thí Luyện Đài và SVG bản đồ. `src/main.ts` gắn Vue và CSS. `src/domain/navigation.ts` quản lý trang, liên kết và hộp thoại. `src/App.vue` ánh xạ trang tới `src/views/`. `src/screens.ts` giữ màn hình đã nạp và tải bổ sung khi cần.
 
 | Trang | View | Điểm sửa chính trong `src/` |
 |---|---|---|

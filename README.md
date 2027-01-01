@@ -51,10 +51,10 @@ Trên Windows, cài thư viện gốc rồi chạy `npm run apps:setup` để c�
 
 ## Cập nhật bản công khai
 
-Chạy `npm run release` trước khi đẩy lên `main`. Mỗi lần push lên nhánh này kích hoạt hai luồng độc lập.
+Commit và push theo quy trình Git thông thường. Push lên `main` tự kích hoạt hai luồng độc lập.
 
 - **Vercel Hobby** nhận mã qua GitHub, chạy `npm run build` và phục vụ `dist/` tại [tien-vua.vercel.app](https://tien-vua.vercel.app/). [vercel.json](vercel.json) chuyển `/api/pvp` tới Worker.
-- **Cloudflare Free** dùng [GitHub Actions](.github/workflows/check.yml). Sau khi kiểm thử đạt, commit mới nhất trên `main` được áp dụng SQL vào D1 `tien-vua-pvp`, triển khai Worker cùng tên và kiểm tra API. Có thể chạy lại bằng **Run workflow → main**.
+- **Cloudflare Free** dùng [GitHub Actions](.github/workflows/check.yml). CI chạy `npm run release`. Sau khi kiểm thử đạt, commit mới nhất trên `main` được áp dụng SQL vào D1 `tien-vua-pvp`, triển khai Worker cùng tên và kiểm tra API. Có thể chạy lại bằng **Run workflow → main**.
 
 Để kết nối môi trường triển khai, liên kết dự án Vercel với kho GitHub và chọn nhánh sản xuất `main`. Trong GitHub, đặt biến `CLOUDFLARE_ACCOUNT_ID` và secret `CLOUDFLARE_API_TOKEN` tại **Settings → Environments → cloudflare-production**. Giới hạn token cho tài khoản game với quyền sửa Workers Scripts và D1. Giữ cấu hình đăng nhập và tệp môi trường riêng trên máy hoặc dịch vụ tương ứng.
 
