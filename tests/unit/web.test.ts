@@ -103,6 +103,48 @@ it('Các mục điều hướng Vue, không đưa bộ điều khiển lên wind
   for (const name of ['Duel', 'chooseID', 'mixMeters', 'card', 'teamCode', 'G'])
     expect(name in window).toBe(false)
 })
+it('Thí Luyện Đài dùng Kho đội chung và trở về đúng ải sau khi chọn đội', async () => {
+  go('trials', false, 'don-may')
+  await vi.waitFor(() => expect(all('.lineup-launch')).toHaveLength(1), { timeout: 6000 })
+  expect(all('main select')).toHaveLength(0)
+  expect(all('#trial-opponent-title')[0].textContent).toContain('Liên Trận')
+  expect(all('.opposing-list .insignia')).toHaveLength(4)
+  expect(all('.dv-levels, .choose-format, .color-layout')).toHaveLength(0)
+  await at('.lineup-launch')
+  await click('Thủ Thành', '.vault[open] .vault-defaults button')
+  expect(all('.lineup-launch strong')[0].textContent).toBe('Thủ Thành')
+
+  const team = { name: 'Đội luyện', ids: ['XP-V', 'XP-K', 'LT-H', 'TC-C'] }
+  expect(updateSaved(undefined, team)).toBe('')
+  await at('.dv-config .manage-roster')
+  expect(location.hash).toBe('#doi-hinh')
+  await click('Chọn và quay lại', '.team-manager .vault-use button')
+  expect(location.hash).toBe('#thi-luyen-dai/don-may')
+  expect(all('.lineup-launch strong')[0].textContent).toBe(team.name)
+
+  await click('Chốt đội', '.dv-enter')
+  const names = (side: number) => all('.sealed-roster')[side].querySelectorAll('.reveal-id span')
+  expect(Array.from(names(0), (unit) => unit.textContent)).toEqual(
+    team.ids.map(
+      (id) => official.flatMap((book) => book.members).find((unit) => unit.id === id)?.name,
+    ),
+  )
+  expect(Array.from(names(1), (unit) => unit.textContent)).toEqual([
+    'Vua Gương',
+    'Người vẽ cầu',
+    'Họa sư',
+    'Phán quan',
+  ])
+  expect(all('.color-layout')).toHaveLength(0)
+  await click('Bốc thăm P / Q', '.deal-sides')
+  expect(all('.color-layout .private-id')).toHaveLength(4)
+  expect(all('.sealed-color-panel .dv-enter')[0].textContent).toMatch(/Vào trận · Phe [PQ]/)
+  await click('Chọn lại đội', '.sealed-reset')
+  expect(all('.lineup-launch strong')[0].textContent).toBe(team.name)
+  await at('[aria-label="Về bản đồ"]')
+  await vi.waitFor(() => expect(all('.trial-viewport')).toHaveLength(1))
+  expect(location.hash).toBe('#thi-luyen-dai')
+})
 it('Lọc Hợp Binh, mở các tướng và giữ thẻ pack để tra cứu', async () => {
   await navigate('Thư viện')
   await click('Pack', '.shelfbar .seg button')

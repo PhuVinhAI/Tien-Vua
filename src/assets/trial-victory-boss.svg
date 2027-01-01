@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="76" viewBox="0 0 84 76">
+  <defs>
+    <linearGradient id="gold" x2=".16" y2="1">
+      <stop stop-color="#fff9d3"/><stop offset=".34" stop-color="#ffcf79"/>
+      <stop offset=".61" stop-color="#b77338"/><stop offset="1" stop-color="#ffe1a0"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".36" y2="1">
+      <stop stop-color="#90e6cb"/><stop offset=".38" stop-color="#347b80"/><stop offset="1" stop-color="#142745"/>
+    </linearGradient>
+    <path id="wing" d="M32 29Q17 35 3 22q4 16 17 19L8 40q7 11 23 11l-13 5q12 5 20-5Z"/>
+  </defs>
+  <g fill="url(#gold)" stroke="#683f27" stroke-width="2" stroke-linejoin="round">
+    <use href="#wing"/><use href="#wing" transform="translate(84) scale(-1 1)"/>
+  </g>
+  <path d="M8 28q7 8 21 9m-12 8 12 1m47-18q-7 8-21 9m12 8-12 1" fill="none" stroke="#fff0b3" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M42 14 65 23v20q-3 18-23 28-20-10-23-28V23Z" fill="#0b1b36" stroke="url(#gold)" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M42 21 59 28v15q-2 13-17 22-15-9-17-22V28Z" fill="url(#jade)" stroke="#eebc71" stroke-width="1.4"/>
+  <path d="M28 39q8-14 24-11-13 0-23 14Z" fill="#d3ffe8" opacity=".55"/>
+  <path d="M22 7 33 13 42 3l9 10 11-6-6 17H28Z" fill="url(#gold)" stroke="#774526" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="m26 11 7 5 9-9 9 9 7-5m-28 9h24" fill="none" stroke="#fff3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m42 11 4.5 4.5L42 20l-4.5-4.5Z" fill="#6bd7c8" stroke="#3f674f"/>
+  <path d="M42 28q-4 7-13 10l4 3h18l4-3q-9-3-13-10Z" fill="#fff0b3" stroke="#6d4020" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M33 40h4v12h-4zm14 0h4v12h-4ZM32 52h20l3 4H29Z" fill="url(#gold)" stroke="#6d4020" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="m42 41 4.2 4.5L42 50l-4.2-4.5Z" fill="#befff0" stroke="#397a70" stroke-width="1.2"/>
+  <path d="m42 65 3.5 3.5L42 72l-3.5-3.5Z" fill="#a9f4d7" stroke="#ffe3a1" stroke-width="1.2"/>
+</svg>

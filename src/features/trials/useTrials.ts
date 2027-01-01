@@ -1,8 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { trialEncounters, trialOf, trialOpen, type TrialId } from '../../core/trials/encounters'
-import type { Side } from '../../core/model'
 import { go, scrollStage, trialId } from '../../domain/navigation'
-import { start, type Match } from '../duel/match'
+import { start, type Match, type Setup } from '../duel/match'
 import { restoreMatch } from '../duel/useMatch'
 import { victories } from './progress'
 
@@ -42,7 +41,7 @@ export function useTrials() {
   function enter() {
     if (trialOpen(selected.value, victories.value)) go('trials', false, selection.value)
   }
-  function play(ids: string[], hues: number[], me: Side) {
+  function play({ ids, hues, me }: Setup) {
     const trial = active.value
     if (!trial) return
     match.value = {

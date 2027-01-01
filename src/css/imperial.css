@@ -1867,7 +1867,7 @@ body#tv-game .page-turns > span {
   }
 }
 @media (max-width: 805px) {
-  body:not(.in-match) #app #main.shell[data-page='duel'] {
+  body:not(.in-match) #app #main.shell:is([data-page='duel'], [data-page='trials']) {
     padding-bottom: max(15px, env(safe-area-inset-bottom));
   }
 }

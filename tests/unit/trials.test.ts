@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { expect, test, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
+import victorySeal from '../../src/assets/trial-victory.svg'
+import bossVictorySeal from '../../src/assets/trial-victory-boss.svg'
 import catalog from '../../src/data/catalog.json'
 import { createArena } from '../../src/core/engine'
 import type { Side } from '../../src/core/model'
@@ -16,6 +18,8 @@ import { thinkTrial } from '../../src/core/trials/search'
 import { course } from '../../src/features/learn'
 import { createBotHandler } from '../../src/features/duel/bot'
 import TrialAtlas from '../../src/features/trials/TrialAtlas.vue'
+import { recordVictory, victories } from '../../src/features/trials/progress'
+import { prefix } from '../../src/domain/storage'
 
 const E = createArena(catalog)
 const xungPhong = [...trialOf('xe-hang')!.team]
@@ -160,6 +164,36 @@ test('the Vân Môn pilot moves on after using Cầu nối and Chuyền khiên t
     played = s.turn === turn ? [...played, E.actionKey(action)] : []
   }
   expect(s.turn).toBeGreaterThanOrEqual(4)
+})
+
+test('bản đồ đổi sang ấn SVG cho ải đã thắng và dùng ấn riêng cho chủ đài', async () => {
+  const previous = victories.value
+  victories.value = []
+  const root = document.body.appendChild(document.createElement('div'))
+  const app = createApp(TrialAtlas, { selected: trialOf('don-may')!, resume: false })
+  app.mount(root)
+  try {
+    const stage = document.querySelector('[data-trial="don-may"]')!
+    const boss = document.querySelector('[data-trial="giu-ben"]')!
+    expect(stage.querySelector('.trial-victory')).toBeNull()
+    recordVictory('don-may')
+    recordVictory('giu-ben')
+    await nextTick()
+    expect(stage.getAttribute('aria-label')).toContain('Đã thắng')
+    expect(stage.querySelector('[data-seal="stage"]')?.getAttribute('src')).toBe(victorySeal)
+    expect(boss.querySelector('[data-seal="boss"]')?.getAttribute('src')).toBe(bossVictorySeal)
+    expect(stage.querySelector('.trial-ring')).toBeNull()
+    expect(boss.querySelector('.trial-ring')).toBeNull()
+    expect(document.querySelector('[data-trial="doc-lenh"]')?.getAttribute('data-status')).toBe(
+      'open',
+    )
+  } finally {
+    app.unmount()
+    root.remove()
+    victories.value = previous
+    localStorage.removeItem(prefix + 'trial.victory.v1.don-may')
+    localStorage.removeItem(prefix + 'trial.victory.v1.giu-ben')
+  }
 })
 
 test('chạm ải sau khi kéo mở bảng dưới và click của cùng lần chạm không đóng bảng', async () => {

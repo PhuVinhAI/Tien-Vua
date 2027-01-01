@@ -59,7 +59,7 @@ function choose(place: Stop) {
   dismiss(true)
   const target = place === 'watch' ? 'duel' : place
   if (teamReturn.value?.origin === target) {
-    if (target === 'pvp' || watchingBots.value === (place === 'watch')) return returnToSetup()
+    if (target !== 'duel' || watchingBots.value === (place === 'watch')) return returnToSetup()
     teamReturn.value = undefined
   }
   if (place === 'watch') spectate()

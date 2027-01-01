@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
             <span v-else-if="opponent">
               Máy tự trộn màu khi vào trận. Bạn có thể chọn cùng đội với máy.
             </span>
-            <span v-else>Chọn đội đã lưu từ Kho đội khi Đấu máy hoặc Đấu người.</span>
+            <span v-else>Chọn đội đã lưu để vào trận.</span>
           </div>
           <div
             class="vault-results"

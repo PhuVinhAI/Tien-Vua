@@ -13,6 +13,8 @@ import { say, show, spectate, manageTeams, teamReturn } from '../../domain/navig
 import SecretColors from '../formation/SecretColors.vue'
 import SealedLineups from '../formation/SealedLineups.vue'
 import BridgeColorButton from '../formation/BridgeColorButton.vue'
+import OpposingLineup from '../formation/OpposingLineup.vue'
+import type { TrialEncounter } from '../../core/trials/encounters'
 import {
   sealedBot,
   decks,
@@ -33,8 +35,12 @@ import type { SavedTeam } from '../../domain/types'
 import { snapshot } from '../formation/savedTeams'
 import TeamLaunch from '../formation/TeamLaunch.vue'
 import { remember } from '../formation/formation'
-const props = defineProps<{ match: Match | null; requested?: SavedTeam }>()
-const emit = defineEmits<{ start: [x: Setup]; resume: [] }>()
+const props = defineProps<{ match: Match | null; requested?: SavedTeam; trial?: TrialEncounter }>()
+const emit = defineEmits<{ start: [x: Setup]; resume: []; exit: [] }>()
+const trial = props.trial
+const trialOpponent = trial
+  ? { bot: 'custom' as const, opponent: { name: trial.opponent, ids: [...trial.team] } }
+  : undefined
 const vault = ref<false | 'player' | 'bot'>(false)
 function useTeam(team: SavedTeam) {
   if (!recognised(team.ids)) return
@@ -49,13 +55,16 @@ function useTeam(team: SavedTeam) {
   vault.value = false
   say('Đã chọn ' + team.name + '.')
 }
+function openTeams() {
+  manageTeams(useTeam, trial?.title)
+}
 const blind = ref(true)
 const formatTip = computed(() =>
   blind.value
     ? 'Chốt đội kín, mở hai danh sách rồi bốc thăm thứ tự.'
     : 'Chủ động chọn đội của máy, phe và màu để luyện tập.',
 )
-const hidden = ref(sealedBot(desk.pairs))
+const hidden = ref(trialOpponent ?? sealedBot(desk.pairs))
 const sealed = ref<Setup>()
 const drawn = ref(false)
 const publicTeams = computed(() => {
@@ -83,9 +92,10 @@ function draw(first: 0 | 1) {
   drawn.value = true
 }
 function restart() {
-  hidden.value = sealedBot(desk.pairs)
+  hidden.value = trialOpponent ?? sealedBot(desk.pairs)
   sealed.value = undefined
   drawn.value = false
+  if (trial) scrollStage()
 }
 const playable = (id: string) => Object.hasOwn(E.cards, id)
 const x = reactive<Setup>({
@@ -93,7 +103,7 @@ const x = reactive<Setup>({
   bot: 'XP',
   ids: list('XP'),
   hues: shuffle(four),
-  difficulty: defaultDifficulty,
+  difficulty: trial?.difficulty ?? defaultDifficulty,
   origin: 'XP',
 })
 const rival = computed(() => (x.bot === 'custom' ? x.opponent : undefined))
@@ -126,7 +136,17 @@ function begin() {
 }
 </script>
 <template>
-  <div class="between heading duel-intro">
+  <div v-if="trial" class="between heading duel-intro trial-intro">
+    <div class="trial-title">
+      <Relic name="trials" />
+      <h2>{{ trial.title }}</h2>
+    </div>
+    <button class="sm resume-duel" aria-label="Về bản đồ" @click="emit('exit')">
+      <Icon name="back" />
+      Về bản đồ
+    </button>
+  </div>
+  <div v-else class="between heading duel-intro">
     <div>
       <p>{{ formatTip }}</p>
     </div>
@@ -141,6 +161,7 @@ function begin() {
         <Relic name="teams" />
         <h2>Hai đội đã chốt</h2>
         <span
+          v-if="!trial"
           class="lineup-difficulty van-hai-plaque"
           :aria-label="'Độ khó ' + levelNames[sealed.difficulty]"
         >
@@ -149,11 +170,11 @@ function begin() {
       </div>
       <SealedLineups
         :teams="publicTeams"
-        :names="['Bạn', 'Máy']"
+        :names="['Bạn', trial?.opponent ?? 'Máy']"
         :first="drawn ? sealed.me : undefined"
         @draw="draw"
       />
-      <small class="sealed-opponent">
+      <small v-if="!trial" class="sealed-opponent">
         {{ sealed.opponent?.name ?? group(sealed.bot).name }} ·
         {{ sealed.bot === 'custom' ? 'AI linh hoạt' : 'AI chuyên bộ' }}
       </small>
@@ -195,13 +216,21 @@ function begin() {
       </template>
       <button type="button" class="textbtn sealed-reset" @click="restart">
         <Icon name="back" :size="17" />
-        Hủy cặp đấu và chọn mới
+        {{ trial ? 'Chọn lại đội' : 'Hủy cặp đấu và chọn mới' }}
       </button>
     </div>
   </section>
-  <section v-else class="dv-pick" :class="{ 'blind-game': blind }">
+  <section v-else class="dv-pick" :class="{ 'blind-game': blind, 'trial-pick': trial }">
     <div>
-      <div class="mode-row">
+      <OpposingLineup
+        v-if="trial"
+        :ids="trial.team"
+        :title="trial.opponent"
+        heading-id="trial-opponent-title"
+      >
+        {{ trial.hint }}
+      </OpposingLineup>
+      <div v-else class="mode-row">
         <div class="tv-tabs choose-format" role="group" aria-label="Cách chọn đội">
           <button
             class="tv-tab"
@@ -226,7 +255,7 @@ function begin() {
           Máy đấu máy
         </button>
       </div>
-      <div v-if="blind" class="sealed-bot">
+      <div v-if="!trial && blind" class="sealed-bot">
         <div class="sealed-back" aria-hidden="true">
           <i v-for="n in 4" :key="n"><Icon name="lock" :size="20" /></i>
         </div>
@@ -238,7 +267,7 @@ function begin() {
           </p>
         </div>
       </div>
-      <template v-else>
+      <template v-else-if="!trial">
         <div class="dd-enemy">Chọn đối thủ</div>
         <div class="dv-generals">
           <button
@@ -296,7 +325,7 @@ function begin() {
           </button>
         </div>
       </template>
-      <div class="dv-levels" role="group" aria-label="Độ khó của máy">
+      <div v-if="!trial" class="dv-levels" role="group" aria-label="Độ khó của máy">
         <span class="dv-level-title">Độ khó</span>
         <div class="dv-level-pick">
           <button
@@ -322,13 +351,13 @@ function begin() {
         </div>
         <small aria-live="polite">{{ levelHints[x.difficulty] }}</small>
       </div>
-      <AdvisorToggle />
+      <AdvisorToggle v-if="!trial" />
     </div>
     <div class="box stack dv-config">
       <div class="between config-tools">
         <h2>Đội của bạn</h2>
         <div class="row tight">
-          <button class="sm manage-roster" @click="manageTeams(useTeam)">
+          <button class="sm manage-roster" @click="openTeams">
             <Icon name="decks" />
             Quản lý đội hình
           </button>
@@ -378,7 +407,7 @@ function begin() {
       </div>
       <button v-if="blind" class="primary dv-enter lock-roster" @click="lock">
         <Icon name="lock" />
-        Chốt đội · {{ levelNames[x.difficulty] }}
+        {{ trial ? 'Chốt đội' : 'Chốt đội · ' + levelNames[x.difficulty] }}
       </button>
       <template v-else>
         <div class="between">
@@ -416,7 +445,7 @@ function begin() {
     :current-name="vault === 'bot' ? rival?.name : undefined"
     @close="vault = false"
     @use="useTeam"
-    @manage="manageTeams(useTeam)"
+    @manage="openTeams"
   />
   <Modal v-if="pick >= 0" :title="'Màu bí mật · ID ' + (pick + 1)" @close="pick = -1">
     <p>Chọn cầu cho {{ by(x.ids[pick]).name }}. Hai quân đổi màu cho nhau.</p>
@@ -440,6 +469,43 @@ function begin() {
 </template>
 
 <style scoped>
+#app #main .trial-intro {
+  margin-bottom: clamp(9px, 1.55vh, 15px);
+}
+#app #main .trial-intro .trial-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.trial-title .relic {
+  flex: none;
+  width: clamp(28px, 3vw, 38px);
+  height: auto;
+}
+.trial-title h2 {
+  color: #ffe2a6;
+  font-size: clamp(17px, 2.2vw, 28px);
+  line-height: 1.15;
+  margin: 0;
+}
+#app #main .trial-intro > button {
+  min-height: 44px;
+}
+#app #main .trial-intro + .dv-pick {
+  margin-top: 0;
+}
+@media (max-width: 805px) {
+  #app #main .trial-pick > :first-child {
+    order: 1;
+  }
+}
+@media (max-width: 375px) {
+  #app #main .trial-intro > button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
 .bridge-color-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

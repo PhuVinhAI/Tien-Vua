@@ -20,6 +20,8 @@
 | Đấu người và Xem đấu | `PvpView.vue` | `features/pvp/Lobby.vue`, `useRoom.ts`, `protocol.ts` |
 | Tàng Ảnh Các | `ReplayView.vue` | `features/replay/`, `features/duel/Arena.vue` |
 
+Thí Luyện Đài dùng `DuelSetup.vue` để chọn đội, bốc phe và gán màu. Bảng đội đối thủ dùng chung `OpposingLineup.vue` với PvP.
+
 Đặt thành phần theo tính năng trong `src/features/`, phần dùng chung trong `src/ui/`. Dùng `Modal.vue` cho hộp thoại và `features/library/LibraryDialog.vue` cho hồ sơ. Ưu tiên thao tác chạm trên màn dọc nhỏ, giữ chuột và bàn phím trên máy tính.
 
 ## Luồng một nước đi

@@ -78,6 +78,8 @@ Tải mới web với bộ nhớ đệm sạch. Kiểm tra màn Thí Luyện Đ�
 1. Mở **Vân Hải → Thí Luyện Đài** trên máy tính và điện thoại. Kéo từ Bến Mây tới Vân Môn, cuộn chuột hoặc chụm hai ngón để phóng thu và bấm **Toàn cảnh** để xem cả đài. Kiểm tra nền phủ kín ở rìa bản đồ. Chạm **Đọc lệnh** ngay sau khi kéo để xem điều kiện mở khi chưa thắng **Đón mây**. Bảng bám phía trên ô được chọn trên máy tính và hiện từ mép dưới trên điện thoại. Chạm ngoài bảng để đóng, rồi chọn **Đón mây**, bốc phe, gán màu kín và bắt đầu ván.
 2. Qua một Cú chính rồi mở **Tùy chọn trận → Về bản đồ**. Chọn tiếp tục ván, tải lại và so vị trí, Ấn, thời gian cùng người có quyền. Kiểm tra bằng một thế thắng sát mép để **Đọc lệnh** sáng đường ngay khi trận kết thúc.
 3. Thử chủ đài và trận ghép bằng `npm run test:unit -- tests/unit/trials.test.ts`. So quyết định Worker với luồng chính. Mở Tàng Ảnh Các sau trận và kiểm lại Đấu máy ở ván lưu riêng.
+4. Trên PC và màn dọc 320 px, mở **Chọn đội** từ ải và chọn một bộ có sẵn. Vào **Quản lý đội hình**, chọn một đội ghép đã lưu và kiểm tra quay về đúng ải. Chốt đội, bốc phe và gán màu. Hai bảng phải cuộn được tới hết nội dung với khoảng trống hai bên.
+5. Sau khi thắng, xem ấn ngọc trên ô ải thường và ấn vương miện trên ô chủ đài. Tải lại bản đồ để kiểm tra huy hiệu và ải kế tiếp vẫn hiện đúng.
 
 ### Tàng Ảnh Các
 

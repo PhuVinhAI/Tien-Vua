@@ -3,13 +3,13 @@ import { go, copy, returnToVanHai } from '../domain/navigation'
 import { teamCode } from '../domain/codes'
 import { summit } from '../core/trials/encounters'
 import Arena from '../features/duel/Arena.vue'
+import DuelSetup from '../features/duel/DuelSetup.vue'
 import { provideCourt } from '../features/duel/useCourt'
 import TrialAtlas from '../features/trials/TrialAtlas.vue'
-import TrialSetup from '../features/trials/TrialSetup.vue'
 import { useTrials } from '../features/trials/useTrials'
 import Icon from '../ui/Icon.vue'
 
-provideCourt(true)
+const { art } = provideCourt(true)
 const { selected, active, match, resume, select, enter, play, restart } = useTrials()
 const back = () => go('trials')
 </script>
@@ -23,7 +23,10 @@ const back = () => go('trials')
     @enter="enter"
     @exit="returnToVanHai"
   />
-  <TrialSetup v-else-if="!match" :key="active.id" :encounter="active" @exit="back" @play="play" />
+  <template v-else-if="!match">
+    <component v-if="art" :is="art.Backdrop" setup-screen />
+    <DuelSetup :key="active.id" :trial="active" :match="null" @exit="back" @start="play" />
+  </template>
   <Arena v-else :key="active.id" :match="match" @prepare="back" @restart="restart">
     <template #trial-result="{ won, moment, review }">
       <div v-if="won && active.id === summit" class="trial-finish-detail">

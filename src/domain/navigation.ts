@@ -112,7 +112,7 @@ export function back() {
 // Leave the setup mounted, including its private draft and the PvP heartbeat.
 // Route data stays in memory. URLs carry neither the roster nor a seat token.
 export const teamReturn = shallowRef<{
-  origin: 'duel' | 'pvp'
+  origin: 'duel' | 'pvp' | 'trials'
   hash: string
   y: number
   label: string
@@ -120,13 +120,12 @@ export const teamReturn = shallowRef<{
 }>()
 export function manageTeams(choose: (team: SavedTeam) => void, label?: string) {
   const origin = page.value
-  if (origin !== 'duel' && origin !== 'pvp') return
+  if (origin !== 'duel' && origin !== 'pvp' && (origin !== 'trials' || !trialId.value)) return
   teamReturn.value = {
     origin,
     hash: location.hash,
     y: stageY(),
-    label:
-      label ?? (origin === 'pvp' ? 'Đấu người' : watchingBots.value ? 'Máy đấu máy' : 'Đấu máy'),
+    label: label ?? (origin === 'duel' && watchingBots.value ? 'Máy đấu máy' : sections[origin]),
     choose,
   }
   close()
@@ -153,6 +152,7 @@ export function go(p: Page, team: SavedTeam | false = false, lesson = '', watch 
     if (
       p === teamReturn.value.origin &&
       !team &&
+      (p !== 'trials' || lesson === trialId.value) &&
       (!isPvp() || location.hash === teamReturn.value.hash)
     )
       return returnToSetup()

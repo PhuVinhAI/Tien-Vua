@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import atlas from '../../assets/thi-luyen-dai.svg'
+import victory from '../../assets/trial-victory.svg'
+import bossVictory from '../../assets/trial-victory-boss.svg'
 import {
   summit,
   trialEncounters,
@@ -234,31 +236,39 @@ function filterTouchClick(event: MouseEvent) {
             @click.stop="select(trial.id)"
           >
             <span class="trial-marker">
-              <svg viewBox="0 0 64 64" class="trial-ring" aria-hidden="true" fill="none">
-                <circle cx="32" cy="32" r="27" />
-                <circle cx="32" cy="32" r="22" stroke-dasharray="1 3" opacity=".56" />
-                <path
-                  v-for="angle in [0, 90, 180, 270]"
-                  :key="angle"
-                  d="m32 0 4 5-4 5-4-5Z"
-                  :transform="'rotate(' + angle + ' 32 32)'"
-                  fill="currentColor"
-                />
-              </svg>
-              <Icon
-                :name="
-                  won.has(trial.id)
-                    ? 'check'
-                    : !trialOpen(trial, victories)
+              <img
+                v-if="won.has(trial.id)"
+                class="trial-victory"
+                :src="trial.kind === 'boss' ? bossVictory : victory"
+                :data-seal="trial.kind === 'boss' ? 'boss' : 'stage'"
+                alt=""
+                draggable="false"
+              />
+              <template v-else>
+                <svg viewBox="0 0 64 64" class="trial-ring" aria-hidden="true" fill="none">
+                  <circle cx="32" cy="32" r="27" />
+                  <circle cx="32" cy="32" r="22" stroke-dasharray="1 3" opacity=".56" />
+                  <path
+                    v-for="angle in [0, 90, 180, 270]"
+                    :key="angle"
+                    d="m32 0 4 5-4 5-4-5Z"
+                    :transform="'rotate(' + angle + ' 32 32)'"
+                    fill="currentColor"
+                  />
+                </svg>
+                <Icon
+                  :name="
+                    !trialOpen(trial, victories)
                       ? 'lock'
                       : trial.kind === 'boss'
                         ? 'king'
                         : trial.kind === 'side'
                           ? 'tree'
                           : 'duel'
-                "
-                :size="23"
-              />
+                  "
+                  :size="23"
+                />
+              </template>
             </span>
             <span class="trial-stop-name">{{ trial.title }}</span>
           </button>
@@ -467,10 +477,6 @@ button.trial-stop {
   color: #9eb3c2;
   background: #1b304a;
 }
-.trial-stop[data-status='won'] .trial-marker {
-  color: #c2ffe4;
-  background: #225453;
-}
 .trial-stop[aria-pressed='true'] .trial-marker {
   box-shadow:
     0 0 0 3px #dca76b73,
@@ -480,6 +486,26 @@ button.trial-stop {
 .trial-stop:focus-visible .trial-marker {
   outline: 2px solid #fff0ba;
   outline-offset: 3px;
+}
+.trial-stop[data-status='won'] .trial-marker {
+  background: none;
+  box-shadow: none;
+}
+.trial-victory {
+  display: block;
+  width: 111%;
+  height: 111%;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #040d1f) drop-shadow(0 0 5px #65deb691);
+}
+.trial-stop[data-kind='boss'] .trial-victory {
+  width: 127%;
+  height: 115%;
+  filter: drop-shadow(0 3px 2px #040d1f) drop-shadow(0 0 5px #f2c16a9c);
+}
+.trial-stop[data-status='won'][aria-pressed='true'] .trial-victory {
+  filter: drop-shadow(0 3px 2px #040d1f) drop-shadow(0 0 7px #ffe2a4);
 }
 .trial-stop-name {
   padding: 4px 11px;
