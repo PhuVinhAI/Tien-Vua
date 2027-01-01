@@ -14,6 +14,7 @@ import {
 import { afterFall } from '../../core/orders.ts'
 import { formById } from '../../core/promotion'
 import { replayArena } from '../../core/replay.ts'
+import { botClaimsDraw } from '../../core/repetition'
 import { RULES_REVISION, TU_SAC_REVISION } from '../../core/skills/types.ts'
 import { sideOf } from '../../core/model.ts'
 import { isDifficulty } from '../../core/difficulty'
@@ -509,8 +510,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       return
     }
     const times = match.s.drawWindow
-    // The bot leaves the third occurrence to its opponent. On the fourth it claims.
-    const bot = times >= 4
+    const bot = botClaimsDraw(times)
     match.s = E.decideDraw(match.s, claim || bot)
     if (claim || bot) {
       localTime.value = match.timing = finishTime(match.timing, Date.now())

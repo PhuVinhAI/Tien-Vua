@@ -7,6 +7,8 @@ import { castSkill, castStepText, type CastAction, type EffectDetail } from '../
 import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
+import { terrainOf } from '../../core/fieldEffects.ts'
+import { sideOf } from '../../core/model.ts'
 import type { TurnRecord } from './recording'
 import type { MatchTime } from './matchTime'
 import type { SavedTeam } from '../../domain/types'
@@ -141,6 +143,7 @@ export const titles: Record<string, string> = {
   gift: 'Trao Lực',
   pick: 'Chọn quân chịu đẩy',
   decree: 'Kháng Chỉ',
+  swim: 'Bơi né',
 }
 export const helps: Record<string, string> = {
   open: 'Q chọn một màu của P để mở màn. P nhận lệnh đẩy chính ở cầu vừa chọn sau đợt ra chiêu đầu lượt.',
@@ -173,6 +176,27 @@ export function specificCaption(s: State, a: CastAction) {
   const mark = label
   const tags = (list: number[]) => list.map(label).join(' + ')
   switch (a.code) {
+    case 'LH-V:0':
+      return 'Cầu phe mình thành Cầu Ngập đến hết lượt đối thủ'
+    case 'LH-V:3':
+      return mark(x) + ' · Lùi 1 · Đẩy 2 → ' + mark(a.hits[0])
+    case 'LH-V:4':
+      return 'Đẩy ' + (terrainOf(s, sideOf(a.i)) === 'water' ? 3 : 2) + ' → ' + tags(a.hits)
+    case 'LH-T1:3':
+      return mark(x) + ' · Lùi 2 · ' + mark(y) + ' · Tiến 1 và +1 Lực'
+    case 'LH-T2:3':
+      return 'Đẩy 3 → ' + mark(a.hits[0]) + ' · ' + mark(x) + ' lùi 1'
+    case 'LH-T3:2':
+      return mark(x) + ' · Về ô ' + (terrainOf(s, sideOf(a.i)) === 'water' ? 2 : 3)
+    case 'LH-T3:3':
+    case 'LH-F1:3':
+      return 'Đẩy 2 → ' + tags(a.hits)
+    case 'LH-F1:4':
+      return tags(a.a) + ' · Về ô 1 · Đẩy 3 → ' + tags(a.hits)
+    case 'LH-F2:3':
+      return 'Đẩy 2 → ' + mark(a.hits[0]) + ' · Đẩy 3 → ' + mark(a.hits[1]) + ' · Vua lùi 1'
+    case 'LH-F2:4':
+      return 'Đẩy 3 → ' + tags(a.hits) + ' · Vua về ô 1'
     case 'HT-V:0': {
       const movement = s.men[x].p >= 3 ? ' về gốc' : ' tiến 1'
       const push = a.hits.length ? ' · Đẩy ' + tags(a.hits) + ' 2 bước' : ''

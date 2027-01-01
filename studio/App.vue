@@ -14,12 +14,17 @@ import type { Profile } from '../src/core/ai.ts'
 import type { Action, State } from '../src/core/engine.ts'
 import { formById, branches } from '../src/core/promotion.ts'
 import sets from '../src/data/catalog.json'
+import { activeFields, coversSide } from '../src/core/fieldEffects.ts'
+import FieldEffectsArt from '../src/features/duel/fields/FieldEffectsArt.vue'
+import TerrainBadge from '../src/features/duel/fields/TerrainBadge.vue'
+import SwimBadge from '../src/features/duel/fields/SwimBadge.vue'
+import SwimWake from '../src/features/duel/fields/SwimWake.vue'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
 const preset = ref<Preset>('open'),
   current = shallowRef(scenario(preset.value))
-const snapshots = shallowRef<{ s: State; label: string; notes: string[] }[]>([])
+const snapshots = shallowRef<{ s: State; label: string; notes: string[]; swimmer?: number }[]>([])
 const seat = ref<-1 | 0 | 1>(-1),
   search = ref('')
 const filtered = computed(() =>
@@ -49,6 +54,12 @@ const visible = computed(() =>
 )
 const options = computed(() => E.legal(current.value))
 const effects = computed(() => snapshots.value.at(-1)?.notes ?? [])
+const fields = computed(() => activeFields(current.value))
+const boardSides = [0, 1] as const
+const sideFields = computed(() =>
+  boardSides.map((t) => fields.value.filter((field) => coversSide(field, t))),
+)
+const swimmer = computed(() => snapshots.value.at(-1)?.swimmer)
 const phase = computed(
   () =>
     ({ open: 'Mở màn', pre: 'Trước cú chính', move: 'Đẩy chính', post: 'Sau cú chính' })[
@@ -68,6 +79,10 @@ function reset() {
   if (preset.value === 'ht-rescue' || preset.value === 'ht-retreat') left.value = 'HT'
   if (preset.value === 'ht-rescue') right.value = 'TC'
   if (preset.value === 'ht-retreat') right.value = 'XP'
+  if (preset.value === 'lh-flood') {
+    left.value = 'LH'
+    right.value = 'LT'
+  }
   if (preset.value === 'block') right.value = 'TC'
   current.value = scenario(preset.value, left.value, right.value)
   snapshots.value = []
@@ -77,7 +92,10 @@ function apply(a: Action) {
   if (!options.value.some((x) => E.actionKey(x) === E.actionKey(a))) return
   const notes: string[] = []
   const next = E.step(s, a, notes)
-  snapshots.value = [...snapshots.value, { s, label: describe(s, a), notes }]
+  snapshots.value = [
+    ...snapshots.value,
+    { s, label: describe(s, a), notes, swimmer: a.kind === 'swim' ? a.i : undefined },
+  ]
   current.value = next
 }
 function undo() {
@@ -145,7 +163,7 @@ function save() {
             <option :value="1">Góc nhìn Q</option>
           </select>
         </div>
-        <template v-for="t in [0, 1]" :key="t">
+        <div v-for="t in boardSides" :key="t" class="studio-side">
           <div class="row">
             <label>
               Phe {{ side(t) }}
@@ -153,7 +171,7 @@ function save() {
                 v-if="t === 0"
                 aria-label="Bộ P"
                 v-model="left"
-                :disabled="['ult', 'block'].includes(preset)"
+                :disabled="['ult', 'block', 'lh-flood'].includes(preset)"
                 @change="reset"
               >
                 <option v-for="d in decks" :value="d.id" :key="d.id">{{ d.name }}</option>
@@ -162,18 +180,23 @@ function save() {
                 v-else
                 aria-label="Bộ Q"
                 v-model="right"
-                :disabled="preset === 'block'"
+                :disabled="['block', 'lh-flood'].includes(preset)"
                 @change="reset"
               >
                 <option v-for="d in decks" :value="d.id" :key="d.id">{{ d.name }}</option>
               </select>
             </label>
-            <b>{{ current.seals[t] }} Ấn{{ current.orders[t] ? ' · Đã ra lệnh' : '' }}</b>
+            <div class="studio-side-tools">
+              <b>{{ current.seals[t] }} Ấn{{ current.orders[t] ? ' · Đã ra lệnh' : '' }}</b>
+              <TerrainBadge :state="current" :side="t" />
+            </div>
           </div>
-          <div class="lanes">
+          <div class="lanes" :class="{ flooded: sideFields[t].length }" :data-side="side(t)">
+            <FieldEffectsArt :fields="sideFields[t]" />
             <div
               v-for="i in E.indices[t]"
               :key="i"
+              class="studio-lane"
               :class="{
                 ordered:
                   current.won < 0 &&
@@ -183,7 +206,10 @@ function save() {
               }"
               :style="{ '--tint': ['#edba56', '#83dec4', '#77aeff', '#ffa5ca'][i % 4] }"
             >
-              <small>{{ E.colours[i % 4] }}</small>
+              <div class="studio-lane-label">
+                <small>{{ E.colours[i % 4] }}</small>
+                <SwimBadge v-if="current.men[i].swam" :arriving="swimmer === i" />
+              </div>
               <strong>
                 {{
                   visible.men[i].id
@@ -193,11 +219,16 @@ function save() {
               </strong>
               <span>{{ where(current.men[i].p) }} · {{ current.men[i].n }} Lực</span>
               <div class="track">
-                <i v-for="n in 5" :key="n" :class="{ on: n - 1 === current.men[i].p }"></i>
+                <i v-for="n in 5" :key="n" :class="{ on: n - 1 === current.men[i].p }">
+                  <SwimWake
+                    v-if="swimmer === i && n - 1 === current.men[i].p"
+                    :key="snapshots.length"
+                  />
+                </i>
               </div>
             </div>
           </div>
-        </template>
+        </div>
         <div class="row controls">
           <button @click="undo" :disabled="!snapshots.length">↶ Hoàn tác</button>
           <button @click="reset">Đặt lại</button>

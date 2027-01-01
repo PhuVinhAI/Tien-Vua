@@ -3,7 +3,13 @@ import { RULES_REVISION } from '../src/core/skills/types.ts'
 import { historyText } from '../src/core/historyNames.ts'
 import { decisivePush } from '../src/core/farewell.ts'
 import { createArena } from '../src/core/engine.ts'
-import type { Action, Recorder, Side, State } from '../src/core/model.ts'
+import {
+  resolvingCast,
+  type Action,
+  type Recorder,
+  type Side,
+  type State,
+} from '../src/core/model.ts'
 import catalog from '../src/data/catalog.json' with { type: 'json' }
 import {
   cleanName,
@@ -115,8 +121,8 @@ function archiveStart(r: Room) {
   return replay
 }
 function archiveAction(replay: NonNullable<Room['replay']>, before: State, a: Action): Recorder {
-  const actor = a.kind === 'allow' ? 1 - before.at : before.at
   return (snap, text, fx, targets, from, detail) => {
+    const actor = resolvingCast(a, fx) ? 1 - before.at : before.at
     archiveBeat(
       replay,
       captureBeat(
@@ -312,6 +318,8 @@ function playback(item: Room['tape'][number], side: Viewer) {
     a,
     undefined,
     (snap, text, fx, targets, from, detail) => {
+      const casting = resolvingCast(a, fx)
+      const action = casting ? before.pending : a
       frames.push({
         state: project(snap, side),
         text: side === -1 ? publicText(text) : text,
@@ -321,13 +329,8 @@ function playback(item: Room['tape'][number], side: Viewer) {
         farewell: farewell && fx === 'fall',
         herald: side !== -1 && farewell && fx === 'order' && before.at !== side,
         from: a.kind === 'reset' ? before.men[a.i].p : from,
-        actor: a.kind === 'allow' ? 1 - before.at : before.at,
-        action:
-          side === -1
-            ? publicAction(a.kind === 'allow' ? before.pending : a)
-            : a.kind === 'allow'
-              ? before.pending
-              : a,
+        actor: casting ? 1 - before.at : before.at,
+        action: side === -1 ? publicAction(action) : action,
       })
     },
     false,

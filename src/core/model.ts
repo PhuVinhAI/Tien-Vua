@@ -18,6 +18,7 @@ export type Unit = { id: string; name: string; king: boolean; role: string; skil
 export type SetInfo = { id: string; name: string; kind: string; members: Unit[] }
 
 import { formById } from './promotion.ts'
+import type { FieldEffect } from './fieldEffects.ts'
 export interface Man {
   form?: string
   id: string
@@ -34,6 +35,8 @@ export interface Man {
   fallen?: boolean
   /** Rescue in this window. Moving or resetting spends the follow-up, but keeps the rescue limit. */
   rescue?: 'fresh' | 'spent'
+  /** Public event while the swimmer remains in place during this window. */
+  swam?: true
   r: number
 }
 
@@ -70,6 +73,7 @@ export type Action =
       (
         | { kind: 'move'; i: number; n: 1 | 2 }
         | { kind: 'open' | 'gift' | 'pick' | 'reset' | 'banish'; i: number; n?: never }
+        | { kind: 'swim'; i: number; n?: never }
         | { kind: 'pass' | 'allow' | 'decree'; i?: never; n?: never }
       ))
 import type { Repetition } from './repetition.ts'
@@ -95,6 +99,8 @@ export interface State extends Repetition {
   recent?: string[]
   orders: boolean[]
   ult: boolean[]
+  /** Public effects belong to a side, independent of the caster's lane. */
+  fields?: readonly FieldEffect[]
   /** Public declarations are distinct from the ruler's private eligibility. */
   announced?: boolean[]
   won: Side | -1 | 2
@@ -128,6 +134,7 @@ export type Effect =
   | 'order'
   | 'pass'
   | 'block'
+  | 'swim'
 // Extra playback cues carry only public information. No extra beat or saved state.
 export type EffectDetail = 'swap' | 'recharge' | 'steal' | 'restore' | 'guard'
 export type Recorder = (
@@ -138,6 +145,10 @@ export type Recorder = (
   from: number,
   detail?: EffectDetail,
 ) => void
+
+export function resolvingCast(action: Action, effect: Effect) {
+  return action.kind === 'allow' || (action.kind === 'swim' && effect !== 'swim')
+}
 
 // An order comes from the public roster, never from an identifiable bridge.
 // A second L0 effect has stable suffix 0L but shares threshold zero.

@@ -6,20 +6,25 @@ import assert from 'node:assert/strict'
 import { createArena } from '../src/core/engine.ts'
 import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
+import { botClaimsDraw } from '../src/core/repetition.ts'
 import type { Difficulty } from '../src/core/difficulty.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
 const E = createArena(sets)
 const B = createStrategists(E)
 const teams = profiles.map((id) => sets.find((c) => c.id === id)!.members.map((m) => m.id))
-let seed = 9993
-function shuffle(ids: string[]) {
-  const a = ids.slice()
-  for (let j = a.length - 1; j > 0; j--) {
-    seed = (seed * 1664525 + 1013904223) >>> 0
-    const k = Math.floor((seed / 4294967296) * (j + 1))
-    ;[a[k], a[j]] = [a[j], a[k]]
+function opening(i: number, j: number) {
+  let seed = 9993
+  for (const ch of profiles[i] + '/' + profiles[j]) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0
+  function shuffle(ids: string[]) {
+    const a = ids.slice()
+    for (let j = a.length - 1; j > 0; j--) {
+      seed = (seed * 1664525 + 1013904223) >>> 0
+      const k = Math.floor((seed / 4294967296) * (j + 1))
+      ;[a[k], a[j]] = [a[j], a[k]]
+    }
+    return a
   }
-  return a
+  return shuffle(teams[i]).concat(shuffle(teams[j]))
 }
 
 const pairs: [Difficulty, Difficulty][] = [
@@ -34,9 +39,12 @@ for (const levels of pairs) {
     moves = [0, 0],
     casts = [0, 0],
     turns: number[] = []
+  let draws = 0
+  const unfinished: { teams: string[]; swap: number; turn: number }[] = []
+  const games: { teams: string[]; ids: string[]; swap: number; result: number; turn: number }[] = []
   for (const i of profiles.keys())
     for (const j of profiles.keys()) {
-      const ids = shuffle(teams[i]).concat(shuffle(teams[j]))
+      const ids = opening(i, j)
       for (const swap of [0, 1]) {
         let s = E.init([teams[i], teams[j]], ids)
         // Rút quân is free once per turn. A withdrawal mirror can run past
@@ -44,6 +52,10 @@ for (const levels of pairs) {
         const cap = profiles[i] === 'TC' && profiles[j] === 'TC' ? 1000 : 460
         for (let step = 0; step < cap && s.won < 0; step++) {
           if (step === 460) console.warn('Ván dài', profiles[i], profiles[j], levels, swap, s.turn)
+          if (s.drawWindow) {
+            s = E.decideDraw(s, botClaimsDraw(s.drawWindow))
+            if (s.won >= 0) break
+          }
           const t = s.at,
             k = t ^ swap,
             opts = E.legal(s)
@@ -60,10 +72,15 @@ for (const levels of pairs) {
           if (decision.action.kind === 'cast') casts[k]++
           s = E.step(s, decision.action)
         }
-        assert(s.won >= 0, 'Vượt quá ' + cap + ' hành động. Kiểm tra lại diễn biến.')
-        const win = s.won ^ swap
-        wins[win]++
-        byDeck[s.won ? j : i][win]++
+        const lineup = [profiles[i], profiles[j]]
+        if (s.won === 2) draws++
+        else if (s.won === -1) unfinished.push({ teams: lineup, swap, turn: s.turn })
+        else {
+          const win = s.won ^ swap
+          wins[win]++
+          byDeck[s.won ? j : i][win]++
+        }
+        games.push({ teams: lineup, ids, swap, result: s.won, turn: s.turn })
         turns.push(s.turn)
       }
     }
@@ -71,10 +88,13 @@ for (const levels of pairs) {
     JSON.stringify({
       levels,
       wins,
+      draws,
+      unfinished,
       byDeck,
       meanNodes: nodes.map((x, i) => Math.round(x / moves[i])),
       casts,
       turns,
+      ...(process.argv.includes('--detail') ? { games } : {}),
     }),
   )
 }

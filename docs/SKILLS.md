@@ -1,4 +1,4 @@
-# Chỉ mục 154 chiêu
+# Chỉ mục 181 chiêu
 
 Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.
 
@@ -136,6 +136,28 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Hoa tiêu | HT-H:2 | Đổi ca | Chủ động | 1 Lực | [deckHT.ts · 166](../src/core/skills/deckHT.ts#L166) |
 | Hoa tiêu | HT-H:3 | Dẫn bến | Chủ động | 2 Lực | [deckHT.ts · 175](../src/core/skills/deckHT.ts#L175) |
 
+## Lam Hải · LH
+
+| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
+|---|---|---|---|---|---|
+| Hải Lưu Vương | LH-V:0 | Gọi Nước | Vương Lệnh | Miễn phí · 1/lượt | [deckLH.ts · 20](../src/core/skills/deckLH.ts#L20) |
+| Hải Lưu Vương | LH-V:1 | Đèn Gọi Bến | Chủ động | 1 Lực | [deckLH.ts · 28](../src/core/skills/deckLH.ts#L28) |
+| Hải Lưu Vương | LH-V:2 | Sóng Đáp | Ứng | 1 Lực | [deckLH.ts · 37](../src/core/skills/deckLH.ts#L37) |
+| Hải Lưu Vương | LH-V:3 | Giật Luồng | Chủ động | 2 Lực | [deckLH.ts · 43](../src/core/skills/deckLH.ts#L43) |
+| Hải Lưu Vương | LH-V:4 | Sóng Qua Đê | Vương Uy | 3 Lực | [deckLH.ts · 55](../src/core/skills/deckLH.ts#L55) |
+| Phao Tiêu | LH-T1:0 | Thả Phao | Sân · Ứng | Lộ | [deckLH.ts · 63](../src/core/skills/deckLH.ts#L63) |
+| Phao Tiêu | LH-T1:1 | Dời Phao | Chủ động | 1 Lực | [deckLH.ts · 70](../src/core/skills/deckLH.ts#L70) |
+| Phao Tiêu | LH-T1:2 | Đón Phao | Ứng | 1 Lực | [deckLH.ts · 79](../src/core/skills/deckLH.ts#L79) |
+| Phao Tiêu | LH-T1:3 | Sang Bến | Chủ động | 2 Lực | [deckLH.ts · 88](../src/core/skills/deckLH.ts#L88) |
+| Ốc Ngọc | LH-T2:0 | Nghe Sóng | Sân · Ứng | Lộ | [deckLH.ts · 99](../src/core/skills/deckLH.ts#L99) |
+| Ốc Ngọc | LH-T2:1 | Rẽ Sóng | Ứng | 1 Lực | [deckLH.ts · 107](../src/core/skills/deckLH.ts#L107) |
+| Ốc Ngọc | LH-T2:2 | Tạt Bờ | Chủ động | 1 Lực | [deckLH.ts · 115](../src/core/skills/deckLH.ts#L115) |
+| Ốc Ngọc | LH-T2:3 | Vệt Nước | Ứng | 2 Lực | [deckLH.ts · 122](../src/core/skills/deckLH.ts#L122) |
+| Gác Bờ | LH-T3:0 | Bám Bờ | Sân | Lộ | [deckLH.ts · 132](../src/core/skills/deckLH.ts#L132) |
+| Gác Bờ | LH-T3:1 | Sào Bờ | Chủ động | 1 Lực | [deckLH.ts · 141](../src/core/skills/deckLH.ts#L141) |
+| Gác Bờ | LH-T3:2 | Giữ Mỏm | Ứng | 1 Lực | [deckLH.ts · 149](../src/core/skills/deckLH.ts#L149) |
+| Gác Bờ | LH-T3:3 | Ép Mép | Chủ động | 2 Lực | [deckLH.ts · 157](../src/core/skills/deckLH.ts#L157) |
+
 ## Thăng Vị · TV1
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
@@ -190,4 +212,14 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Nghịch Triều Vương | HT-B:2 | Viện đòn | Chủ động | 2 Lực | [promotionHT.ts · 75](../src/core/skills/promotionHT.ts#L75) |
 | Nghịch Triều Vương | HT-B:3 | Cắt sóng | Ứng | 3 Lực | [promotionHT.ts · 87](../src/core/skills/promotionHT.ts#L87) |
 | Nghịch Triều Vương | HT-B:4 | Triều xoáy | Vương Uy | 3 Lực | [promotionHT.ts · 98](../src/core/skills/promotionHT.ts#L98) |
+| Tịnh Triều Vương | LH-F1:0 | Nối Triều | Chủ động | 0 Lực | [promotionLH.ts · 7](../src/core/skills/promotionLH.ts#L7) |
+| Tịnh Triều Vương | LH-F1:1 | Đèn Phao | Ứng | 1 Lực | [promotionLH.ts · 15](../src/core/skills/promotionLH.ts#L15) |
+| Tịnh Triều Vương | LH-F1:2 | Giữ Triều | Chủ động | 1 Lực | [promotionLH.ts · 24](../src/core/skills/promotionLH.ts#L24) |
+| Tịnh Triều Vương | LH-F1:3 | Hàng Nước | Chủ động | 2 Lực | [promotionLH.ts · 33](../src/core/skills/promotionLH.ts#L33) |
+| Tịnh Triều Vương | LH-F1:4 | Đê Nước | Vương Uy | 3 Lực | [promotionLH.ts · 39](../src/core/skills/promotionLH.ts#L39) |
+| Phá Đê Vương | LH-F2:0 | Đặt Sào | Chủ động | 0 Lực | [promotionLH.ts · 48](../src/core/skills/promotionLH.ts#L48) |
+| Phá Đê Vương | LH-F2:1 | Dồn Cầu | Chủ động | 1 Lực | [promotionLH.ts · 57](../src/core/skills/promotionLH.ts#L57) |
+| Phá Đê Vương | LH-F2:2 | Đập Bờ | Ứng | 1 Lực | [promotionLH.ts · 63](../src/core/skills/promotionLH.ts#L63) |
+| Phá Đê Vương | LH-F2:3 | Khóa Vịnh | Chủ động | 2 Lực | [promotionLH.ts · 70](../src/core/skills/promotionLH.ts#L70) |
+| Phá Đê Vương | LH-F2:4 | Vỡ Đê | Vương Uy | 3 Lực | [promotionLH.ts · 81](../src/core/skills/promotionLH.ts#L81) |
 

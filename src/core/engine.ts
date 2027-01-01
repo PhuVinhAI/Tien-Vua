@@ -1,6 +1,15 @@
 // Standalone rules engine. Index = side * 4 + bridge colour. No DOM access.
 import { openingKey, registerStart } from './repetition.ts'
 import { ruleFor } from './skills/index.ts'
+import {
+  expireFields,
+  fieldEffects,
+  fieldKey,
+  raiseField,
+  spendSwim,
+  swimTargets,
+  terrainOf,
+} from './fieldEffects.ts'
 import { COMBO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
@@ -139,7 +148,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       u.id,
       i,
       u.n,
-      { p: s.men.map((x) => x.p), main: s.main, steps: s.steps, seals: s.seals },
+      {
+        p: s.men.map((x) => x.p),
+        main: s.main,
+        steps: s.steps,
+        seals: s.seals,
+        terrain: s.fields?.length ? terrainOf(s, side(i)) : undefined,
+      },
       revision,
     )
   }
@@ -168,9 +183,12 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     const block = s.ask === 'block',
       own = s.who === t,
       pending = block ? requirePending(s) : null
-    if (block) {
+    if (pending) {
       res.push({ kind: 'allow' })
       if (s.seals[t]) res.push({ kind: 'decree' })
+      if (s.fields?.length)
+        for (const i of swimTargets(s, pending, ruleFor(pending.code).chooseVictim))
+          res.push({ kind: 'swim', i })
     } else {
       res.push({ kind: 'pass' })
       if (own)
@@ -287,6 +305,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       ...(s.announced ?? s.orders).map(Number),
       ...s.ult.map(Number),
       ...s.men.map((m) => [m.p, m.n, +m.f, +m.known, m.used, m.form ?? ''].join('.')),
+      ...(s.fields?.length ? [fieldKey(s)] : []),
       a.i,
       a.n,
     ].join('/')
@@ -303,6 +322,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       m = s.men,
       t = s.at,
       { kind, i } = a,
+      swimming = kind === 'swim' ? i : undefined,
       log =
         history || record
           ? (
@@ -326,6 +346,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       h.l = false
       h.r = -1
       delete h.fallen
+      delete h.swam
       if (h.rescue) h.rescue = 'spent'
       h.d = ''
       if (s.main === j) {
@@ -341,7 +362,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       }
     }
     function force(j: number, n: number, stolenFrom = -1) {
-      if (s.won >= 0 || val(j) === 6) return
+      if (j === swimming || s.won >= 0 || val(j) === 6) return
       const h = m[j],
         v = h.n,
         before = h.used
@@ -371,20 +392,21 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     }
     function expose(j: number, trigger = true) {
       const h = m[j]
-      if (h.f || s.won >= 0) return
+      if (j === swimming || h.f || s.won >= 0) return
       h.f = true
       h.known = true
       h.l = trigger && h.p < 5
       if (log) log(label(j) + ' lộ ' + cards[h.id].name, 'flip', [j])
     }
     function move(j: number, to: number, direction: Man['d'] = 'up') {
-      if (s.won >= 0) return false
+      if (j === swimming || s.won >= 0) return false
       const h = m[j],
         old = h.p,
         q = side(j)
       if (old >= 5) return false
       to = Math.max(0, to)
       if (to === old) return false
+      delete h.swam
       if (to <= 4) {
         if (h.rescue) h.rescue = 'spent'
         h.d = to < old ? 'back' : direction
@@ -458,11 +480,14 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function swap(x: number, y: number) {
       const r = val(x),
         v = val(y)
-      move(x, v, 'swap')
-      move(y, r, 'swap')
+      if (x !== swimming && y !== swimming) {
+        move(x, v, 'swap')
+        move(y, r, 'swap')
+      }
       return r < v ? x : y
     }
     function banish(j: number) {
+      if (j === swimming) return
       clear(j)
       m[j].p = 6
       m[j].n = 0
@@ -505,8 +530,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
               cards[casterId(act)].name +
               ' · ' +
               r.name +
-              ' → ' +
-              act.a.map(label).join(' + ') +
+              (act.a.length ? ' → ' + act.a.map(label).join(' + ') : '') +
               (act.distance ? ' · Lùi ' + act.distance + ' bước' : ''),
             'cast',
             act.a,
@@ -541,6 +565,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       const multi = (n: number | ((k: number) => number), fn?: (k: number) => void) => {
         for (const k of hits.slice().sort((a, b) => (a % 4) - (b % 4))) {
           if (s.won >= 0) break
+          if (k === swimming) continue
           if (fn) fn(k)
           push(k, typeof n === 'function' ? n(k) : n)
         }
@@ -553,10 +578,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         log(
           'Thi triển ' + castSkill(cards, act).name,
           hits.length ? 'strike' : act.b === 4 ? 'ult' : 'spell',
-          hits.length ? hits : list,
+          (hits.length ? hits : list).filter((k) => k !== swimming),
           j,
         )
       const steal = (from: number, limit: number) => {
+        if (from === swimming) return 0
         const amount = Math.min(limit, m[from].n, 3 - m[j].n)
         if (amount) {
           force(from, -amount)
@@ -591,6 +617,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         banish,
         rescue,
         intoLine,
+        raiseField: (id, scope, turns) => {
+          const owner = j < 0 ? opposite(t) : side(j)
+          raiseField(s, id, owner, scope, turns)
+          log?.(fieldEffects[id].name + ' · Phe ' + seats[owner] + ' tạo hiệu ứng sân', 'spell')
+        },
         log,
         seats,
       })
@@ -662,6 +693,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             )
         } else {
           s.turn++
+          expireFields(s)
           s.orders = [false, false]
           delete s.announced
           s.who = opposite(s.who)
@@ -741,13 +773,22 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         break
       }
       case 'allow':
-        resolve(
-          requirePending(s),
-          undefined,
-          Math.min(revision, s.pendingRevision ?? TU_SAC_REVISION),
-        )
+      case 'swim': {
+        const pending = requirePending(s)
+        if (kind === 'swim') {
+          if (
+            s.ask !== 'block' ||
+            !swimTargets(s, pending, ruleFor(pending.code).chooseVictim).includes(i)
+          )
+            throw Error('Quân này chưa thể bơi né chiêu.')
+          spendSwim(s, i)
+          m[i].swam = true
+          log?.(label(i) + ' bơi né ' + castSkill(cards, pending).name, 'swim', [i])
+        }
+        resolve(pending, undefined, Math.min(revision, s.pendingRevision ?? TU_SAC_REVISION))
         finish(t)
         break
+      }
       case 'cast':
         pay(a)
         if (s.ask === 'block') {
@@ -778,16 +819,15 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     return s
   }
   function trackStart(s: State) {
-    registerStart(
-      s,
-      openingKey(
-        s.who,
-        s.cmd,
-        s.seals,
-        s.ult,
-        s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
-      ),
+    const key = openingKey(
+      s.who,
+      s.cmd,
+      s.seals,
+      s.ult,
+      s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
     )
+    const fields = s.fields?.length && fieldKey(s)
+    registerStart(s, fields ? key + '/' + fields : key)
   }
   // Either player may claim before the first action. Declining is not a pass.
   function decideDraw(source: State, claim: boolean): State {

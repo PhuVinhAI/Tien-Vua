@@ -194,6 +194,11 @@ export function explain(s: State, me: Side, a: Action) {
           (s.seals[me] === 1 ? 'Ấn cuối' : '1 Ấn') +
           ' để chặn cả chiêu. Đối thủ vẫn mất phí đã trả.',
       }
+    case 'swim':
+      return {
+        title: 'Bơi né · ' + lane(a.i),
+        why: 'Dùng quyền bơi của quân này để né phần chiêu nhắm vào nó và giữ Ấn.',
+      }
     case 'gift':
       return {
         title: 'Trao Lực cho ' + lane(a.i),

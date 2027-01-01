@@ -1,10 +1,11 @@
 import { branches, formById } from '../src/core/promotion.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
-import { castSkill, castStepText } from '../src/core/model.ts'
+import { castSkill, castStepText, opposite } from '../src/core/model.ts'
+import { raiseField } from '../src/core/fieldEffects.ts'
 import sets from '../src/data/catalog.json'
 import { createArena, type Action, type State } from '../src/core/engine.ts'
 import type { Profile } from '../src/core/ai.ts'
-
+import type { Side } from '../src/core/model.ts'
 export const engine = createArena(sets)
 export const decks = sets.filter((c) => c.kind === 'deck')
 export const presets = [
@@ -16,17 +17,32 @@ export const presets = [
   { id: 'ht-rescue', name: 'Hồi Triều · Kéo Thợ lặn' },
   { id: 'ht-retreat', name: 'Hồi Triều · Rút về gốc' },
   { id: 'ht-order', name: 'Hồi Triều · Dẫn triều' },
+  { id: 'lh-flood', name: 'Lam Hải · Triều Dâng' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
   { id: 'qn', name: 'Quy Nguyên' },
   { id: 'ult', name: 'Vương Uy' },
   { id: 'block', name: 'Kháng Chỉ' },
 ] as const
 export type Preset = (typeof presets)[number]['id']
+
 export function initial(p: Profile = 'XP', q: Profile = 'LT') {
   const teams = [p, q].map((id) => decks.find((d) => d.id === id)!.members.map((u) => u.id))
   return engine.init(teams, teams.flat())
 }
+export function floodScenario(owner: Side = 0): State {
+  const s = owner === 0 ? initial('LH', 'LT') : initial('LT', 'LH')
+  const friendly = owner * 4,
+    opposing = opposite(owner) * 4
+  const [king, buoy, swimmer] = s.men.slice(friendly, friendly + 3)
+  s.men.splice(friendly, 3, buoy, swimmer, king)
+  Object.assign(s, { phase: 'post', at: owner, who: owner, cmd: friendly + 3 })
+  s.men[friendly + 1].p = s.men[friendly + 2].p = 2
+  Object.assign(s.men[opposing], { p: 2, n: 2 })
+  s.men[opposing + 1].p = 2
+  return s
+}
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
+  if (id === 'lh-flood') return floodScenario()
   const f = formById(id)
   if (id === 'ht-rescue') {
     const s = initial('HT', 'TC')
@@ -70,6 +86,8 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       'TS-B': [1, 1, 1, 1, 0, 1, 2, 3],
       'HT-A': [1, 3, 5, 1, 1, 0, 3, 0],
       'HT-B': [1, 3, 4, 1, 0, 2, 3, 0],
+      'LH-F1': [1, 2, 2, 0, 2, 2, 2, 1],
+      'LH-F2': [2, 2, 1, 0, 2, 3, 1, 0],
     }
     if (!setups[id]) throw Error('Thiếu thế Thăng Vị trong studio/scenarios.ts cho ' + id)
     setups[id].forEach((pos, i) => {
@@ -86,6 +104,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     }
     if (id === 'TC-B') s.seals[0] = 1
     if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
+    if (id === 'LH-F1') raiseField(s, 'flood', 0, 'own', 2)
     return s
   }
   if (id === 'seal') {
@@ -171,6 +190,7 @@ export function describe(s: State, a: Action) {
       pass: 'Nhường',
       gift: 'Trao Lực',
       pick: 'Chịu đẩy',
+      swim: 'Bơi né',
     }[a.kind] + (from ? ' · ' + from : '')
   )
 }

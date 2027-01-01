@@ -424,5 +424,79 @@
       "Cần Tướng vừa rơi có thể cứu và có địch đối diện ở ô 3–4",
       "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc"
     ]
+  },
+  "LH-V": {
+    "realName": "Marinus",
+    "country": "Pelagia",
+    "bio": "Người giữ đèn ở bến Pelagia mở cống nước để cứu các cầu đang bị ép.",
+    "mark": "M12 11h8l2 15H10zM10 11h12l-6-5zM7 26h18M14 15v3m4-3v3",
+    "needs": [
+      "Cần Vua TV0 còn ẩn trên cầu và chưa ra lệnh trong lượt.",
+      "Cần một đồng minh khác Vua ở gốc hoặc ô 1 có dưới 3 Lực.",
+      "Cần một quân nhà vừa Bơi né trong đợt và còn địch đối diện.",
+      "Cần đồng minh và địch đối diện cùng nằm trong khoảng ô 2–4.",
+      "Cần hai quân nhà ở cùng ô 2–4, mỗi quân có địch đối diện ngoài gốc."
+    ]
+  },
+  "LH-T1": {
+    "realName": "Leander",
+    "country": "Pelagia",
+    "bio": "Người thả phao chỉ luồng nước đọc đường đi từ cú đẩy đầu tiên.",
+    "mark": "M16 4l5 8v7l-5 4-5-4v-7zM10 26q3-3 6 0t6 0M16 8v4m-3 4h6",
+    "emblem": "M48 8l14 25v18L48 62 34 51V33zM32 69q8-6 16 0t16 0m-37 9q10-6 21 0t21 0M48 23v12m-9 7h18",
+    "needs": [
+      "Cần Cú chính vừa đẩy một quân nhà 1 bước tới ô 1 còn chỗ nhận Lực.",
+      "Cần một đồng minh khác Phao Tiêu ở ô 1–3 có dưới 3 Lực.",
+      "Cần đồng minh khác Phao Tiêu vừa Bơi né và còn ở ô 2–4.",
+      "Cần đồng minh ở ô 3–4 và đồng minh khác ở ô 0–1 còn chỗ nhận Lực."
+    ]
+  },
+  "LH-T2": {
+    "realName": "Nerina",
+    "country": "Pelagia",
+    "bio": "Người dẫn luồng tận dụng những khoảng trống vừa mở khi quân nhà bơi né.",
+    "mark": "M5 22q-2-9 7-14 9-5 15 5 4 7-3 11H8zM13 16q-1-4 3-5 5-1 6 4 1 4-4 4-3 0-2-2",
+    "emblem": "M15 66Q7 49 24 33 45 13 66 28q19 13 15 35-3 12-15 13H30zM32 54q-2-14 11-18 13-4 21 8 7 11-3 18-10 7-18-1-5-5 0-10 4-4 8 1",
+    "needs": [
+      "Cần một quân nhà vừa Bơi né trong đợt và Ốc Ngọc có dưới 3 Lực.",
+      "Cần quân nhà vừa Bơi né và còn ở ô 1–3.",
+      "Cần địch đối diện ngoài gốc. Ốc Ngọc cần từ ô 2, hoặc ô 1 khi có Cầu Ngập.",
+      "Cần quân nhà vừa Bơi né ở ô 2–4 có địch đối diện ngoài gốc."
+    ]
+  },
+  "LH-T3": {
+    "realName": "Livia",
+    "country": "Pelagia",
+    "bio": "Người gác bến chọn điểm ép mép ngay khi đồng đội giữ được cầu.",
+    "mark": "M6 25v-9h5l3-6 3 4 5-4 4 6v9zM10 20l5-3 4 3 4-2M6 28h20",
+    "emblem": "M12 68V42h12l14-22 10 13 15-13 19 22v26zM19 56l18-11 12 8 17-9 9 8M12 76h70M23 64v-7m16 7v-8m25 8v-8",
+    "needs": [
+      "Cần Gác Bờ ở gốc và ít nhất một đồng minh ở ô 1–3.",
+      "Cần cả Gác Bờ và địch đối diện ở ngoài gốc trên cầu.",
+      "Cần quân nhà ở mép 4 vừa đi Cú chính hoặc vừa Bơi né.",
+      "Cần Gác Bờ và một đồng minh cùng ô 2–4, cả hai địch đối diện cũng ở ô 2–4."
+    ]
+  },
+  "LH-F1": {
+    "formName": "Rex Aestus Quieti",
+    "emblem": "M28 66l9-31h22l9 31zM33 34l15-14 15 14zM43 44v10m10-10v10M15 73q11-8 22 0t22 0t22 0M48 10v5M21 33l8 4m46-4-8 4",
+    "needs": [
+      "Cần sân nhà chưa ngập và có đồng minh khác Vua đứng ngoài gốc trên cầu.",
+      "Cần đồng minh vừa Bơi né và có dưới 3 Lực.",
+      "Cần Cầu Ngập và đồng minh khác Vua ngoài gốc còn chỗ nhận Lực.",
+      "Cần Cầu Ngập và hai quân nhà cùng hàng 2–3 đều có địch đối diện ngoài gốc.",
+      "Cần Cầu Ngập và hai quân nhà cùng hàng 3–4 đều có địch đối diện ngoài gốc."
+    ]
+  },
+  "LH-F2": {
+    "formName": "Rex Aggeris",
+    "emblem": "M12 68V42l12-8 12 8 12-12 12 12 12-8 12 8v26zM46 20l-5 23 12 7-8 18M18 76q10-5 20 0t20 0t20 0M24 52h10m30 0h10",
+    "needs": [
+      "Cần Vua ở ô 0–2 và có đồng minh ngang hàng.",
+      "Cần Vua ở ô 2–4 và địch đối diện ngoài gốc trên cầu.",
+      "Cần địch vừa đi Cú chính ở ô 2–3 và một quân nhà đối diện ngoài gốc.",
+      "Cần đồng minh ngang hàng Vua ở ô 2–4 và hai địch đối diện ngoài gốc.",
+      "Cần Vua và địch đối diện ở ô 3–4, cùng một địch thứ hai ở ô 3–4."
+    ]
   }
 }

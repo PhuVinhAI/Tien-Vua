@@ -35,6 +35,7 @@ import {
   responses,
 } from './prompts'
 import FieldTray from './FieldTray.vue'
+import { opposite } from '../../core/model'
 import {
   roleHint,
   aimOptions,
@@ -484,6 +485,7 @@ const decree = computed(() => choices.value.find((a) => a.kind === 'decree'))
 const skipName = computed(() => passLabel(s.value))
 const responding = computed(() => !training && canAct.value && s.value.ask === 'block')
 const guards = computed(() => (responding.value ? responses(choices.value) : []))
+const swims = computed(() => choices.value.filter((a) => a.kind === 'swim'))
 const anchor = computed(() => {
   const a = selected.value
   if (!aim.value || !a) return hand.value
@@ -860,7 +862,7 @@ function pick(a: Action | false | undefined) {
     return
   }
   selected.value = a
-  if (a.kind === 'pass' || a.kind === 'allow') return act(a)
+  if (a.kind === 'pass' || a.kind === 'allow' || a.kind === 'swim') return act(a)
   dialog.value = ''
   distance.value = 0
   aim.value = true
@@ -1087,7 +1089,7 @@ function hold() {
       </header>
       <div class="dv-field" :inert="guided || undefined">
         <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
-        <template v-for="(t, k) in [me, 1 - me]" :key="t">
+        <template v-for="(t, k) in [me, opposite(me)]" :key="t">
           <Chasm
             v-if="k === 1"
             :class="{ 'study-glow': cue?.area === 'chasm' }"
@@ -1176,6 +1178,10 @@ function hold() {
             :targets="highlights"
             :source="sourceGlow != null && sourceGlow >> 2 === t ? sourceGlow : undefined"
             :focus="target?.i"
+            :lite="lite"
+            :still-water="pause"
+            :swim-speed="review?.speed ?? duel?.speed ?? 1"
+            :swimmer="frame?.fx === 'swim' ? frame.targets[0] : undefined"
             @roster="roster"
             @inspect="inspect"
             @info="info"
@@ -1224,6 +1230,18 @@ function hold() {
             >
               <Icon name="wall" :size="16" />
               Kháng Chỉ · {{ s.seals[me] === 1 ? 'Ấn cuối' : '1 Ấn' }}
+            </button>
+            <button
+              v-for="swim in swims"
+              :key="swim.i"
+              class="reply-guard reply-swim"
+              :class="{
+                'study-glow': advisorCue?.action?.kind === 'swim' && advisorCue.action.i === swim.i,
+              }"
+              @click="pick(swim)"
+            >
+              <Icon name="swim" :size="18" />
+              Bơi né · {{ colors[swim.i % 4] }}
             </button>
             <button
               v-for="guard in guards"

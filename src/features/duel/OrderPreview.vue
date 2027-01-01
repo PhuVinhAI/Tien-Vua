@@ -116,6 +116,13 @@ const card = computed(() => {
         subtitle: 'Đáp chiêu',
         effect: 'Để chiêu đang chờ giải quyết',
       }
+    case 'swim':
+      return {
+        title,
+        icon: 'swim',
+        subtitle: 'Triều Dâng',
+        effect: 'Né phần chiêu nhắm vào quân này',
+      }
   }
 })
 </script>

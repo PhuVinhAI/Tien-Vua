@@ -5,6 +5,8 @@ export interface Repetition {
   starts?: Occurrences
   drawWindow?: number
 }
+// A computer player leaves the third occurrence to the opponent.
+export const botClaimsDraw = (occurrences: number) => occurrences >= 4
 export function openingKey(
   who: number,
   cmd: number,

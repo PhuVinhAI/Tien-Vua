@@ -19,9 +19,12 @@ Yêu cầu chỉ commit hoặc push dùng quy trình Git trong [AGENTS.md](../AG
 
 Tên trong bảng là phần đứng trước `.test.ts` ở `tests/unit/`.
 
+Dùng `npm run league:vault -- LH-V` để chạy riêng các đội ghép lấy Hải Lưu Vương làm Vua. Có thể chạy từng mã Vua song song để phủ toàn bộ kho. Mỗi mã giữ đúng đội đối diện và thế cờ của lần chạy toàn bộ.
+
 | Phạm vi | Tệp | Điều cần xác nhận |
 |---|---|---|
 | Luật và quyền | `engine`, `orders`, `opening`, `rulings` | Quyền mở màn của Q, Cú chính, lệnh sau khi rơi, chiêu chen, nhường, Kháng Chỉ, Hộ Giá và thế lặp |
+| Hiệu ứng và loại sân | `fieldEffects`, `studio`, `replay`, `spectator` | Ba phạm vi, vòng đời, Bơi né, huy hiệu theo phe, tải lại và dữ liệu công khai |
 | Chiêu và nhánh | `skillRegistry`, `content`, `promotion`, `tuSac`, `combo` | Luật khớp từng mã, Lực, phí, hồi, đổi dạng, Quy Nguyên, màu ô và kết quả phát lại |
 | Chọn đích | `targeting`, `controls`, `ceremony` | Nguồn, đích theo thứ tự, dự báo, hủy, xác nhận, từng nhịp và kết quả cuối |
 | Ván lưu và AI | `match`, `adaptive`, `advisor`, `strength`, `spectator` | Khôi phục, quyền Vương Uy, độ khó, lựa chọn hợp lệ, dữ liệu máy được thấy |
@@ -38,6 +41,10 @@ Tên trong bảng là phần đứng trước `.test.ts` ở `tests/unit/`.
 3. Thử một chuỗi có phản ứng. Tạm dừng giữa nhịp, tải lại, tiếp tục và phát lại. So vị trí, thân phận, chi phí, quyền đáp, lệnh kế và `ult` hai phe. Đọc cả bản ghi có nhiều mốc luật trong một lượt.
 4. Khi so AI, cố định đội, thứ tự, hạt giống, mức khó và ngân sách tính. Đổi P/Q. Thử Worker và tình huống Worker lỗi. Tách số nước hợp lệ, thời gian tính, số ván và tỷ lệ thắng. Đánh giá cân bằng và khả năng thắng ngay lượt đầu bằng thử nghiệm riêng.
 
+Mở **Lam Hải · Triều Dâng** trong `/studio/`. Cả hai huy hiệu mở Cầu Mây trước khi dùng **Gọi Nước → Cho qua**. Sau lệnh, P có Cầu Ngập và nước trên các cầu nhà. Q vẫn có Cầu Mây. Bấm từng huy hiệu để xem phe tạo, phạm vi và lượt hết. Nhường hai lần sang lượt Q, khai **Soi bóng** vào **P Xanh dương** rồi bấm **Bơi né**. Quân giữ ô 2 và trạng thái ẩn. Hoàn tác để so với **Cho qua** rồi đi qua hết lượt Q để xem nước rút. Lặp lại ở dọc 320 × 568, ngang 844 × 390 và PC 1366 × 768. Chạy `npm run test:unit -- tests/unit/fieldEffects.test.ts tests/unit/studio.test.ts tests/unit/replay.test.ts tests/unit/spectator.test.ts` để kiểm tra luật và ván lưu.
+
+Với Lam Hải chính thức, thử chuỗi **Thả Phao → Gọi Nước → Bơi né → Nghe Sóng → Rẽ Sóng**. Quân đổi ô mất mốc vừa bơi và giữ dấu đã dùng quyền bơi đến hết đợt nước. Hai thế **TV · Tịnh Triều Vương** và **TV · Phá Đê Vương** kiểm tra điều kiện đổi sân, đội hình, Vương Uy và đường Quy Nguyên về Hải Lưu Vương. Mở Lam Hải từ kho đội, kiểm hồ sơ Pelagia, thử một đội ghép và một trận PvP với khán giả. Chạy `npm run test:unit -- tests/unit/lamHai.test.ts tests/unit/pvp.test.ts` để lặp lại với hai phe. Khi so độ khó, gom riêng ván thắng, hòa và ván còn dang dở ở giới hạn hành động.
+
 Với Tứ Sắc, mở thế **Tứ Sắc thiếu tướng** ở `/studio/`. Tứ kỳ khai trận đẩy ba địch trùng màu từ ô 2 lên 3. Địch ở màu Vàng còn trống đứng yên. Hoàn tác để thử Thăng Vị Tán Kỳ. Chạy `npm run test:unit -- tests/unit/tuSac.test.ts` để lặp lại với hai phe, quân ở Vực, đội ghép, Điểm sắc đánh trả và bản ghi qua mốc luật 85–86.
 
 Với Hồi Triều, mở thế **Hồi Triều · Kéo Thợ lặn** ở `/studio/`. Đẩy Thợ lặn rơi rồi khai Kéo dây từ ô 2. Sau khi cho qua, nhường để thấy Đòn ngược hoặc dùng Rút quân lùi Nhân Vương về ô 2 để cắt đòn. Ở thế **Hồi Triều · Rút về gốc**, dùng Dẫn triều cho một quân ở ô 3–4. Cho qua để thấy quân về gốc, nhận 1 Lực và lệnh Cú chính giữ nguyên. Hoàn tác để thử Kháng Chỉ. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/promotion.test.ts tests/unit/studio.test.ts` để lặp lại với hai phe, đội ghép Cung thủ và bản ghi đang chờ đáp.
@@ -49,6 +56,7 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 ## Thử giao diện
 
 - Kiểm tra dọc 320 × 568 và 390 × 844, ngang 844 × 390 và PC 1366 × 768. Mở sảnh, bản đồ, hồ sơ, Tra chiêu, bài học và Đội hình. Thử tên dài, bộ lọc, cuộn, quay lại, phím Tab, Enter, Esc, cảm ứng và giảm chuyển động.
+- Ở thế **Lam Hải · Triều Dâng**, cho qua **Gọi Nước** để xem mép bọt dâng từ dưới lên trong phạm vi cầu phe tạo. Khép lượt đối thủ để xem mép nước rút. Khi bấm **Bơi né**, đối chiếu vệt nước, cú lướt về ô cũ và huy hiệu người bơi ở góc ô. Trong Tàng Ảnh Các, tiến đến nhịp Bơi né, bấm phát rồi tạm dừng để kiểm ba phần cùng dừng và tiếp tục. Lùi rồi tiến một nhịp để xem lại. Thử ×2,5, chế độ **Nhẹ**, giảm chuyển động, tải lại và đóng đợt để kiểm mốc vừa bơi. Chạy `npm run test:unit -- tests/unit/ceremony.test.ts` để kiểm bộ điều khiển nhịp.
 - Tạo, nhân bản, sửa, lưu và dùng đội. Thử đổi thứ tự, gán màu, đội rút kín, hai tab và tải lại. Mở Máy đấu máy rồi quay về ván người chơi, đối chiếu từng ván riêng.
 - Trong Đấu máy → Chọn kín, kiểm tra hai bảng chốt đội và gán màu trên dọc hẹp và PC. Thử đọc hai vai P/Q khi chưa bốc thăm. Sau khi bốc, phù hiệu đổi từ khóa sang P/Q và chỉ bảng bên bạn mới hiện màu kín. Đổi hai màu và kiểm nền, viền sáng đi theo màu mới. Thử cùng nút trong hộp đổi màu Đấu tập, bài Chốt đội và bảng PvP sau khi bấm Sẵn sàng.
 - Trong PvP → Gán màu kín, so bốn phù hiệu và thứ tự ID với đội đã chốt ở ghế bên kia. Ấn trên bảng đội phải chỉ phe đối thủ. Thử đội ghép có tên quân dài ở 320 × 568 rồi bấm Sẵn sàng và kiểm lại bảng.
@@ -106,3 +114,26 @@ Dùng khi được giao xác minh bản công khai hoặc khi thử thay đổi 
 ## Bàn giao
 
 Ghi phạm vi, lệnh đã chạy, kết quả, thiết bị hoặc môi trường đã thử, phần còn mở và đường dẫn đã xác minh nếu có triển khai. Đưa ca tái hiện vào kiểm thử tự động hoặc mục hướng dẫn tương ứng.
+
+### Lam Hải · Pelagia
+
+`LH` gồm `LH-V`, `LH-T1`, `LH-T2`, `LH-T3` và hai TV1 `LH-F1`, `LH-F2`. Thử Thả Phao mở Lực, Gọi Nước giữ cầu và Nghe Sóng nối Rẽ Sóng. Kháng Chỉ cắt lúc khai Gọi Nước. Cú chính và đòn nhiều đích tạo sức ép qua lần bơi. [Chỉ mục 27 chiêu](SKILLS.md#lam-hải--lh)
+
+| Lần chạy | Kết quả |
+|---|---|
+| `npm ci --ignore-scripts`, `npm run dev`, `npm run content:check` | SQLite tạm và kiểm tra nội dung đạt. Lượt xem nháp đầu phát hiện biệt danh Hải Đăng Vương trùng Hồi Triều. Đổi Vua Lam Hải thành Hải Lưu Vương, rồi xem và nhập thành công một bản nháp. Chỉ mục có 181 chiêu. |
+| Ca luật, nội dung và hồi phục | Kiểm đủ 27 mã Lam Hải ở P và Q, phí và cửa đáp. Lượt đầu thiếu nhánh Lam Hải trong bảng kiểm và mẫu ngẫu nhiên bỏ sót một chiêu Hồi Triều. Giữ mẫu cũ, mở thêm mẫu Lam Hải và kiểm nhánh mới ở ca riêng. |
+| `npm run format` và `npm run release` | Sửa tham chiếu kiểu dư, cập nhật kỳ vọng đội rút kín và mã dài. Cho ca vét toàn bộ mã đội đủ thời gian. Lượt cuối 703 ca unit đạt, 37.521 chuyển trạng thái và 121 chiêu gốc được thử. Web, Studio và Worker dry-run dựng thành công. Sau khi xóa phiếu, 6 ca kiểm tra tài liệu đạt. |
+| Chrome cục bộ | Chọn bộ trong Đấu máy, khai Gọi Nước ở 390 × 844, Bơi né và tải lại ở 320 × 568, 844 × 390 và 1366 × 768. Thử hai thế TV1, chế độ giảm chuyển động và hoạt ảnh ở ×2,5. |
+| PvP SQLite | Chốt hai bộ Lam Hải từ API và kiểm Triều Dâng ở hai ghế và khán giả. Ca PvP thử Bơi né, che màu Vua, đồng bộ nhịp và nhập lại replay. |
+| `npm run league:vault` | Chuyển lượt quét nối tiếp sang sáu lượt theo mã Vua, giữ cùng dãy thế cờ. 9.240 đội hình và 27.720 quyết định qua cả ba độ khó, tất cả hợp lệ. |
+| `npm run league:levels` | Lượt đầu chạm giới hạn ở kèo Thủ Thành tự đấu. Bài đo dùng cùng quy tắc hòa với Đấu máy, hạt giống riêng cho cặp bộ và báo ván còn dang dở. Chạy đủ 216 ván. Lượt Normal–Hard chạy riêng khớp kết quả toàn bộ. 150 ván đối chứng giữ nguyên thế mở, kết quả và số lượt. Có 3 ván chạm giới hạn, trong đó 2 ván Lam Hải gặp Thủ Thành. |
+| Mẫu AI ngang độ khó | 10 ván Normal cùng hạt giống, Lam Hải thắng 1 ván với chiến thuật riêng và 1 ván với đội ghép. Chiến thuật riêng tạo 99 đợt nước và bơi 49 lần. Nhánh Thăng Vị chưa xuất hiện trong mẫu. Các bản thử thêm Lực, thêm đẩy sau Rẽ Sóng và tăng Sào Bờ khi ngập thắng 0–1 ván. Giữ thông số hiện tại. |
+
+#### Hoạt ảnh Triều Dâng và Bơi né
+
+| Lần chạy | Kết quả |
+|---|---|
+| Kiểm tra ban đầu | 702 ca unit đạt. Ca `ceremony` phát hiện chuyển động CSS của Bơi né nằm ngoài bộ điều khiển nhịp. Giữ nét SVG và gắn chuyển động quân, vệt nước cùng huy hiệu vào vòng đời hoạt ảnh của sân. Lượt dựng kế tiếp phát hiện kiểu bộ điều khiển Học chơi thiếu `speed`. Sân lấy tốc độ từ Đấu máy hoặc replay và mặc định ×1 ở Học chơi. |
+| Chrome cục bộ | Đấu máy 390 × 844 và 1366 × 768 thử Gọi Nước rồi tải lại khi sân ngập. Studio 390 × 844 xác nhận mép sóng dâng, rút và chỉ phủ phe tạo. Tàng Ảnh Các xác nhận lùi, tiến, dừng và chạy tiếp ở ×2,5 trên 1366 × 768 và 844 × 390, lần lượt cho P và Q. Giảm chuyển động ở 320 × 568 và chế độ Nhẹ ở 390 × 844 vẫn hiện huy hiệu. |
+| Kiểm tra sau khi sửa | `npm run format` và `git diff --check` đạt. Nhóm `ceremony`, `fieldEffects`, `studio`, `replay`, `pvp` đạt 51 ca. `npm run content:check` đối chiếu đủ 181 chiêu và đạt 7 ca nội dung. `npm run release` đạt 704 ca unit, 37.521 chuyển trạng thái và dựng được web, Studio cùng Worker dry-run. Phiếu nhập `LH` đã được đối chiếu với dữ liệu chính thức trước khi xóa. |

@@ -4,6 +4,7 @@ import type { Engine } from './engine.ts'
 import type { Action, Side, State } from './model.ts'
 import { signalValue } from './signalStrategy.ts'
 import { tidePlan, tideValue } from './tideStrategy.ts'
+import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
 import { tileColor } from './orders.ts'
 import type { Strategy } from './strategies.ts'
 
@@ -13,7 +14,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
     depth: 6,
     extend(s, a, t) {
       if (a.kind === 'move') return a.i >> 2 !== t && s.men[a.i].p + a.n < 5
-      if (a.kind === 'gift' || a.kind === 'promote' || a.kind === 'banish') return true
+      if (a.kind === 'gift' || a.kind === 'promote' || a.kind === 'banish' || a.kind === 'swim')
+        return true
       return a.kind === 'cast' && !a.hits.length && !s.ask
     },
     plan(s, a) {
@@ -25,7 +27,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
-        tidePlan(s, a)
+        tidePlan(s, a) +
+        lamHaiPlan(s, a)
       )
     },
     shape(s, t) {
@@ -140,7 +143,9 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
             break
         }
       }
-      return s.teams[t].some((id) => id.startsWith('HT-')) ? v + tideValue(s, home) : v
+      if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
+      if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
+      return v
     },
   }
 }
@@ -171,6 +176,7 @@ export function* partnerPlays(
   if (s.ask === 'block' && s.at !== me) {
     const responses = E.legal(s)
     if (responses.some((a) => a.kind === 'cast')) risk = 0.22
+    else if (responses.some((a) => a.kind === 'swim')) risk = 0.55
     else if (s.seals[s.at]) risk = 0.73
     s = simulate(s, { kind: 'allow' })
   }

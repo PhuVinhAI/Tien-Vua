@@ -68,6 +68,34 @@ it('Phân biệt chuyển quyền, cú chính, lượt sau và cho qua theo bư�
     }
   expect(passLabel(game('block').s)).toBe('Cho qua')
 })
+it('Bơi né gắn hoạt ảnh và huy hiệu vào đúng ô, giữ huy hiệu khi tải lại nhịp đã xử lý', async () => {
+  const m = game('lh-flood')
+  const order = E.legal(m.s).find((a) => a.code === 'LH-V:0')!
+  m.s = E.step(E.step(m.s, order), { kind: 'allow' })
+  const pass = { kind: 'pass' } as const
+  m.s = E.step(E.step(m.s, pass), pass)
+  const attack = E.legal(m.s).find((a) => a.code === 'LT-V:1' && a.a[0] === 2)!
+  m.s = E.step(m.s, attack)
+  await mount(m)
+
+  const cell = '[data-lane="2"] .dv-here'
+  expect(get('.swim-mark')).toBeNull()
+  await tap('.reply-swim')
+  expect(get(cell + ' .swim-wake')).toBeTruthy()
+  expect(get(cell + ' .swim-mark.arriving')).toBeTruthy()
+  expect(document.querySelectorAll('.swim-mark')).toHaveLength(1)
+
+  await vi.advanceTimersByTimeAsync(2500)
+  expect(get('.swim-wake')).toBeNull()
+  expect(get(cell + ' .swim-mark')).toBeTruthy()
+  expect(get('[data-lane="2"] .dv-road')?.getAttribute('aria-label')).toContain('Vừa Bơi né')
+  const saved = restoreMatch()!
+  expect(saved.s.men[2]).toMatchObject({ p: 2, swam: true, f: false })
+  app!.unmount()
+  await mount(saved)
+  expect(get(cell + ' .swim-mark:not(.arriving)')).toBeTruthy()
+  expect(get('.swim-wake')).toBeNull()
+})
 it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích của Chọc thủng', async () => {
   const m = game('XP-B')
   m.s.turn = 19

@@ -9,10 +9,17 @@ const E = createArena(sets),
 const cards = Object.values(E.cards)
 const kings = cards.filter((c) => c.king).map((c) => c.id)
 const allies = cards.filter((c) => !c.king).map((c) => c.id)
-let rosters = 0,
+const requested = process.argv[2]
+assert(!requested || kings.includes(requested), 'Mã Vua không có trong kho.')
+const n = allies.length
+const perKing = (n * (n - 1) * (n - 2)) / 6
+const selected = requested ? [requested] : kings
+let checked = 0,
   decisions = 0,
   maxNodes = 0
-for (const king of kings)
+for (const king of selected) {
+  // A run for one king uses the same positions and opponents as the full sweep.
+  let rosters = kings.indexOf(king) * perKing
   for (let i = 0; i < allies.length; i++)
     for (let j = i + 1; j < allies.length; j++)
       for (let k = j + 1; k < allies.length; k++) {
@@ -49,8 +56,9 @@ for (const king of kings)
           decisions++
         }
         rosters++
+        checked++
       }
-const n = allies.length
-assert.equal(rosters, (kings.length * n * (n - 1) * (n - 2)) / 6)
-assert.equal(decisions, rosters * difficulties.length)
-console.log(JSON.stringify({ rosters, decisions, maxNodes }))
+}
+assert.equal(checked, selected.length * perKing)
+assert.equal(decisions, checked * difficulties.length)
+console.log(JSON.stringify({ rosters: checked, decisions, maxNodes }))

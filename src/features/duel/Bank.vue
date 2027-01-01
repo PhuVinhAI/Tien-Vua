@@ -15,8 +15,14 @@ import Pips from '../../ui/Pips.vue'
 import Seal from '../../ui/Seal.vue'
 import type { CourtKit } from './useCourt'
 import Figurine from './Figurine.vue'
+import FieldEffectsArt from './fields/FieldEffectsArt.vue'
+import TerrainBadge from './fields/TerrainBadge.vue'
+import SwimBadge from './fields/SwimBadge.vue'
+import SwimWake from './fields/SwimWake.vue'
+import { activeFields, coversSide, terrainOf } from '../../core/fieldEffects'
+import type { Side } from '../../core/model'
 const p = defineProps<{
-  t: number
+  t: Side
   art?: CourtKit
   cue?: Cue
   guided?: boolean
@@ -33,6 +39,10 @@ const p = defineProps<{
   hit: number[]
   focus?: number
   source?: number
+  lite?: boolean
+  stillWater?: boolean
+  swimSpeed?: number
+  swimmer?: number
 }>()
 const emit = defineEmits<{
   peek: [i?: number, pointer?: boolean]
@@ -79,6 +89,9 @@ function loc(i: number) {
 const bot = computed(() => pilotAt(p.match, p.t))
 const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
 const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
+const fields = computed(() => activeFields(p.s).filter((field) => coversSide(field, p.t)))
+const water = computed(() => terrainOf(p.s, p.t) === 'water')
+const swimDuration = computed(() => Math.max(340, 650 / (p.swimSpeed ?? 1)) + 'ms')
 const infoLabel = (i: number) =>
   seen(i) ? 'Xem hồ sơ ' + name(i) : 'Xem đội hình phe ' + sides[p.t]
 </script>
@@ -102,6 +115,7 @@ const infoLabel = (i: number) =>
         </span>
         <Icon v-else name="more" :size="16" />
       </button>
+      <TerrainBadge v-if="!guided" :state="s" :side="t" compact />
       <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
       <span class="dv-level-tag" v-else-if="!guided && !cue?.tag && bot">
         {{ levelNames[bot.difficulty] }}
@@ -128,7 +142,8 @@ const infoLabel = (i: number) =>
         <Seal v-for="n in 3" :key="n" :on="s.seals[t] >= n" />
       </span>
     </div>
-    <div class="dv-roads">
+    <div class="dv-roads" :class="{ 'with-water': water }">
+      <FieldEffectsArt :fields="fields" :still="lite || stillWater" />
       <div
         v-for="i in rows"
         :key="i"
@@ -155,6 +170,10 @@ const infoLabel = (i: number) =>
           hit.includes(i),
           focus === i,
           source === i,
+          swimmer === i,
+          s.men[i].swam,
+          lite,
+          swimDuration,
           moves[i],
           cue?.lanes.includes(i),
           cue?.cell,
@@ -220,6 +239,7 @@ const infoLabel = (i: number) =>
               s.men[i].p < 5 ? 'Màu ô ' + colors[tileColor(i, s.men[i].p)] : '',
               s.men[i].n + ' Lực',
               s.men[i].p < 5 ? loc(i) : '',
+              s.men[i].swam ? 'Vừa Bơi né' : '',
               picks.includes(i)
                 ? 'Đích ' + (picks.indexOf(i) + 1)
                 : targets.includes(i)
@@ -253,7 +273,10 @@ const infoLabel = (i: number) =>
               'ghost-step': landings.get(i) === j,
             }"
             @click.stop="position(i, j)"
-            :style="{ '--tile': inks[tileColor(i, j)] }"
+            :style="{
+              '--tile': inks[tileColor(i, j)],
+              '--swim-duration': swimmer === i && s.men[i].p === j ? swimDuration : undefined,
+            }"
           >
             <i>{{ j }}</i>
             <span v-if="landing(i, j)" class="step-mark">+{{ landing(i, j) }}</span>
@@ -264,8 +287,15 @@ const infoLabel = (i: number) =>
             <component
               :is="art?.Token ?? Figurine"
               v-if="s.men[i].p === j"
+              :class="{ 'swim-pose': swimmer === i && !lite }"
               :id="seen(i) ? s.teams[t].indexOf(s.men[i].id) + 1 : '?'"
               :is-king="seen(i) && by(s.men[i].id).king"
+            />
+            <SwimWake v-if="swimmer === i && s.men[i].p === j" :still="lite" />
+            <SwimBadge
+              v-if="s.men[i].swam && s.men[i].p === j"
+              class="step-swim-mark"
+              :arriving="swimmer === i && !lite"
             />
           </span>
           <span v-if="cue?.tag && cue.lanes.includes(i)" class="study-badge">
@@ -297,3 +327,85 @@ const infoLabel = (i: number) =>
     </div>
   </section>
 </template>
+
+<style scoped>
+.dv-roads {
+  position: relative;
+  --swim-direction: 1;
+  --swim-reach: clamp(12px, 1.75vw, 26px);
+  --swim-rise: clamp(8px, 1.8dvh, 17px);
+}
+.dv-bot .dv-roads {
+  --swim-direction: -1;
+}
+.dv-roads > .field-art {
+  border-radius: 9px;
+}
+.with-water .dv-bridge:not(.dv-gone) .dv-road {
+  box-shadow:
+    inset 0 0 0 1px #65cfcf66,
+    inset 0 0 18px #3aa4c64a;
+}
+.swim-pose {
+  animation: swim-slide var(--swim-duration, 650ms) ease-in-out both;
+}
+.step-swim-mark {
+  --swim-mark-size: clamp(21px, 2.3vw, 33px);
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: -3px;
+  inset-block-start: -4px;
+}
+.dv-bot .step-swim-mark {
+  inset-inline-end: auto;
+  inset-inline-start: -3px;
+}
+@keyframes swim-slide {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  13% {
+    translate: calc(-3px * var(--swim-direction)) 2px;
+    rotate: calc(-4deg * var(--swim-direction));
+    scale: 1.02 0.94;
+  }
+  38% {
+    translate: calc(var(--swim-reach) * var(--swim-direction)) calc(-1 * var(--swim-rise));
+    rotate: calc(12deg * var(--swim-direction));
+    scale: 0.95 1.02;
+  }
+  58% {
+    translate: calc(var(--swim-reach) * var(--swim-direction) * 0.77) calc(-0.38 * var(--swim-rise));
+    rotate: calc(7deg * var(--swim-direction));
+  }
+  79% {
+    translate: calc(2px * var(--swim-direction)) 2px;
+    rotate: 0deg;
+    scale: 1.02 0.97;
+  }
+}
+@media (max-width: 980px) and (orientation: portrait), (max-height: 500px) {
+  .dv-roads {
+    --swim-reach: clamp(9px, 2.5vw, 13px);
+    --swim-rise: 7px;
+    --swim-art-width: clamp(62px, 155%, 96px);
+  }
+  .step-swim-mark {
+    --swim-mark-size: 21px;
+    inset-block-start: -3px;
+  }
+}
+@media (max-width: 980px) and (orientation: portrait) {
+  .step-swim-mark {
+    --swim-mark-size: clamp(21px, 5.7vw, 25px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swim-pose {
+    animation: none;
+  }
+}
+</style>

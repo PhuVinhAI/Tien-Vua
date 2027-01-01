@@ -1,10 +1,12 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
+import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 export const TU_SAC_REVISION = 86
 export const COMBO_REVISION = 87
 export const HOI_TRIEU_REVISION = 88
 export const HOI_TRIEU_BALANCE_REVISION = 89
 export const DAN_TRIEU_REVISION = 90
-export const RULES_REVISION = DAN_TRIEU_REVISION
+export const LAM_HAI_REVISION = 91
+export const RULES_REVISION = LAM_HAI_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
@@ -72,6 +74,7 @@ export interface EffectContext {
   banish: (index: number) => void
   rescue: (index: number) => void
   intoLine: (index: number) => void
+  raiseField: (id: FieldEffectId, scope: FieldScope, turns: number) => void
   log:
     | ((
         text: string,

@@ -61,6 +61,13 @@
       "Khai L1–L3, Vương Uy, Thăng Vị, bị ép lộ hay Hộ Giá đều làm Vua lộ và mất quyền ra lệnh. QN chính Vua đưa về TV0, ẩn và hồi cả Vương Lệnh lẫn Vương Uy. Đối thủ được quyền đáp trước. Khi đến quyền lại, có thể ra lệnh lần nữa ngay trong lượt nếu đủ điều kiện. QN Tướng không hồi lệnh."
     ],
     [
+      "Loại sân và Bơi né",
+      "Mỗi phe có một loại sân. Sân mặc định là Cầu Mây. Một hiệu ứng sân có thể tác động lên phe tạo, phe địch hoặc cả hai. Bấm huy hiệu cạnh tên phe để xem loại sân, hiệu ứng đang tác động, phe tạo và lượt hết hạn.",
+      "Gọi Nước của Lam Hải tạo Triều Dâng bên nhà, đổi loại sân thành Cầu Ngập đến hết lượt đối thủ. Vua còn ẩn có thể gọi lại ở lượt mình kế tiếp. Nước đã tạo giữ nguyên thời hạn qua Thăng Vị, Hộ Giá và Quy Nguyên.",
+      "Khi đáp chiêu địch đang nhắm vào quân trên Cầu Ngập, chọn một quân nhà còn quyền Bơi né. Quân giữ ô, Lực và Ẩn/Lộ trước phần chiêu nhắm vào nó. Các phần khác vẫn giải quyết và nguồn chiêu giữ phí đã trả. Cú chính, Hộ Giá và Vương Uy đi theo luật riêng.",
+      "Mỗi quân được Bơi né một lần mỗi đợt nước. Gia hạn nước hoặc Quy Nguyên giữ dấu đã dùng. Dấu vừa bơi dùng cho chiêu nối trong cùng đợt và mất khi quân đổi ô, Quy Nguyên hoặc bước sang đợt khác."
+    ],
+    [
       "Sân và Lộ ở L0",
       "L0 tướng có thể chỉ có Sân, chỉ có Lộ hoặc có cả hai. Cả hai đều cần 0 Lực và phí 0. Không thể tự lật quân để mở Lộ. Sân cần tướng còn ẩn trên cầu và làm tướng lộ ngay khi khai, kể cả bị chặn. Sân chủ động cần lượt mình. Sân · Ứng và Sân · Chặn cần đúng sự kiện, kể cả lượt địch.",
       "Khi tướng ẩn bị ép lộ hoặc lật để khai Sân hay L1–L3 trên cầu, có thể khai Lộ một lần khi đến quyền trong cùng đợt. Dù chiêu trước bị chặn, cơ hội Lộ vẫn còn. Chọn đích và kiểm tra điều kiện lại lúc khai. Lộ có thể bị chặn riêng. Hết đợt, rời cầu hoặc Quy Nguyên thì mất cơ hội. Lật vì rơi, chỉ nhận Lực hay Quy Nguyên đều không mở Lộ.",
@@ -132,7 +139,7 @@
     [
       "Định hướng phát triển theo mùa",
       "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
-      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều, Lam Hải và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
       "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
       "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
     ],
@@ -149,7 +156,7 @@
       "Hạn chế: quân vẫn được chọn, nhưng không được xếp cùng một hay nhiều quân khác thuộc tổ hợp bị hạn chế. Ghi rõ ID các quân trong tổ hợp; không tự động cấm toàn bộ quân thành phần.",
       "Cấm: quân không được chọn trong đội hình thi đấu chính thức của mùa áp dụng. Có thể chơi thử riêng ngoài giải nếu hai người đồng ý.",
       "Banlist có thể thay đổi theo meta, kể cả gỡ hạn chế hoặc đưa quân cũ trở lại. Mỗi lần cập nhật ghi mùa/phiên bản, thời điểm hiệu lực, ID quân hoặc tổ hợp, lý do và trạng thái mới; áp dụng từ ván hoặc giải tiếp theo đã công bố, không đổi giữa ván.",
-      "Tất cả quân gốc trong các bộ và pack đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
+      "Tất cả quân gốc trong các bộ và pack, gồm Lam Hải, đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
     ]
   ],
   "ideas": [

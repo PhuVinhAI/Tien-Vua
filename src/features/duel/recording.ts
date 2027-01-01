@@ -2,7 +2,7 @@ import { replayArena } from '../../core/replay.ts'
 import { RULES_REVISION } from '../../core/skills/types.ts'
 import { forcedFarewell } from './farewell'
 import { E, type Match, type Frame } from './match'
-import type { Action, State, Man } from '../../core/model'
+import { resolvingCast, type Action, type State, type Man } from '../../core/model'
 
 // One checkpoint per recorded turn. IDs never change lanes, so avoid duplicating
 // the secret lineup. Keep each lane's knowledge bits as they were at that moment.
@@ -40,6 +40,7 @@ export function perform(before: State, a: Action, frames: Frame[], notes?: strin
     a,
     notes,
     (state, text, fx, targets, from, detail) => {
+      const casting = resolvingCast(a, fx)
       frames.push({
         state,
         farewell:
@@ -49,8 +50,8 @@ export function perform(before: State, a: Action, frames: Frame[], notes?: strin
         detail,
         targets,
         from: a.kind === 'reset' ? before.men[a.i].p : from,
-        actor: a.kind === 'allow' ? 1 - before.at : before.at,
-        action: a.kind === 'allow' ? before.pending : a,
+        actor: casting ? 1 - before.at : before.at,
+        action: casting ? before.pending : a,
       })
     },
     !!notes,

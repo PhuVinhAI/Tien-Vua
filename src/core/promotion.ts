@@ -2,6 +2,7 @@ import { gathering, spreadColors } from './tileFormation.ts'
 import { RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
+import type { TerrainId } from './fieldEffects.ts'
 export type Branch = Unit & {
   base: string
   /** Immediate parent for the map. Omit for direct upgrades from base. */
@@ -20,6 +21,7 @@ export interface Position {
   main: number
   steps: number
   seals: number[]
+  terrain?: TerrainId
 }
 export function leader(p: number[], enemy: number[]) {
   const team = enemy.filter((x) => p[x] < 5)
@@ -36,7 +38,7 @@ export function subsets(xs: number[], size?: number): number[][] {
 export function qualifies(
   id: string,
   i: number,
-  { p, main, steps, seals }: Position,
+  { p, main, steps, seals, terrain }: Position,
   revision: number = RULES_REVISION,
 ) {
   const side = i >> 2,
@@ -44,6 +46,18 @@ export function qualifies(
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
   const allies = home.filter((x) => p[x] < 5)
   switch (id) {
+    case 'LH-F1': {
+      const escorts = allies.filter((j) => j !== i)
+      return (
+        terrain === 'water' &&
+        p[i] <= 2 &&
+        [2, 3].some((rank) => escorts.filter((j) => p[j] === rank).length >= 2)
+      )
+    }
+    case 'LH-F2':
+      return (
+        p[i] >= 2 && p[i ^ 4] >= 2 && p[i ^ 4] <= 4 && allies.some((j) => j !== i && p[j] === p[i])
+      )
     case 'HT-A':
       return home.some((x) => p[x] === 5) && allies.some((x) => x !== i && p[x] === 3)
     case 'HT-B':

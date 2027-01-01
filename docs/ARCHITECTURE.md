@@ -32,6 +32,8 @@ Thí Luyện Đài dùng `DuelSetup.vue` để chọn đội, bốc phe và gán
 4. Trong `src/features/duel/`, `targeting.ts` và `match.ts` chuyển lựa chọn hợp lệ thành đích và dự báo. `useMatch.ts` điều phối người, máy, phản ứng, lưu và phát lại. `Arena.vue`, `Bank.vue`, `Commands.vue` và `effects.ts` hiển thị từng nhịp.
 5. Khi rời sân, dọn tác vụ bất đồng bộ. Khi tải lại, khôi phục đúng trạng thái đã chốt. Tách vị trí đã lộ trong lịch sử khỏi thân phận đang công khai.
 
+Hiệu ứng sân là trạng thái công khai theo phe, có nguồn phe tạo, phạm vi, lượt hết hạn và dấu đã dùng. `src/core/fieldEffects.ts` cung cấp `terrainOf(state, side)` cho luật và huy hiệu của từng phe. Hiệu ứng đổi sân áp dụng sau cùng quyết định loại sân hiện tại. Sau khi hết hạn, dùng hiệu ứng còn hiệu lực hoặc Cầu Mây. Thẻ, dự báo, bản ghi và SVG đọc cùng trạng thái.
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

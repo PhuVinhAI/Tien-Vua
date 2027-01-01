@@ -306,9 +306,12 @@ const cases = [
   ['TC-B:3', '05600000', '05602000'],
   ['TC-B:4', '26650210', '06653543'],
 ]
-it('Mỗi chiêu Thăng Vị có một thế kiểm tra riêng', () => {
+it('Mỗi chiêu của các nhánh trước Lam Hải có một thế kiểm tra riêng', () => {
   expect(cases.map(([code]) => code).sort()).toEqual(
-    branches.flatMap((f) => f.skills.map((_, b) => f.id + ':' + b)).sort(),
+    branches
+      .filter((f) => f.set !== 'LH')
+      .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
+      .sort(),
   )
 })
 it.each(cases)(

@@ -683,3 +683,50 @@ it('Tên cũ trong nhật ký PvP được đổi nhưng giữ nguyên tên gh�
     'Thám mã khai Dẫn quân · Vương Lệnh → Q',
   )
 })
+
+it('PvP Lam Hải đồng bộ Cầu Ngập và Bơi né cho hai ghế, giấu màu Vua với khán giả', () => {
+  const r = create('Pelagia')
+  r.seats.push({ name: 'Nubimare' })
+  r.first = 0
+  r.game = scenario('lh-flood')
+  const board = (seat: 0 | 1 | -1, since = 0) => present(r, seat, 'XABCDE', 1, since).battle!
+  const play = (find: (a: ReturnType<typeof rules.legal>[number]) => boolean) => {
+    const s = r.game!
+    const action = rules.legal(s).find(find)!
+    expect(action).toBeDefined()
+    apply(r, s.at, { op: 'play', key: rules.actionKey(action) })
+  }
+  play((a) => a.code === 'LH-V:0')
+  expect(board(-1).s.pending).toMatchObject({ i: -1, code: 'public:0', a: [] })
+  expect(board(-1).s.men[2].id).toBe('')
+  play((a) => a.kind === 'allow')
+  for (const seat of [0, 1, -1] as const)
+    expect(board(seat).s.fields).toEqual([
+      { id: 'flood', owner: 0, scope: 'own', expires: 3, spent: 0 },
+    ])
+
+  if (r.game!.turn === 1) play((a) => a.kind === 'pass')
+  if (r.game!.turn === 1) play((a) => a.kind === 'pass')
+  expect(r.game!.turn).toBe(2)
+  play((a) => a.code === 'LT-V:1' && a.a[0] === 2)
+  const before = r.seq
+  play((a) => a.kind === 'swim' && a.i === 2)
+  for (const seat of [0, 1, -1] as const) {
+    const view = board(seat, before)
+    expect(view.s.fields?.[0].spent).toBe(1 << 2)
+    expect(view.s.men[2]).toMatchObject({
+      p: 2,
+      f: false,
+      swam: true,
+      id: seat === 0 ? 'LH-V' : '',
+    })
+    const frames = view.events.flatMap(({ frames }) => frames)
+    expect(frames.find(({ fx }) => fx === 'swim')).toMatchObject({ actor: 0, targets: [2] })
+    expect(frames.find(({ fx }) => fx === 'strike')).toMatchObject({ actor: 1 })
+  }
+  apply(r, 1, { op: 'resign' })
+  const [archive] = decodeReplays(encodeReplays([board(0).replay!]))
+  const swim = archive.beats.find((beat) => beat.fx === 'swim')!
+  expect(displayBoard(swim.board, archive).men[2].swam).toBe(true)
+  expect(board(-1).replay).toBeUndefined()
+})

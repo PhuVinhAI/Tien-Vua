@@ -22,6 +22,7 @@ export const beats: Record<string, number> = {
   charge: 920,
   spend: 850,
   block: 1440,
+  swim: 760,
   flip: 1120,
   end: 1520,
   abyss: 980,
@@ -34,6 +35,7 @@ const holds: Record<string, number> = {
   strike: 770,
   promote: 1140,
   block: 1000,
+  swim: 420,
   seal: 1080,
   demote: 1460,
   return: 1020,
@@ -66,6 +68,7 @@ export const labels: Record<string, string> = {
   charge: 'Nhận Lực',
   spend: 'Tiêu Lực',
   block: 'Chặn',
+  swim: 'Bơi né',
   flip: 'Lộ diện',
   end: 'Kết trận',
   abyss: 'Vực',
@@ -74,6 +77,7 @@ export const small = () =>
   typeof matchMedia === 'function' && matchMedia('(max-width:980px)').matches
 export function effects() {
   const motions: Animation[] = []
+  const swimMotions: Animation[] = []
   const lit = new Set<HTMLElement>()
   const artifacts: HTMLElement[] = []
   function attach(field: Element, el: HTMLElement) {
@@ -136,6 +140,10 @@ export function effects() {
       m.cancel()
     }
     motions.length = 0
+    // Keep the ending pose if the viewer steps onto the same CSS-driven beat again.
+    for (const motion of swimMotions)
+      if (motion.playState === 'running' || motion.playState === 'paused') motion.finish()
+    swimMotions.length = 0
     for (const el of lit) {
       el.classList.remove('dv-lit')
       el.style.removeProperty('--lit')
@@ -259,7 +267,7 @@ export function effects() {
         : line(i)?.querySelector('.dv-road')
     const river = f.fx === 'fall' || f.fx === 'rescue' ? field.querySelector('.dv-chasm') : null
     // Cache geometry before writing a class, particle or animation.
-    if (!reduced) {
+    if (!reduced && f.fx !== 'swim') {
       rect(field)
       for (const i of publicTargets) {
         if (target(i)) rect(target(i))
@@ -324,6 +332,16 @@ export function effects() {
       lane.classList.add('dv-lit')
       lane.style.setProperty('--lit', glow)
       if (reduced) continue
+      if (f.fx === 'swim') {
+        for (const motion of lane.getAnimations?.({ subtree: true }) ?? []) {
+          const { animationName } = motion as CSSAnimation
+          if (!animationName?.startsWith('swim-')) continue
+          motion.currentTime = 0
+          motion.play()
+          swimMotions.push(motion)
+        }
+        continue
+      }
       const [x, y] = center(obj)
       const kind = ceremonyFor(f, i)
       if (kind) {
@@ -457,7 +475,7 @@ export function effects() {
   return {
     // Manual stepping still plays its one beat. Pause only an in-flight beat.
     hold(on: boolean) {
-      for (const motion of motions) {
+      for (const motion of [...motions, ...swimMotions]) {
         if (on && motion.playState === 'running') motion.pause()
         if (!on && motion.playState === 'paused') motion.play()
       }

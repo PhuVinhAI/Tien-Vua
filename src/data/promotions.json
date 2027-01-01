@@ -478,5 +478,101 @@
     "tag": "TV1-B",
     "min": 3,
     "condition": "Có đồng minh ở ô 4 với một quân địch đối diện ở ô 3–4."
+  },
+  {
+    "id": "LH-F1",
+    "name": "Tịnh Triều Vương",
+    "king": true,
+    "role": "Giữ nước và tiếp sức cho tuyến cầu",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Nối Triều",
+        "brief": "Tạo Cầu Ngập bên nhà đến hết lượt này.",
+        "cost": 0,
+        "text": "Khi sân nhà chưa ngập và có đồng minh khác Vua nằm ngoài gốc trên cầu, tạo Triều Dâng bên nhà tới hết lượt mình."
+      },
+      {
+        "type": "U",
+        "name": "Đèn Phao",
+        "brief": "Tiếp 1 Lực cho đồng minh vừa bơi. Vua lùi 1 bước.",
+        "cost": 1,
+        "text": "Chọn đồng minh khác Vua vừa Bơi né và đang dưới 3 Lực. Quân đó nhận 1 Lực, rồi Vua lùi 1 bước nếu đang ngoài gốc."
+      },
+      {
+        "type": "X",
+        "name": "Giữ Triều",
+        "brief": "Cấp 1 Lực và giữ nước đến hết lượt đối thủ.",
+        "cost": 1,
+        "text": "Trên Cầu Ngập, chọn một đồng minh khác Vua đứng ngoài gốc và dưới 3 Lực. Cho quân đó 1 Lực, rồi giữ Triều Dâng bên nhà đến hết lượt đối thủ. Quân đã bơi trong đợt nước giữ dấu đã dùng."
+      },
+      {
+        "type": "X",
+        "name": "Hàng Nước",
+        "brief": "Trên Cầu Ngập, đẩy hai địch đối diện cùng một hàng nhà 2 bước.",
+        "cost": 2,
+        "text": "Trên Cầu Ngập, chọn hai quân nhà cùng hàng ở ô 2 hoặc 3. Mỗi quân cần có địch đối diện ngoài gốc trên cầu. Đẩy hai địch đối diện 2 bước."
+      },
+      {
+        "type": "B",
+        "name": "Đê Nước",
+        "brief": "Hai quân nhà thoát mép. Đẩy hai địch đối diện 3 bước.",
+        "cost": 3,
+        "text": "Trên Cầu Ngập, chọn hai quân nhà cùng hàng ở ô 3 hoặc 4 có địch đối diện ngoài gốc trên cầu. Đưa cả hai quân nhà về ô 1 rồi đẩy hai địch đối diện 3 bước."
+      }
+    ],
+    "base": "LH-V",
+    "set": "LH",
+    "tag": "TV1-A",
+    "min": 2,
+    "condition": "Vua ở ô 0–2 trên Cầu Ngập. Cần hai đồng minh khác Vua cùng hàng ở ô 2 hoặc ô 3."
+  },
+  {
+    "id": "LH-F2",
+    "name": "Phá Đê Vương",
+    "king": true,
+    "role": "Dồn hai cầu qua mép",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Đặt Sào",
+        "brief": "Từ hàng có đồng minh, Vua tiến 1 và nhận 1 Lực.",
+        "cost": 0,
+        "text": "Nếu Vua ở ô 0–2 và có quân nhà khác đứng ngang hàng, Vua tiến 1 bước rồi nhận 1 Lực."
+      },
+      {
+        "type": "X",
+        "name": "Dồn Cầu",
+        "brief": "Từ ô 2–4, Vua đẩy địch đối diện 2 bước.",
+        "cost": 1,
+        "text": "Khi Vua ở ô 2–4, đẩy địch đối diện ngoài gốc còn trên cầu 2 bước."
+      },
+      {
+        "type": "U",
+        "name": "Đập Bờ",
+        "brief": "Đẩy thêm 2 bước địch vừa đi Cú chính tới ô 2–3.",
+        "cost": 1,
+        "text": "Chọn địch vừa đi Cú chính và đang ở ô 2–3 nếu có quân nhà đối diện ngoài gốc còn trên cầu. Đẩy địch đó 2 bước."
+      },
+      {
+        "type": "X",
+        "name": "Khóa Vịnh",
+        "brief": "Hai cầu ép lệch nhịp. Sau đòn, Vua lùi 1.",
+        "cost": 2,
+        "text": "Chọn đồng minh ngang hàng Vua ở ô 2–4 khi cả hai có địch đối diện ngoài gốc trên cầu. Đẩy địch đối diện Vua 2 bước và địch trên cầu kia 3 bước theo thứ tự màu. Vua lùi 1 bước nếu ván còn tiếp."
+      },
+      {
+        "type": "B",
+        "name": "Vỡ Đê",
+        "brief": "Hai địch gần mép chịu 3 bước. Vua rút về ô 1.",
+        "cost": 3,
+        "text": "Khi Vua và địch đối diện ở ô 3–4, chọn thêm một địch khác ở ô 3–4. Đẩy hai địch 3 bước theo thứ tự màu rồi đưa Vua về ô 1 nếu ván còn tiếp."
+      }
+    ],
+    "base": "LH-V",
+    "set": "LH",
+    "tag": "TV1-B",
+    "min": 3,
+    "condition": "Vua ở ô 2–4, có đồng minh ngang hàng và địch đối diện ở ô 2–4."
   }
 ]

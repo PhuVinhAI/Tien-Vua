@@ -49,7 +49,8 @@ it('Máy rút cả đội Kho, bỏ đội không hợp lệ và giữ bản ch�
   expect(sealedBot([], () => 0.25).bot).toBe('LT')
   expect(sealedBot([], () => 0.45).bot).toBe('TC')
   expect(sealedBot([], () => 0.65).bot).toBe('TS')
-  expect(sealedBot([], () => 0.95).bot).toBe('HT')
+  expect(sealedBot([], () => 0.78).bot).toBe('HT')
+  expect(sealedBot([], () => 0.95).bot).toBe('LH')
 })
 it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới đổi màu', async (t) => {
   const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)

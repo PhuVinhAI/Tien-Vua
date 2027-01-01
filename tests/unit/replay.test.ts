@@ -7,11 +7,13 @@ import { restoreMatch, useMatch } from '../../src/features/duel/useMatch'
 import { store } from '../../src/domain/storage'
 import { addReplays } from '../../src/features/replay/vault'
 import {
+  captureBeat,
   decodeReplays,
   displayBoard,
   encodeReplays,
   type ReplayArchive,
 } from '../../src/features/replay/format'
+import { raiseField, terrainOf } from '../../src/core/fieldEffects'
 import { localReplay, recoverReplay } from '../../src/features/replay/fromMatch'
 
 vi.mock('../../src/features/replay/vault', () => ({ addReplays: vi.fn(async () => []) }))
@@ -84,6 +86,26 @@ it('Khu xem lại không nhận ván chưa kết thúc, tệp sai và dữ liệ
   valid.replays[0].beats.at(-1).board.won = -1
   expect(() => decodeReplays(JSON.stringify(valid))).toThrow()
   expect(() => decodeReplays('<html>')).toThrow()
+})
+
+it('Tàng Ảnh Các giữ loại sân theo từng nhịp và kiểm phạm vi của hiệu ứng', () => {
+  const match = finishing()
+  const start = captureBeat(match.s, 'Cầu Mây')
+  raiseField(match.s, 'flood', 1, 'opponent', 2)
+  const flooded = captureBeat(match.s, 'P bơi né', 'swim', 0, [0])
+  match.s.won = 1
+  match.replayId = '2'.repeat(32)
+  const replay = localReplay(match)!
+  replay.beats = [start, flooded, ...replay.beats]
+  const [decoded] = decodeReplays(encodeReplays([replay]))
+  const beat = displayBoard(decoded.beats[1].board, decoded)
+  expect(decoded.beats[0].board.fields).toBeUndefined()
+  expect(decoded.beats[1].fx).toBe('swim')
+  expect(terrainOf(beat, 0)).toBe('water')
+  expect(terrainOf(beat, 1)).toBe('clouds')
+  const malformed = JSON.parse(encodeReplays([replay]))
+  malformed.replays[0].beats[1].board.fields[0].scope = 'unverified'
+  expect(() => decodeReplays(JSON.stringify(malformed))).toThrow()
 })
 
 it('Mở thẳng kho sau khi đóng giữa hoạt ảnh kết quả vẫn khôi phục đúng replay', async () => {

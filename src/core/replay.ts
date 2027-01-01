@@ -1,6 +1,7 @@
 import { createArena, type Engine } from './engine.ts'
 import {
   COMBO_REVISION,
+  DAN_TRIEU_REVISION,
   HOI_TRIEU_BALANCE_REVISION,
   HOI_TRIEU_REVISION,
   RULES_REVISION,
@@ -21,6 +22,7 @@ export function replayArena(live: Engine, revision: number = 84): Engine {
       COMBO_REVISION,
       HOI_TRIEU_REVISION,
       HOI_TRIEU_BALANCE_REVISION,
+      DAN_TRIEU_REVISION,
     ].includes(revision)
   )
     throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')

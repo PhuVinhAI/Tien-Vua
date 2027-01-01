@@ -2,6 +2,7 @@ import books from '../src/data/catalog.json' with { type: 'json' }
 import { createArena } from '../src/core/engine.ts'
 import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
+import { botClaimsDraw } from '../src/core/repetition.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, actionKey } = E
@@ -26,6 +27,10 @@ function sim(i: number, j: number, eff: number, detail = false) {
     ms = 0,
     peak = 0
   for (; moves < 340 && s.won < 0; moves++) {
+    if (s.drawWindow) {
+      s = E.decideDraw(s, botClaimsDraw(s.drawWindow))
+      if (s.won >= 0) break
+    }
     const t = s.at,
       options = legal(s)
     if (!options.length) throw Error('no action')

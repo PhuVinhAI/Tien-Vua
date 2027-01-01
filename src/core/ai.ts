@@ -1,5 +1,6 @@
 // Search is shared by the Web Worker and the cooperative main-thread fallback.
 import { palette, sameShade, shade, spreadColors } from './tileFormation.ts'
+import { activeFields, coversSide, terrainOf } from './fieldEffects.ts'
 import type { Action, Man, Masked, Side, State } from './model.ts'
 import type { Engine } from './engine.ts'
 import { observationWorlds } from './observations.ts'
@@ -111,6 +112,24 @@ export function createStrategists(E: Engine) {
         return 106 + home.filter((k) => k !== i && p(k) === 3).length * 14 + (charged ? 16 : 0)
       case 'HT-B':
         return 108 + home.filter((k) => k !== i && p(k) >= 3 && p(k ^ 4) < 5).length * 15
+      case 'LH-F1': {
+        const water = terrainOf(s, i < 4 ? 0 : 1) === 'water'
+        const nearEdge = home.filter((k) => p(k) >= 3 && p(k ^ 4) > 0 && p(k ^ 4) < 5)
+        const paired = nearEdge.some((k) => nearEdge.some((j) => j !== k && p(j) === p(k)))
+        return 101 + (water ? 10 : 0) + (water && charged && paired ? 55 : 0)
+      }
+      case 'LH-F2':
+        return (
+          103 +
+          (p(i) >= 2 && p(i ^ 4) >= 2 && p(i ^ 4) < 5 ? 14 : 0) +
+          (charged &&
+          p(i) >= 3 &&
+          p(i ^ 4) >= 3 &&
+          p(i ^ 4) < 5 &&
+          enemies.filter((j) => p(j) >= 3).length >= 2
+            ? 51
+            : 0)
+        )
       default:
         return 0
     }
@@ -145,6 +164,19 @@ export function createStrategists(E: Engine) {
   function evaluate(s: State, me: Side, gen: Strategy) {
     if (s.won >= 0) return s.won === me ? 20000 : -20000
     let v = material(s, me) - material(s, 1 - me)
+    if (s.fields?.length) {
+      for (const side of [0, 1] as const) {
+        const tides = activeFields(s).filter(
+          (field) => field.id === 'flood' && coversSide(field, side),
+        )
+        if (!tides.length || terrainOf(s, side) !== 'water') continue
+        for (const i of indices[side]) {
+          const p = s.men[i].p
+          if (p < 5 && tides.every((field) => !(field.spent & (1 << i))))
+            v += (side === me ? 1 : -1) * (p >= 2 ? 9 : 4)
+        }
+      }
+    }
     if (s.phase !== 'open') {
       const mover = s.phase === 'post' ? 1 - s.who : s.who
       v += (mover === me ? 1 : -1) * orderValue(s, mover)

@@ -1,4 +1,11 @@
 import type { Effect, EffectDetail, Man, Side, State } from '../../core/model.ts'
+import {
+  activeFields,
+  fieldEffects,
+  fieldScopes,
+  type FieldEffect,
+  type FieldEffectId,
+} from '../../core/fieldEffects.ts'
 import { formById } from '../../core/promotion.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
@@ -19,6 +26,7 @@ export type ReplayBoard = {
   ult: number
   won: State['won']
   draw?: number
+  fields?: readonly FieldEffect[]
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -57,9 +65,15 @@ export const replayLineup = (s: State) => ({
   lineup: s.men.map((m) => m.id),
 })
 export function captureBoard(s: State): ReplayBoard {
+  const fields = activeFields(s)
   return {
     lanes: s.men.map<Lane>((m) => {
-      const lane: Lane = [m.p, m.n, Number(m.f) | (Number(m.known) << 1), m.used]
+      const lane: Lane = [
+        m.p,
+        m.n,
+        Number(m.f) | (Number(m.known) << 1) | (Number(!!m.swam) << 2),
+        m.used,
+      ]
       if (m.form) lane[4] = m.form
       return lane
     }),
@@ -74,6 +88,7 @@ export function captureBoard(s: State): ReplayBoard {
     ult: bits(s.ult),
     won: s.won,
     ...(s.drawWindow ? { draw: s.drawWindow } : {}),
+    ...(fields.length ? { fields } : {}),
   }
 }
 
@@ -116,6 +131,7 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     used,
     known: !!(flags & 2),
     f: !!(flags & 1),
+    ...(flags & 4 ? { swam: true as const } : {}),
     d: '',
     l: false,
     r: -1,
@@ -139,6 +155,7 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     ult: [!!(b.ult & 1), !!(b.ult & 2)],
     won: b.won,
     drawWindow: b.draw,
+    ...(b.fields ? { fields: b.fields } : {}),
   }
 }
 
@@ -172,7 +189,9 @@ const effects: readonly Effect[] = [
   'order',
   'pass',
   'block',
+  'swim',
 ]
+const fieldIds = Object.keys(fieldEffects) as FieldEffectId[]
 const details: readonly EffectDetail[] = ['swap', 'recharge', 'steal', 'restore', 'guard']
 const cues: readonly Cue[] = ['reset', 'decree', 'gift']
 const record = (x: unknown): x is Record<string, unknown> =>
@@ -196,7 +215,7 @@ function readLane(value: unknown, id: string): Lane {
   if (
     !integer(p, 0, 6) ||
     !integer(n, 0, 3) ||
-    !integer(flags, 0, 3) ||
+    !integer(flags, 0, 7) ||
     !integer(used, 0, 15) ||
     (value.length !== 4 && value.length !== 5) ||
     (form !== undefined && (typeof form !== 'string' || formById(form)?.base !== id))
@@ -204,9 +223,29 @@ function readLane(value: unknown, id: string): Lane {
     return invalid()
   return form ? [p, n, flags, used, form] : [p, n, flags, used]
 }
+function readFields(value: unknown, turn: number): FieldEffect[] {
+  if (!Array.isArray(value) || value.length > fieldIds.length * 2) return invalid()
+  const seen = new Set<string>()
+  return value.map((field: unknown) => {
+    if (!record(field)) return invalid()
+    const { id, owner, scope, expires, spent } = field
+    if (
+      !member(fieldIds, id) ||
+      !side(owner) ||
+      !member(fieldScopes, scope) ||
+      !integer(expires, turn + 1, Number.MAX_SAFE_INTEGER) ||
+      !integer(spent, 0, 255)
+    )
+      return invalid()
+    const key = id + '/' + owner
+    if (seen.has(key)) return invalid()
+    seen.add(key)
+    return { id, owner, scope, expires, spent }
+  })
+}
 function readBoard(value: unknown, lineup: string[]): ReplayBoard {
   if (!record(value)) return invalid()
-  const { lanes, turn, who, at, phase, ask, cmd, seals, orders, ult, won, draw } = value
+  const { lanes, turn, who, at, phase, ask, cmd, seals, orders, ult, won, draw, fields } = value
   if (
     !Array.isArray(lanes) ||
     lanes.length !== 8 ||
@@ -239,6 +278,7 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ult,
     won,
     ...(draw ? { draw } : {}),
+    ...(fields === undefined ? {} : { fields: readFields(fields, turn) }),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

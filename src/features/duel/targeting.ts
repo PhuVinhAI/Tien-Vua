@@ -8,6 +8,19 @@ type AimProfile = { hints: string[]; orderedRoles?: [string, string] }
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
 const profiles = {
+  'LH-T1:3': {
+    hints: ['Chọn đồng minh ở ô 3–4 để lùi', 'Chọn đồng minh ở ô 0–1 để tiến và nhận Lực'],
+    orderedRoles: ['Lùi 2', 'Tiến 1 · +1 Lực'],
+  },
+  'LH-V:4': {
+    hints: ['Chọn quân nhà ở ô 2–4 có địch đối diện', 'Chọn quân nhà thứ hai cùng hàng'],
+  },
+  'LH-F1:3': {
+    hints: ['Chọn quân nhà ở ô 2–3 có địch đối diện', 'Chọn quân nhà thứ hai cùng hàng'],
+  },
+  'LH-F1:4': { hints: ['Chọn quân nhà ở ô 3–4 để đưa về ô 1', 'Chọn quân nhà thứ hai cùng hàng'] },
+  'LH-F2:3': { hints: ['Chọn đồng minh ngang hàng Vua để ép cầu đối diện'] },
+  'LH-F2:4': { hints: ['Chọn địch thứ hai ở ô 3–4 để đẩy cùng địch đối diện Vua'] },
   'HT-N:1': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
   'HT-N:3': { hints: ['Chọn Tướng vừa rơi có địch đối diện ở ô 2–4'] },
   'HT-V:3': { hints: ['Chọn Tướng vừa rơi trong Vực'] },

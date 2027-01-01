@@ -10,6 +10,7 @@ import {
 } from '../src/core/engine.ts'
 import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
+import { raiseField, spendSwim } from '../src/core/fieldEffects.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -28,11 +29,11 @@ const roll = (n: number) => Math.floor(rand() * n),
     }
     return b
   }
-const armies = () =>
-  shuffle([
-    pick(stock)[0],
-    ...shuffle(Object.keys(cards).filter((id) => !cards[id].king)).slice(0, 3),
-  ])
+const officers = Object.keys(cards).filter((id) => !cards[id].king)
+const priorStock = stock.filter(([king]) => king !== 'LH-V')
+const priorOfficers = officers.filter((id) => !id.startsWith('LH-'))
+const armies = (rosters: string[][], available: string[]) =>
+  shuffle([pick(rosters)[0], ...shuffle(available).slice(0, 3)])
 const coverage: Record<string, number> = {},
   all = Object.values(cards).flatMap((u) =>
     u.skills.flatMap((a, b) => [u.id + ':' + b, ...(a.reveal ? [u.id + ':0L'] : [])]),
@@ -47,8 +48,12 @@ function verify(s: State) {
   }
   assert(s.seals.every((n) => n >= 0 && n <= 3))
 }
-for (let r = 0; r < 7000; r++) {
-  const teams = [armies(), armies()],
+// Keep the original seed and lineups, then sample Lam Hải and mixed teams.
+for (let r = 0; r < 14000; r++) {
+  const expanded = r >= 7000
+  const rosters = expanded ? stock : priorStock,
+    available = expanded ? officers : priorOfficers,
+    teams = [armies(rosters, available), armies(rosters, available)],
     s = init(teams, teams.flat())
   s.at = 0
   s.phase = 'post'
@@ -70,6 +75,16 @@ for (let r = 0; r < 7000; r++) {
       m.f = m.known = true
       m.d = ''
       m.l = false
+    }
+  }
+  if (expanded && r % 3 === 0 && teams.flat().some((id) => id.startsWith('LH-'))) {
+    for (const side of [0, 1] as const) {
+      const lanes = E.indices[side].filter((i) => s.men[i].p < 5)
+      if (!lanes.length) continue
+      raiseField(s, 'flood', side, 'own', 2)
+      const swimmer = lanes[r % lanes.length]
+      spendSwim(s, swimmer)
+      s.men[swimmer].swam = true
     }
   }
   if (s.men[s.main].p === 5) s.main = -1
@@ -107,6 +122,7 @@ assert.equal(new Set(all).size, all.length)
 assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 70)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
+assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
 assert.deepEqual(Object.keys(coverage).sort(), all.sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],

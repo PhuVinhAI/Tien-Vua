@@ -46,6 +46,8 @@ export function tint(f: Frame) {
     case 'rescue':
     case 'flip':
       return '#9befff'
+    case 'swim':
+      return '#83eee0'
     case 'abyss':
       return f.state.men[f.targets[0]]?.p === 5 ? '#77e9ff' : '#ff956e'
     case 'block':

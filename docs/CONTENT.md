@@ -167,6 +167,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 
    Với Vương Lệnh có hiệu ứng phụ theo thân phận đích như Dẫn triều, chỉ mở hiệu ứng khi thân phận đó đang công khai. Đổi màu Vua rồi so đích, nhật ký, hoạt ảnh và quyền đáp ở góc nhìn địch bằng `npm run test:unit -- tests/unit/opening.test.ts`.
 
+   Với hiệu ứng sân, chốt phe tạo, phạm vi và thời hạn. Dùng `terrainOf(state, side)` nếu `targets` hoặc `resolve` cần xét loại sân. Kiểm tra riêng hạn của hiệu ứng, quyền đã dùng và mốc vừa thực hiện khi sang đợt, di chuyển, Quy Nguyên và phát lại. Khai báo SVG riêng và kiểm tra huy hiệu của mỗi phe khi sân đổi hoặc hiệu ứng hết hạn. Lặp lại [thế Triều Dâng](QA.md#thử-luật-và-ván-lưu) với hai phe.
+
 ### Các điểm tích hợp
 
 | Phần | Nơi làm việc | Dấu hiệu hoàn tất |

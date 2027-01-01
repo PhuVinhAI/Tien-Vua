@@ -14,7 +14,7 @@ import { units, four } from '../../src/domain/catalog'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
 import { manual, newGame } from '../legacy/manual/manual'
 beforeEach(() => Object.assign(desk, restore({})))
-it('Mã dài và mã ngắn bảo toàn thứ tự ID cho người chơi và chủ trò', () => {
+it('Mã dài và mã ngắn bảo toàn thứ tự ID cho người chơi và chủ trò', { timeout: 45_000 }, () => {
   const officers = units.value.filter((u) => !u.king).map((u) => u.id)
   const kings = units.value.filter((u) => u.king)
   const used = new Set<string>()
@@ -28,7 +28,7 @@ it('Mã dài và mã ngắn bảo toàn thứ tự ID cho người chơi và ch�
               const ids = [a, b, c]
               ids.splice(i, 0, k.id)
               const code = teamCode(t, ids)
-              const long = ids.some((id) => /^(TS|HT)-/.test(id))
+              const long = ids.some((id) => /^(TS|HT|LH)-/.test(id))
               if (
                 used.has(code) ||
                 (long

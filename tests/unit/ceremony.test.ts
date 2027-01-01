@@ -71,6 +71,22 @@ it('Không dùng hoạt cảnh cuối khi còn chọn +1, +2, đổi màu, có �
   s.phase = 'move'
   expect(possible()).toEqual({ kind: 'move', i: 4, n: 1 })
 })
+function mockMotion() {
+  return {
+    currentTime: 0,
+    playState: 'running',
+    cancel: vi.fn(),
+    finish() {
+      this.playState = 'finished'
+    },
+    pause() {
+      this.playState = 'paused'
+    },
+    play() {
+      this.playState = 'running'
+    },
+  }
+}
 function scene() {
   const root = document.createElement('main')
   root.innerHTML =
@@ -84,16 +100,7 @@ function scene() {
       )
       .join('') +
     '</div>'
-  const animate = vi.fn(() => ({
-    playState: 'running',
-    cancel: vi.fn(),
-    pause() {
-      this.playState = 'paused'
-    },
-    play() {
-      this.playState = 'running'
-    },
-  }))
+  const animate = vi.fn(mockMotion)
   const old = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate')
   Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate })
   const restore = () => {
@@ -133,6 +140,7 @@ it('Mọi nhịp có hiệu ứng. Tạm dừng, tiếp tục và dọn sạch c
     root.classList.remove('dv-lite')
     for (const name of Object.keys(beats) as Effect[]) {
       expect(labels[name]).toBeTruthy()
+      if (name === 'swim') continue
       animate.mockClear()
       fx.animate(
         root,
@@ -154,6 +162,54 @@ it('Mọi nhịp có hiệu ứng. Tạm dừng, tiếp tục và dọn sạch c
     expect(animate).not.toHaveBeenCalled()
     expect(root.querySelector('.edict')).toBeNull()
     expect(root.querySelector('.dv-lit')).toBeTruthy()
+  } finally {
+    fx.dispose()
+    restore()
+    vi.unstubAllGlobals()
+  }
+})
+it('Bơi né cùng tạm dừng, tiếp tục và phát lại quân, vệt nước và huy hiệu', () => {
+  const { root, animate, restore } = scene()
+  const fx = effects()
+  const lane = root.querySelector('[data-lane="1"]')!
+  const swim = ['swim-slide', 'swim-glide', 'swim-mark-arrive'].map((animationName) => ({
+    ...mockMotion(),
+    animationName,
+    currentTime: 155,
+  }))
+  const unrelated = { ...mockMotion(), animationName: 'field-current' }
+  const getAnimations = vi.fn(() => [...swim, unrelated])
+  Object.defineProperty(lane, 'getAnimations', { value: getAnimations })
+  const frame: Frame = {
+    state: scenario('lh-flood'),
+    fx: 'swim',
+    actor: 0,
+    from: 1,
+    targets: [1],
+    action: { kind: 'swim', i: 1 },
+    text: '',
+  }
+  try {
+    fx.animate(root, frame, 0, 2.5, true)
+    expect(animate).not.toHaveBeenCalled()
+    expect(swim.every((motion) => motion.currentTime === 0)).toBe(true)
+    fx.hold(true)
+    expect(swim.every((motion) => motion.playState === 'paused')).toBe(true)
+    expect(unrelated.playState).toBe('running')
+    fx.hold(false)
+    expect(swim.every((motion) => motion.playState === 'running')).toBe(true)
+    fx.clearFx()
+    expect(swim.every((motion) => motion.playState === 'finished')).toBe(true)
+    expect(lane.classList.contains('dv-lit')).toBe(false)
+
+    fx.animate(root, frame, 0, 1, true)
+    expect(swim.every((motion) => motion.playState === 'running')).toBe(true)
+    fx.clearFx()
+    getAnimations.mockClear()
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduced-motion') }))
+    fx.animate(root, frame, 0, 1)
+    expect(getAnimations).not.toHaveBeenCalled()
+    expect(lane.classList.contains('dv-lit')).toBe(true)
   } finally {
     fx.dispose()
     restore()

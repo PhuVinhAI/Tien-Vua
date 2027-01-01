@@ -47,6 +47,12 @@ export const realms = [
             paint: '#245f7a',
             bio: 'Vương quốc của những bến treo. Người Aestuaria dùng dây neo kéo đồng đội từ Vực trở lại đúng cây cầu họ vừa rơi.',
           },
+          {
+            name: 'Pelagia',
+            crest: 'wave',
+            paint: '#287C87',
+            bio: 'Các bến thấp của Pelagia đón nước qua cửa cống. Dân Pelagia bơi men cầu khi có triều và giữ đèn phao để dẫn nhau về bờ.',
+          },
         ],
       },
     ],

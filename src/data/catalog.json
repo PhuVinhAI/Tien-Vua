@@ -1053,5 +1053,170 @@
         ]
       }
     ]
+  },
+  {
+    "id": "LH",
+    "kind": "deck",
+    "name": "Lam Hải",
+    "style": "wave",
+    "tagline": "Đón con nước, giữ cầu nhà",
+    "members": [
+      {
+        "id": "LH-V",
+        "name": "Hải Lưu Vương",
+        "king": true,
+        "role": "Đổi loại sân bên nhà",
+        "skills": [
+          {
+            "type": "I",
+            "name": "Gọi Nước",
+            "brief": "Mở Triều Dâng bên nhà đến hết lượt đối thủ.",
+            "cost": 0,
+            "text": "Tạo Triều Dâng trên các cầu phe mình đến hết lượt đối thủ. Quân ở Cầu Ngập có thể Bơi né. Khi Vua TV0 còn ẩn, có thể ra lệnh lại ở lượt mình kế tiếp."
+          },
+          {
+            "type": "X",
+            "name": "Đèn Gọi Bến",
+            "brief": "Đồng minh ở ô 0–1 tiến 1 bước và nhận 1 Lực.",
+            "cost": 1,
+            "text": "Chọn một đồng minh khác Vua ở gốc hoặc ô 1 đang thiếu Lực. Quân đó tiến 1 bước rồi nhận 1 Lực."
+          },
+          {
+            "type": "U",
+            "name": "Sóng Đáp",
+            "brief": "Đẩy địch đối diện quân nhà vừa bơi 2 bước.",
+            "cost": 1,
+            "text": "Chọn một địch trên cầu đối diện quân nhà vừa Bơi né và còn đứng tại ô đã bơi. Đẩy địch 2 bước."
+          },
+          {
+            "type": "X",
+            "name": "Giật Luồng",
+            "brief": "Đồng minh lùi 1 rồi đẩy địch đối diện 2 bước.",
+            "cost": 2,
+            "text": "Chọn đồng minh khác Vua ở ô 2–4 có địch đối diện cũng ở ô 2–4. Cho đồng minh lùi 1 bước, sau đó đẩy địch đối diện 2 bước."
+          },
+          {
+            "type": "B",
+            "name": "Sóng Qua Đê",
+            "brief": "Đẩy hai địch đối diện cùng một hàng nhà. Mạnh hơn trên Cầu Ngập.",
+            "cost": 3,
+            "text": "Chọn hai quân nhà cùng hàng ở ô 2–4, mỗi quân đối diện một địch ngoài gốc còn trên cầu. Đẩy hai địch đối diện 2 bước, hoặc 3 bước khi sân nhà là Cầu Ngập."
+          }
+        ]
+      },
+      {
+        "id": "LH-T1",
+        "name": "Phao Tiêu",
+        "king": false,
+        "role": "Mở Lực sau Cú chính",
+        "skills": [
+          {
+            "type": "S",
+            "name": "Thả Phao",
+            "brief": "Quân nhà vừa được Cú chính đẩy 1 bước tới ô 1 nhận 1 Lực.",
+            "cost": 0,
+            "text": "Sau Cú chính đẩy đúng 1 bước, chọn quân nhà nhận cú đẩy nếu quân ấy còn ở ô 1 và dưới 3 Lực. Cho quân đó 1 Lực."
+          },
+          {
+            "type": "X",
+            "name": "Dời Phao",
+            "brief": "Đồng minh ở ô 1–3 lùi 1 và nhận 1 Lực.",
+            "cost": 1,
+            "text": "Chọn một đồng minh khác Phao Tiêu ở ô 1–3 có dưới 3 Lực. Quân đó lùi 1 bước rồi nhận 1 Lực."
+          },
+          {
+            "type": "U",
+            "name": "Đón Phao",
+            "brief": "Đồng minh vừa bơi ở ô 2–4 lùi 2 và nhận 1 Lực.",
+            "cost": 1,
+            "text": "Chọn một đồng minh khác Phao Tiêu vừa Bơi né ở ô 2–4 và còn đứng tại ô đó. Cho quân đó lùi 2 bước rồi nhận 1 Lực."
+          },
+          {
+            "type": "X",
+            "name": "Sang Bến",
+            "brief": "Đổi lượt giữ cầu. Quân tuyến trước lùi 2, quân tuyến sau tiến 1 và nhận 1 Lực.",
+            "cost": 2,
+            "text": "Chọn một đồng minh ở ô 3–4 để lùi 2 bước. Chọn một đồng minh khác ở ô 0–1 có dưới 3 Lực để tiến 1 bước và nhận 1 Lực. Cả hai quân được chọn đều khác Phao Tiêu."
+          }
+        ]
+      },
+      {
+        "id": "LH-T2",
+        "name": "Ốc Ngọc",
+        "king": false,
+        "role": "Nối thế từ quân vừa bơi",
+        "skills": [
+          {
+            "type": "S",
+            "name": "Nghe Sóng",
+            "brief": "Sau khi quân nhà bơi, Ốc Ngọc nhận 1 Lực.",
+            "cost": 0,
+            "text": "Khi có quân nhà vừa Bơi né và còn đứng tại ô đã bơi, Ốc Ngọc nhận 1 Lực nếu còn chỗ nhận."
+          },
+          {
+            "type": "U",
+            "name": "Rẽ Sóng",
+            "brief": "Quân nhà vừa bơi ở ô 1–3 tiến 1 bước.",
+            "cost": 1,
+            "text": "Chọn một quân nhà vừa Bơi né và còn đứng ở ô đã bơi trong khoảng ô 1–3. Cho quân đó tiến 1 bước."
+          },
+          {
+            "type": "X",
+            "name": "Tạt Bờ",
+            "brief": "Đẩy địch đối diện 2 bước. Cầu Ngập mở chiêu từ ô 1.",
+            "cost": 1,
+            "text": "Khi Ốc Ngọc ở từ ô 2 trở lên, đẩy địch đối diện ngoài gốc còn trên cầu 2 bước. Nếu sân nhà là Cầu Ngập, mở chiêu từ ô 1."
+          },
+          {
+            "type": "U",
+            "name": "Vệt Nước",
+            "brief": "Đẩy địch đối diện quân vừa bơi 3 bước rồi đưa quân nhà lùi 1.",
+            "cost": 2,
+            "text": "Chọn một quân nhà vừa Bơi né ở ô 2–4 đang có địch đối diện ngoài gốc trên cầu. Đẩy địch đối diện 3 bước, sau đó cho quân nhà đã chọn lùi 1 bước nếu ván còn tiếp."
+          }
+        ]
+      },
+      {
+        "id": "LH-T3",
+        "name": "Gác Bờ",
+        "king": false,
+        "role": "Mở đường ép mép",
+        "skills": [
+          {
+            "type": "A",
+            "name": "Bám Bờ",
+            "brief": "Từ gốc lên ô 1 và nhận 1 Lực khi đồng minh đã vào ô 1–3.",
+            "cost": 0,
+            "text": "Khi Gác Bờ đang ở gốc và có đồng minh khác ở ô 1–3, Gác Bờ tiến lên ô 1 rồi nhận 1 Lực."
+          },
+          {
+            "type": "X",
+            "name": "Sào Bờ",
+            "brief": "Từ ngoài gốc, đẩy địch đối diện 1 bước.",
+            "cost": 1,
+            "text": "Khi Gác Bờ đứng ngoài gốc, đẩy địch đối diện ngoài gốc còn trên cầu 1 bước."
+          },
+          {
+            "type": "U",
+            "name": "Giữ Mỏm",
+            "brief": "Đưa quân ở mép về ô 3, hoặc về ô 2 khi có nước.",
+            "cost": 1,
+            "text": "Chọn quân nhà đang ở mép 4 vừa đi Cú chính hoặc vừa Bơi né trong đợt. Đưa quân đó về ô 3. Nếu sân nhà là Cầu Ngập, đưa về ô 2."
+          },
+          {
+            "type": "X",
+            "name": "Ép Mép",
+            "brief": "Dàn ngang với Gác Bờ để đẩy hai địch đối diện 2 bước.",
+            "cost": 2,
+            "text": "Chọn đồng minh ngang hàng Gác Bờ ở ô 2–4. Cần cả hai địch đối diện ở ô 2–4. Đẩy hai địch đối diện 2 bước."
+          }
+        ]
+      }
+    ],
+    "plays": [
+      "Đẩy 1 bước tới ô 1 để Thả Phao cấp Lực. Nếu mở ở màu khác, cho Gác Bờ Bám Bờ khi đã có đồng minh ở ô 1–3.",
+      "Gọi Nước trước lúc bị ép. Bơi né bằng quân cần giữ rồi chọn giữa Rẽ Sóng, Vệt Nước và Đón Phao theo vị trí còn lại.",
+      "Tịnh Triều Vương nối nước để giữ tuyến đứng. Phá Đê Vương dùng hai cầu ngang hàng để đẩy lệch nhịp ở mép."
+    ]
   }
 ]
