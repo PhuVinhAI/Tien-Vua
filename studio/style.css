@@ -19,6 +19,7 @@ nav{margin:26px auto 16px;gap:8px}
 .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
 section{min-width:0;border:1px solid var(--line);background:#102729;border-radius:15px;padding:20px}
 .row{margin-bottom:14px}
+.board{position:relative;isolation:isolate;overflow:hidden}
 .board>.row:not(:first-child){margin-top:20px}
 .studio-side+.studio-side{margin-top:18px}
 .studio-side-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}

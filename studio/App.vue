@@ -20,6 +20,8 @@ import TerrainBadge from '../src/features/duel/fields/TerrainBadge.vue'
 import SwimBadge from '../src/features/duel/fields/SwimBadge.vue'
 import SwimWake from '../src/features/duel/fields/SwimWake.vue'
 import WeatherBadge from '../src/features/duel/weather/WeatherBadge.vue'
+import StormBackdrop from '../src/features/duel/weather/StormBackdrop.vue'
+import { weatherOf } from '../src/core/weather.ts'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
@@ -68,9 +70,14 @@ const phase = computed(
     ],
 )
 const hand = computed(() =>
-  current.value.won >= 0
-    ? 'Thắng · ' + side(current.value.won)
-    : 'Đến quyền ' + side(current.value.at),
+  current.value.won === 2
+    ? 'Hai phe hòa'
+    : current.value.won >= 0
+      ? 'Thắng · ' + side(current.value.won)
+      : 'Đến quyền ' + side(current.value.at),
+)
+const fixedTeams = computed(() =>
+  ['block', 'lh-flood', 'pb-storm', 'pb-recall', 'pb-edge'].includes(preset.value),
 )
 function reset() {
   const f = formById(preset.value)
@@ -83,6 +90,15 @@ function reset() {
   if (preset.value === 'lh-flood') {
     left.value = 'LH'
     right.value = 'LT'
+  }
+  if (preset.value === 'pb-storm') {
+    left.value = 'PB'
+    right.value = 'LT'
+  }
+  if (preset.value === 'pb-recall') left.value = right.value = 'PB'
+  if (preset.value === 'pb-edge') {
+    left.value = 'LT'
+    right.value = 'XP'
   }
   if (preset.value === 'block') right.value = 'TC'
   current.value = scenario(preset.value, left.value, right.value)
@@ -173,7 +189,7 @@ function save() {
                 v-if="t === 0"
                 aria-label="Bộ P"
                 v-model="left"
-                :disabled="['ult', 'block', 'lh-flood'].includes(preset)"
+                :disabled="fixedTeams || preset === 'ult'"
                 @change="reset"
               >
                 <option v-for="d in decks" :value="d.id" :key="d.id">{{ d.name }}</option>
@@ -182,7 +198,7 @@ function save() {
                 v-else
                 aria-label="Bộ Q"
                 v-model="right"
-                :disabled="['block', 'lh-flood'].includes(preset)"
+                :disabled="fixedTeams"
                 @change="reset"
               >
                 <option v-for="d in decks" :value="d.id" :key="d.id">{{ d.name }}</option>
@@ -240,6 +256,7 @@ function save() {
           Góc nhìn chỉ che tên quân trên cầu. Nhật ký và tệp xuất chứa dữ liệu giả lập của cả hai
           phe.
         </p>
+        <StormBackdrop v-if="weatherOf(current) === 'storm'" />
       </section>
       <section class="moves">
         <div class="row">

@@ -17,6 +17,7 @@ import type { CourtKit } from './useCourt'
 import Figurine from './Figurine.vue'
 import FieldEffectsArt from './fields/FieldEffectsArt.vue'
 import TerrainBadge from './fields/TerrainBadge.vue'
+import StormWake from './weather/StormWake.vue'
 import SwimBadge from './fields/SwimBadge.vue'
 import SwimWake from './fields/SwimWake.vue'
 import { activeFields, coversSide, terrainOf } from '../../core/fieldEffects'
@@ -43,6 +44,7 @@ const p = defineProps<{
   stillWater?: boolean
   swimSpeed?: number
   swimmer?: number
+  gusting?: readonly number[]
 }>()
 const emit = defineEmits<{
   peek: [i?: number, pointer?: boolean]
@@ -177,6 +179,7 @@ const infoLabel = (i: number) =>
           focus === i,
           source === i,
           swimmer === i,
+          gusting?.includes(i),
           s.men[i].swam,
           lite,
           swimDuration,
@@ -298,6 +301,7 @@ const infoLabel = (i: number) =>
               :is-king="seen(i) && by(s.men[i].id).king"
             />
             <SwimWake v-if="swimmer === i && s.men[i].p === j" :still="lite" />
+            <StormWake v-if="gusting?.includes(i) && s.men[i].p === j" />
             <SwimBadge
               v-if="s.men[i].swam && s.men[i].p === j"
               class="step-swim-mark"

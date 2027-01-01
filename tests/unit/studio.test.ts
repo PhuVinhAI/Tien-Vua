@@ -14,8 +14,8 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-async function click(label: string) {
-  const btn = Array.from(document.querySelectorAll('button')).find((x) =>
+async function click(label: string, buttons = 'button') {
+  const btn = Array.from(document.querySelectorAll<HTMLButtonElement>(buttons)).find((x) =>
     x.textContent?.includes(label),
   )
   if (!btn) throw new Error(label)
@@ -124,4 +124,69 @@ it('Triều Dâng chỉ vẽ nước phía P, hiện phạm vi trong bảng và 
   expect(document.querySelector('[data-side="P"] .swim-wake')).toBeNull()
   expect(document.querySelector('.swim-mark')).toBeNull()
   expect(document.querySelector('.actions')?.textContent).toContain('Bơi né · P Xanh dương')
+})
+
+it('Phòng thử xem Bão Biển, đổi nhịp gió lấy Triều Dâng và hoàn tác trận hòa', async () => {
+  await click('Phục Bão · Gọi Bão và Kéo Bão')
+  expect(document.querySelector('.board .storm-backdrop')).toBeNull()
+  await click('Gọi Bão', '.actions button')
+  await click('Cho qua')
+  expect(document.querySelector('.board .storm-backdrop')).toBeTruthy()
+  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·3')
+  await click('Bão Biển')
+  expect(document.querySelector('dialog .weather-panel')?.textContent).toContain(
+    'Phe P gọi · Còn 3 nhịp',
+  )
+  document.querySelector<HTMLButtonElement>('dialog button[aria-label="Đóng"]')!.click()
+  await nextTick()
+  await click('Nhường')
+  await click('Kéo Bão', '.actions button')
+  await click('Cho qua')
+  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·2')
+  expect(document.querySelector('[data-side="P"] [data-field="flood"]')).toBeTruthy()
+  expect(document.querySelector('[data-side="Q"] [data-field="flood"]')).toBeNull()
+  await click('Nhường')
+  await click('Nhường')
+  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·1')
+  expect(document.querySelector('ol')?.textContent).toContain('Gió xô qua toàn sân')
+
+  await click('Phục Bão · Hai Vua ở mép')
+  await click('Nhường')
+  await click('Nhường')
+  expect(document.querySelector('.moves h2')?.textContent).toBe('Hai phe hòa')
+  expect(document.querySelector('.board .storm-backdrop')).toBeNull()
+  expect(document.querySelector('ol')?.textContent).toContain('Hai Vua cùng bị Bão Biển')
+  await click('Hoàn tác')
+  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·1')
+  expect(document.querySelector('.moves h2')?.textContent).toBe('Đến quyền Q')
+})
+
+it('Trời Quang chỉ hiện thông tin thời tiết và Studio cho dựng cờ khi hết hồi', async () => {
+  await click('Phục Bão · Gọi bão lần nữa')
+  await click('Nhường')
+  await click('Nhường')
+  const badge = document.querySelector<HTMLButtonElement>('.weather-badge')!
+  expect(badge.querySelector('.storm-count')).toBeNull()
+  badge.click()
+  await nextTick()
+  const panel = document.querySelector('dialog[open] .weather-panel')!
+  expect(panel.querySelector('strong')?.textContent).toBe('Toàn sân')
+  expect(panel.querySelector('p')?.textContent).toBe('Chưa có hiệu ứng thời tiết.')
+  document.querySelector<HTMLButtonElement>('dialog button[aria-label="Đóng"]')!.click()
+  await nextTick()
+  for (const turn of [7, 8]) {
+    expect(document.querySelector('.board > .row strong')?.textContent).toContain('Lượt ' + turn)
+    expect(badge.querySelector('.storm-count')).toBeNull()
+    expect(document.querySelector('.actions')?.textContent).not.toMatch(/Dựng Phong Kỳ|Gọi Bão/)
+    await click('Nhường')
+    await click('Nhường')
+    await click('Đẩy 1 bước')
+    await click('Nhường')
+    await click('Nhường')
+  }
+  expect(badge.textContent).toContain('Trời Quang')
+  expect(badge.querySelector('.storm-count')).toBeNull()
+  await click('Dựng Phong Kỳ')
+  await click('Cho qua')
+  expect(badge.textContent).toContain('P·2')
 })

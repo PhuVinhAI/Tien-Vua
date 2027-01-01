@@ -6,6 +6,9 @@ import type { Engine } from './engine.ts'
 import { observationWorlds } from './observations.ts'
 import { createProfiles, type BotProfile, type Strategy } from './strategies.ts'
 import { adaptiveStrategy, partnerPlays } from './adaptive.ts'
+import { stormPressure } from './phucBaoStrategy.ts'
+import { stormOf } from './weather.ts'
+import { neighboringBridges } from './skills/deckPB.ts'
 import type { Difficulty } from './difficulty.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
@@ -130,6 +133,21 @@ export function createStrategists(E: Engine) {
             ? 51
             : 0)
         )
+      case 'PB-F1': {
+        const brink = enemies.filter((k) => p(k) >= 3)
+        const pair = brink.some((k) => brink.some((j) => neighboringBridges(k, j)))
+        return 79 + (stormOf(s) ? 14 + 9 * brink.length + (pair && charged ? 26 : 0) : 0)
+      }
+      case 'PB-F2': {
+        const linked = home.filter((k) => p(k) >= 2 && p(k) <= 3 && p(k ^ 4) >= 2 && p(k ^ 4) < 5)
+        const pair = linked.some((k) => linked.some((j) => j !== k && p(k) === p(j)))
+        return (
+          86 +
+          (terrainOf(s, i < 4 ? 0 : 1) === 'water'
+            ? 12 + 7 * linked.length + (pair && charged ? 35 : 0)
+            : 0)
+        )
+      }
       default:
         return 0
     }
@@ -162,8 +180,10 @@ export function createStrategists(E: Engine) {
     return v
   }
   function evaluate(s: State, me: Side, gen: Strategy) {
-    if (s.won >= 0) return s.won === me ? 20000 : -20000
+    if (s.won >= 0) return s.won === 2 ? 0 : s.won === me ? 20000 : -20000
     let v = material(s, me) - material(s, 1 - me)
+    const storm = stormOf(s)
+    if (storm) v += stormPressure(s, me, storm.remaining, cards)
     if (s.fields?.length) {
       for (const side of [0, 1] as const) {
         const tides = activeFields(s).filter(
@@ -256,7 +276,7 @@ export function createStrategists(E: Engine) {
       beta: number,
       extra: boolean,
     ): Search<number> {
-      if (s.won >= 0) return (s.won === me ? 1 : -1) * (20000 + 100 * d)
+      if (s.won >= 0) return s.won === 2 ? 0 : (s.won === me ? 1 : -1) * (20000 + 100 * d)
       if (nodes >= limit) {
         incomplete = true
         return preview(s)

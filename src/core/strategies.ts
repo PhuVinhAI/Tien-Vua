@@ -1,10 +1,11 @@
 import { signalStrategy } from './signalStrategy.ts'
 import { tideStrategy } from './tideStrategy.ts'
 import { lamHaiStrategy } from './lamHaiStrategy.ts'
+import { phucBaoStrategy } from './phucBaoStrategy.ts'
 import { commandSide } from './orders.ts'
 import type { Action, Man, State, Side } from './model.ts'
 import type { Engine } from './engine.ts'
-export const profiles = ['XP', 'LT', 'TC', 'TS', 'HT', 'LH'] as const
+export const profiles = ['XP', 'LT', 'TC', 'TS', 'HT', 'LH', 'PB'] as const
 export type Profile = (typeof profiles)[number]
 export type BotProfile = Profile | 'custom'
 export function isProfile(id: string): id is Profile {
@@ -37,6 +38,7 @@ export function createProfiles({
     TS: signalStrategy(indices),
     HT: tideStrategy(indices),
     LH: lamHaiStrategy(indices),
+    PB: phucBaoStrategy({ cards, indices }),
     XP: {
       width: 4,
       depth: 6,

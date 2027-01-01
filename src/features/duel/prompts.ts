@@ -4,6 +4,7 @@ import { E, activeUnit, identity, known, skillOf } from './match'
 import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/orders'
 import { colors, sides, orderLabel } from '../../domain/catalog'
 import { canRespondWithDiemSac } from '../../core/skills/deckTS'
+import { defaultWeather, stormCallWait, weatherOf } from '../../core/weather'
 
 // Only the public decision point is shared. A player can change their aim locally.
 type DecisionPoint = Pick<State, 'phase' | 'ask' | 'who' | 'at' | 'pass'>
@@ -142,6 +143,11 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
   if ((r.type === 'V' || r.type === 'R') !== (m.p === 5))
     return m.p === 5 ? 'Đang ở Vực' : 'Cần ở Vực'
   if (r.type === 'R' && m.r < b) return 'Cần rơi đủ Lực'
+  const callsStorm = (u.id === 'PB-V' && b === 0) || (u.id === 'PB-T1' && b === 3)
+  if (callsStorm) {
+    const wait = stormCallWait(s)
+    if (wait) return 'Còn ' + wait + ' lượt hồi'
+  }
   if (m.used & (1 << b)) return 'Đã dùng trong lượt'
   if (m.n < Math.min(b, 3)) return 'Thiếu ' + (Math.min(b, 3) - m.n) + ' Lực'
   if (!canAct || s.at !== side) return 'Chưa đến quyền'
@@ -152,6 +158,7 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
   if (s.ask === 'fork') return 'Chọn quân chịu đẩy'
   if (s.phase === 'open') return 'Chờ mở màn'
   if ('AIXB'.includes(r.type) && s.who !== side) return 'Chờ lượt mình'
+  if (callsStorm && weatherOf(s) !== defaultWeather) return 'Chờ Trời Quang'
   if (u.id === 'TS-V' && b === 1 && s.who !== side) {
     const friendly = E.indices[side].filter((j) => s.men[j].p < 5)
     if (friendly.length !== 3) return 'Cần đúng một tướng ở Vực hoặc đã trục xuất'

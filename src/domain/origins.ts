@@ -53,6 +53,12 @@ export const realms = [
             paint: '#287C87',
             bio: 'Các bến thấp của Pelagia đón nước qua cửa cống. Dân Pelagia bơi men cầu khi có triều và giữ đèn phao để dẫn nhau về bờ.',
           },
+          {
+            name: 'Procella',
+            crest: 'wave',
+            paint: '#61558f',
+            bio: 'Quần đảo đón bão ngoài rìa Nubimare dùng dây neo giữ cầu và dẫn triều cường qua các cửa cống.',
+          },
         ],
       },
     ],

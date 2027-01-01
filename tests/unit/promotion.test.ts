@@ -309,7 +309,7 @@ const cases = [
 it('Mỗi chiêu của các nhánh trước Lam Hải có một thế kiểm tra riêng', () => {
   expect(cases.map(([code]) => code).sort()).toEqual(
     branches
-      .filter((f) => f.set !== 'LH')
+      .filter((f) => f.set !== 'LH' && f.set !== 'PB')
       .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
       .sort(),
   )

@@ -1,6 +1,7 @@
 import type { Action, Effect, State } from '../../core/model'
 import { replayArena } from '../../core/replay'
 import { TU_SAC_REVISION } from '../../core/skills/types'
+import { stormDrawText } from '../../core/weather'
 import { say } from '../../domain/navigation'
 import { store } from '../../domain/storage'
 import { botTitle, E, type Frame, type Match } from '../duel/match'
@@ -56,7 +57,11 @@ export function localReplay(m: Match): ReplayArchive | undefined {
     }
   }
   const winner = m.s.won === 2 ? 'Hai phe hòa.' : 'Phe ' + (m.s.won ? 'Q' : 'P') + ' thắng.'
-  const reason = m.s.won === 2 ? m.history.at(-1)?.text || winner : winner
+  const reason = m.s.stormDraw
+    ? stormDrawText
+    : m.s.won === 2
+      ? m.history.at(-1)?.text || winner
+      : winner
   beats.push(captureBeat(m.s, reason, 'end'))
   const opponent = botTitle(m)
   return {

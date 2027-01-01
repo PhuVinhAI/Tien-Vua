@@ -34,7 +34,9 @@ Thí Luyện Đài dùng `DuelSetup.vue` để chọn đội, bốc phe và gán
 
 Hiệu ứng sân là trạng thái công khai theo phe, có nguồn phe tạo, phạm vi, lượt hết hạn và dấu đã dùng. `src/core/fieldEffects.ts` cung cấp `terrainOf(state, side)` cho luật và huy hiệu của từng phe. Hiệu ứng đổi sân áp dụng sau cùng quyết định loại sân hiện tại. Sau khi hết hạn, dùng hiệu ứng còn hiệu lực hoặc Cầu Mây. Thẻ, dự báo, bản ghi và SVG đọc cùng trạng thái.
 
-Thời tiết dùng một `State.weather` công khai cho toàn sân. `src/core/weather.ts` mặc định về Trời Quang cho ván mới và bản lưu cũ. `weatherOf(state)` dùng trong luật, AI và huy hiệu trên thanh đầu bàn. Chiêu đổi thời tiết bằng `setWeather` trong `resolve`. Khi bắt đầu lượt, bộ luật chạy `onTurnStart` đã khai báo rồi ghi thế lặp. Replay lưu ID thời tiết theo từng nhịp. `WeatherAnnouncement.vue` đọc nhịp đang hiển thị và tự đóng sau khi báo thời tiết lúc vào sân hoặc lúc ID đổi.
+Thời tiết dùng một `State.weather` công khai cho toàn sân. `src/core/weather.ts` mặc định về Trời Quang cho ván mới và bản lưu cũ. `weatherOf(state)` dùng trong luật, AI và huy hiệu trên thanh đầu bàn. Chiêu đổi thời tiết bằng `setWeather`, hoặc `callStorm` và `pullStorm` để xử lý số nhịp và quyền của từng phe. Từ luật 93, `stormReadyTurn` là lượt mở lại quyền gọi sau khi bão tan. Hạn này chạy theo lượt đấu và xuất hiện trong thẻ Gọi Bão, Dựng Phong Kỳ qua `lockHint`. Bộ luật chạy `onTurnStart` trước khi ghi thế lặp và so số lượt hồi còn lại. Replay lưu ID, trạng thái bão và lượt gọi lại theo từng nhịp. `WeatherAnnouncement.vue` tự đóng sau khi báo thời tiết lúc vào sân hoặc lúc ID đổi.
+
+`passiveOf` trong `src/core/passives.ts` tra bị động bằng ID quân gốc. Bão dùng kết quả đó trước khi xô các cầu. Hồ sơ dùng cùng ID sau khi màn hình đã xác định thân phận người xem được phép tra.
 
 ## Máy và Quân sư
 

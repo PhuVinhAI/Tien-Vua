@@ -1,5 +1,5 @@
 import { gathering, spreadColors } from './tileFormation.ts'
-import { RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
+import { PHUC_BAO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
 import type { TerrainId } from './fieldEffects.ts'
@@ -22,6 +22,7 @@ export interface Position {
   steps: number
   seals: number[]
   terrain?: TerrainId
+  stormRemaining?: number
 }
 export function leader(p: number[], enemy: number[]) {
   const team = enemy.filter((x) => p[x] < 5)
@@ -38,7 +39,7 @@ export function subsets(xs: number[], size?: number): number[][] {
 export function qualifies(
   id: string,
   i: number,
-  { p, main, steps, seals, terrain }: Position,
+  { p, main, steps, seals, terrain, stormRemaining }: Position,
   revision: number = RULES_REVISION,
 ) {
   const side = i >> 2,
@@ -46,6 +47,20 @@ export function qualifies(
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
   const allies = home.filter((x) => p[x] < 5)
   switch (id) {
+    case 'PB-F1':
+      return (
+        revision >= PHUC_BAO_REVISION &&
+        p[i] <= 2 &&
+        (stormRemaining ?? 0) >= 2 &&
+        foe.some((j) => p[j] >= 3)
+      )
+    case 'PB-F2':
+      return (
+        revision >= PHUC_BAO_REVISION &&
+        p[i] <= 2 &&
+        terrain === 'water' &&
+        [1, 3].every((rank) => allies.some((j) => j !== i && p[j] === rank))
+      )
     case 'LH-F1': {
       const escorts = allies.filter((j) => j !== i)
       return (

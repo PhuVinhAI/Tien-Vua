@@ -28,7 +28,7 @@ it('Mã dài và mã ngắn bảo toàn thứ tự ID cho người chơi và ch�
               const ids = [a, b, c]
               ids.splice(i, 0, k.id)
               const code = teamCode(t, ids)
-              const long = ids.some((id) => /^(TS|HT|LH)-/.test(id))
+              const long = ids.some((id) => /^(TS|HT|LH|PB)-/.test(id))
               if (
                 used.has(code) ||
                 (long

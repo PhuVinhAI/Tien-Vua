@@ -574,5 +574,101 @@
     "tag": "TV1-B",
     "min": 3,
     "condition": "Vua ở ô 2–4, có đồng minh ngang hàng và địch đối diện ở ô 2–4."
+  },
+  {
+    "id": "PB-F1",
+    "name": "Điều Phong Vương",
+    "king": true,
+    "role": "Rải sức ép qua các cầu liền kề trong bão",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Quét Gió",
+        "brief": "Trong bão, địch đối diện ở ô 3 ra mép.",
+        "text": "Trên Bão Biển, khi Vua ở ô 0–2, đẩy địch đối diện ở ô 3 lên mép 4.",
+        "cost": 0
+      },
+      {
+        "type": "U",
+        "name": "Theo Luồng",
+        "brief": "Đẩy địch ở ô 3 trên cầu kề quân vừa đi Cú chính.",
+        "text": "Khi đang có Bão Biển và Cú chính vừa đẩy địch tới ô 2–3, chọn một địch khác ở ô 3 trên cầu liền kề quân đó. Đẩy đích lên ô 4.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Đặt Neo Gió",
+        "brief": "Đồng minh có Trụ Bão từ ô 1 lên ô 2 và nhận 1 Lực.",
+        "text": "Trong Bão Biển, chọn một đồng minh có Trụ Bão ở ô 1 đang dưới 3 Lực. Cho quân đó tiến lên ô 2 rồi nhận 1 Lực.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Gió Ép Mép",
+        "brief": "Trong bão, đẩy hai địch liền kề ngoài gốc 1 bước.",
+        "text": "Trong Bão Biển, chọn hai địch trên hai cầu liền kề, mỗi quân ở ô 2 hoặc 3. Đẩy cả hai 1 bước theo thứ tự màu.",
+        "cost": 2
+      },
+      {
+        "type": "B",
+        "name": "Lưỡi Bão",
+        "brief": "Trong bão, đẩy hai địch gần mép trên hai cầu kề 2 bước.",
+        "text": "Trong Bão Biển, chọn hai địch ở ô 3–4 trên hai cầu liền kề. Đẩy cả hai 2 bước theo thứ tự màu.",
+        "cost": 3
+      }
+    ],
+    "base": "PB-V",
+    "set": "PB",
+    "tag": "TV1-A",
+    "min": 2,
+    "condition": "Vua ở ô 0–2, Bão Biển còn ít nhất 2 nhịp và có địch ở ô 3–4."
+  },
+  {
+    "id": "PB-F2",
+    "name": "Hộ Đê Vương",
+    "king": true,
+    "role": "Luân phiên giữ cầu và rút quân khỏi mép",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Neo Chân Đê",
+        "brief": "Trên Cầu Ngập, Vua ở ô 2–4 lùi 1.",
+        "text": "Trên Cầu Ngập, khi Vua ở ô 2–4, lùi Vua 1 bước.",
+        "cost": 0
+      },
+      {
+        "type": "X",
+        "name": "Lót Cầu",
+        "brief": "Trên Cầu Ngập, cấp 1 Lực cho đồng minh.",
+        "text": "Trên Cầu Ngập, chọn một đồng minh ở ô 1–3 dưới 3 Lực. Cấp cho quân ấy 1 Lực.",
+        "cost": 1
+      },
+      {
+        "type": "U",
+        "name": "Theo Phao",
+        "brief": "Quân nhà vừa bơi ở ô 2–4 về ô 1.",
+        "text": "Trên Cầu Ngập, chọn một quân nhà vừa Bơi né và đang còn ở ô đã bơi thuộc khoảng 2–4. Đưa quân ấy về ô 1.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Chỉnh Đê",
+        "brief": "Hai đồng minh dàn về ô 2. Quân từ ô 1 nhận 1 Lực.",
+        "text": "Trên Cầu Ngập, chọn đồng minh ở ô 3–4 rồi chọn đồng minh ở ô 1 đang dưới 3 Lực. Đưa cả hai về ô 2 và cấp 1 Lực cho quân từ ô 1.",
+        "cost": 2
+      },
+      {
+        "type": "B",
+        "name": "Khóa Cửa Biển",
+        "brief": "Hai quân nhà về gốc và đẩy địch đối diện 2 bước.",
+        "text": "Trên Cầu Ngập, chọn hai quân nhà cùng hàng ở ô 2 hoặc 3, mỗi quân đối diện một địch ở ô 2–4. Đưa hai quân nhà về gốc rồi đẩy cả hai địch 2 bước theo thứ tự màu.",
+        "cost": 3
+      }
+    ],
+    "base": "PB-V",
+    "set": "PB",
+    "tag": "TV1-B",
+    "min": 2,
+    "condition": "Vua ở ô 0–2 trên Cầu Ngập và có hai đồng minh khác Vua ở ô 1 và ô 3."
   }
 ]

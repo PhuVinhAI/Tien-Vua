@@ -19,7 +19,7 @@ export type SetInfo = { id: string; name: string; kind: string; members: Unit[] 
 
 import { formById } from './promotion.ts'
 import type { FieldEffect } from './fieldEffects.ts'
-import type { WeatherId } from './weather.ts'
+import type { Storm, WeatherId } from './weather.ts'
 export interface Man {
   form?: string
   id: string
@@ -104,6 +104,12 @@ export interface State extends Repetition {
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */
   weather?: WeatherId
+  storm?: Readonly<Storm>
+  /** One bit per side that has called a storm. Revision 92 also uses this as the call limit. */
+  stormCalls?: number
+  /** The first turn on which either side may summon again. */
+  stormReadyTurn?: number
+  stormDraw?: true
   /** Public declarations are distinct from the ruler's private eligibility. */
   announced?: boolean[]
   won: Side | -1 | 2
@@ -138,8 +144,9 @@ export type Effect =
   | 'pass'
   | 'block'
   | 'swim'
+  | 'storm'
 // Extra playback cues carry only public information. No extra beat or saved state.
-export type EffectDetail = 'swap' | 'recharge' | 'steal' | 'restore' | 'guard'
+export type EffectDetail = 'swap' | 'recharge' | 'steal' | 'restore' | 'guard' | 'gust'
 export type Recorder = (
   snapshot: State,
   text: string,

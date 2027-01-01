@@ -7,6 +7,7 @@ import FormComparison from './FormComparison.vue'
 import { identityOf } from '../domain/identities'
 import { profileOf } from '../domain/origins'
 import { formsOf, formById } from '../core/promotion'
+import { passiveOf, passives } from '../core/passives'
 import type { Unit } from '../domain/types'
 import Ability from './Ability.vue'
 import Icon from './Icon.vue'
@@ -84,6 +85,8 @@ const pages = [
   { key: 'bio', label: 'Mô tả', icon: 'quill' },
 ] as const
 const page = ref<(typeof pages)[number]['key']>('skills')
+const passive = computed(() => passiveOf(base.value.id))
+const passiveOpen = ref(false)
 const compare = computed(() => page.value === 'compare')
 const viewing = computed(() => options.value.find((u) => u.id === index.value) ?? base.value)
 const description = computed(() => viewing.value.description || base.value.description)
@@ -132,10 +135,15 @@ watch(
 watch(
   [index, page],
   () => {
+    passiveOpen.value = false
     if (scroll.value) scroll.value.scrollTop = 0
   },
   { flush: 'post' },
 )
+function togglePassive() {
+  passiveOpen.value = !passiveOpen.value
+  if (passiveOpen.value && scroll.value) scroll.value.scrollTop = 0
+}
 const reason = computed(() =>
   state.value === branch.value?.condition ? 'Chưa đúng thế cờ.' : state.value,
 )
@@ -230,7 +238,45 @@ function shift(e: KeyboardEvent) {
             {{ group(base.set).name }} · {{ branch?.tag ?? (base.king ? 'TV0' : 'Tướng') }} ·
             <span style="white-space: nowrap">{{ viewing.id }}</span>
           </small>
-          <h2 aria-live="polite">{{ viewing.name }}</h2>
+          <div class="profile-name">
+            <h2 aria-live="polite">{{ viewing.name }}</h2>
+            <button
+              v-if="page === 'skills' && passive"
+              type="button"
+              class="passive-toggle"
+              :title="passives[passive].name + ' · Bị động'"
+              :aria-label="passives[passive].name + ' · Bị động'"
+              :aria-expanded="passiveOpen"
+              :aria-controls="panelId + '-passive'"
+              @click="togglePassive"
+            >
+              <svg
+                v-if="passive === 'stormproof'"
+                viewBox="0 0 32 32"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16 2 27.5 6.6l-.8 12.2c-.3 3.6-4.2 7.4-10.7 11.2C9.5 26.2 5.6 22.4 5.3 18.8L4.5 6.6Z"
+                  fill="#17394d"
+                  stroke="#edcb8a"
+                  stroke-width="1.2"
+                />
+                <path
+                  d="M16 5.5 24 9l-.7 9.1c-.3 2.6-2.8 5.1-7.3 8.3-4.5-3.2-7-5.7-7.3-8.3L8 9Z"
+                  stroke="#8bafb8"
+                  stroke-width=".65"
+                />
+                <path
+                  d="M3 12h6c3 0 4-2.5 6.7-3.3m-8 7h5.5c4.8 0 5.4-5.6 8.8-6.4M5 19h7c3.5 0 5.9-1.8 7.5-4.3m-2 5.5c3.4-.4 4.8-4 10.5-4H30"
+                  stroke="#d4fbff"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+                <path d="m16 22 1.5 1.5L16 25l-1.5-1.5Z" fill="#edcb8a" />
+              </svg>
+            </button>
+          </div>
           <span>{{ viewing.role }}</span>
         </div>
         <div v-if="force != null" class="codex-fuel">
@@ -301,6 +347,15 @@ function shift(e: KeyboardEvent) {
           <p v-if="description" class="codex-desc">{{ description }}</p>
         </template>
         <template v-else>
+          <div
+            v-if="page === 'skills' && passive"
+            v-show="passiveOpen"
+            :id="panelId + '-passive'"
+            class="passive-panel"
+          >
+            <strong>{{ passives[passive].name }} · Bị động</strong>
+            <p>{{ passives[passive].description }}</p>
+          </div>
           <div
             v-if="!compare && branch"
             class="sky-condition"
@@ -427,3 +482,49 @@ function shift(e: KeyboardEvent) {
     </div>
   </section>
 </template>
+
+<style scoped>
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.profile-name h2 {
+  min-width: 0;
+}
+.profile-name .passive-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid #83b1bc;
+  border-radius: 8px;
+  background: #102635;
+}
+.passive-toggle svg {
+  width: 29px;
+  height: 29px;
+}
+.passive-toggle[aria-expanded='true'],
+.passive-toggle:focus-visible {
+  outline: 2px solid #f6da9d;
+  outline-offset: 2px;
+}
+.passive-panel {
+  margin-block-end: 12px;
+  padding: 8px 12px;
+  border: 1px solid #4c7a8c;
+  border-radius: 9px;
+  color: #d7f1f4;
+  background: #102635;
+}
+.passive-panel strong {
+  color: #ffe3aa;
+}
+.passive-panel p {
+  margin: 2px 0 0;
+}
+</style>

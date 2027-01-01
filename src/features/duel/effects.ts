@@ -23,6 +23,7 @@ export const beats: Record<string, number> = {
   spend: 850,
   block: 1440,
   swim: 760,
+  storm: 1130,
   flip: 1120,
   end: 1520,
   abyss: 980,
@@ -36,6 +37,7 @@ const holds: Record<string, number> = {
   promote: 1140,
   block: 1000,
   swim: 420,
+  storm: 620,
   seal: 1080,
   demote: 1460,
   return: 1020,
@@ -69,6 +71,7 @@ export const labels: Record<string, string> = {
   spend: 'Tiêu Lực',
   block: 'Chặn',
   swim: 'Bơi né',
+  storm: 'Gió bão',
   flip: 'Lộ diện',
   end: 'Kết trận',
   abyss: 'Vực',
@@ -102,7 +105,7 @@ export function effects() {
   function sound(fx: string, silent: boolean) {
     if (!ctx || silent || fx === 'pass' || ctx.state !== 'running') return
     try {
-      const length = ['strike', 'fall', 'ult', 'abyss', 'end'].includes(fx) ? 0.41 : 0.16
+      const length = ['strike', 'fall', 'ult', 'abyss', 'end', 'storm'].includes(fx) ? 0.41 : 0.16
       const time = ctx.currentTime,
         g = ctx.createGain(),
         filter = ctx.createBiquadFilter(),
@@ -191,6 +194,37 @@ export function effects() {
       if (!reduced && el?.animate)
         motions.push(el.animate(frames, { duration: duration * ratio, easing, fill: 'both' }))
     }
+    function gustWake(i: number) {
+      const lane = line(i)
+      const piece = target(i)
+      const trail = lane?.querySelector<SVGElement>('.storm-wake')
+      const prior = lane?.querySelectorAll('.dv-step')[f.state.men[i].p - 1]
+      if (!piece || !prior) return
+      const [x, y] = center(piece)
+      const [fromX, fromY] = center(prior)
+      const dx = x - fromX
+      const dy = y - fromY
+      if (trail) {
+        trail.style.rotate = Math.atan2(dy, dx) + 'rad'
+        anim(
+          trail,
+          [
+            { opacity: 0, translate: -dx * 0.6 + 'px ' + -dy * 0.6 + 'px', scale: '.78' },
+            { opacity: 1, offset: 0.27 },
+            { opacity: 0, translate: dx * 0.38 + 'px ' + dy * 0.38 + 'px', scale: '1.16' },
+          ],
+          light ? 0.5 : 0.74,
+          'ease-out',
+        )
+      }
+      if (f.fx === 'storm')
+        anim(
+          piece,
+          [{ translate: -dx + 'px ' + -dy + 'px' }, { translate: '0 0' }],
+          light ? 0.42 : 0.63,
+          'cubic-bezier(.25,.65,.35,1)',
+        )
+    }
 
     if (f.herald) {
       const banner = root.querySelector('.auto-farewell')
@@ -228,6 +262,31 @@ export function effects() {
       }
     }
     const glow = tint(f)
+    if (f.fx === 'storm') {
+      anim(
+        field.querySelector('.storm-gust'),
+        [
+          { opacity: 0 },
+          { opacity: 0.82, offset: 0.28 },
+          { opacity: 0.55, offset: 0.7 },
+          { opacity: stepped ? 0.42 : 0 },
+        ],
+        0.98,
+      )
+      if (!light)
+        for (const trail of field.querySelectorAll('.gust-trails'))
+          anim(trail, [{ strokeDashoffset: '92' }, { strokeDashoffset: '0' }], 0.93, 'ease-out')
+      for (const i of f.targets) {
+        const lane = line(i)
+        if (!lane) continue
+        gustWake(i)
+        lit.add(lane)
+        lane.classList.add('dv-lit')
+        lane.style.setProperty('--lit', '#a3e9f4')
+      }
+      return
+    }
+    if (f.fx === 'fall' && f.detail === 'gust') for (const i of f.targets) gustWake(i)
     const beamFx = ['strike', 'spell', 'block'].includes(f.fx) && f.from >= 0
     const traced = beamFx || f.detail === 'steal'
     const publicTargets = f.targets.length
@@ -296,7 +355,9 @@ export function effects() {
               ? f.action?.kind === 'decree'
                 ? 'Kháng Chỉ'
                 : 'Chặn'
-              : 'Hạ Vua'
+              : f.state.stormDraw
+                ? 'Hai phe hòa'
+                : 'Hạ Vua'
       attach(field, flare)
       anim(
         flare,

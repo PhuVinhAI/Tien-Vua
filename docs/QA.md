@@ -19,13 +19,13 @@ Yêu cầu chỉ commit hoặc push dùng quy trình Git trong [AGENTS.md](../AG
 
 Tên trong bảng là phần đứng trước `.test.ts` ở `tests/unit/`.
 
-Dùng `npm run league:vault -- LH-V` để chạy riêng các đội ghép lấy Hải Lưu Vương làm Vua. Có thể chạy từng mã Vua song song để phủ toàn bộ kho. Mỗi mã giữ đúng đội đối diện và thế cờ của lần chạy toàn bộ.
+Dùng `npm run league:vault -- PB-V` để chạy riêng các đội ghép lấy Tâm Bão Vương làm Vua. Có thể chạy từng mã Vua song song để phủ toàn bộ kho. Mỗi mã giữ đúng đội đối diện và thế cờ của lần chạy toàn bộ.
 
 | Phạm vi | Tệp | Điều cần xác nhận |
 |---|---|---|
 | Luật và quyền | `engine`, `orders`, `opening`, `rulings` | Quyền mở màn của Q, Cú chính, lệnh sau khi rơi, chiêu chen, nhường, Kháng Chỉ, Hộ Giá và thế lặp |
 | Hiệu ứng và loại sân | `fieldEffects`, `studio`, `replay`, `spectator` | Ba phạm vi, vòng đời, Bơi né, huy hiệu theo phe, tải lại và dữ liệu công khai |
-| Thời tiết | `weather`, `replay`, `pvp`, `studio` | Một trạng thái chung, mặc định trung tính, cửa đáp khi đổi thời tiết, thế lặp và bản lưu cũ |
+| Thời tiết | `weather`, `phucBao`, `replay`, `pvp`, `studio` | Trời Quang, cửa đáp, nhịp xô bão, Trụ Bão, Kéo Bão, thế lặp và bản lưu cũ |
 | Chiêu và nhánh | `skillRegistry`, `content`, `promotion`, `tuSac`, `combo` | Luật khớp từng mã, Lực, phí, hồi, đổi dạng, Quy Nguyên, màu ô và kết quả phát lại |
 | Chọn đích | `targeting`, `controls`, `ceremony` | Nguồn, đích theo thứ tự, dự báo, hủy, xác nhận, từng nhịp và kết quả cuối |
 | Ván lưu và AI | `match`, `adaptive`, `advisor`, `strength`, `spectator` | Khôi phục, quyền Vương Uy, độ khó, lựa chọn hợp lệ, dữ liệu máy được thấy |
@@ -46,6 +46,8 @@ Mở **Lam Hải · Triều Dâng** trong `/studio/`. Cả hai huy hiệu mở C
 
 Với Lam Hải chính thức, thử chuỗi **Thả Phao → Gọi Nước → Bơi né → Nghe Sóng → Rẽ Sóng**. Quân đổi ô mất mốc vừa bơi và giữ dấu đã dùng quyền bơi đến hết đợt nước. Hai thế **TV · Tịnh Triều Vương** và **TV · Phá Đê Vương** kiểm tra điều kiện đổi sân, đội hình, Vương Uy và đường Quy Nguyên về Hải Lưu Vương. Mở Lam Hải từ kho đội, kiểm hồ sơ Pelagia, thử một đội ghép và một trận PvP với khán giả. Chạy `npm run test:unit -- tests/unit/lamHai.test.ts tests/unit/pvp.test.ts` để lặp lại với hai phe. Khi so độ khó, gom riêng ván thắng, hòa và ván còn dang dở ở giới hạn hành động.
 
+Mở **Phục Bão · Gọi Bão và Kéo Bão**. Cho qua Gọi Bão để thấy P còn 3 nhịp. Nhường một lần, dùng **Kéo Bão → Cho qua** rồi kiểm chỉ sân P lên Cầu Ngập và còn 2 nhịp. Nhường hai lần để thấy gió xô đầu lượt Q. Hoàn tác và thử Kháng Chỉ. Ở **Phục Bão · Hai Vua ở mép**, nhường hai lần để xem hòa và đối chiếu Cờ Giông ở mép vẫn giữ ô. Mở hai thế TV1 để thử đổi dạng. Chạy `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts tests/unit/studio.test.ts`.
+
 Với Tứ Sắc, mở thế **Tứ Sắc thiếu tướng** ở `/studio/`. Tứ kỳ khai trận đẩy ba địch trùng màu từ ô 2 lên 3. Địch ở màu Vàng còn trống đứng yên. Hoàn tác để thử Thăng Vị Tán Kỳ. Chạy `npm run test:unit -- tests/unit/tuSac.test.ts` để lặp lại với hai phe, quân ở Vực, đội ghép, Điểm sắc đánh trả và bản ghi qua mốc luật 85–86.
 
 Với Hồi Triều, mở thế **Hồi Triều · Kéo Thợ lặn** ở `/studio/`. Đẩy Thợ lặn rơi rồi khai Kéo dây từ ô 2. Sau khi cho qua, nhường để thấy Đòn ngược hoặc dùng Rút quân lùi Nhân Vương về ô 2 để cắt đòn. Ở thế **Hồi Triều · Rút về gốc**, dùng Dẫn triều cho một quân ở ô 3–4. Cho qua để thấy quân về gốc, nhận 1 Lực và lệnh Cú chính giữ nguyên. Hoàn tác để thử Kháng Chỉ. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/promotion.test.ts tests/unit/studio.test.ts` để lặp lại với hai phe, đội ghép Cung thủ và bản ghi đang chờ đáp.
@@ -59,6 +61,7 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 - Kiểm tra dọc 320 × 568 và 390 × 844, ngang 844 × 390 và PC 1366 × 768. Mở sảnh, bản đồ, hồ sơ, Tra chiêu, bài học và Đội hình. Thử tên dài, bộ lọc, cuộn, quay lại, phím Tab, Enter, Esc, cảm ứng và giảm chuyển động.
 - Ở thế **Lam Hải · Triều Dâng**, cho qua **Gọi Nước** để xem mép bọt dâng từ dưới lên trong phạm vi cầu phe tạo. Khép lượt đối thủ để xem mép nước rút. Khi bấm **Bơi né**, đối chiếu vệt nước, cú lướt về ô cũ và huy hiệu người bơi ở góc ô. Trong Tàng Ảnh Các, tiến đến nhịp Bơi né, bấm phát rồi tạm dừng để kiểm ba phần cùng dừng và tiếp tục. Lùi rồi tiến một nhịp để xem lại. Thử ×2,5, chế độ **Nhẹ**, giảm chuyển động, tải lại và đóng đợt để kiểm mốc vừa bơi. Chạy `npm run test:unit -- tests/unit/ceremony.test.ts` để kiểm bộ điều khiển nhịp.
 - Bấm huy hiệu **Trời Quang** trên thanh đầu bàn để xem phạm vi **Toàn sân** và trạng thái hiệu ứng. Trong Studio, đổi góc nhìn rồi dùng **Gọi Nước → Cho qua**. Hai huy hiệu loại sân phản ánh từng phe, còn huy hiệu thời tiết vẫn hiển thị chung. Trong trận và replay, kiểm tra bảng báo lúc vào sân, tự tắt sau 2,6 giây và thay bảng khi trạng thái thời tiết đổi. Bấm huy hiệu khi bảng đang hiện, tải ván cũ và thử chế độ giảm chuyển động.
+- Với Phục Bão, mở hồ sơ Vua và Tướng để bấm **Trụ Bão** bằng chạm và phím Enter. Thử cả hai nhánh TV1. Khi Bão Biển hoạt động, nền SVG phủ hai phe và Vực. Trong replay nhịp đầu lượt, kiểm vệt gió trên cả bàn, vệt ở quân đang trượt và ở mép khi quân rơi. So đếm nhịp, Ấn và nút trên thanh đầu ở màn hẹp. Thử chế độ Nhẹ và giảm chuyển động.
 - Mở **Đấu máy → Đấu tập** và cuộn tới **Hồi Triều** cùng **Lam Hải**. Thử chọn từng bộ trên dọc 320 px và PC để xem nền bến neo và đèn biển, dấu chọn và tên quân.
 - Trên màn dọc 320 px và ngang 844 × 390, đổi ghế P/Q trong Đấu máy hoặc PvP. So **Lượt mình** và **Lượt địch** với bên đang đi. Dùng tên kỳ thủ dài và khai Vương Lệnh để kiểm ô đếm Ấn, ba hình Ấn và nhãn lượt vẫn nằm trong thanh tên. Góc xem trận hiển thị **Lượt P** hoặc **Lượt Q**.
 - Tạo, nhân bản, sửa, lưu và dùng đội. Thử đổi thứ tự, gán màu, đội rút kín, hai tab và tải lại. Mở Máy đấu máy rồi quay về ván người chơi, đối chiếu từng ván riêng.
@@ -154,3 +157,44 @@ Trời Quang là thời tiết mặc định của toàn sân. Huy hiệu nằm 
 | Chrome lưu ván và PvP | Tải lại ván cũ, nhập replay cũ, thử hai lần đổi thời tiết trong replay và kiểm chế độ giảm chuyển động. Kiểm huy hiệu ở hai ghế PvP SQLite và khán giả. Studio xác nhận Trời Quang dùng chung khi P có Cầu Ngập và Q có Cầu Mây. |
 | `npm run format`, `npm run content:check`, `npm run release` | Kiểm tra định dạng và 181 chiêu đạt. Bản đầu đạt 708 ca unit. Bản sau chỉnh thanh đầu và hoạt ảnh đạt 709 ca unit, 37.521 chuyển trạng thái. Web, Studio và Worker dry-run dựng thành công. |
 | Nhãn lượt và Ấn trên mobile | Nhãn **Lượt mình** rộng 64 px khi Đấu máy có dấu VL. Thử **Lượt địch** và **Lượt Q** ở hai ghế PvP cùng khán giả trên 320 × 568 và 844 × 390 với tên dài. Cụm đếm và đủ ba hình Ấn nằm trong thanh tên. Sau chỉnh, 72 ca kiểm tra tập trung và toàn bộ `npm run release` với 709 ca unit đều đạt. |
+
+### Phục Bão · Procella
+
+`PB` ở Nubimare có 4 quân gốc, 17 chiêu TV0 và 10 chiêu TV1. Tâm Bão Vương có **Điều Phong Vương** `PB-F1` ép cầu liền kề trong bão và **Hộ Đê Vương** `PB-F2` dàn lại quân trên Cầu Ngập. Mốc thiết kế lấy TV0 là 100% và mỗi nhánh TV1 là 120% ngân sách. Điều Phong là hướng Đế Lộ, Hộ Đê dừng ở TV1. Các tầng sâu và Tướng Lộ nằm ở đợt thiết kế sau.
+
+Bản sắc TV0 thấy được qua hai cầu nhà ngoài gốc, Vua còn ẩn hẹn nhịp gió và Thợ Cống chọn giữ gió hay đổi nước. Từ khai cuộc, đẩy quân nhà lên ô 1 để mở **Hứng Gió → Cắm Cờ**, dùng cú chính kế để đạt ô 2 rồi **Gọi Bão → Kéo Bão**. Địch có thể Kháng Chỉ hoặc rút khỏi mép. Nhánh tấn công dùng Mũi Gió dồn địch ra ô 4. Thế thử đội ghép cho thấy bão có thể cùng lúc xô hai Vua hết Ấn và bỏ qua Cờ Giông đứng ở mép. Kết quả là hòa do bão.
+
+| Lần chạy | Kết quả |
+|---|---|
+| Cài và nhập nội dung | `npm ci --ignore-scripts` đạt. Bản nền có 181 chiêu và 7 ca nội dung đạt. Tạo một nháp `PB`, xem trước và nhập một lần. Đối chiếu bản nhập khớp bộ, hai nhánh và sáu hồ sơ trong nháp. Bản cuối có 208 chiêu và 7 ca nội dung đạt. |
+| Luật theo hai phe | Ca cố định phủ đủ 27 mã, phí Lực, đích, dự báo ô đáp, quyền dùng và Kháng Chỉ. Thử nhịp đầu ở lượt sau, hao nhịp khi kéo, giữ hạn và dấu bơi, Trụ Bão trong đội ghép và qua hai dạng TV1, Quy Nguyên, Hộ Giá, Vực và hòa. Thử tải lại giữa nhịp gió và dựng replay luật 91. |
+| Bản dựng trước đợt thêm nền | Vòng đầu phát hiện giả định một trang chỉ mục chứa hết bảy Vua và một số mẫu thử cần cập nhật. Mẫu vét chiêu được bổ sung sau khi bỏ sót `PB-T3:2`. Vòng kế đạt 764 ca unit, 39.807 chuyển trạng thái và 138 chiêu gốc. Dựng web, Studio và Worker dry-run đạt. |
+| Bản dựng có SVG nền và vệt gió | Bốn ca ván AI chạm giới hạn thời gian khi chạy đồng thời các mô phỏng. Phát lại cũng phát hiện vệt gió lưu ở cầu cũ khi chuyển sang nhịp rơi. Đã cập nhật trạng thái từng cầu và hạ ưu tiên các tiến trình mô phỏng khi dựng. `npm run format` và nhóm 56 ca tập trung đạt. Lượt cuối `npm run release` đạt 766 ca unit, 39.807 chuyển trạng thái, 138 chiêu gốc, dựng web, Studio và Worker dry-run. |
+| Trình duyệt và PvP | Chạy Vite với SQLite tạm. Dùng hai ghế và khán giả qua API từ khai cuộc đội ghép đến Gọi Bão, Kéo Bão, nhịp xô và Tàng Ảnh Các. Chrome ở 320 × 568, 844 × 390 và 1366 × 768 xác nhận nền bão, huy hiệu trên thanh đầu, vệt gió và chuyển động quân. Trụ Bão mở được bằng chạm và Enter. Chế độ Nhẹ giảm lớp vệt và chế độ giảm chuyển động dùng hình tĩnh. |
+| `npm run league:vault` | Chia theo bảy ID Vua. Có 16.100 đội ghép và 48.300 quyết định hợp lệ ở ba độ khó, gồm 2.300 đội dùng Tâm Bão Vương. |
+| `npm run league:levels -- --detail` | Chạy 294 ván, chia theo bộ phe P với cùng hạt giống và ngân sách. Easy–Normal thắng 10–88. Easy–Hard thắng 4–92, còn 2 ván dang dở. Normal–Hard thắng 32–65, còn 1 ván dang dở. Cả 216 ván đối chứng giữ nguyên màu, kết quả và lượt kết. 78 ván có Phục Bão đi hết mẫu. |
+| So AI cùng độ khó | 12 ván Normal với sáu đối thủ, mỗi cặp đổi phe. Phục Bão thắng 4, thua 8. Có 11 lần gọi thành công, 6 lần bị Kháng Chỉ và 1 lần kéo. Hai dạng TV1 chơi được từ thế chuẩn bị của Studio và chưa xuất hiện trong mẫu khai cuộc này. |
+
+Cân bằng hai hướng TV1 trong đấu người còn cần thử. PvP đã thử trên SQLite tạm trong lần này.
+
+#### Khoảng cách ô Trụ Bão
+
+Trong Sổ quân, mở hồ sơ Tâm Bão Vương rồi bấm phù hiệu **Trụ Bão**. Đo từ đáy ô mô tả đến hàng bậc chiêu. Chrome cục bộ tái hiện khoảng cách 0 px trên PC và dọc 320 px. Sau chỉnh, khoảng cách là 12 px trên 1366 × 768, 320 × 568, 390 × 844 và 844 × 390. Thử mở bằng Enter, chọn chiêu khi ô đang mở trên màn cảm ứng, đóng ô và đổi hai nhánh TV1. `npm run format`, `npm run typecheck` và 102 ca `web`, `controls` đạt.
+
+#### Phiếu điều chỉnh Gọi Bão và Dựng Phong Kỳ
+
+- **Mã và nguyên nhân.** `PB-V:0` và `PB-T1:3` dùng chung giới hạn một lần gọi thành công mỗi phe trong luật 92. Hết cơn đầu, Phục Bão mất nguồn mở lại các chiêu cần gió hoặc Cầu Ngập, kể cả khi dàn lại đúng thế.
+- **Luật 93.** Hai chiêu gọi được nhiều cơn. Khi nhịp cuối kết thúc, chờ hết lượt đó và lượt kế tiếp rồi cả hai phe mới có thể gọi lại. Vua gọi 3 nhịp từ thế hai quân ngoài gốc. Cờ Giông gọi 2 nhịp khi đủ Lực và cùng hàng. Địch có thể Kháng Chỉ lúc khai hoặc dùng thời gian hồi để rời mép. Mỗi phe kéo được một lần trong từng cơn.
+- **Thế thử.** So cùng thế đã dùng quyền gọi ở hai mốc luật. Cho cơn đầu tan, thử gọi trong từng lượt chờ, Quy Nguyên giữa lúc chờ, rồi dùng Cờ Giông gọi lần hai khi Vua đã lên Điều Phong. Thử Kháng Chỉ, Kéo Bão của cơn mới và phát lại ván lưu giữa hai cơn.
+
+Mở **Phục Bão · Gọi bão lần nữa** trong Studio. Nhường hai lần để nhịp cuối đến ở đầu lượt 7. Bấm Trời Quang để xem trạng thái hiện tại. Mỗi lượt chờ dùng Nhường hai lần, Đẩy 1 bước rồi Nhường hai lần. Đến lượt 9, khai **Dựng Phong Kỳ → Cho qua** để thấy cơn mới còn 2 nhịp. Trên sân đấu, xem số lượt hồi ở hàng chiêu hoặc bấm chiêu để mở chi tiết.
+
+| Lần chạy | Kết quả |
+|---|---|
+| Đối chứng luật và giao diện | Bản nền đạt 36 ca Phục Bão. Sau chỉnh đạt 58 ca luật, Studio, thời tiết và replay. Thêm nối lại PvP rồi đạt 86 ca. Chrome xác nhận chỉ báo chờ, tải ván và thanh đầu trên 320 × 568, 844 × 390 và 1366 × 768. |
+| Cùng mẫu 12 ván Normal | Số lần gọi thành công tăng từ 11 lên 17, có ván gọi 3 lần. Kéo Bão tăng từ 1 lên 4. Phục Bão thắng 4 ván ở cả hai lượt chạy. Dữ liệu mẫu vẫn chưa có lần Thăng Vị. |
+| Bản dựng cuối | `npm run format`, `git diff --check` và `npm run content:check` đạt với 208 chiêu. `npm run release` đạt 771 ca unit, 39.807 chuyển trạng thái, 138 chiêu gốc, dựng web, Studio và Worker dry-run. |
+
+#### Hiển thị lượt hồi trong chiêu
+
+Sau khi bão tan, mở huy hiệu Trời Quang để xem **Toàn sân**. Mở lệnh Vua hoặc Cờ Giông trên sân để xem **Còn 2 lượt hồi** ngay trên Gọi Bão hoặc Dựng Phong Kỳ. Bấm vào chiêu để xem cùng thông báo trong chi tiết. Chrome tái hiện thông báo cũ ở huy hiệu, rồi xác nhận hai vị trí mới và tải ván trên 320 × 568, 844 × 390 và 1366 × 768. Ca thời tiết thử cho hiệu ứng khác chạy qua cả thời gian hồi và đối chiếu đếm 2 → 1 → 0. `npm run format`, `git diff --check` và `npm run release` đạt, gồm 773 ca unit, 39.807 chuyển trạng thái và ba bản dựng kiểm tra.

@@ -74,9 +74,11 @@ import { tokenKey, useCourt, useScreenFlag } from './useCourt'
 import Readout from './desktop/Readout.vue'
 import Bank from './Bank.vue'
 import Chasm from './Chasm.vue'
-import { weatherOf } from '../../core/weather'
+import { stormDrawText, weatherOf } from '../../core/weather'
 import WeatherAnnouncement from './weather/WeatherAnnouncement.vue'
 import WeatherBadge from './weather/WeatherBadge.vue'
+import StormGust from './weather/StormGust.vue'
+import StormBackdrop from './weather/StormBackdrop.vue'
 import DuelHelp from './DuelHelp.vue'
 import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Relic from '../../ui/Relic.vue'
@@ -158,6 +160,10 @@ const choices = controller?.choices ?? shallowRef<Action[]>([])
 const canAct = controller?.canAct ?? ref(false)
 const counter = controller?.counter ?? ref('')
 const lite = controller?.lite ?? ref(read('duel-lite', false))
+const weather = computed(() => weatherOf(s.value))
+const gusting = computed(() =>
+  frame.value?.fx === 'storm' || frame.value?.detail === 'gust' ? frame.value.targets : emptyLanes,
+)
 const resultTitle = computed(() =>
   s.value.won === 2
     ? online && game?.settled.value?.outcome === 'Hai bên đồng ý hòa.'
@@ -605,6 +611,7 @@ const prompt = computed(() => {
 const message = computed(() => {
   const v = s.value
   if (v.won >= 0 && duel?.settled?.outcome) return duel.settled.outcome
+  if (v.stormDraw) return stormDrawText
   if (v.won === 2) return 'Hai phe hòa do thế đầu lượt lặp lại.'
   if (v.won >= 0) return 'Vua phe ' + sides[1 - v.won] + ' rơi khi đã hết Ấn.'
   if (pause.value) return 'Chạm Tiếp tục để chơi.'
@@ -645,6 +652,7 @@ const beatIcons: Record<string, string> = {
   rescue: 'step',
   end: 'king',
   strike: 'duel',
+  storm: 'wave',
 }
 const banner = computed(() => {
   const v = s.value
@@ -915,6 +923,7 @@ function hold() {
   >
     <div class="dv-board" @click="dismissSurface">
       <component v-if="art" :is="art.Backdrop" />
+      <StormBackdrop v-if="weather === 'storm'" :still="lite" />
       <slot
         v-if="studying"
         name="crown"
@@ -1092,8 +1101,9 @@ function hold() {
           <button v-else aria-label="Hủy thao tác" @click="cancel"><Icon name="close" /></button>
         </div>
       </header>
-      <WeatherAnnouncement v-if="!studying && s.won < 0" :weather="weatherOf(s)" :still="lite" />
+      <WeatherAnnouncement v-if="!studying && s.won < 0" :weather="weather" :still="lite" />
       <div class="dv-field" :inert="guided || undefined">
+        <StormGust v-if="frame?.fx === 'storm'" :lite="lite" />
         <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
         <template v-for="(t, k) in [me, opposite(me)]" :key="t">
           <Chasm
@@ -1188,6 +1198,7 @@ function hold() {
             :still-water="pause"
             :swim-speed="review?.speed ?? duel?.speed ?? 1"
             :swimmer="frame?.fx === 'swim' ? frame.targets[0] : undefined"
+            :gusting="gusting"
             @roster="roster"
             @inspect="inspect"
             @info="info"

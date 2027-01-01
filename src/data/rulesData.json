@@ -69,7 +69,10 @@
     ],
     [
       "Thời tiết",
-      "Thời tiết dùng chung cho cả hai phe. Trời Quang là mặc định và hiện chỉ để hiển thị. Bấm huy hiệu trên thanh đầu bàn để xem thời tiết và các hiệu ứng đang áp dụng. Khi vào trận hoặc khi thời tiết đổi, một bảng thông báo hiện nhanh trên sân."
+      "Thời tiết dùng chung cho cả hai phe. Trời Quang là mặc định. Bấm huy hiệu trên thanh đầu bàn để xem thời tiết và các hiệu ứng đang áp dụng. Khi vào trận hoặc khi thời tiết đổi, một bảng thông báo hiện nhanh trên sân.",
+      "Phục Bão có thể gọi nhiều cơn Bão Biển khi Trời Quang. Gọi Bão của Vua tạo 3 nhịp, Dựng Phong Kỳ của Cờ Giông tạo 2 nhịp. Sau nhịp cuối, thời gian hồi chung của hai chiêu kéo dài đến hết lượt đó và lượt kế tiếp, kể cả khi trời đổi sang thời tiết khác. Ví dụ bão tan đầu lượt 7 thì hai chiêu hết hồi ở lượt 9. Mở thẻ chiêu trên sân để xem số lượt hồi còn lại. Kháng Chỉ ngăn chiêu vừa khai và không tạo thời gian chờ.",
+      "Từ đầu lượt kế, mỗi lượt gió xô mọi quân ở ô 0–4 của cả hai phe một bước về phía Vực. Quân có Trụ Bão giữ nguyên ô, kể cả trong đội ghép, sau Thăng Vị và Quy Nguyên. Nhịp gió là hiệu ứng thời tiết. Quân qua mép vẫn chịu luật Vực hoặc Hộ Giá. Nếu hai Vua cùng bị trục xuất vì hết Ấn trong một nhịp gió, hai phe hòa. Hết nhịp cuối, trời trở về Trời Quang.",
+      "Kéo Bão của Thợ Cống đổi 1 nhịp gió lấy Triều Dâng trên sân nhà đến hết lượt đối thủ. Cần ít nhất 2 nhịp, mỗi phe kéo một lần mỗi cơn. Nếu phe đã có Triều Dâng thì giữ hạn dài hơn và dấu Bơi né đã dùng."
     ],
     [
       "Sân và Lộ ở L0",
@@ -143,7 +146,7 @@
     [
       "Định hướng phát triển theo mùa",
       "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
-      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều, Lam Hải và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều, Lam Hải, Phục Bão và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
       "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
       "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
     ],
@@ -160,7 +163,7 @@
       "Hạn chế: quân vẫn được chọn, nhưng không được xếp cùng một hay nhiều quân khác thuộc tổ hợp bị hạn chế. Ghi rõ ID các quân trong tổ hợp; không tự động cấm toàn bộ quân thành phần.",
       "Cấm: quân không được chọn trong đội hình thi đấu chính thức của mùa áp dụng. Có thể chơi thử riêng ngoài giải nếu hai người đồng ý.",
       "Banlist có thể thay đổi theo meta, kể cả gỡ hạn chế hoặc đưa quân cũ trở lại. Mỗi lần cập nhật ghi mùa/phiên bản, thời điểm hiệu lực, ID quân hoặc tổ hợp, lý do và trạng thái mới; áp dụng từ ván hoặc giải tiếp theo đã công bố, không đổi giữa ván.",
-      "Tất cả quân gốc trong các bộ và pack, gồm Lam Hải, đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
+      "Tất cả quân gốc trong các bộ và pack, gồm Phục Bão, đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
     ]
   ],
   "ideas": [

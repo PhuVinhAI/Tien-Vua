@@ -176,6 +176,22 @@ export function specificCaption(s: State, a: CastAction) {
   const mark = label
   const tags = (list: number[]) => list.map(label).join(' + ')
   switch (a.code) {
+    case 'PB-V:0':
+      return 'Bão Biển · 3 nhịp từ đầu lượt sau'
+    case 'PB-T1:3':
+      return 'Bão Biển · 2 nhịp từ đầu lượt sau'
+    case 'PB-T2:1':
+      return 'Bão Biển giảm 1 nhịp · Triều Dâng sân nhà'
+    case 'PB-T2:3':
+      return mark(x) + ' về ô 1 · Đẩy 2 → ' + tags(a.hits)
+    case 'PB-T3:3':
+      return 'Đẩy 2 → ' + mark(x) + ' · Mũi Gió tiến 1'
+    case 'PB-F1:2':
+      return mark(x) + ' lên ô 2 · +1 Lực'
+    case 'PB-F2:3':
+      return tags(a.a) + ' → ô 2 · ' + mark(y) + ' +1 Lực'
+    case 'PB-F2:4':
+      return tags(a.a) + ' về gốc · Đẩy 2 → ' + tags(a.hits)
     case 'LH-V:0':
       return 'Cầu phe mình thành Cầu Ngập đến hết lượt đối thủ'
     case 'LH-V:3':

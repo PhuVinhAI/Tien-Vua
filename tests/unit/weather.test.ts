@@ -1,16 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
-import { engine as E, floodScenario, initial } from '../../studio/scenarios.ts'
+import { engine as E, floodScenario, initial, stormRecallScenario } from '../../studio/scenarios.ts'
 import { createArena } from '../../src/core/engine.ts'
 import books from '../../src/data/catalog.json' with { type: 'json' }
 import { terrainOf } from '../../src/core/fieldEffects.ts'
 import { ruleFor } from '../../src/core/skills/index.ts'
 import {
   defaultWeather,
+  canCallStorm,
   isWeatherId,
   weatherOf,
   weatherTypes,
+  stormCallWait,
   type WeatherId,
 } from '../../src/core/weather.ts'
 import {
@@ -22,6 +24,7 @@ import {
   type ReplayArchive,
 } from '../../src/features/replay/format.ts'
 import WeatherAnnouncement from '../../src/features/duel/weather/WeatherAnnouncement.vue'
+import Bank from '../../src/features/duel/Bank.vue'
 
 const fixtureId = 'test-breeze'
 function testWeather(effects: (typeof weatherTypes)[WeatherId]['effects'] = []) {
@@ -81,6 +84,30 @@ it('Hiệu ứng thời tiết chạy đúng một lần đầu mỗi lượt v�
   expect(Object.keys(next.starts ?? {}).every((key) => key.endsWith('/weather:' + weather))).toBe(
     true,
   )
+})
+
+it('Hai chiêu gọi bão hồi theo lượt kể cả khi thời tiết khác đang có hiệu lực', () => {
+  const weather = testWeather([
+    {
+      description: 'Quân màu Vàng phe đến lượt nhận 1 Lực.',
+      onTurnStart: ({ state, force }) => force(state.who * 4, 1),
+    },
+  ])
+  const pass = { kind: 'pass' } as const
+  const end = (s: ReturnType<typeof stormRecallScenario>) =>
+    E.step(E.step({ ...s, phase: 'post' }, pass), pass)
+  let s = end(stormRecallScenario())
+  expect(stormCallWait(s)).toBe(2)
+  s = end({ ...s, weather })
+  expect(weatherOf(s)).toBe(weather)
+  expect(stormCallWait(s)).toBe(1)
+  expect(s.men[4].n).toBe(1)
+  s = end(s)
+  expect(weatherOf(s)).toBe(weather)
+  expect(stormCallWait(s)).toBe(0)
+  expect(s.men[0].n).toBe(1)
+  expect(canCallStorm(s, 0)).toBe(false)
+  expect(canCallStorm({ ...s, weather: defaultWeather }, 0)).toBe(true)
 })
 
 it('Chiêu đổi thời tiết khi giải quyết và chiêu khác dùng trạng thái đó để chọn đích', () => {
@@ -186,4 +213,43 @@ it('Bảng thời tiết báo lúc vào sân, thay bảng khi trời đổi và 
     app.unmount()
   }
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it('Vệt gió đổi theo quân chịu bão cả khi vị trí ở mép giữ nguyên trong nhịp rơi', async () => {
+  const s = initial('PB', 'LT')
+  s.men[1].p = 4
+  const gusting = ref<number[]>([2, 3])
+  const root = document.createElement('div')
+  const app = createApp({
+    render: () =>
+      h(Bank, {
+        t: 0,
+        match: { me: 0, difficulty: 'normal', bot: 'LT', s, history: [] },
+        s,
+        ready: [],
+        targets: [],
+        picks: [],
+        badges: new Map(),
+        landings: new Map(),
+        steps: [],
+        hit: [],
+        gusting: gusting.value,
+      }),
+  })
+  const wakes = () =>
+    [...root.querySelectorAll('.storm-wake')].map((wake) =>
+      wake.closest('[data-lane]')?.getAttribute('data-lane'),
+    )
+  app.mount(root)
+  try {
+    expect(wakes()).toEqual(['2', '3'])
+    gusting.value = [1]
+    await nextTick()
+    expect(wakes()).toEqual(['1'])
+    gusting.value = []
+    await nextTick()
+    expect(wakes()).toEqual([])
+  } finally {
+    app.unmount()
+  }
 })

@@ -4,6 +4,8 @@ import {
   DAN_TRIEU_REVISION,
   HOI_TRIEU_BALANCE_REVISION,
   HOI_TRIEU_REVISION,
+  LAM_HAI_REVISION,
+  PHUC_BAO_REVISION,
   RULES_REVISION,
   TU_SAC_REVISION,
 } from './skills/types.ts'
@@ -23,6 +25,8 @@ export function replayArena(live: Engine, revision: number = 84): Engine {
       HOI_TRIEU_REVISION,
       HOI_TRIEU_BALANCE_REVISION,
       DAN_TRIEU_REVISION,
+      LAM_HAI_REVISION,
+      PHUC_BAO_REVISION,
     ].includes(revision)
   )
     throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')

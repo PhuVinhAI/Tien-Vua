@@ -18,6 +18,7 @@
 | Bộ | Bốn ID, quốc gia, thế đặc trưng, nguồn Lực đầu tiên, đòn khai thác và cách phá thế | Từ khai cuộc tới thế đặc trưng, thử đường bị ngắt và đổi phe với AI đúng bộ |
 | Pack và xuất thân | Khoảng trống của đội gốc, Tướng bị thay, vai trò mới, ID, nguồn phát hành và quốc gia | So đội gốc với đội thay một Tướng, thử ghép chéo, dự bị, bộ lọc và lưu đội |
 | Thăng Vị | Dạng gốc, cha, điều kiện, cách nạp lại, quyền kế thừa, điểm dừng | Đạt nhánh từ thế hợp lệ, thử Hộ Giá, Thoái Vị, Quy Nguyên, dùng lại quyền và phát lại |
+| Thời tiết hoặc bị động mới | Phạm vi, lúc hiệu lực, thời hạn, phòng thủ và điều gì công khai | Thử hai phe, đội ghép, sang lượt, tải lại và mọi góc nhìn PvP |
 | Chỉnh chiêu | Mắt xích gặp vấn đề, một thế phải đổi, một thế phải giữ, các nơi dùng chung hàm | So cùng đầu vào, thử phản công, đội ghép, tải ván và hoàn tác |
 
 ## 1. Từ chiến thuật đến chiêu
@@ -134,6 +135,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 - `name` là biệt danh xuyên suốt thẻ, lời nhắc, bài học, sân và nhật ký. Mở mặc định tab Kỹ năng. Tab Mô tả hiện `realName` và `formName` Latin, xuất thân và `bio` một câu. Tìm kiếm hỗ trợ tên Latin. Khi đổi tên, giữ ID, tên đội và kỳ thủ, kiểm tra `src/core/historyNames.ts`.
 - Địa danh dùng tên Latin. Khai báo một lần ở `realms` trong `src/domain/origins.ts` theo thế giới → khu vực → quốc gia. Mỗi nơi cần tên và mô tả. Quốc gia có `crest` thuộc `modes` và `paint` dạng `#RRGGBB`. Chọn `style` từ `modes` trong `src/domain/bookRules.ts`.
 - `mark` là dữ liệu đường SVG `d` khung 32×32. `emblem` dùng khung 96×96 của bản đồ 2D. Vua gốc có thể dùng biểu tượng vương miện chung. Chỉ dùng SVG. Kiểm tra bằng mắt để tránh trùng hình, thiếu nét hoặc cắt viền.
+- Gắn `passive` bằng ID đã đăng ký trong `src/core/passives.ts` ở hồ sơ quân gốc. Dạng Thăng Vị kế thừa qua ID gốc. Thêm SVG vào `SkillBook.vue` và kiểm tra từ hồ sơ, đội ghép và góc nhìn cầu còn ẩn.
 - `needs` chứa một lời nhắc cho mỗi ô theo thứ tự. Thêm `revealNeed` cho chiêu Lộ ghép. Mô tả điều kiện còn thiếu dựa trên dữ liệu người chơi được phép thấy.
 
 ### Ô chiêu và mã xử lý
@@ -170,6 +172,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
    Với hiệu ứng sân, chốt phe tạo, phạm vi và thời hạn. Dùng `terrainOf(state, side)` nếu `targets` hoặc `resolve` cần xét loại sân. Kiểm tra riêng hạn của hiệu ứng, quyền đã dùng và mốc vừa thực hiện khi sang đợt, di chuyển, Quy Nguyên và phát lại. Khai báo SVG riêng và kiểm tra huy hiệu của mỗi phe khi sân đổi hoặc hiệu ứng hết hạn. Lặp lại [thế Triều Dâng](QA.md#thử-luật-và-ván-lưu) với hai phe.
 
    Với thời tiết, đăng ký ID, tên và mô tả hiệu ứng trong `src/core/weather.ts` rồi thêm đường nét SVG trong `WeatherMark.vue`. Dùng `weatherOf(state)` ở nơi xét điều kiện và `setWeather(id)` khi chiêu giải quyết. Hiệu ứng đầu lượt có `onTurnStart`. Khi bật hiệu ứng đổi kết quả, ghi mốc luật theo bước 5 và thử ca trời quang, đổi thời tiết, Kháng Chỉ, sang lượt và replay bằng `npm run test:unit -- tests/unit/weather.test.ts`.
+
+   Với Bão Biển, dùng `callStorm` và `pullStorm` để giữ lượt gió và hạn gọi theo phe. Nhịp gió phát sinh khi nhường khép lượt phải có nhật ký và hình trong ván lưu, PvP và replay. Lặp lại với `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts`.
 
 ### Các điểm tích hợp
 

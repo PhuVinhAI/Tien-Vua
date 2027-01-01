@@ -121,6 +121,26 @@ it('Đóng giữa lúc rơi, mở lại, đi từng bước và phát lại khô
   expect(JSON.stringify(restoreMatch())).toBe(stable)
   expect(resumed.playing).toBeUndefined()
 })
+it('Khôi phục đúng nhịp bão từ một lần nhường đang phát và lưu vào nhật ký', () => {
+  const s = E.step(scenario('pb-edge'), { kind: 'pass' })
+  const m: Match = { difficulty: 'normal', me: 1, bot: 'LT', s, history: [] }
+  const one = mount(m)
+  one.play(one.choices.value.find((a) => a.kind === 'pass')!)
+  one.nextBeat()
+  expect(one.frame.value?.fx).toBe('storm')
+  release()
+  const saved = restoreMatch()!
+  expect(saved.playing?.kind).toBe('pass')
+  const two = mount(saved)
+  for (let i = 0; i < 28 && saved.playing; i++) two.nextBeat()
+  expect(saved.s).toMatchObject({ won: 2, stormDraw: true, stormCalls: 1 })
+  expect(saved.history.at(-1)?.text).toContain('Hai Vua cùng bị Bão Biển')
+  const snapshot = JSON.stringify(saved)
+  two.review(s.turn)
+  two.nextBeat()
+  expect(two.frame.value?.fx).toBe('storm')
+  expect(JSON.stringify(restoreMatch())).toBe(snapshot)
+})
 it('Phản ứng Kháng Chỉ ở giao diện dọc không bỏ qua bước chọn Ấn', async () => {
   const m: Match = { difficulty: 'hard', me: 1, bot: 'XP', s: scenario('block'), history: [] }
   const div = document.createElement('div')

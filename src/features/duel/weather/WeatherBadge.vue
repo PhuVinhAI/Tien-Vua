@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { weatherOf, weatherTypes, type WeatherState } from '../../../core/weather'
+import { stormOf, weatherOf, weatherTypes, type WeatherState } from '../../../core/weather'
 import Icon from '../../../ui/Icon.vue'
 import Modal from '../../../ui/Modal.vue'
 import WeatherMark from './WeatherMark.vue'
 
-const props = defineProps<{ state: WeatherState; compact?: boolean }>()
+const props = defineProps<{ state: Pick<WeatherState, 'weather' | 'storm'>; compact?: boolean }>()
 const open = ref(false)
 const weather = computed(() => weatherOf(props.state))
+const storm = computed(() => stormOf(props.state))
 const definition = computed(() => weatherTypes[weather.value])
 const title = computed(() => 'Thời tiết · ' + definition.value.name)
+const owner = computed(() => (storm.value?.owner === 1 ? 'Q' : 'P'))
+const forecast = computed(() =>
+  storm.value ? 'Phe ' + owner.value + ' gọi · Còn ' + storm.value.remaining + ' nhịp' : '',
+)
 </script>
 
 <template>
@@ -18,21 +23,24 @@ const title = computed(() => 'Thời tiết · ' + definition.value.name)
     class="weather-badge"
     :class="{ compact }"
     :data-weather="weather"
-    :aria-label="title + ' · Xem thông tin'"
-    :title="title"
+    :aria-label="[title, forecast, 'Xem thông tin'].filter(Boolean).join(' · ')"
+    :title="[title, forecast].filter(Boolean).join(' · ')"
     aria-haspopup="dialog"
     :aria-expanded="open"
     @click.stop="open = true"
   >
     <WeatherMark :weather="weather" />
     <span class="weather-label">{{ definition.name }}</span>
+    <span v-if="storm" class="storm-count" aria-hidden="true">
+      {{ owner }}·{{ storm.remaining }}
+    </span>
     <Icon name="more" :size="12" />
   </button>
   <Modal v-if="open" :title="title" @close="open = false">
     <div class="weather-panel">
       <WeatherMark :weather="weather" />
       <div>
-        <strong>Toàn sân</strong>
+        <strong>{{ forecast || 'Toàn sân' }}</strong>
         <p v-if="!definition.effects.length">Chưa có hiệu ứng thời tiết.</p>
         <ul v-else>
           <li v-for="effect in definition.effects" :key="effect.description">
@@ -67,6 +75,13 @@ const title = computed(() => 'Thời tiết · ' + definition.value.name)
 .weather-badge .ic {
   color: #b7d2e8;
 }
+.storm-count {
+  padding: 3px 4px;
+  border-radius: 4px;
+  color: #d9fdff;
+  background: #102d48;
+  font-variant-numeric: tabular-nums;
+}
 .weather-badge.compact {
   --weather-mark-size: 25px;
   flex: none;
@@ -89,6 +104,10 @@ const title = computed(() => 'Thời tiết · ' + definition.value.name)
   }
   .compact :is(.weather-label, .ic) {
     display: none;
+  }
+  .compact .storm-count {
+    padding-inline: 1px;
+    font-size: 11px;
   }
 }
 .weather-badge:focus-visible {

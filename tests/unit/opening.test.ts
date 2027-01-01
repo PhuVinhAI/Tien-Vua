@@ -29,10 +29,10 @@ beforeEach(() => {
   Object.assign(desk, restore({}))
 })
 
-it('28 quân, 118 ô, 3 L0 kép và không còn Tự Lộ', () => {
+it('32 quân, 135 ô, 3 L0 kép và không còn Tự Lộ', () => {
   const cards = Object.values(E.cards)
-  expect(cards).toHaveLength(28)
-  expect(cards.flatMap((c) => c.skills)).toHaveLength(118)
+  expect(cards).toHaveLength(32)
+  expect(cards.flatMap((c) => c.skills)).toHaveLength(135)
   expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
     'XP-T',
     'LT-C',

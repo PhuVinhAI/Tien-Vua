@@ -6,6 +6,7 @@ import { rules, apply, create, present } from '../../server/game'
 import { faces, type Command, type Reply, type RoomView } from '../../src/features/pvp/protocol'
 import catalog from '../../src/data/catalog.json'
 import { scenario } from '../../studio/scenarios'
+import { stormDrawText } from '../../src/core/weather'
 import { decodeReplays, displayBoard, encodeReplays } from '../../src/features/replay/format'
 const [xp, lt, tc] = catalog.map((x) => x.members.map((m) => m.id))
 const hues = [1, 3, 2, 0]
@@ -729,4 +730,76 @@ it('PvP Lam Hải đồng bộ Cầu Ngập và Bơi né cho hai ghế, giấu m
   const swim = archive.beats.find((beat) => beat.fx === 'swim')!
   expect(displayBoard(swim.board, archive).men[2].swam).toBe(true)
   expect(board(-1).replay).toBeUndefined()
+})
+
+it('PvP lưu nhịp bão khi sang lượt, giữ kín Trụ Bão và phát lại lý do hòa', () => {
+  const r = create('Procella')
+  r.seats.push({ name: 'Nubimare' })
+  r.first = 0
+  r.game = rules.step(scenario('pb-edge'), { kind: 'pass' })
+  r.seats.forEach((seat, i) => (seat.ids = r.game!.teams[i]))
+  r.timing = { startedAt: 500 }
+  const play = () => {
+    const s = r.game!
+    const pass = rules.legal(s).find((a) => a.kind === 'pass')!
+    apply(r, s.at, { op: 'play', key: rules.actionKey(pass) }, 3500)
+  }
+  const before = r.seq
+  const restored = JSON.parse(JSON.stringify(r)) as typeof r
+  Object.assign(r, restored)
+  play()
+
+  for (const seat of [0, 1, -1] as const) {
+    const view = present(r, seat, 'XABCDE', 1, before, 5000).battle!
+    expect(view.s).toMatchObject({ won: 2, stormDraw: true })
+    expect(view.outcome).toBe(stormDrawText)
+    expect(view.elapsedMs).toBe(3000)
+    expect(view.history.at(-1)?.text).toContain('Gió xô qua toàn sân')
+    const gust = view.events.flatMap(({ frames }) => frames).find((f) => f.fx === 'storm')!
+    expect(gust.state.storm).toEqual({ owner: 0, remaining: 1, pulled: 0 })
+    expect(gust.state.men[3]).toMatchObject({ id: seat === 0 ? 'PB-T1' : '', p: 4 })
+    expect(gust.targets).not.toContain(3)
+    if (seat === -1) expect(view.replay).toBeUndefined()
+    else {
+      const [replay] = decodeReplays(encodeReplays([view.replay!]))
+      expect(replay.beats.at(-1)).toMatchObject({ text: stormDrawText, board: { stormDraw: true } })
+    }
+  }
+})
+
+it('PvP đồng bộ lượt gọi lại sau khi bão tan, kể cả nối lại và nhập replay', () => {
+  let r = create('Procella')
+  r.seats.push({ name: 'Nubimare' })
+  r.first = 0
+  r.game = rules.step(scenario('pb-recall'), { kind: 'pass' })
+  r.seats.forEach((seat, i) => (seat.ids = r.game!.teams[i]))
+  const board = (seat: 0 | 1 | -1) => present(r, seat, 'XABCDE', 1, 0).battle!
+  const play = (pick: (a: ReturnType<typeof rules.legal>[number]) => boolean) => {
+    const s = r.game!
+    const a = rules.legal(s).find(pick)!
+    expect(a).toBeDefined()
+    apply(r, s.at, { op: 'play', key: rules.actionKey(a) })
+  }
+  play((a) => a.kind === 'pass')
+  r = JSON.parse(JSON.stringify(r))
+  for (const seat of [0, 1, -1] as const) {
+    const view = board(seat)
+    expect(view.s).toMatchObject({ turn: 7, stormReadyTurn: 9, stormCalls: 1 })
+    expect(view.s.storm).toBeUndefined()
+    expect(view.choices.some((a) => a.code === 'PB-T1:3')).toBe(false)
+    expect(
+      view.events.flatMap((e) => e.frames).some((frame) => frame.state.stormReadyTurn === 9),
+    ).toBe(true)
+  }
+  for (let i = 0; i < 12 && r.game!.turn < 9; i++)
+    play((a) => a.kind === 'pass' || (a.kind === 'move' && a.n === 1))
+  expect(board(0).s).toMatchObject({ turn: 9, who: 0 })
+  expect(board(0).s.stormReadyTurn).toBeUndefined()
+  play((a) => a.code === 'PB-T1:3')
+  play((a) => a.kind === 'allow')
+  expect(board(-1).s.storm).toEqual({ owner: 0, remaining: 2, pulled: 0 })
+  apply(r, 1, { op: 'resign' })
+  const [archive] = decodeReplays(encodeReplays([board(0).replay!]))
+  expect(archive.beats.some((b) => b.board.stormReadyTurn === 9 && b.board.turn === 8)).toBe(true)
+  expect(archive.beats.at(-1)?.board.storm?.remaining).toBe(2)
 })

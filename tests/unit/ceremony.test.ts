@@ -90,7 +90,7 @@ function mockMotion() {
 function scene() {
   const root = document.createElement('main')
   root.innerHTML =
-    '<div class="dv-field"><div class="dv-chasm"></div><div data-phe="0"><i class="dv-teamlabel"></i><i class="dv-seal"></i></div><div data-phe="1"><i class="dv-teamlabel"></i></div>' +
+    '<div class="dv-field"><div class="storm-gust"></div><div class="dv-chasm"></div><div data-phe="0"><i class="dv-teamlabel"></i><i class="dv-seal"></i></div><div data-phe="1"><i class="dv-teamlabel"></i></div>' +
     [0, 1]
       .map(
         (i) =>

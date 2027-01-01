@@ -498,5 +498,83 @@
       "Cần đồng minh ngang hàng Vua ở ô 2–4 và hai địch đối diện ngoài gốc.",
       "Cần Vua và địch đối diện ở ô 3–4, cùng một địch thứ hai ở ô 3–4."
     ]
+  },
+  "PB-V": {
+    "realName": "Aulus Turbinus",
+    "country": "Procella",
+    "bio": "Vua Procella đợi hai cầu nhà chắc chân rồi mới ra lệnh gọi bão.",
+    "mark": "M5 12l5 3 6-8 6 8 5-3-3 11H8zm4 14h14M16 17l2 2-2 2-2-2z",
+    "passive": "stormproof",
+    "needs": [
+      "Cần hai quân nhà ở ô 1–3, ít nhất một ở ô 2–3.",
+      "Cần đồng minh ở ô 2–4.",
+      "Cần đồng minh vừa được Cú chính đẩy tới ô 2–4 và có địch đối diện ngoài gốc.",
+      "Cần Bão Biển, hai cầu nhà liền kề ở ô 2–4 và địch đối diện ở ô 2–4.",
+      "Cần hai địch trên cầu liền kề, một ở ô 3 và một ở ô 4."
+    ]
+  },
+  "PB-T1": {
+    "realName": "Lucia Vela",
+    "country": "Procella",
+    "bio": "Chọn luồng gió bằng lá cờ ngắn buộc ngang dây neo.",
+    "mark": "M6 28V5l2-2 2 2v2q7-5 15 1l-4 4 4 4q-9 3-15-1v13zm7-15 4 2 4-3-5-2z",
+    "emblem": "M21 83V19l6-7 6 7v7q21-13 43 2L64 40l12 12q-25 7-43-4v35zM43 35l9 6 11-7-11-5z",
+    "passive": "stormproof",
+    "needs": [
+      "Cần ở gốc khi Cú chính vừa đưa đồng minh tới ô 1.",
+      "Cần đồng minh cùng hàng ở ô 1–3, dưới 3 Lực.",
+      "Cần đứng ở ô 2–4 và có đồng minh ô 1–3 còn chỗ nhận 2 Lực.",
+      "Cần đứng cùng hàng ô 2 hoặc 3 với đồng minh."
+    ]
+  },
+  "PB-T2": {
+    "realName": "Marcus Clausus",
+    "country": "Procella",
+    "bio": "Vận hành cửa cống để đưa triều cường vào những cầu đã buộc dây giữ.",
+    "mark": "M4 26V9l12-5 12 5v17h-5V12l-7-3-7 3v14zm9-13h6v12h-6zM4 28q4-3 8 0t8 0 8 0v2H4z",
+    "emblem": "M14 77V32l34-14 34 14v45H69V40l-21-9-21 9v37zm25-34h18v32H39zM14 83q10-7 22 0t24 0 22 0v4H14z",
+    "passive": "stormproof",
+    "needs": [
+      "Cần đứng ở ô 2 hoặc 3.",
+      "Cần đứng ô 1–3, bão còn ít nhất 2 nhịp và phe chưa kéo cơn bão này.",
+      "Cần Cầu Ngập và hai quân nhà ở cùng hàng ô 3 hoặc 4, có một quân vừa bơi.",
+      "Cần Cầu Ngập và đồng minh ô 2–3 đối diện địch ô 3–4."
+    ]
+  },
+  "PB-T3": {
+    "realName": "Iunia Auster",
+    "country": "Procella",
+    "bio": "Chờ gió dồn sát mép rồi mới đổi mũi sang cây cầu kế bên.",
+    "mark": "M29 5 17 29l-2-8-8 2zm-8 6-17 7 9-8-2-5z",
+    "emblem": "M83 14 47 85l-5-27-24 6zm-22 18L10 55 37 31l-7-15z",
+    "passive": "stormproof",
+    "needs": [
+      "Cần đứng ô 1 và địch đối diện ở ô 2–3.",
+      "Cần đứng ngoài gốc và địch đối diện ở ô 1–2.",
+      "Cần Bão Biển, đứng ngoài gốc và đối diện địch vừa đi Cú chính tới ô 3.",
+      "Cần ở ô 2–3, địch đối diện ô 2 và địch kề ở ô 3–4."
+    ]
+  },
+  "PB-F1": {
+    "formName": "Praefectus Ventorum",
+    "emblem": "M12 34l21 9 15-23 15 23 21-9-9 23H21zm11 29h50v7H23zm23 6 4 5-4 5-4-5Z",
+    "needs": [
+      "Cần Bão Biển, Vua ở ô 0–2 và địch đối diện ô 3.",
+      "Cần Bão Biển, địch vừa đi Cú chính tới ô 2–3 và một địch kề ở ô 3.",
+      "Cần Bão Biển và đồng minh có Trụ Bão ở ô 1, dưới 3 Lực.",
+      "Cần Bão Biển và hai địch liền cầu ở ô 2–3.",
+      "Cần Bão Biển và hai địch liền cầu ở ô 3–4."
+    ]
+  },
+  "PB-F2": {
+    "formName": "Custos Aggeris",
+    "emblem": "M11 73V35l37-18 37 18v38H72V42L48 32 24 42v31zm27-26h20v26H38zm-25 33q12-8 24 0t24 0 22 0v5H13z",
+    "needs": [
+      "Cần Cầu Ngập và Vua ở ô 2–4.",
+      "Cần Cầu Ngập và đồng minh ô 1–3 dưới 3 Lực.",
+      "Cần Cầu Ngập và một quân nhà vừa bơi ở ô 2–4.",
+      "Cần Cầu Ngập, đồng minh ô 3–4 và đồng minh ô 1 dưới 3 Lực.",
+      "Cần Cầu Ngập, hai quân nhà cùng hàng ô 2 hoặc 3 và hai địch đối diện ở ô 2–4."
+    ]
   }
 }

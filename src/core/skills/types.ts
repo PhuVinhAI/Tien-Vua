@@ -7,7 +7,9 @@ export const HOI_TRIEU_REVISION = 88
 export const HOI_TRIEU_BALANCE_REVISION = 89
 export const DAN_TRIEU_REVISION = 90
 export const LAM_HAI_REVISION = 91
-export const RULES_REVISION = LAM_HAI_REVISION
+export const PHUC_BAO_REVISION = 92
+export const STORM_RECALL_REVISION = 93
+export const RULES_REVISION = STORM_RECALL_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
@@ -77,6 +79,8 @@ export interface EffectContext {
   intoLine: (index: number) => void
   raiseField: (id: FieldEffectId, scope: FieldScope, turns: number) => void
   setWeather: (id: WeatherId) => void
+  callStorm: (turns: 2 | 3) => void
+  pullStorm: () => void
   log:
     | ((
         text: string,

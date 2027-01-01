@@ -1782,6 +1782,9 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 #app #main .dv-pick .dv-general[data-deck='LH'] {
   --land: url('../assets/duel-lam-hai.svg');
 }
+#app #main .dv-pick .dv-general[data-deck='PB'] {
+  --land: url('../assets/duel-phuc-bao.svg');
+}
 #app #main .dv-pick .dv-general {
   grid-template-columns: 70px 1fr;
   gap: 13px;

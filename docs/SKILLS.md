@@ -1,4 +1,4 @@
-# Chỉ mục 181 chiêu
+# Chỉ mục 208 chiêu
 
 Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.
 
@@ -158,6 +158,28 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Gác Bờ | LH-T3:2 | Giữ Mỏm | Ứng | 1 Lực | [deckLH.ts · 149](../src/core/skills/deckLH.ts#L149) |
 | Gác Bờ | LH-T3:3 | Ép Mép | Chủ động | 2 Lực | [deckLH.ts · 157](../src/core/skills/deckLH.ts#L157) |
 
+## Phục Bão · PB
+
+| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
+|---|---|---|---|---|---|
+| Tâm Bão Vương | PB-V:0 | Gọi Bão | Vương Lệnh | Miễn phí · 1/lượt | [deckPB.ts · 9](../src/core/skills/deckPB.ts#L9) |
+| Tâm Bão Vương | PB-V:1 | Hạ Buồm | Chủ động | 1 Lực | [deckPB.ts · 19](../src/core/skills/deckPB.ts#L19) |
+| Tâm Bão Vương | PB-V:2 | Dội Gió | Ứng | 2 Lực | [deckPB.ts · 28](../src/core/skills/deckPB.ts#L28) |
+| Tâm Bão Vương | PB-V:3 | Khóa Gió | Chủ động | 2 Lực | [deckPB.ts · 37](../src/core/skills/deckPB.ts#L37) |
+| Tâm Bão Vương | PB-V:4 | Ép Mép Bão | Vương Uy | 3 Lực | [deckPB.ts · 50](../src/core/skills/deckPB.ts#L50) |
+| Cờ Giông | PB-T1:0 | Hứng Gió | Sân · Ứng | Lộ | [deckPB.ts · 58](../src/core/skills/deckPB.ts#L58) |
+| Cờ Giông | PB-T1:1 | Cắm Cờ | Chủ động | 1 Lực | [deckPB.ts · 69](../src/core/skills/deckPB.ts#L69) |
+| Cờ Giông | PB-T1:2 | Thu Cờ | Chủ động | 2 Lực | [deckPB.ts · 75](../src/core/skills/deckPB.ts#L75) |
+| Cờ Giông | PB-T1:3 | Dựng Phong Kỳ | Chủ động | 3 Lực | [deckPB.ts · 84](../src/core/skills/deckPB.ts#L84) |
+| Thợ Cống | PB-T2:0 | Mở Van | Sân | Lộ | [deckPB.ts · 93](../src/core/skills/deckPB.ts#L93) |
+| Thợ Cống | PB-T2:1 | Kéo Bão | Chủ động | 1 Lực | [deckPB.ts · 102](../src/core/skills/deckPB.ts#L102) |
+| Thợ Cống | PB-T2:2 | Xả Cống | Ứng | 2 Lực | [deckPB.ts · 110](../src/core/skills/deckPB.ts#L110) |
+| Thợ Cống | PB-T2:3 | Đẩy Cửa Cống | Chủ động | 3 Lực | [deckPB.ts · 123](../src/core/skills/deckPB.ts#L123) |
+| Mũi Gió | PB-T3:0 | Men Gió | Sân | Lộ | [deckPB.ts · 134](../src/core/skills/deckPB.ts#L134) |
+| Mũi Gió | PB-T3:1 | Chọc Gió | Chủ động | 1 Lực | [deckPB.ts · 143](../src/core/skills/deckPB.ts#L143) |
+| Mũi Gió | PB-T3:2 | Dồn Vào Gió | Ứng | 2 Lực | [deckPB.ts · 151](../src/core/skills/deckPB.ts#L151) |
+| Mũi Gió | PB-T3:3 | Dạt Mũi | Chủ động | 3 Lực | [deckPB.ts · 166](../src/core/skills/deckPB.ts#L166) |
+
 ## Thăng Vị · TV1
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
@@ -222,4 +244,14 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Phá Đê Vương | LH-F2:2 | Đập Bờ | Ứng | 1 Lực | [promotionLH.ts · 63](../src/core/skills/promotionLH.ts#L63) |
 | Phá Đê Vương | LH-F2:3 | Khóa Vịnh | Chủ động | 2 Lực | [promotionLH.ts · 70](../src/core/skills/promotionLH.ts#L70) |
 | Phá Đê Vương | LH-F2:4 | Vỡ Đê | Vương Uy | 3 Lực | [promotionLH.ts · 81](../src/core/skills/promotionLH.ts#L81) |
+| Điều Phong Vương | PB-F1:0 | Quét Gió | Chủ động | 0 Lực | [promotionPB.ts · 9](../src/core/skills/promotionPB.ts#L9) |
+| Điều Phong Vương | PB-F1:1 | Theo Luồng | Ứng | 1 Lực | [promotionPB.ts · 17](../src/core/skills/promotionPB.ts#L17) |
+| Điều Phong Vương | PB-F1:2 | Đặt Neo Gió | Chủ động | 1 Lực | [promotionPB.ts · 32](../src/core/skills/promotionPB.ts#L32) |
+| Điều Phong Vương | PB-F1:3 | Gió Ép Mép | Chủ động | 2 Lực | [promotionPB.ts · 42](../src/core/skills/promotionPB.ts#L42) |
+| Điều Phong Vương | PB-F1:4 | Lưỡi Bão | Vương Uy | 3 Lực | [promotionPB.ts · 56](../src/core/skills/promotionPB.ts#L56) |
+| Hộ Đê Vương | PB-F2:0 | Neo Chân Đê | Chủ động | 0 Lực | [promotionPB.ts · 68](../src/core/skills/promotionPB.ts#L68) |
+| Hộ Đê Vương | PB-F2:1 | Lót Cầu | Chủ động | 1 Lực | [promotionPB.ts · 76](../src/core/skills/promotionPB.ts#L76) |
+| Hộ Đê Vương | PB-F2:2 | Theo Phao | Ứng | 1 Lực | [promotionPB.ts · 83](../src/core/skills/promotionPB.ts#L83) |
+| Hộ Đê Vương | PB-F2:3 | Chỉnh Đê | Chủ động | 2 Lực | [promotionPB.ts · 92](../src/core/skills/promotionPB.ts#L92) |
+| Hộ Đê Vương | PB-F2:4 | Khóa Cửa Biển | Vương Uy | 3 Lực | [promotionPB.ts · 104](../src/core/skills/promotionPB.ts#L104) |
 

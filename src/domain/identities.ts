@@ -10,6 +10,7 @@ export interface Identity {
   emblem?: string
   needs: string[]
   revealNeed?: string
+  passive?: string
 }
 export const identities: Record<string, Identity> = data
 export const identityOf = (id: string) =>

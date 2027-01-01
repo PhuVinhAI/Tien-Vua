@@ -6,7 +6,16 @@ import {
   type FieldEffect,
   type FieldEffectId,
 } from '../../core/fieldEffects.ts'
-import { defaultWeather, isWeatherId, weatherOf, type WeatherId } from '../../core/weather.ts'
+import {
+  defaultWeather,
+  isWeatherId,
+  stormCooldownTurns,
+  stormCallWait,
+  stormOf,
+  weatherOf,
+  type Storm,
+  type WeatherId,
+} from '../../core/weather.ts'
 import { formById } from '../../core/promotion.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
@@ -29,6 +38,10 @@ export type ReplayBoard = {
   draw?: number
   fields?: readonly FieldEffect[]
   weather?: WeatherId
+  storm?: Readonly<Storm>
+  stormCalls?: number
+  stormReadyTurn?: number
+  stormDraw?: true
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -69,6 +82,7 @@ export const replayLineup = (s: State) => ({
 export function captureBoard(s: State): ReplayBoard {
   const fields = activeFields(s)
   const weather = weatherOf(s)
+  const storm = stormOf(s)
   return {
     lanes: s.men.map<Lane>((m) => {
       const lane: Lane = [
@@ -93,6 +107,10 @@ export function captureBoard(s: State): ReplayBoard {
     ...(s.drawWindow ? { draw: s.drawWindow } : {}),
     ...(fields.length ? { fields } : {}),
     ...(weather !== defaultWeather ? { weather } : {}),
+    ...(storm ? { storm } : {}),
+    ...(s.stormCalls ? { stormCalls: s.stormCalls } : {}),
+    ...(stormCallWait(s) ? { stormReadyTurn: s.stormReadyTurn } : {}),
+    ...(s.stormDraw ? { stormDraw: true as const } : {}),
   }
 }
 
@@ -161,6 +179,10 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     drawWindow: b.draw,
     ...(b.fields ? { fields: b.fields } : {}),
     ...(b.weather === undefined ? {} : { weather: b.weather }),
+    ...(b.storm ? { storm: b.storm } : {}),
+    ...(b.stormCalls ? { stormCalls: b.stormCalls } : {}),
+    ...(b.stormReadyTurn ? { stormReadyTurn: b.stormReadyTurn } : {}),
+    ...(b.stormDraw ? { stormDraw: b.stormDraw } : {}),
   }
 }
 
@@ -195,9 +217,10 @@ const effects: readonly Effect[] = [
   'pass',
   'block',
   'swim',
+  'storm',
 ]
 const fieldIds = Object.keys(fieldEffects) as FieldEffectId[]
-const details: readonly EffectDetail[] = ['swap', 'recharge', 'steal', 'restore', 'guard']
+const details: readonly EffectDetail[] = ['swap', 'recharge', 'steal', 'restore', 'guard', 'gust']
 const cues: readonly Cue[] = ['reset', 'decree', 'gift']
 const record = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -250,8 +273,26 @@ function readFields(value: unknown, turn: number): FieldEffect[] {
 }
 function readBoard(value: unknown, lineup: string[]): ReplayBoard {
   if (!record(value)) return invalid()
-  const { lanes, turn, who, at, phase, ask, cmd, seals, orders, ult, won, draw, fields, weather } =
-    value
+  const {
+    lanes,
+    turn,
+    who,
+    at,
+    phase,
+    ask,
+    cmd,
+    seals,
+    orders,
+    ult,
+    won,
+    draw,
+    fields,
+    weather,
+    storm,
+    stormCalls,
+    stormReadyTurn,
+    stormDraw,
+  } = value
   if (
     !Array.isArray(lanes) ||
     lanes.length !== 8 ||
@@ -269,9 +310,28 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     !integer(ult, 0, 3) ||
     (won !== -1 && won !== 2 && !side(won)) ||
     (draw !== undefined && !integer(draw, 3, Number.MAX_SAFE_INTEGER)) ||
-    (weather !== undefined && !isWeatherId(weather))
+    (weather !== undefined && !isWeatherId(weather)) ||
+    (stormCalls !== undefined && !integer(stormCalls, 1, 3)) ||
+    (stormReadyTurn !== undefined &&
+      (weather === 'storm' || !integer(stormReadyTurn, turn + 1, turn + stormCooldownTurns))) ||
+    (stormDraw !== undefined && (stormDraw !== true || won !== 2)) ||
+    (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
+  let activeStorm: Storm | undefined
+  if (weather === 'storm') {
+    if (!record(storm)) return invalid()
+    const { owner, remaining, pulled } = storm
+    if (
+      !side(owner) ||
+      !integer(remaining, 1, 3) ||
+      !integer(pulled, 0, 3) ||
+      !stormCalls ||
+      !(stormCalls & (1 << owner))
+    )
+      return invalid()
+    activeStorm = { owner, remaining, pulled }
+  }
   return {
     lanes: lanes.map((lane, i) => readLane(lane, lineup[i])),
     turn,
@@ -287,6 +347,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(draw ? { draw } : {}),
     ...(fields === undefined ? {} : { fields: readFields(fields, turn) }),
     ...(weather === undefined ? {} : { weather }),
+    ...(activeStorm ? { storm: activeStorm } : {}),
+    ...(stormCalls ? { stormCalls } : {}),
+    ...(stormReadyTurn ? { stormReadyTurn } : {}),
+    ...(stormDraw ? { stormDraw } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

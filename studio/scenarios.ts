@@ -18,6 +18,9 @@ export const presets = [
   { id: 'ht-retreat', name: 'Hồi Triều · Rút về gốc' },
   { id: 'ht-order', name: 'Hồi Triều · Dẫn triều' },
   { id: 'lh-flood', name: 'Lam Hải · Triều Dâng' },
+  { id: 'pb-storm', name: 'Phục Bão · Gọi Bão và Kéo Bão' },
+  { id: 'pb-recall', name: 'Phục Bão · Gọi bão lần nữa' },
+  { id: 'pb-edge', name: 'Phục Bão · Hai Vua ở mép' },
   { id: 'fall', name: 'Sau cú chính làm P rơi' },
   { id: 'qn', name: 'Quy Nguyên' },
   { id: 'ult', name: 'Vương Uy' },
@@ -41,8 +44,56 @@ export function floodScenario(owner: Side = 0): State {
   s.men[opposing + 1].p = 2
   return s
 }
+export function stormScenario(owner: Side = 0): State {
+  const s = owner === 0 ? initial('PB', 'LT') : initial('LT', 'PB')
+  const home = owner * 4
+  const away = opposite(owner) * 4
+  Object.assign(s, { phase: 'post', at: owner, who: owner, cmd: away + 3, turn: 4 })
+  s.men[home + 1].p = 1
+  Object.assign(s.men[home + 2], { p: 2, n: 1 })
+  s.men[away + 2].p = 3
+  s.men[away + 3].p = 4
+  return s
+}
+export function stormRecallScenario(owner: Side = 0): State {
+  const s = initial('PB', 'PB')
+  const away = opposite(owner)
+  Object.assign(s, {
+    phase: 'post',
+    at: away,
+    who: away,
+    cmd: away * 4 + 3,
+    turn: 6,
+    weather: 'storm',
+    storm: { owner, remaining: 1, pulled: 1 << owner },
+    stormCalls: 1 << owner,
+  } satisfies Partial<State>)
+  Object.assign(s.men[owner * 4], { form: 'PB-F1', f: true, known: true })
+  for (const i of [1, 5]) Object.assign(s.men[i], { p: 2, n: 3 })
+  for (const i of [2, 6]) Object.assign(s.men[i], { p: 2, n: 1 })
+  return s
+}
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
   if (id === 'lh-flood') return floodScenario()
+  if (id === 'pb-storm') return stormScenario()
+  if (id === 'pb-recall') return stormRecallScenario()
+  if (id === 'pb-edge') {
+    const original = initial('LT', 'XP')
+    const teams = [[...original.teams[0].slice(0, 3), 'PB-T1'], original.teams[1]]
+    const s = engine.init(teams, teams.flat())
+    Object.assign(s, {
+      phase: 'post',
+      at: 0,
+      who: 0,
+      cmd: 2,
+      seals: [0, 0],
+      weather: 'storm',
+      storm: { owner: 0, remaining: 1, pulled: 0 },
+      stormCalls: 1,
+    } satisfies Partial<State>)
+    for (const i of [0, 2, 3, 4]) s.men[i].p = 4
+    return s
+  }
   const f = formById(id)
   if (id === 'ht-rescue') {
     const s = initial('HT', 'TC')
@@ -88,6 +139,8 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       'HT-B': [1, 3, 4, 1, 0, 2, 3, 0],
       'LH-F1': [1, 2, 2, 0, 2, 2, 2, 1],
       'LH-F2': [2, 2, 1, 0, 2, 3, 1, 0],
+      'PB-F1': [1, 1, 2, 0, 3, 3, 2, 0],
+      'PB-F2': [2, 1, 3, 2, 2, 1, 2, 3],
     }
     if (!setups[id]) throw Error('Thiếu thế Thăng Vị trong studio/scenarios.ts cho ' + id)
     setups[id].forEach((pos, i) => {
@@ -104,7 +157,12 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     }
     if (id === 'TC-B') s.seals[0] = 1
     if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
-    if (id === 'LH-F1') raiseField(s, 'flood', 0, 'own', 2)
+    if (id === 'LH-F1' || id === 'PB-F2') raiseField(s, 'flood', 0, 'own', 2)
+    if (id === 'PB-F1') {
+      s.weather = 'storm'
+      s.storm = { owner: 0, remaining: 2, pulled: 0 }
+      s.stormCalls = 1
+    }
     return s
   }
   if (id === 'seal') {

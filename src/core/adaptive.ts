@@ -5,6 +5,7 @@ import type { Action, Side, State } from './model.ts'
 import { signalValue } from './signalStrategy.ts'
 import { tidePlan, tideValue } from './tideStrategy.ts'
 import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
+import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
 import { tileColor } from './orders.ts'
 import type { Strategy } from './strategies.ts'
 
@@ -28,7 +29,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
         tidePlan(s, a) +
-        lamHaiPlan(s, a)
+        lamHaiPlan(s, a) +
+        phucBaoPlan(s, a, cards)
       )
     },
     shape(s, t) {
@@ -145,6 +147,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       }
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
+      if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
       return v
     },
   }

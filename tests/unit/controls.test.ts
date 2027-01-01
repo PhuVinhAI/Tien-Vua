@@ -128,6 +128,31 @@ it.each([0, 1] as const)('Thanh tên báo quyền mở màn Q trong Đấu máy 
   )
   expect(text('.dv-bank[data-phe="1"] .bank-turn-short')).toBe(me === 1 ? 'Lượt mình' : 'Lượt địch')
 })
+it('Đếm lượt hồi trong thẻ Gọi Bão và Dựng Phong Kỳ trên sân', async () => {
+  const m = game('pb-recall')
+  const pass = { kind: 'pass' } as const
+  m.s = E.step(E.step(m.s, pass), pass)
+  m.s = E.step(E.step(m.s, { kind: 'reset', i: 0 }), pass)
+  m.s.men[1].n = 0
+  await mount(m)
+
+  expect(get('.battle-crown .weather-badge')?.getAttribute('aria-label')).toBe(
+    'Thời tiết · Trời Quang · Xem thông tin',
+  )
+  for (const [lane, tier, skill] of [
+    [0, 1, 'Gọi Bão'],
+    [1, 4, 'Dựng Phong Kỳ'],
+  ] as const) {
+    await tap('[data-lane="' + lane + '"] .dv-here')
+    const rune = '.quick-rune:nth-child(' + tier + ')'
+    expect(text(rune)).toContain(skill)
+    expect(text(rune + ' .rune-lock')).toBe('Còn 2 lượt hồi')
+    await tap(rune)
+    expect(text('dialog .codex-read')).toContain(skill)
+    expect(text('dialog .codex-live')).toContain('Còn 2 lượt hồi')
+    await tap('dialog .modal-close')
+  }
+})
 it('Dự kiến rơi không suy ra quân ẩn hoặc áp lệnh lên cầu không hợp lệ', () => {
   const { s } = game('seal')
   const a = E.legal(s)[0]

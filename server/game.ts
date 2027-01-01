@@ -2,6 +2,7 @@ import { replayArena } from '../src/core/replay.ts'
 import { RULES_REVISION } from '../src/core/skills/types.ts'
 import { historyText } from '../src/core/historyNames.ts'
 import { decisivePush } from '../src/core/farewell.ts'
+import { stormDrawText, stormOf } from '../src/core/weather.ts'
 import { createArena } from '../src/core/engine.ts'
 import {
   resolvingCast,
@@ -150,8 +151,9 @@ function move(r: Room, initial: Action, now: number) {
     const next: State = rules.step(s, a, notes, archiveAction(replay, s, a))
     r.game = next
     archiveBeat(replay, settledBeat(next, replay.beats.at(-1)))
-    if (a.kind !== 'pass')
+    if (a.kind !== 'pass' || (next.turn !== s.turn && stormOf(s)))
       record(r, s.turn, a.kind === 'allow' ? 1 - s.at : s.at, notes.join(' · '), r.seq)
+    if (next.stormDraw) r.outcome = stormDrawText
     if (next.won >= 0) r.timing = finishTime(r.timing, now)
     if (next.won >= 0 || next.drawWindow) return
     const list = rules.legal(next)
@@ -274,7 +276,12 @@ function finishedReplay(r: Room, s: State): Battle['replay'] {
   const replay = r.replay
   if (!replay || r.first == null || s.won === -1) return
   const text =
-    r.outcome ?? (s.won === 2 ? 'Hai phe hòa.' : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
+    r.outcome ??
+    (s.stormDraw
+      ? stormDrawText
+      : s.won === 2
+        ? 'Hai phe hòa.'
+        : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
   return {
     id: replay.id,
     mode: 'pvp',

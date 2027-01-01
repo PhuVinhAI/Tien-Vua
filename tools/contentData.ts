@@ -3,6 +3,7 @@ import { realms } from '../src/domain/origins.ts'
 import type { Identity } from '../src/domain/identities.ts'
 import type { Book, Piece, Skill } from '../src/domain/types.ts'
 import type { Branch } from '../src/core/promotion.ts'
+import { isPassiveId } from '../src/core/passives.ts'
 
 export type Content = { books: Book[]; forms: Branch[]; identities: Record<string, Identity> }
 export type Draft = Omit<Content, 'books'> & { book: Book }
@@ -123,7 +124,13 @@ export function validate(data: Content) {
     )
     if (form) {
       ensure(
-        !('country' in info || 'bio' in info || 'mark' in info || 'realName' in info),
+        !(
+          'country' in info ||
+          'bio' in info ||
+          'mark' in info ||
+          'realName' in info ||
+          'passive' in info
+        ),
         u.id + ' · Nhánh kế thừa hồ sơ gốc.',
       )
     } else {
@@ -132,6 +139,10 @@ export function validate(data: Content) {
         u.id + ' · Quốc gia chưa đăng ký trong origins.ts.',
       )
       ensure(filled(info.bio) && pathData(info.mark), u.id + ' · Thiếu mô tả hoặc phù hiệu SVG.')
+      ensure(
+        info.passive === undefined || isPassiveId(info.passive),
+        u.id + ' · Bị động chưa đăng ký.',
+      )
     }
     if (form || !u.king || info.emblem !== undefined)
       ensure(pathData(info.emblem), u.id + ' · Cần đường nét SVG cho bản đồ 2D.')

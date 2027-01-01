@@ -35,8 +35,23 @@ watch(
         aria-hidden="true"
         focusable="false"
       >
-        <circle cx="234" cy="45" r="29" fill="#f3ce92" fill-opacity=".16" />
-        <circle cx="234" cy="45" r="34" stroke="#d9b47a" stroke-opacity=".32" />
+        <g v-if="notice.weather === 'storm'" class="storm-sky">
+          <path
+            d="M137 58c31-40 80-53 115-33 19 11 19 32 4 43-15 11-37 6-41-10-2-10 7-20 19-17 7 2 10 7 8 12"
+            stroke="#c5eded"
+            stroke-width="3"
+          />
+          <path
+            d="M178 65c22-32 59-45 85-31 20 11 19 31-1 45M187 48c25-30 69-38 94-15m-5 34 10-9m-121 17 12-7"
+            stroke="#79aeca"
+            stroke-width="2"
+          />
+          <path d="m286 11-15 20h11l-15 22 28-30h-14l9-12Z" fill="#ffe2a7" />
+        </g>
+        <g v-else>
+          <circle cx="234" cy="45" r="29" fill="#f3ce92" fill-opacity=".16" />
+          <circle cx="234" cy="45" r="34" stroke="#d9b47a" stroke-opacity=".32" />
+        </g>
         <path d="m0 82 43-34 21 18 40-17 42 24 56-36 31 22 26-15 47 22v20H0Z" fill="#203f5c" />
         <path d="m0 75 40-4 36 5 45-14 48 15 29-4 42 6 66-23v30H0Z" fill="#142d4b" />
         <g class="weather-mist" stroke="#b9dcd7" stroke-linecap="round" stroke-opacity=".6">
@@ -93,6 +108,13 @@ watch(
   width: 100%;
   height: 100%;
 }
+.weather-notice[data-weather='storm'] {
+  background: radial-gradient(ellipse at 77% 45%, #2d5a78, #17233e 73%);
+}
+.storm-sky {
+  opacity: 0.62;
+  animation: storm-sky var(--notice-time) ease-out both;
+}
 .weather-mist {
   animation: weather-mist var(--notice-time) ease-out both;
 }
@@ -111,7 +133,7 @@ watch(
   font: 700 clamp(20px, 4.6vw, 27px) / 1.15 var(--serif, Georgia, serif);
 }
 .weather-notice.still,
-.still .weather-mist {
+.still :is(.weather-mist, .storm-sky) {
   animation: none;
 }
 @keyframes weather-notice {
@@ -137,9 +159,23 @@ watch(
     transform: translateX(11px);
   }
 }
+@keyframes storm-sky {
+  from {
+    opacity: 0.22;
+    transform: translate(-20px, 5px);
+  }
+  26% {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0.62;
+    transform: translate(2px, -2px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .weather-notice,
-  .weather-mist {
+  .weather-mist,
+  .storm-sky {
     animation: none;
   }
 }

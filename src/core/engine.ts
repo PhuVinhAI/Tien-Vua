@@ -2,6 +2,7 @@
 import { openingKey, registerStart } from './repetition.ts'
 import { ruleFor } from './skills/index.ts'
 import {
+  activeFields,
   expireFields,
   fieldEffects,
   fieldKey,
@@ -10,8 +11,26 @@ import {
   swimTargets,
   terrainOf,
 } from './fieldEffects.ts'
-import { defaultWeather, weatherKey, weatherOf, weatherTypes } from './weather.ts'
-import { COMBO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
+import {
+  canCallStorm,
+  canPullStorm,
+  defaultWeather,
+  stormCooldownTurns,
+  stormDrawText,
+  stormOf,
+  weatherKey,
+  weatherOf,
+  weatherTypes,
+  type WeatherId,
+} from './weather.ts'
+import { passiveOf } from './passives.ts'
+import {
+  COMBO_REVISION,
+  PHUC_BAO_REVISION,
+  RULES_REVISION,
+  STORM_RECALL_REVISION,
+  TU_SAC_REVISION,
+} from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
 import { branches, formById, formsOf, promotionError } from './promotion.ts'
@@ -155,6 +174,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         steps: s.steps,
         seals: s.seals,
         terrain: s.fields?.length ? terrainOf(s, side(i)) : undefined,
+        stormRemaining: stormOf(s)?.remaining,
       },
       revision,
     )
@@ -230,6 +250,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         allies = f.filter((j) => j !== i),
         beside = allies.filter((j) => same(i, j))
       for (const { type: c, tier: b, code, targets } of skills[id]) {
+        if (revision < PHUC_BAO_REVISION && code.startsWith('PB-')) continue
         if (block !== (c === 'N' || c === 'C')) continue
         if ((c === 'V' || c === 'R') !== (u.p === 5) || u.n < Math.min(b, 3) || u.used & (1 << b))
           continue
@@ -298,7 +319,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
 
   // Repetition memory is a bot hint, never a restriction on legal actions.
   function moveSignature(s: Observation, a: Action) {
-    const weather = weatherKey(s)
+    const weather = weatherKey(s, revision)
     return [
       s.who,
       // Different absent colours can allow exactly the same pushes.
@@ -403,11 +424,58 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       if (log) log(label(j) + ' lộ ' + cards[h.id].name, 'flip', [j])
     }
     function startTurn() {
+      if (s.stormReadyTurn !== undefined && s.stormReadyTurn <= s.turn) delete s.stormReadyTurn
       for (const effect of weatherTypes[weatherOf(s)].effects)
-        effect.onTurnStart?.({ state: s, revision, force, expose })
-      if (remember) trackStart(s)
+        effect.onTurnStart?.({ state: s, revision, force, expose, gust })
+      if (remember && s.won < 0) trackStart(s)
     }
-    function move(j: number, to: number, direction: Man['d'] = 'up') {
+    function changeWeather(id: WeatherId, announce = true) {
+      if (s.won >= 0 || weatherOf(s) === id || (id === 'storm' && !s.storm)) return
+      if (id === defaultWeather) delete s.weather
+      else s.weather = id
+      if (id !== 'storm') delete s.storm
+      if (announce) log?.('Thời tiết chuyển sang ' + weatherTypes[id].name, 'spell')
+    }
+    function gust() {
+      const storm = stormOf(s)
+      if (!storm) return
+      const targets = all
+        .filter((j) => val(j) < 5 && passiveOf(m[j].id) !== 'stormproof')
+        .sort((a, b) => (a % 4) - (b % 4))
+      const edge = targets.filter((j) => val(j) === 4)
+      const advancing = targets.filter((j) => val(j) < 4)
+      // Move the whole affected line together. Edge rulings then use the same snapshot of targets.
+      for (const j of advancing) move(j, val(j) + 1, '', true)
+      log?.('Bão Biển · Gió xô qua toàn sân', 'storm', advancing)
+      const lost: number[] = []
+      for (const j of edge) {
+        move(j, 5, '', true)
+        if (val(j) === 6) lost.push(j)
+      }
+      if (storm.remaining > 1) s.storm = { ...storm, remaining: storm.remaining - 1 }
+      else {
+        if (revision >= STORM_RECALL_REVISION && !lost.length)
+          s.stormReadyTurn = s.turn + stormCooldownTurns
+        changeWeather(defaultWeather, lost.length === 0)
+      }
+      if (lost.length === 2) {
+        s.won = 2
+        s.stormDraw = true
+        log?.(stormDrawText, 'end', lost)
+      } else if (lost.length === 1) {
+        s.won = opposite(side(lost[0]))
+        log?.(
+          'Bão Biển cuốn Vua ' +
+            seats[side(lost[0])] +
+            ' hết Ấn qua mép. Phe ' +
+            seats[s.won] +
+            ' thắng!',
+          'end',
+          lost,
+        )
+      }
+    }
+    function move(j: number, to: number, direction: Man['d'] = 'up', gustMove = false) {
       if (j === swimming || s.won >= 0) return false
       const h = m[j],
         old = h.p,
@@ -421,7 +489,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         h.d = to < old ? 'back' : direction
         if (to < old) previewRetreat?.(j)
         h.p = to
-        if (log)
+        if (log && !gustMove)
           log(
             label(j) +
               ' · ' +
@@ -441,7 +509,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         h.p = 4
         log(label(j) + ' · Tới mép cầu', 'travel', [j], old)
       }
-      if (log) log(label(j) + ' vượt mép cầu', 'fall', [j])
+      if (log) log(label(j) + ' vượt mép cầu', 'fall', [j], -1, gustMove ? 'gust' : undefined)
       clear(j)
       expose(j, false)
       if (!cards[h.id].king) {
@@ -478,8 +546,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       } else {
         h.p = 6
         h.n = 0
-        if (!previewRetreat) s.won = opposite(q)
-        if (log)
+        if (!previewRetreat && !gustMove) s.won = opposite(q)
+        if (log && !gustMove)
           log('Vua ' + seats[q] + ' hết Ấn và bị trục xuất. ' + seats[1 - q] + ' thắng!', 'end', [
             j,
           ])
@@ -568,7 +636,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     }
     function resolve(act: CastAction, blocked?: CastAction, effectRevision = revision) {
       const { i: j, code, a: list, hits } = act,
-        [x, y] = list
+        [x, y] = list,
+        owner = j < 0 ? opposite(t) : side(j)
       const push = (k: number, n: number) =>
         move(k, val(k) + n, hits.length === 1 ? 'hit' : 'pushed')
       const multi = (n: number | ((k: number) => number), fn?: (k: number) => void) => {
@@ -627,15 +696,34 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         rescue,
         intoLine,
         raiseField: (id, scope, turns) => {
-          const owner = j < 0 ? opposite(t) : side(j)
           raiseField(s, id, owner, scope, turns)
           log?.(fieldEffects[id].name + ' · Phe ' + seats[owner] + ' tạo hiệu ứng sân', 'spell')
         },
-        setWeather: (id) => {
-          if (s.won >= 0 || weatherOf(s) === id) return
-          if (id === defaultWeather) delete s.weather
-          else s.weather = id
-          log?.('Thời tiết chuyển sang ' + weatherTypes[weatherOf(s)].name, 'spell')
+        setWeather: changeWeather,
+        callStorm: (turns) => {
+          if (
+            effectRevision < PHUC_BAO_REVISION ||
+            s.won >= 0 ||
+            !canCallStorm(s, owner, effectRevision)
+          )
+            return
+          s.stormCalls = (s.stormCalls ?? 0) | (1 << owner)
+          s.storm = { owner, remaining: turns, pulled: 0 }
+          changeWeather('storm')
+        },
+        pullStorm: () => {
+          const storm = stormOf(s)
+          if (effectRevision < PHUC_BAO_REVISION || !storm || !canPullStorm(s, owner)) return
+          s.storm = {
+            ...storm,
+            remaining: storm.remaining - 1,
+            pulled: storm.pulled | (1 << owner),
+          }
+          const current = activeFields(s).find(
+            (field) => field.id === 'flood' && field.owner === owner,
+          )
+          raiseField(s, 'flood', owner, 'own', Math.max(2, (current?.expires ?? s.turn) - s.turn))
+          log?.('Phe ' + seats[owner] + ' đổi một nhịp bão lấy Triều Dâng bên nhà', 'spell')
         },
         log,
         seats,
@@ -842,7 +930,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
     )
     const fields = s.fields?.length && fieldKey(s)
-    registerStart(s, [key, fields, weatherKey(s)].filter(Boolean).join('/'))
+    registerStart(s, [key, fields, weatherKey(s, revision)].filter(Boolean).join('/'))
   }
   // Either player may claim before the first action. Declining is not a pass.
   function decideDraw(source: State, claim: boolean): State {

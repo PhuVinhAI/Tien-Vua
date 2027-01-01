@@ -30,8 +30,10 @@ const roll = (n: number) => Math.floor(rand() * n),
     return b
   }
 const officers = Object.keys(cards).filter((id) => !cards[id].king)
-const priorStock = stock.filter(([king]) => king !== 'LH-V')
-const priorOfficers = officers.filter((id) => !id.startsWith('LH-'))
+const priorStock = stock.filter(([king]) => !/^(LH|PB)-/.test(king))
+const priorOfficers = officers.filter((id) => !/^(LH|PB)-/.test(id))
+const beforeStormStock = stock.filter(([king]) => king !== 'PB-V')
+const beforeStormOfficers = officers.filter((id) => !id.startsWith('PB-'))
 const armies = (rosters: string[][], available: string[]) =>
   shuffle([pick(rosters)[0], ...shuffle(available).slice(0, 3)])
 const coverage: Record<string, number> = {},
@@ -48,11 +50,12 @@ function verify(s: State) {
   }
   assert(s.seals.every((n) => n >= 0 && n <= 3))
 }
-// Keep the original seed and lineups, then sample Lam Hải and mixed teams.
-for (let r = 0; r < 14000; r++) {
+// Keep both earlier samples, then add Phục Bão and mixed teams in storm and water.
+for (let r = 0; r < 21000; r++) {
   const expanded = r >= 7000
-  const rosters = expanded ? stock : priorStock,
-    available = expanded ? officers : priorOfficers,
+  const phucBao = r >= 14000
+  const rosters = phucBao ? stock : expanded ? beforeStormStock : priorStock,
+    available = phucBao ? officers : expanded ? beforeStormOfficers : priorOfficers,
     teams = [armies(rosters, available), armies(rosters, available)],
     s = init(teams, teams.flat())
   s.at = 0
@@ -77,7 +80,7 @@ for (let r = 0; r < 14000; r++) {
       m.l = false
     }
   }
-  if (expanded && r % 3 === 0 && teams.flat().some((id) => id.startsWith('LH-'))) {
+  if (expanded && r % 3 === 0 && teams.flat().some((id) => /^(LH|PB)-/.test(id))) {
     for (const side of [0, 1] as const) {
       const lanes = E.indices[side].filter((i) => s.men[i].p < 5)
       if (!lanes.length) continue
@@ -85,6 +88,14 @@ for (let r = 0; r < 14000; r++) {
       const swimmer = lanes[r % lanes.length]
       spendSwim(s, swimmer)
       s.men[swimmer].swam = true
+    }
+  }
+  if (phucBao) {
+    s.men[s.main].d = 'pushed'
+    if (r % 5 === 0) {
+      s.weather = 'storm'
+      s.storm = { owner: 0, remaining: 3, pulled: 0 }
+      s.stormCalls = 1
     }
   }
   if (s.men[s.main].p === 5) s.main = -1
@@ -123,6 +134,7 @@ assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 70)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
+assert.equal(all.filter((code) => code.startsWith('PB-')).length, 17)
 assert.deepEqual(Object.keys(coverage).sort(), all.sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],

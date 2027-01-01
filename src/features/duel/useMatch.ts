@@ -331,7 +331,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       pause.value = false
     } else if (!f.replay && f.action && f.next) {
       const beat = recordAction(match, f.action, f.revision)
-      if (f.action.kind !== 'pass') {
+      if (f.action.kind !== 'pass' || f.frames.some((frame) => frame.fx === 'storm')) {
         const extend =
           ['allow', 'pick', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
         last.value = extend ? [...last.value, ...f.frames].slice(-32) : f.frames
