@@ -74,6 +74,9 @@ import { tokenKey, useCourt, useScreenFlag } from './useCourt'
 import Readout from './desktop/Readout.vue'
 import Bank from './Bank.vue'
 import Chasm from './Chasm.vue'
+import { weatherOf } from '../../core/weather'
+import WeatherAnnouncement from './weather/WeatherAnnouncement.vue'
+import WeatherBadge from './weather/WeatherBadge.vue'
 import DuelHelp from './DuelHelp.vue'
 import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Relic from '../../ui/Relic.vue'
@@ -942,6 +945,7 @@ function hold() {
           </div>
           <div class="turn-command">
             <span class="turn-line">{{ archive!.names[0] }} · {{ archive!.names[1] }}</span>
+            <WeatherBadge :state="s" compact />
           </div>
         </div>
         <div class="battle-tools">
@@ -1035,6 +1039,7 @@ function hold() {
           <div class="turn-command">
             <span class="turn-line">{{ headerLine }}</span>
             <MatchClock v-if="duel.matchTime" v-bind="duel.matchTime" />
+            <WeatherBadge :state="s" compact />
           </div>
         </div>
         <div class="battle-tools">
@@ -1087,6 +1092,7 @@ function hold() {
           <button v-else aria-label="Hủy thao tác" @click="cancel"><Icon name="close" /></button>
         </div>
       </header>
+      <WeatherAnnouncement v-if="!studying && s.won < 0" :weather="weatherOf(s)" :still="lite" />
       <div class="dv-field" :inert="guided || undefined">
         <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
         <template v-for="(t, k) in [me, opposite(me)]" :key="t">

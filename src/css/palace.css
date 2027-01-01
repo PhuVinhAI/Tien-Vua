@@ -1776,13 +1776,19 @@ body:not(.in-match) #app #main.shell:not([data-page='home'], [data-page='pvp']) 
 #app #main .dv-pick .dv-generals {
   gap: 10px;
 }
+#app #main .dv-pick .dv-general[data-deck='HT'] {
+  --land: url('../assets/duel-hoi-trieu.svg');
+}
+#app #main .dv-pick .dv-general[data-deck='LH'] {
+  --land: url('../assets/duel-lam-hai.svg');
+}
 #app #main .dv-pick .dv-general {
   grid-template-columns: 70px 1fr;
   gap: 13px;
   padding: 11px 17px;
   background:
     linear-gradient(100deg, #07192bf2, #0d1b31ba 74%, #09162e8f),
-    var(--land) 65% 35% / cover;
+    var(--land, url('../assets/book-wave.svg')) 65% 35% / cover;
   color: #ffedcc;
 }
 #app #main .dv-pick .dv-general[aria-pressed='true'] {

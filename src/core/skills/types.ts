@@ -1,5 +1,6 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
+import type { WeatherId } from '../weather.ts'
 export const TU_SAC_REVISION = 86
 export const COMBO_REVISION = 87
 export const HOI_TRIEU_REVISION = 88
@@ -75,6 +76,7 @@ export interface EffectContext {
   rescue: (index: number) => void
   intoLine: (index: number) => void
   raiseField: (id: FieldEffectId, scope: FieldScope, turns: number) => void
+  setWeather: (id: WeatherId) => void
   log:
     | ((
         text: string,

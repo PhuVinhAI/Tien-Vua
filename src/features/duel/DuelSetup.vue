@@ -275,6 +275,7 @@ function begin() {
             :key="c.id"
             class="dv-general"
             :class="c.style"
+            :data-deck="c.id"
             :aria-pressed="x.bot === c.id"
             @click="isProfile(c.id) && (x.bot = c.id)"
           >

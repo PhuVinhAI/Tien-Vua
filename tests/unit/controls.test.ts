@@ -123,9 +123,10 @@ it.each([0, 1] as const)('Thanh tên báo quyền mở màn Q trong Đấu máy 
   await mount(m)
   expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
   expect(get('.dv-bank[data-phe="1"] .dv-bankhead')?.dataset.turn).toBe(me === 1 ? 'you' : 'active')
-  expect(text('.dv-bank[data-phe="1"] .bank-turn')?.trim()).toBe(
+  expect(text('.dv-bank[data-phe="1"] .bank-turn-full')).toBe(
     me === 1 ? 'Đến lượt bạn' : 'Đến quyền',
   )
+  expect(text('.dv-bank[data-phe="1"] .bank-turn-short')).toBe(me === 1 ? 'Lượt mình' : 'Lượt địch')
 })
 it('Dự kiến rơi không suy ra quân ẩn hoặc áp lệnh lên cầu không hợp lệ', () => {
   const { s } = game('seal')
@@ -512,7 +513,8 @@ it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả 
   await nextTick()
   await vi.advanceTimersByTimeAsync(8_000)
   expect(get('.dv-bank[data-phe="0"] .bank-turn')).toBeNull()
-  expect(text('.dv-bank[data-phe="1"] .bank-turn')?.trim()).toBe('Đến quyền')
+  expect(text('.dv-bank[data-phe="1"] .bank-turn-full')).toBe('Đến quyền')
+  expect(text('.dv-bank[data-phe="1"] .bank-turn-short')).toBe('Lượt địch')
 
   remote.value = {
     ...remote.value,

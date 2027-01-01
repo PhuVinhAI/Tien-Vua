@@ -34,6 +34,8 @@ Thí Luyện Đài dùng `DuelSetup.vue` để chọn đội, bốc phe và gán
 
 Hiệu ứng sân là trạng thái công khai theo phe, có nguồn phe tạo, phạm vi, lượt hết hạn và dấu đã dùng. `src/core/fieldEffects.ts` cung cấp `terrainOf(state, side)` cho luật và huy hiệu của từng phe. Hiệu ứng đổi sân áp dụng sau cùng quyết định loại sân hiện tại. Sau khi hết hạn, dùng hiệu ứng còn hiệu lực hoặc Cầu Mây. Thẻ, dự báo, bản ghi và SVG đọc cùng trạng thái.
 
+Thời tiết dùng một `State.weather` công khai cho toàn sân. `src/core/weather.ts` mặc định về Trời Quang cho ván mới và bản lưu cũ. `weatherOf(state)` dùng trong luật, AI và huy hiệu trên thanh đầu bàn. Chiêu đổi thời tiết bằng `setWeather` trong `resolve`. Khi bắt đầu lượt, bộ luật chạy `onTurnStart` đã khai báo rồi ghi thế lặp. Replay lưu ID thời tiết theo từng nhịp. `WeatherAnnouncement.vue` đọc nhịp đang hiển thị và tự đóng sau khi báo thời tiết lúc vào sân hoặc lúc ID đổi.
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

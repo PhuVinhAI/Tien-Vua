@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import FullscreenButton from '../../ui/FullscreenButton.vue'
 import Icon from '../../ui/Icon.vue'
 import Arena from '../duel/Arena.vue'
+import WeatherBadge from '../duel/weather/WeatherBadge.vue'
 import { provideCourt } from '../duel/useCourt'
 import { studyMatch, type GuideLesson } from './course'
 import type { Progress } from './progress'
@@ -53,6 +54,7 @@ onMounted(() => progress.update(lesson.id, {}))
         </div>
         <h2 class="board-guide-title">{{ lesson.name }}</h2>
         <div class="battle-tools">
+          <WeatherBadge :state="match.s" compact />
           <button
             type="button"
             aria-label="Xem từ đầu"

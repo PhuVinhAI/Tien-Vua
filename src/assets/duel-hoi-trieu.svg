@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 168" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#233957"/>
+      <stop offset=".64" stop-color="#8c9dab"/>
+      <stop offset="1" stop-color="#3c5b70"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".22" y2="1">
+      <stop stop-color="#477f8c"/>
+      <stop offset="1" stop-color="#133449"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffdba2" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#ffdba2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h420v168H0z"/>
+  <circle cx="328" cy="61" r="83" fill="url(#halo)"/>
+  <circle cx="328" cy="61" r="24" fill="#ffe6b9"/>
+  <path d="M139 55q36-9 71-4 33 5 68 0-29 13-70 8Zm145 17q33-8 68-5l52-5q-8 8-35 9l-38 2q-22 4-47-1Z" fill="#ebddd0" opacity=".68"/>
+  <path d="m0 98 50-36 31 15 45-48 52 40 20-8 52 45 33-32 21 15 34-15 43 23 39-21v67H0Z" fill="#40566d"/>
+  <path d="m0 90 45-19 37 29 32-10 28 12 52-20 42 22 70-11 36 14 78-23v84H0Z" fill="#29455b"/>
+  <path d="M0 109c93-10 151 7 210 3 118-8 137-17 210-10v66H0Z" fill="url(#sea)"/>
+  <path d="M140 133c41 4 85 1 127-7m-61 11c38-2 83-15 118-13m9 3 40 2m-209 22c84 6 130-23 195-15m-50 13c37-6 61-1 94-4" stroke="#bfdacb" opacity=".68" stroke-linecap="round"/>
+  <path d="m230 100 80-3 56 3 54-18v24l-55 11-54-7-81 1Z" fill="#15293e"/>
+  <path d="m225 101 85-3 55 4 55-16M244 98V83m25 13V82m23 13V81m29 14V83m28 15V87m30 12V89m31 1V78m-166 5 48-2 57 6 30 2 31-11" stroke="#d7b582" stroke-width="1.3"/>
+  <path d="M255 106v26h7v-27m55-2v19h6v-19m59 2v23h8v-24" fill="#162a40"/>
+  <path d="M277 96V48h7v48m-14-48 11-9 12 9-12 3m3 2h48l-6 6h-42m30-6v5" fill="#172b40" stroke="#e2c195" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M320 59c3 13 10 17 15 28" stroke="#ffe0ac" stroke-width="1.55" stroke-dasharray="2 2"/>
+  <path d="M335 95v28m-8-20h16m-24 10c2 10 9 14 16 14s14-4 16-14m-32 8v-8l7 2m25 6v-8l-7 2" stroke="#e3c79a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="335" cy="92" r="3.4" stroke="#e3c79a" stroke-width="2"/>
+  <path d="M0 151c45-15 104-19 149-14l47 9-16 22H0Zm380 12 40-18v23h-61Z" fill="#142c41"/>
+</svg>

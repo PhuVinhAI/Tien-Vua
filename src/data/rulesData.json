@@ -68,6 +68,10 @@
       "Mỗi quân được Bơi né một lần mỗi đợt nước. Gia hạn nước hoặc Quy Nguyên giữ dấu đã dùng. Dấu vừa bơi dùng cho chiêu nối trong cùng đợt và mất khi quân đổi ô, Quy Nguyên hoặc bước sang đợt khác."
     ],
     [
+      "Thời tiết",
+      "Thời tiết dùng chung cho cả hai phe. Trời Quang là mặc định và hiện chỉ để hiển thị. Bấm huy hiệu trên thanh đầu bàn để xem thời tiết và các hiệu ứng đang áp dụng. Khi vào trận hoặc khi thời tiết đổi, một bảng thông báo hiện nhanh trên sân."
+    ],
+    [
       "Sân và Lộ ở L0",
       "L0 tướng có thể chỉ có Sân, chỉ có Lộ hoặc có cả hai. Cả hai đều cần 0 Lực và phí 0. Không thể tự lật quân để mở Lộ. Sân cần tướng còn ẩn trên cầu và làm tướng lộ ngay khi khai, kể cả bị chặn. Sân chủ động cần lượt mình. Sân · Ứng và Sân · Chặn cần đúng sự kiện, kể cả lượt địch.",
       "Khi tướng ẩn bị ép lộ hoặc lật để khai Sân hay L1–L3 trên cầu, có thể khai Lộ một lần khi đến quyền trong cùng đợt. Dù chiêu trước bị chặn, cơ hội Lộ vẫn còn. Chọn đích và kiểm tra điều kiện lại lúc khai. Lộ có thể bị chặn riêng. Hết đợt, rời cầu hoặc Quy Nguyên thì mất cơ hội. Lật vì rơi, chỉ nhận Lực hay Quy Nguyên đều không mở Lộ.",

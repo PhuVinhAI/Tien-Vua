@@ -49,12 +49,12 @@ ol{padding-left:21px}
 article{border-top:1px solid var(--line);padding:12px 0}
 article h3,article p{margin:5px 0}
 article small{color:var(--mint)}
-dialog:has(.field-effects-panel){width:min(92vw,520px);max-height:88dvh;padding:0;border:1px solid #51726b;border-radius:15px;background:#142f32;color:#eeeade}
-dialog:has(.field-effects-panel)::backdrop{background:#040f16ae}
-dialog:has(.field-effects-panel) .mbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700;color:var(--gold)}
-dialog:has(.field-effects-panel) .modal-close{display:grid;place-items:center;min-width:44px;padding:4px}
-dialog:has(.field-effects-panel) .mp{padding:16px}
-dialog:has(.field-effects-panel) .page-turns{display:none}
+dialog:has(:is(.field-effects-panel,.weather-panel)){width:min(92vw,520px);max-height:88dvh;padding:0;border:1px solid #51726b;border-radius:15px;background:#142f32;color:#eeeade}
+dialog:has(:is(.field-effects-panel,.weather-panel))::backdrop{background:#040f16ae}
+dialog:has(:is(.field-effects-panel,.weather-panel)) .mbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700;color:var(--gold)}
+dialog:has(:is(.field-effects-panel,.weather-panel)) .modal-close{display:grid;place-items:center;min-width:44px;padding:4px}
+dialog:has(:is(.field-effects-panel,.weather-panel)) .mp{padding:16px}
+dialog:has(:is(.field-effects-panel,.weather-panel)) .page-turns{display:none}
 @media(max-width:940px){.grid{grid-template-columns:1fr}.library{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:580px){
  main{padding-top:14px}h1{font-size:24px}h1 span{display:block;font-size:12px;margin:0}

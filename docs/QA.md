@@ -25,6 +25,7 @@ Dùng `npm run league:vault -- LH-V` để chạy riêng các đội ghép lấy
 |---|---|---|
 | Luật và quyền | `engine`, `orders`, `opening`, `rulings` | Quyền mở màn của Q, Cú chính, lệnh sau khi rơi, chiêu chen, nhường, Kháng Chỉ, Hộ Giá và thế lặp |
 | Hiệu ứng và loại sân | `fieldEffects`, `studio`, `replay`, `spectator` | Ba phạm vi, vòng đời, Bơi né, huy hiệu theo phe, tải lại và dữ liệu công khai |
+| Thời tiết | `weather`, `replay`, `pvp`, `studio` | Một trạng thái chung, mặc định trung tính, cửa đáp khi đổi thời tiết, thế lặp và bản lưu cũ |
 | Chiêu và nhánh | `skillRegistry`, `content`, `promotion`, `tuSac`, `combo` | Luật khớp từng mã, Lực, phí, hồi, đổi dạng, Quy Nguyên, màu ô và kết quả phát lại |
 | Chọn đích | `targeting`, `controls`, `ceremony` | Nguồn, đích theo thứ tự, dự báo, hủy, xác nhận, từng nhịp và kết quả cuối |
 | Ván lưu và AI | `match`, `adaptive`, `advisor`, `strength`, `spectator` | Khôi phục, quyền Vương Uy, độ khó, lựa chọn hợp lệ, dữ liệu máy được thấy |
@@ -57,6 +58,9 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 
 - Kiểm tra dọc 320 × 568 và 390 × 844, ngang 844 × 390 và PC 1366 × 768. Mở sảnh, bản đồ, hồ sơ, Tra chiêu, bài học và Đội hình. Thử tên dài, bộ lọc, cuộn, quay lại, phím Tab, Enter, Esc, cảm ứng và giảm chuyển động.
 - Ở thế **Lam Hải · Triều Dâng**, cho qua **Gọi Nước** để xem mép bọt dâng từ dưới lên trong phạm vi cầu phe tạo. Khép lượt đối thủ để xem mép nước rút. Khi bấm **Bơi né**, đối chiếu vệt nước, cú lướt về ô cũ và huy hiệu người bơi ở góc ô. Trong Tàng Ảnh Các, tiến đến nhịp Bơi né, bấm phát rồi tạm dừng để kiểm ba phần cùng dừng và tiếp tục. Lùi rồi tiến một nhịp để xem lại. Thử ×2,5, chế độ **Nhẹ**, giảm chuyển động, tải lại và đóng đợt để kiểm mốc vừa bơi. Chạy `npm run test:unit -- tests/unit/ceremony.test.ts` để kiểm bộ điều khiển nhịp.
+- Bấm huy hiệu **Trời Quang** trên thanh đầu bàn để xem phạm vi **Toàn sân** và trạng thái hiệu ứng. Trong Studio, đổi góc nhìn rồi dùng **Gọi Nước → Cho qua**. Hai huy hiệu loại sân phản ánh từng phe, còn huy hiệu thời tiết vẫn hiển thị chung. Trong trận và replay, kiểm tra bảng báo lúc vào sân, tự tắt sau 2,6 giây và thay bảng khi trạng thái thời tiết đổi. Bấm huy hiệu khi bảng đang hiện, tải ván cũ và thử chế độ giảm chuyển động.
+- Mở **Đấu máy → Đấu tập** và cuộn tới **Hồi Triều** cùng **Lam Hải**. Thử chọn từng bộ trên dọc 320 px và PC để xem nền bến neo và đèn biển, dấu chọn và tên quân.
+- Trên màn dọc 320 px và ngang 844 × 390, đổi ghế P/Q trong Đấu máy hoặc PvP. So **Lượt mình** và **Lượt địch** với bên đang đi. Dùng tên kỳ thủ dài và khai Vương Lệnh để kiểm ô đếm Ấn, ba hình Ấn và nhãn lượt vẫn nằm trong thanh tên. Góc xem trận hiển thị **Lượt P** hoặc **Lượt Q**.
 - Tạo, nhân bản, sửa, lưu và dùng đội. Thử đổi thứ tự, gán màu, đội rút kín, hai tab và tải lại. Mở Máy đấu máy rồi quay về ván người chơi, đối chiếu từng ván riêng.
 - Trong Đấu máy → Chọn kín, kiểm tra hai bảng chốt đội và gán màu trên dọc hẹp và PC. Thử đọc hai vai P/Q khi chưa bốc thăm. Sau khi bốc, phù hiệu đổi từ khóa sang P/Q và chỉ bảng bên bạn mới hiện màu kín. Đổi hai màu và kiểm nền, viền sáng đi theo màu mới. Thử cùng nút trong hộp đổi màu Đấu tập, bài Chốt đội và bảng PvP sau khi bấm Sẵn sàng.
 - Trong PvP → Gán màu kín, so bốn phù hiệu và thứ tự ID với đội đã chốt ở ghế bên kia. Ấn trên bảng đội phải chỉ phe đối thủ. Thử đội ghép có tên quân dài ở 320 × 568 rồi bấm Sẵn sàng và kiểm lại bảng.
@@ -137,3 +141,16 @@ Ghi phạm vi, lệnh đã chạy, kết quả, thiết bị hoặc môi trườ
 | Kiểm tra ban đầu | 702 ca unit đạt. Ca `ceremony` phát hiện chuyển động CSS của Bơi né nằm ngoài bộ điều khiển nhịp. Giữ nét SVG và gắn chuyển động quân, vệt nước cùng huy hiệu vào vòng đời hoạt ảnh của sân. Lượt dựng kế tiếp phát hiện kiểu bộ điều khiển Học chơi thiếu `speed`. Sân lấy tốc độ từ Đấu máy hoặc replay và mặc định ×1 ở Học chơi. |
 | Chrome cục bộ | Đấu máy 390 × 844 và 1366 × 768 thử Gọi Nước rồi tải lại khi sân ngập. Studio 390 × 844 xác nhận mép sóng dâng, rút và chỉ phủ phe tạo. Tàng Ảnh Các xác nhận lùi, tiến, dừng và chạy tiếp ở ×2,5 trên 1366 × 768 và 844 × 390, lần lượt cho P và Q. Giảm chuyển động ở 320 × 568 và chế độ Nhẹ ở 390 × 844 vẫn hiện huy hiệu. |
 | Kiểm tra sau khi sửa | `npm run format` và `git diff --check` đạt. Nhóm `ceremony`, `fieldEffects`, `studio`, `replay`, `pvp` đạt 51 ca. `npm run content:check` đối chiếu đủ 181 chiêu và đạt 7 ca nội dung. `npm run release` đạt 704 ca unit, 37.521 chuyển trạng thái và dựng được web, Studio cùng Worker dry-run. Phiếu nhập `LH` đã được đối chiếu với dữ liệu chính thức trước khi xóa. |
+
+### Thời tiết và nền Đấu tập
+
+Trời Quang là thời tiết mặc định của toàn sân. Huy hiệu nằm trên thanh đầu bàn. Bảng báo Vân Hải hiện 2,6 giây khi vào trận hoặc khi thời tiết đổi. Đấu tập dùng SVG bến neo cho Hồi Triều và đèn biển cho Lam Hải.
+
+| Lần chạy | Kết quả |
+|---|---|
+| `npm ci --ignore-scripts`, `npm run dev` | Giải phóng `esbuild.exe` do Vite giữ, cài lại thành công rồi chạy với SQLite tạm ở cổng 5173. |
+| Kiểm luật và hoạt ảnh | Lượt đầu cần tạo engine sau khi thay bộ chọn đích của chiêu trong ca thử. Sửa ca mẫu rồi đạt 56 ca liên quan. Sau khi ghép bảng báo và bố cục thanh đầu, nhóm thời tiết, sân, Học chơi, Studio, replay, khán giả và PvP đạt 120 ca. |
+| Chrome cục bộ | Tái hiện hai thẻ Đấu tập thiếu ảnh nền, rồi xác nhận hai SVG đúng bộ khi chọn. Thử thanh đầu và bảng báo trên 320 × 568, 390 × 844, 844 × 390 và 1366 × 768. Lượt rà Học chơi phát hiện huy hiệu chạm tiêu đề trên màn hẹp. Tách cột tiêu đề khỏi hai cụm nút và kiểm lại các kích thước trên. |
+| Chrome lưu ván và PvP | Tải lại ván cũ, nhập replay cũ, thử hai lần đổi thời tiết trong replay và kiểm chế độ giảm chuyển động. Kiểm huy hiệu ở hai ghế PvP SQLite và khán giả. Studio xác nhận Trời Quang dùng chung khi P có Cầu Ngập và Q có Cầu Mây. |
+| `npm run format`, `npm run content:check`, `npm run release` | Kiểm tra định dạng và 181 chiêu đạt. Bản đầu đạt 708 ca unit. Bản sau chỉnh thanh đầu và hoạt ảnh đạt 709 ca unit, 37.521 chuyển trạng thái. Web, Studio và Worker dry-run dựng thành công. |
+| Nhãn lượt và Ấn trên mobile | Nhãn **Lượt mình** rộng 64 px khi Đấu máy có dấu VL. Thử **Lượt địch** và **Lượt Q** ở hai ghế PvP cùng khán giả trên 320 × 568 và 844 × 390 với tên dài. Cụm đếm và đủ ba hình Ấn nằm trong thanh tên. Sau chỉnh, 72 ca kiểm tra tập trung và toàn bộ `npm run release` với 709 ca unit đều đạt. |

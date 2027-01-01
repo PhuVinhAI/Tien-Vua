@@ -131,7 +131,10 @@
 }
 @media(max-width:1200px){.study-prev span{display:none}}
 @media(max-width:980px){
+.study-arena .study-top{grid-template-columns:max-content minmax(0,1fr) max-content}
 .study-top .battle-tools span{display:none}
+.study-top .study-title{min-width:0;justify-self:stretch}
+.study-top .study-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .study-title strong{font-size:clamp(15px,3.7vw,19px)}
 .study-title span{font-size:12px}
 .study-console{grid-template-columns:1fr;grid-template-rows:24px clamp(90px,13dvh,116px) 46px;padding:3px 10px 7px;gap:0}
@@ -163,7 +166,7 @@
 .study-arena .dv-field .dv-bridge .dv-unit .dv-color{display:flex;font-size:10px}
 .study-arena .dv-field .dv-bridge .dv-unit{height:40px;gap:0}
 }
-@media (max-width: 389px) and (orientation: portrait) {
+@media (max-width: 499px) and (orientation: portrait) {
   .study-arena {
     --crown-h: 56px;
   }

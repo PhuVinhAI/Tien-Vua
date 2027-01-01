@@ -87,6 +87,11 @@ function loc(i: number) {
           : 'Ẩn'
 }
 const bot = computed(() => pilotAt(p.match, p.t))
+const shortTurn = computed(() => {
+  const viewer = p.viewer ?? p.match.me
+  if (viewer !== 0 && viewer !== 1) return 'Lượt ' + sides[p.t]
+  return viewer === p.t ? 'Lượt mình' : 'Lượt địch'
+})
 const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
 const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
 const fields = computed(() => activeFields(p.s).filter((field) => coversSide(field, p.t)))
@@ -111,7 +116,8 @@ const infoLabel = (i: number) =>
         <span class="bank-name">{{ match.audience?.[t] ?? (bot ? botTitle(bot) : 'Bạn') }}</span>
         <span v-if="turn" class="bank-turn van-hai-plaque">
           <VanHaiMark kind="turn" />
-          {{ turn.label }}
+          <span class="bank-turn-full">{{ turn.label }}</span>
+          <span class="bank-turn-short">{{ shortTurn }}</span>
         </span>
         <Icon v-else name="more" :size="16" />
       </button>

@@ -84,6 +84,33 @@
   white-space: nowrap;
   text-shadow: none;
 }
+.dv-arena .bank-turn-short {
+  display: none;
+}
+@media (max-width: 980px) {
+  .dv-arena .dv-bankhead .dv-teamlabel,
+  .dv-arena .dv-bankhead .bank-name {
+    min-width: 0;
+  }
+  .dv-arena .dv-bankhead .bank-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dv-arena .dv-bankhead .dv-seal {
+    flex: none;
+    white-space: nowrap;
+  }
+  .dv-arena .dv-teamlabel .bank-turn {
+    padding: 2px 7px;
+  }
+  .dv-arena .bank-turn > :is(.van-hai-mark, .bank-turn-full) {
+    display: none;
+  }
+  .dv-arena .bank-turn-short {
+    display: inline;
+  }
+}
 @media (max-width: 499px) {
   .dv-arena .turn-command {
     padding-inline: 6px;

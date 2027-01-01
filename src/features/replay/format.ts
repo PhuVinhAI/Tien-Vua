@@ -6,6 +6,7 @@ import {
   type FieldEffect,
   type FieldEffectId,
 } from '../../core/fieldEffects.ts'
+import { defaultWeather, isWeatherId, weatherOf, type WeatherId } from '../../core/weather.ts'
 import { formById } from '../../core/promotion.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
@@ -27,6 +28,7 @@ export type ReplayBoard = {
   won: State['won']
   draw?: number
   fields?: readonly FieldEffect[]
+  weather?: WeatherId
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -66,6 +68,7 @@ export const replayLineup = (s: State) => ({
 })
 export function captureBoard(s: State): ReplayBoard {
   const fields = activeFields(s)
+  const weather = weatherOf(s)
   return {
     lanes: s.men.map<Lane>((m) => {
       const lane: Lane = [
@@ -89,6 +92,7 @@ export function captureBoard(s: State): ReplayBoard {
     won: s.won,
     ...(s.drawWindow ? { draw: s.drawWindow } : {}),
     ...(fields.length ? { fields } : {}),
+    ...(weather !== defaultWeather ? { weather } : {}),
   }
 }
 
@@ -156,6 +160,7 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     won: b.won,
     drawWindow: b.draw,
     ...(b.fields ? { fields: b.fields } : {}),
+    ...(b.weather === undefined ? {} : { weather: b.weather }),
   }
 }
 
@@ -245,7 +250,8 @@ function readFields(value: unknown, turn: number): FieldEffect[] {
 }
 function readBoard(value: unknown, lineup: string[]): ReplayBoard {
   if (!record(value)) return invalid()
-  const { lanes, turn, who, at, phase, ask, cmd, seals, orders, ult, won, draw, fields } = value
+  const { lanes, turn, who, at, phase, ask, cmd, seals, orders, ult, won, draw, fields, weather } =
+    value
   if (
     !Array.isArray(lanes) ||
     lanes.length !== 8 ||
@@ -262,7 +268,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     !integer(orders, 0, 3) ||
     !integer(ult, 0, 3) ||
     (won !== -1 && won !== 2 && !side(won)) ||
-    (draw !== undefined && !integer(draw, 3, Number.MAX_SAFE_INTEGER))
+    (draw !== undefined && !integer(draw, 3, Number.MAX_SAFE_INTEGER)) ||
+    (weather !== undefined && !isWeatherId(weather))
   )
     return invalid()
   return {
@@ -279,6 +286,7 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     won,
     ...(draw ? { draw } : {}),
     ...(fields === undefined ? {} : { fields: readFields(fields, turn) }),
+    ...(weather === undefined ? {} : { weather }),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

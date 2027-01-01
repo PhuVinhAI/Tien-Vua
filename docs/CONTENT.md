@@ -169,6 +169,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 
    Với hiệu ứng sân, chốt phe tạo, phạm vi và thời hạn. Dùng `terrainOf(state, side)` nếu `targets` hoặc `resolve` cần xét loại sân. Kiểm tra riêng hạn của hiệu ứng, quyền đã dùng và mốc vừa thực hiện khi sang đợt, di chuyển, Quy Nguyên và phát lại. Khai báo SVG riêng và kiểm tra huy hiệu của mỗi phe khi sân đổi hoặc hiệu ứng hết hạn. Lặp lại [thế Triều Dâng](QA.md#thử-luật-và-ván-lưu) với hai phe.
 
+   Với thời tiết, đăng ký ID, tên và mô tả hiệu ứng trong `src/core/weather.ts` rồi thêm đường nét SVG trong `WeatherMark.vue`. Dùng `weatherOf(state)` ở nơi xét điều kiện và `setWeather(id)` khi chiêu giải quyết. Hiệu ứng đầu lượt có `onTurnStart`. Khi bật hiệu ứng đổi kết quả, ghi mốc luật theo bước 5 và thử ca trời quang, đổi thời tiết, Kháng Chỉ, sang lượt và replay bằng `npm run test:unit -- tests/unit/weather.test.ts`.
+
 ### Các điểm tích hợp
 
 | Phần | Nơi làm việc | Dấu hiệu hoàn tất |

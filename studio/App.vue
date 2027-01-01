@@ -19,6 +19,7 @@ import FieldEffectsArt from '../src/features/duel/fields/FieldEffectsArt.vue'
 import TerrainBadge from '../src/features/duel/fields/TerrainBadge.vue'
 import SwimBadge from '../src/features/duel/fields/SwimBadge.vue'
 import SwimWake from '../src/features/duel/fields/SwimWake.vue'
+import WeatherBadge from '../src/features/duel/weather/WeatherBadge.vue'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
@@ -157,6 +158,7 @@ function save() {
       <section class="board">
         <div class="row">
           <strong>Lượt {{ current.turn }} · {{ phase }}</strong>
+          <WeatherBadge :state="current" />
           <select aria-label="Góc nhìn trên cầu" v-model="seat">
             <option :value="-1">Xem cả hai phe</option>
             <option :value="0">Góc nhìn P</option>

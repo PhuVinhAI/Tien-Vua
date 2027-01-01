@@ -19,6 +19,7 @@ export type SetInfo = { id: string; name: string; kind: string; members: Unit[] 
 
 import { formById } from './promotion.ts'
 import type { FieldEffect } from './fieldEffects.ts'
+import type { WeatherId } from './weather.ts'
 export interface Man {
   form?: string
   id: string
@@ -101,6 +102,8 @@ export interface State extends Repetition {
   ult: boolean[]
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
+  /** Public weather covers the whole board. Omitted for clear skies. */
+  weather?: WeatherId
   /** Public declarations are distinct from the ruler's private eligibility. */
   announced?: boolean[]
   won: Side | -1 | 2

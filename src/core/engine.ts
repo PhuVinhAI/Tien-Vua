@@ -10,6 +10,7 @@ import {
   swimTargets,
   terrainOf,
 } from './fieldEffects.ts'
+import { defaultWeather, weatherKey, weatherOf, weatherTypes } from './weather.ts'
 import { COMBO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
@@ -296,8 +297,9 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
   }
 
   // Repetition memory is a bot hint, never a restriction on legal actions.
-  const moveSignature = (s: Observation, a: Action) =>
-    [
+  function moveSignature(s: Observation, a: Action) {
+    const weather = weatherKey(s)
+    return [
       s.who,
       // Different absent colours can allow exactly the same pushes.
       pushTargets(s).join(','),
@@ -306,9 +308,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       ...s.ult.map(Number),
       ...s.men.map((m) => [m.p, m.n, +m.f, +m.known, m.used, m.form ?? ''].join('.')),
       ...(s.fields?.length ? [fieldKey(s)] : []),
+      ...(weather ? [weather] : []),
       a.i,
       a.n,
     ].join('/')
+  }
   /** Resolve one legal action. The UI may record intermediate snapshots. */
   function step(
     source: State,
@@ -397,6 +401,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       h.known = true
       h.l = trigger && h.p < 5
       if (log) log(label(j) + ' lộ ' + cards[h.id].name, 'flip', [j])
+    }
+    function startTurn() {
+      for (const effect of weatherTypes[weatherOf(s)].effects)
+        effect.onTurnStart?.({ state: s, revision, force, expose })
+      if (remember) trackStart(s)
     }
     function move(j: number, to: number, direction: Man['d'] = 'up') {
       if (j === swimming || s.won >= 0) return false
@@ -622,6 +631,12 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           raiseField(s, id, owner, scope, turns)
           log?.(fieldEffects[id].name + ' · Phe ' + seats[owner] + ' tạo hiệu ứng sân', 'spell')
         },
+        setWeather: (id) => {
+          if (s.won >= 0 || weatherOf(s) === id) return
+          if (id === defaultWeather) delete s.weather
+          else s.weather = id
+          log?.('Thời tiết chuyển sang ' + weatherTypes[weatherOf(s)].name, 'spell')
+        },
         log,
         seats,
       })
@@ -631,7 +646,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         s.cmd = i
         s.phase = 'pre'
         s.at = 0
-        if (remember) trackStart(s)
+        startTurn()
         if (log) log('Q chỉ định ' + label(i) + ' mở màn', 'order', [i])
         break
       case 'move': {
@@ -700,7 +715,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           s.at = s.who
           s.phase = 'pre'
           for (const q of m) q.used = 0
-          if (remember) trackStart(s)
+          startTurn()
         }
         break
       case 'promote': {
@@ -827,7 +842,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
     )
     const fields = s.fields?.length && fieldKey(s)
-    registerStart(s, fields ? key + '/' + fields : key)
+    registerStart(s, [key, fields, weatherKey(s)].filter(Boolean).join('/'))
   }
   // Either player may claim before the first action. Declining is not a pass.
   function decideDraw(source: State, claim: boolean): State {
