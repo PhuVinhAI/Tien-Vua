@@ -164,6 +164,9 @@ export function usePlayer(lesson: Lesson, initialMode: Mode, progress: Progress)
       a = f?.action ?? round.value.action
     if (!f) return result.value ? round.value.note : round.value.goal
     const i = f.targets[0]
+    if (f.fx === 'swim')
+      return 'Quân đã bơi giữ ô, Lực và trạng thái Ẩn/Lộ trước phần chiêu nhắm vào nó.'
+    if (f.fx === 'storm') return 'Quân có Trụ Bão giữ ô. Các quân khác trên cầu bị xô về phía Vực.'
     if (f.fx === 'seal') return 'Còn Ấn trước khi rơi nên Vua được cứu, kể cả khi đây là Ấn cuối.'
     if (f.fx === 'return' && a.kind === 'reset')
       return 'Quân trở về gốc và được tính là ẩn. Đối thủ vẫn nhớ quân từng thấy.'

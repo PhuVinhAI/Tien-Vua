@@ -157,7 +157,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
         </div>
         <button class="study-title" @click="showNotes">
           <span>
-            Bài {{ number }} · Bạn là {{ sides[match.me] }} · Lượt {{ s.turn }} {{ sides[s.who] }}
+            Bài {{ number }} ·
+            <span class="study-side">Bạn là {{ sides[match.me] }} ·</span>
+            Lượt {{ s.turn }} {{ sides[s.who] }}
           </span>
           <strong>{{ lesson.name }}</strong>
         </button>

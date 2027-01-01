@@ -10,7 +10,7 @@ export interface Cue {
   cell?: number
   seal?: number
   power?: boolean
-  area?: 'teams' | 'bridge' | 'chasm'
+  area?: 'teams' | 'bridge' | 'chasm' | 'terrain' | 'weather'
   action?: Action
 }
 type Intent = (a: Action) => boolean

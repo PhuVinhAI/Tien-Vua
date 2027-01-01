@@ -3,7 +3,10 @@ import { shallowRef, watch } from 'vue'
 import { weatherTypes, type WeatherId } from '../../../core/weather'
 import WeatherMark from './WeatherMark.vue'
 
-const props = defineProps<{ weather: WeatherId; still?: boolean }>()
+const props = withDefaults(
+  defineProps<{ weather: WeatherId; still?: boolean; announceOnMount?: boolean }>(),
+  { announceOnMount: true },
+)
 const duration = 2600
 const notice = shallowRef<{ weather: WeatherId; changed: boolean }>()
 watch(
@@ -13,7 +16,7 @@ watch(
     const timer = setTimeout(() => (notice.value = undefined), duration)
     onCleanup(() => clearTimeout(timer))
   },
-  { immediate: true },
+  { immediate: props.announceOnMount },
 )
 </script>
 

@@ -5,7 +5,11 @@ import Icon from '../../../ui/Icon.vue'
 import Modal from '../../../ui/Modal.vue'
 import WeatherMark from './WeatherMark.vue'
 
-const props = defineProps<{ state: Pick<WeatherState, 'weather' | 'storm'>; compact?: boolean }>()
+const props = defineProps<{
+  state: Pick<WeatherState, 'weather' | 'storm'>
+  compact?: boolean
+  highlight?: boolean
+}>()
 const open = ref(false)
 const weather = computed(() => weatherOf(props.state))
 const storm = computed(() => stormOf(props.state))
@@ -21,7 +25,7 @@ const forecast = computed(() =>
   <button
     type="button"
     class="weather-badge"
-    :class="{ compact }"
+    :class="{ compact, 'study-glow': highlight }"
     :data-weather="weather"
     :aria-label="[title, forecast, 'Xem thông tin'].filter(Boolean).join(' · ')"
     :title="[title, forecast].filter(Boolean).join(' · ')"
@@ -76,6 +80,7 @@ const forecast = computed(() =>
   color: #b7d2e8;
 }
 .storm-count {
+  flex: none;
   padding: 3px 4px;
   border-radius: 4px;
   color: #d9fdff;

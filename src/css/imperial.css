@@ -1209,7 +1209,7 @@ body dialog.sky-window[open] .sky-book .rune-row button:is([aria-pressed='true']
     inset 0 0 0 2px #0b1d2e,
     inset 0 0 0 3px color-mix(in srgb, var(--rune) 56%, transparent);
 }
-body dialog.sky-window[open] .sky-book .codex-read .ability {
+body dialog.sky-window[open] .sky-book :is(.codex-read .ability, .passive-panel) {
   background: linear-gradient(150deg, #1c3a54dd, #09182ed9 80%);
   border: 1px solid #a1895f;
   border-radius: 17px;
@@ -1261,7 +1261,7 @@ body dialog.sky-window[open] .sky-book .sky-condition.ready {
     font-size: 14px;
     padding-inline: 14px;
   }
-  body dialog.sky-window[open] .sky-book .codex-read .ability {
+  body dialog.sky-window[open] .sky-book :is(.codex-read .ability, .passive-panel) {
     padding: 13px;
   }
   body dialog.sky-window[open] .sky-book .ability .costs {

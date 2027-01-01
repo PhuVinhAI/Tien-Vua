@@ -5,6 +5,7 @@ import { forceLesson } from './forceLesson'
 import { kingLesson } from './kingLesson'
 import { promotionLesson } from './promotionLesson'
 import { fallenGenerals } from './fallenGenerals'
+import { fieldAndWeather } from './fieldAndWeather'
 
 export const basics: Chapter<CourseLesson> = {
   name: 'Cơ bản',
@@ -33,9 +34,9 @@ export const basics: Chapter<CourseLesson> = {
     {
       id: 'mo-man',
       kind: 'guide',
-      version: 2,
+      version: 3,
       name: 'Nhận diện sân Vân Hải',
-      objective: 'Nhận diện cầu, Vực, Trục xuất, quân ẩn và lộ, đèn Lực và hàng Ấn.',
+      objective: 'Nhận diện cầu, Vực, quân, Lực, Ấn và các huy hiệu loại sân, thời tiết.',
       setup: {
         me: 1,
         q: ['TC-L', 'TC-V', 'TC-C', 'TC-S'],
@@ -85,6 +86,16 @@ export const basics: Chapter<CourseLesson> = {
           text: 'Ấn nằm cạnh tên phe. Phe Q có số 2 và hai biểu tượng Ấn sáng.',
           cue: { lanes: [], seal: 1 },
         },
+        {
+          title: 'Huy hiệu loại sân',
+          text: 'Bấm huy hiệu cạnh tên từng phe để xem loại sân và hiệu ứng của phe đó. Trong thế này hai bên đều là Cầu Mây.',
+          cue: { lanes: [], area: 'terrain' },
+        },
+        {
+          title: 'Huy hiệu thời tiết',
+          text: 'Bấm Trời Quang trên thanh đầu để xem thời tiết chung. Bảng báo hiện nhanh khi vào trận hoặc khi thời tiết đổi.',
+          cue: { lanes: [], area: 'weather' },
+        },
       ],
     },
     mainMove,
@@ -93,5 +104,6 @@ export const basics: Chapter<CourseLesson> = {
     kingLesson,
     promotionLesson,
     fallenGenerals,
+    fieldAndWeather,
   ],
 }

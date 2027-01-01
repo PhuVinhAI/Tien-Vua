@@ -192,6 +192,9 @@ body.in-match .dv-arena.cloud-mobile .dv-board {
     border-color: #d0a263;
     box-shadow: inset 0 0 0 2px #05102175;
   }
+  .cloud-mobile .dv-board:has(> .storm-backdrop) .dv-chasm {
+    background: linear-gradient(90deg, #08132999, #08132933 33% 67%, #08132999);
+  }
   .cloud-mobile .dv-board .dv-chasm:has(.drop-grid):before {
     display: block;
     background: #02091893;

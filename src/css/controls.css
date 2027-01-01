@@ -338,7 +338,7 @@
       sans-serif;
     white-space: normal;
   }
-  .dv-arena .dv-board .battle-crown .battle-tools button {
+  .dv-arena .dv-board .battle-crown .battle-tools button:where(:not(.weather-badge)) {
     width: var(--tool-width);
     min-width: var(--tool-width);
     padding-inline: 2px;

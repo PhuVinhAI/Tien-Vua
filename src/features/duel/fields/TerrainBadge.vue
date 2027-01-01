@@ -14,7 +14,12 @@ import Icon from '../../../ui/Icon.vue'
 import Modal from '../../../ui/Modal.vue'
 import TerrainMark from './TerrainMark.vue'
 
-const props = defineProps<{ state: FieldState; side: Side; compact?: boolean }>()
+const props = defineProps<{
+  state: FieldState
+  side: Side
+  compact?: boolean
+  highlight?: boolean
+}>()
 const open = ref(false)
 const sides = ['P', 'Q']
 const glyphs = { flood: 'wave' } satisfies Record<FieldEffectId, string>
@@ -29,7 +34,7 @@ const fields = computed(() =>
   <button
     type="button"
     class="terrain-badge"
-    :class="{ compact }"
+    :class="{ compact, 'study-glow': highlight }"
     :data-terrain="terrain"
     :aria-label="title + ' · Xem hiệu ứng sân'"
     :title="title + ' · Xem hiệu ứng sân'"

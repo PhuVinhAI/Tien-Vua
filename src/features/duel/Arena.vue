@@ -1101,14 +1101,20 @@ function hold() {
           <button v-else aria-label="Hủy thao tác" @click="cancel"><Icon name="close" /></button>
         </div>
       </header>
-      <WeatherAnnouncement v-if="!studying && s.won < 0" :weather="weather" :still="lite" />
-      <div class="dv-field" :inert="guided || undefined">
+      <WeatherAnnouncement
+        v-if="(!guided || guide?.area === 'weather') && s.won < 0"
+        :weather="weather"
+        :still="lite"
+        :announce-on-mount="!training"
+      />
+      <div class="dv-field">
         <StormGust v-if="frame?.fx === 'storm'" :lite="lite" />
         <i class="ritual-fx fx-step route-mark" aria-hidden="true"></i>
         <template v-for="(t, k) in [me, opposite(me)]" :key="t">
           <Chasm
             v-if="k === 1"
             :class="{ 'study-glow': cue?.area === 'chasm' }"
+            :inert="guided || undefined"
             :me="me"
             :men="s.men"
             :steps="steps"
@@ -1117,7 +1123,24 @@ function hold() {
             :landings="marks"
             @step="chooseStep"
           >
-            <div v-if="canAct && !aim && skip && !showMenu && !responding" class="rift-actions">
+            <div
+              v-if="canAct && !aim && skip && !showMenu && !responding"
+              class="rift-actions"
+              :class="{ 'with-swim': swims.length > 0 }"
+            >
+              <button
+                v-for="swim in swims"
+                :key="swim.i"
+                type="button"
+                class="tray-swim"
+                :class="{
+                  'study-glow': cue?.action?.kind === 'swim' && cue.action.i === swim.i,
+                }"
+                :aria-label="'Bơi né · ' + label(swim.i)"
+                @click="pick(swim)"
+              >
+                Bơi né · {{ colors[swim.i % 4] }}
+              </button>
               <button
                 v-if="decree"
                 :class="{ 'study-glow': cue?.action?.kind === 'decree' }"
@@ -1148,6 +1171,7 @@ function hold() {
             </button>
             <b v-else-if="responding && !aim && !showMenu">Đáp chiêu</b>
             <b v-else-if="canAct && !aim && s.ask === 'fork'">Chọn đích</b>
+            <b v-else-if="!canAct && cue?.action?.kind === 'swim'" class="study-glow">Bơi né</b>
             <b
               v-else-if="
                 !canAct && cue?.action && ['pass', 'decree', 'allow'].includes(cue.action.kind)

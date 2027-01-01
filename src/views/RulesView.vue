@@ -29,6 +29,8 @@ const demos: Record<string, [string, string][]> = {
     ['mo-man', 'Nhận diện sân'],
     ['nuoc-dau', 'Đọc ô đáp'],
   ],
+  'Loại sân và Bơi né': [['san-va-thoi-tiet', 'Loại sân, thời tiết và bị động']],
+  'Thời tiết': [['san-va-thoi-tiet', 'Loại sân, thời tiết và bị động']],
   'Đến quyền thì làm ngay': [
     ['bo-quan-quanh-cu-chinh', 'Bố quân quanh cú chính'],
     ['ho-gia', 'Kháng Chỉ Vương Lệnh'],

@@ -54,7 +54,7 @@ onMounted(() => progress.update(lesson.id, {}))
         </div>
         <h2 class="board-guide-title">{{ lesson.name }}</h2>
         <div class="battle-tools">
-          <WeatherBadge :state="match.s" compact />
+          <WeatherBadge :state="match.s" :highlight="topic.cue.area === 'weather'" compact />
           <button
             type="button"
             aria-label="Xem từ đầu"

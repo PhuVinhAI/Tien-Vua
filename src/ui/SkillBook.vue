@@ -256,24 +256,26 @@ function shift(e: KeyboardEvent) {
                 fill="none"
                 aria-hidden="true"
               >
-                <path
-                  d="M16 2 27.5 6.6l-.8 12.2c-.3 3.6-4.2 7.4-10.7 11.2C9.5 26.2 5.6 22.4 5.3 18.8L4.5 6.6Z"
-                  fill="#17394d"
-                  stroke="#edcb8a"
-                  stroke-width="1.2"
-                />
-                <path
-                  d="M16 5.5 24 9l-.7 9.1c-.3 2.6-2.8 5.1-7.3 8.3-4.5-3.2-7-5.7-7.3-8.3L8 9Z"
-                  stroke="#8bafb8"
-                  stroke-width=".65"
-                />
-                <path
-                  d="M3 12h6c3 0 4-2.5 6.7-3.3m-8 7h5.5c4.8 0 5.4-5.6 8.8-6.4M5 19h7c3.5 0 5.9-1.8 7.5-4.3m-2 5.5c3.4-.4 4.8-4 10.5-4H30"
-                  stroke="#d4fbff"
-                  stroke-width="1.35"
-                  stroke-linecap="round"
-                />
-                <path d="m16 22 1.5 1.5L16 25l-1.5-1.5Z" fill="#edcb8a" />
+                <g :id="panelId + '-passive-mark'">
+                  <path
+                    d="M16 2 27.5 6.6l-.8 12.2c-.3 3.6-4.2 7.4-10.7 11.2C9.5 26.2 5.6 22.4 5.3 18.8L4.5 6.6Z"
+                    fill="#17394d"
+                    stroke="#edcb8a"
+                    stroke-width="1.2"
+                  />
+                  <path
+                    d="M16 5.5 24 9l-.7 9.1c-.3 2.6-2.8 5.1-7.3 8.3-4.5-3.2-7-5.7-7.3-8.3L8 9Z"
+                    stroke="#8bafb8"
+                    stroke-width=".65"
+                  />
+                  <path
+                    d="M3 12h6c3 0 4-2.5 6.7-3.3m-8 7h5.5c4.8 0 5.4-5.6 8.8-6.4M5 19h7c3.5 0 5.9-1.8 7.5-4.3m-2 5.5c3.4-.4 4.8-4 10.5-4H30"
+                    stroke="#d4fbff"
+                    stroke-width="1.35"
+                    stroke-linecap="round"
+                  />
+                  <path d="m16 22 1.5 1.5L16 25l-1.5-1.5Z" fill="#edcb8a" />
+                </g>
               </svg>
             </button>
           </div>
@@ -347,15 +349,35 @@ function shift(e: KeyboardEvent) {
           <p v-if="description" class="codex-desc">{{ description }}</p>
         </template>
         <template v-else>
-          <div
+          <section
             v-if="page === 'skills' && passive"
             v-show="passiveOpen"
             :id="panelId + '-passive'"
-            class="passive-panel"
+            :aria-labelledby="panelId + '-passive-name'"
+            class="ability passive-panel"
           >
-            <strong>{{ passives[passive].name }} · Bị động</strong>
+            <svg class="passive-cloud" viewBox="0 0 170 82" fill="none" aria-hidden="true">
+              <path
+                d="M170 19h-42c2-10-13-13-18-5-6-5-16 0-15 6H77c-5 0-7 5-2 7h39c6 0 6 7 0 7H94m76 10h-48c-5 0-6 7 0 7h24c6 0 6 7 0 7H79c0-12-17-16-24-5-7-5-19 0-18 8H18c-8 0-10 9 0 9h40"
+              />
+              <path d="M170 66h-62m-12 0h-8m50-28h-19m-54 2H35m22-8H10" />
+              <path
+                d="m145 12 3-4 3 4-3 4Zm-76 58 2-3 2 3-2 3Z"
+                fill="currentColor"
+                stroke="none"
+              />
+            </svg>
+            <div class="passive-heading">
+              <span v-if="passive === 'stormproof'" class="passive-emblem" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <use :href="'#' + panelId + '-passive-mark'" />
+                </svg>
+              </span>
+              <h4 :id="panelId + '-passive-name'">{{ passives[passive].name }}</h4>
+              <span class="chip">Bị động</span>
+            </div>
             <p>{{ passives[passive].description }}</p>
-          </div>
+          </section>
           <div
             v-if="!compare && branch"
             class="sky-condition"
@@ -514,17 +536,58 @@ function shift(e: KeyboardEvent) {
   outline-offset: 2px;
 }
 .passive-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 6px;
   margin-block-end: 12px;
-  padding: 8px 12px;
-  border: 1px solid #4c7a8c;
-  border-radius: 9px;
-  color: #d7f1f4;
-  background: #102635;
 }
-.passive-panel strong {
-  color: #ffe3aa;
+.passive-cloud {
+  position: absolute;
+  inset: 0 3px auto auto;
+  z-index: -1;
+  width: min(42%, 170px);
+  color: #94cfd8;
+  stroke: currentColor;
+  stroke-linecap: round;
+  opacity: 0.19;
+  pointer-events: none;
+}
+.passive-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.passive-heading h4 {
+  margin: 0;
+  font-family: var(--serif);
+}
+.passive-emblem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #a1895f;
+  border-radius: 10px 4px;
+  background: linear-gradient(#20475a, #0b1a30);
+  box-shadow: inset 0 0 0 2px #09182e;
+}
+.passive-emblem svg {
+  width: 27px;
+  height: 27px;
+}
+.passive-heading .chip {
+  margin-inline-start: auto;
+  border: 1px solid #a1895f80;
+  background: #09182e;
+  color: #ffe4b4;
 }
 .passive-panel p {
-  margin: 2px 0 0;
+  margin: 0;
+  color: #dfeef6;
+  font-size: 15px;
+  line-height: 1.4;
 }
 </style>

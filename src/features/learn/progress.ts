@@ -20,9 +20,12 @@ function stepWithin(value: number | undefined, last: number) {
 function guideStep(lesson: GuideLesson, saved?: RecordOfLesson) {
   if (saved?.guideVersion === lesson.version)
     return stepWithin(saved.guideStep, lesson.steps.length)
-  // Trục xuất was inserted before the fourth topic of the original guide.
-  if (lesson.id === 'mo-man' && saved?.guideVersion == null)
-    return Math.min(stepWithin(saved?.guideStep, 7), 3)
+  if (lesson.id === 'mo-man') {
+    // Version 3 appends the badges. A finished version 2 resumes at the first badge.
+    if (saved?.guideVersion === 2) return stepWithin(saved.guideStep, 8)
+    // Trục xuất was inserted before the fourth topic of the original guide.
+    if (saved?.guideVersion == null) return Math.min(stepWithin(saved?.guideStep, 7), 3)
+  }
   return 0
 }
 function load() {

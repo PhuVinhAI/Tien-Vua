@@ -122,7 +122,7 @@
 .dv-local .study-badge{top:calc(100% + 7px)}
 }
 @media(max-width:980px) and (min-width:500px) and (orientation:landscape){.study-badge{top:0}}
-@media(max-width:370px){.academy .study-heading h1{font-size:23px;white-space:nowrap}.study-score span{max-width:108px;line-height:1.2}.study-top .study-title span{font-size:11px;white-space:nowrap}.study-top .study-title strong{font-size:14px}.study-console .study-controls button{font-size:13px}.study-controls .study-go svg{display:none}}
+@media(max-width:370px){.academy .study-heading h1{font-size:23px;white-space:nowrap}.study-score span{max-width:108px;line-height:1.2}.study-top .study-title span{font-size:11px;white-space:nowrap}.study-top .study-title .study-side{display:none}.study-top .study-title strong{font-size:14px}.study-console .study-controls button{font-size:13px}.study-controls .study-go svg{display:none}}
 .study-arena .dv-board .study-controls button:hover:not(:disabled){filter:brightness(1.12)}
 @media(min-width:981px){
 .study-console{grid-template-rows:26px 98px}
@@ -132,7 +132,7 @@
 @media(max-width:1200px){.study-prev span{display:none}}
 @media(max-width:980px){
 .study-arena .study-top{grid-template-columns:max-content minmax(0,1fr) max-content}
-.study-top .battle-tools span{display:none}
+.study-top .battle-tools:first-child > button > span{display:none}
 .study-top .study-title{min-width:0;justify-self:stretch}
 .study-top .study-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .study-title strong{font-size:clamp(15px,3.7vw,19px)}

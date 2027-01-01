@@ -636,6 +636,18 @@ body.in-match main {
   border-color: #f9a674;
   box-shadow: inset 0 0 0 2px #451a1c66;
 }
+.dv-chasm .rift-actions.with-swim {
+  max-height: 100%;
+  overflow: auto;
+  justify-content: safe center;
+  padding: 4px;
+}
+.dv-chasm .rift-actions .tray-swim {
+  color: #dbfffa;
+  background: linear-gradient(#275468, #112f42);
+  border-color: #7ed6cd;
+  box-shadow: inset 0 0 0 2px #07192399;
+}
 .dv-arena .dv-caption {
   display: flex;
   align-items: center;
@@ -903,6 +915,17 @@ body.in-match main {
     padding: 0 14px;
     font-size: 14px;
     box-shadow: inset 0 0 0 2px #57341755;
+  }
+  .dv-chasm .rift-actions.with-swim {
+    max-width: 100%;
+    gap: 5px;
+    padding-block: 0;
+  }
+  .dv-chasm .rift-actions.with-swim button {
+    flex: none;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 13px;
   }
   .dv-arena .dv-chasm > b {
     writing-mode: horizontal-tb;

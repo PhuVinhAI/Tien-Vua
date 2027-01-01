@@ -108,6 +108,7 @@ const infoLabel = (i: number) =>
       <button
         class="dv-teamlabel"
         :class="{ 'study-glow': cue?.area === 'teams' }"
+        :inert="guided || undefined"
         :aria-label="'Đội hình phe ' + sides[t] + (turn ? ' · ' + turn.label : '')"
         @click="$emit('roster', t)"
       >
@@ -123,7 +124,7 @@ const infoLabel = (i: number) =>
         </span>
         <Icon v-else name="more" :size="16" />
       </button>
-      <TerrainBadge v-if="!guided" :state="s" :side="t" compact />
+      <TerrainBadge :state="s" :side="t" :highlight="cue?.area === 'terrain'" compact />
       <span class="dv-level-tag" v-if="match.online">{{ match.audience ? 'Xem' : 'PvP' }}</span>
       <span class="dv-level-tag" v-else-if="!guided && !cue?.tag && bot">
         {{ levelNames[bot.difficulty] }}
@@ -150,7 +151,7 @@ const infoLabel = (i: number) =>
         <Seal v-for="n in 3" :key="n" :on="s.seals[t] >= n" />
       </span>
     </div>
-    <div class="dv-roads" :class="{ 'with-water': water }">
+    <div class="dv-roads" :class="{ 'with-water': water }" :inert="guided || undefined">
       <FieldEffectsArt :fields="fields" :still="lite || stillWater" />
       <div
         v-for="i in rows"

@@ -5,6 +5,8 @@ import LearnView from '../../src/views/LearnView.vue'
 import { prepare, lessonHints, promote, use } from '../../src/features/learn/course'
 import { E } from '../../src/features/duel/match'
 import { CHOOSE_P, CHOOSE_Q } from '../../src/core/orders.ts'
+import { activeFields, terrainOf } from '../../src/core/fieldEffects'
+import { stormOf, weatherOf } from '../../src/core/weather'
 const exercises = course.filter((l) => l.kind !== 'guide')
 for (const lesson of exercises)
   it('Học chơi · ' + lesson.id, () => {
@@ -497,7 +499,6 @@ it('Nâng cao · Cầu nối và Chuyền khiên hồi lặp đúng mốc Lực'
 it('Cơ bản · Tướng rơi, chiêu Vực và Tiễn tướng có cửa dùng và phí riêng', () => {
   const lesson = chapters[0].lessons[7]
   expect(lesson).toMatchObject({ id: 'vuc', name: 'Tướng rơi, Vực và Trục xuất' })
-  expect(chapters.map((chapter) => chapter.lessons.length)).toEqual([8, 5])
   if (lesson.kind === 'guide') throw Error('Bài Tướng rơi cần thực hành trên sân')
   const [
     fall,
@@ -557,6 +558,42 @@ it('Cơ bản · Tướng rơi, chiêu Vực và Tiễn tướng có cửa dùng
   expect(restore.after.men[2]).toMatchObject({ p: 0, n: 0, f: false, known: true })
   expect(restore.after.men[1].n).toBe(1)
   expect(restore.after.seals[0]).toBe(2)
+})
+
+it('Bài 9 so phạm vi, quyền Bơi né, Trụ Bão và lúc hai hiệu ứng hết hạn', () => {
+  const lesson = chapters[0].lessons[8]
+  expect(lesson.id).toBe('san-va-thoi-tiet')
+  expect(chapters.map((chapter) => chapter.lessons.length)).toEqual([9, 5])
+  if (lesson.kind === 'guide') throw Error('Bài 9 cần thế thực hành')
+  const [tide, swim, call, pull, gust, main, expire] = prepare(lesson).rounds
+
+  expect(activeFields(tide.after)).toEqual([
+    { id: 'flood', owner: 0, scope: 'own', expires: 5, spent: 0 },
+  ])
+  expect([terrainOf(tide.after, 0), terrainOf(tide.after, 1), weatherOf(tide.after)]).toEqual([
+    'water',
+    'clouds',
+    'clear',
+  ])
+  expect(swim.before.pending?.code).toBe('LT-V:1')
+  expect(swim.after.men[1]).toMatchObject({ p: 2, n: 1, f: false, swam: true })
+  expect(activeFields(swim.after)[0].spent).toBe(1 << 1)
+  expect(E.step(swim.before, { kind: 'allow' }).men[1]).toMatchObject({ p: 3, f: true })
+
+  expect(stormOf(call.after)).toMatchObject({ owner: 0, remaining: 3 })
+  expect(activeFields(call.after)).toHaveLength(0)
+  expect(stormOf(pull.after)?.remaining).toBe(2)
+  expect([terrainOf(pull.after, 0), terrainOf(pull.after, 1)]).toEqual(['water', 'clouds'])
+  expect(new Set(gust.frames.find((f) => f.fx === 'storm')?.targets)).toEqual(
+    new Set([3, 4, 5, 6, 7]),
+  )
+  expect(gust.after.men.map(({ p }) => p)).toEqual([0, 1, 2, 2, 1, 2, 2, 2])
+  expect(stormOf(gust.after)?.remaining).toBe(1)
+  expect(terrainOf(main.after, 0)).toBe('water')
+  expect(expire.frames.some((f) => f.fx === 'storm')).toBe(true)
+  expect([terrainOf(expire.after, 0), terrainOf(expire.after, 1), weatherOf(expire.after)]).toEqual(
+    ['clouds', 'clouds', 'clear'],
+  )
 })
 
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -696,6 +733,47 @@ it('Nâng cao · tự tập chấp nhận màu Q khác nước xem mẫu', async
   expect(q(lane(6))?.getAttribute('aria-label')).toContain('Ô 3')
   expect(q('.tray-pass.study-glow')?.textContent).toContain('Cho qua')
 })
+
+it('Bài 9 cho bấm Bơi né và xem huy hiệu, bảng báo bão và hồ sơ Trụ Bão', async () => {
+  localStorage.setItem(
+    prefix + 'learn.v1',
+    JSON.stringify({ records: { 'san-va-thoi-tiet': { practiced: 1 } } }),
+  )
+  const { progress } = mount('san-va-thoi-tiet', 'practice')
+  expect(q('.weather-notice')).toBeNull()
+  await click('.dv-local .terrain-badge')
+  expect(q('dialog[open] .field-effects-panel')?.textContent).toContain('Triều Dâng')
+  expect(q('dialog[open] .field-effects-panel')?.textContent).toContain('Đến hết lượt 4')
+  await click('dialog[open] .modal-close')
+  await click('.dv-bot .terrain-badge')
+  expect(q('dialog[open] .field-effects-panel')?.textContent).toContain('Sân này chưa có hiệu ứng.')
+  await click('dialog[open] .modal-close')
+  await click('.tray-pass')
+  expect(q('.mistake')).not.toBeNull()
+  await click('.tray-swim.study-glow[aria-label="Bơi né · P · Xanh nhạt"]')
+  expect(q('.swim-wake')).not.toBeNull()
+  await vi.runAllTimersAsync()
+  expect(progress.log.value.records['san-va-thoi-tiet'].practiced).toBe(2)
+  expect(q(lane(1))?.getAttribute('aria-label')).toContain('Ô 2')
+  expect(q(lane(1))?.getAttribute('aria-label')).toContain('Vừa Bơi né')
+
+  await click('.study-go')
+  expect(q('.storm-backdrop')).toBeNull()
+  await click(lane(0))
+  await click('.quick-rune.study-glow')
+  await click('.tray-commit.study-glow')
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(q('.storm-backdrop')).not.toBeNull()
+  expect(q('.weather-notice[data-weather="storm"]')?.textContent).toContain('Thời tiết thay đổi')
+  await vi.runAllTimersAsync()
+  await click('.weather-badge[data-weather="storm"]')
+  expect(q('dialog[open] .weather-panel')?.textContent).toContain('Phe P gọi · Còn 3 nhịp')
+  await click('dialog[open] .modal-close')
+  await click('[data-lane="1"] .dv-unit')
+  await click('dialog[open] .passive-toggle')
+  expect(q('dialog[open] .passive-panel')?.textContent).toContain('Quân này giữ nguyên ô')
+})
+
 for (const l of exercises)
   it(
     'Thực hành trên sân · ' + l.id,
@@ -709,6 +787,7 @@ for (const l of exercises)
         const a = r.action
         if (index) await click('.study-go')
         if (a.kind === 'pass' || a.kind === 'allow') await click('.tray-pass.study-glow')
+        else if (a.kind === 'swim') await click('.tray-swim.study-glow')
         else {
           if (a.kind === 'move')
             await click(
@@ -806,7 +885,8 @@ it('Bài Nhận diện sân chỉ từng vị trí trên thế cờ cố định
   expect(q('.study-banner .onink')).toBeNull()
   await click('.study-banner .accent')
   expect(linkedLesson()).toBe('mo-man')
-  expect(q('.dv-field[inert]')).not.toBeNull()
+  expect(document.querySelectorAll('.dv-roads[inert]')).toHaveLength(2)
+  expect(q('.dv-chasm[inert]')).not.toBeNull()
   expect(q('.tray-pass,.has-step,.field-pop,.court-readout')).toBeNull()
   const spots = [
     ['Hai phe P và Q', '.dv-teamlabel.study-glow', 2],
@@ -817,6 +897,8 @@ it('Bài Nhận diện sân chỉ từng vị trí trên thế cờ cố định
     ['Quân ẩn và quân lộ', '.dv-bot .dv-here.study-glow', 2],
     ['Đèn Lực', '[data-lane="6"].lesson-power .pips .on', 2],
     ['Hàng Ấn của phe', '.dv-local .dv-seal.study-glow[aria-label="2 Ấn"]', 1],
+    ['Huy hiệu loại sân', '.terrain-badge.study-glow[data-terrain="clouds"]', 2],
+    ['Huy hiệu thời tiết', '.weather-badge.study-glow[data-weather="clear"]', 1],
   ] as const
   const position = () =>
     [...document.querySelectorAll('.dv-here,.dv-out')].map((piece) => [
@@ -840,9 +922,27 @@ it('Bài Nhận diện sân chỉ từng vị trí trên thế cờ cố định
       app.mount('#app')
       expect(q('.board-guide-copy strong')?.textContent).toBe('Vực')
     }
+    if (title === 'Huy hiệu loại sân') {
+      for (const side of [0, 1]) {
+        const badge = '[data-phe="' + side + '"] .terrain-badge'
+        expect(q(badge)?.closest('[inert]')).toBeNull()
+        await click(badge)
+        expect(q('dialog[open] .mbar')?.textContent).toContain('Phe ' + ['P', 'Q'][side])
+        expect(q('dialog[open] .field-effects-panel')?.textContent).toContain(
+          'Sân này chưa có hiệu ứng.',
+        )
+        await click('dialog[open] .modal-close')
+      }
+    }
+    if (title === 'Huy hiệu thời tiết') {
+      expect(q('.weather-notice[data-weather="clear"]')).not.toBeNull()
+      await click('.weather-badge.study-glow')
+      expect(q('dialog[open] .weather-panel')?.textContent).toContain('Toàn sân')
+      await click('dialog[open] .modal-close')
+    }
   }
   await click('.board-guide [aria-label="Mục trước"]')
-  expect(q('.board-guide-copy strong')?.textContent).toBe('Đèn Lực')
+  expect(q('.board-guide-copy strong')?.textContent).toBe('Huy hiệu loại sân')
   expect(useProgress().log.value.records['mo-man'].guideStep).toBe(spots.length - 2)
   await click('.board-guide .study-go')
   await click('.board-guide .study-go')
@@ -863,7 +963,24 @@ it('Bản đã xem hết bài 2 mở mục Trục xuất mới và lưu tiến �
   expect(q('.board-guide-copy strong')?.textContent).toBe('Trục xuất')
   await click('.board-guide .study-go')
   expect(q('.board-guide-copy strong')?.textContent).toBe('Vua và Tướng')
-  expect(useProgress().log.value.records['mo-man']).toMatchObject({ guideStep: 4, guideVersion: 2 })
+  expect(useProgress().log.value.records['mo-man']).toMatchObject({ guideStep: 4, guideVersion: 3 })
+  go('home')
+})
+
+it.each([
+  [2, 'Vực'],
+  [7, 'Hàng Ấn của phe'],
+  [8, 'Huy hiệu loại sân'],
+])('Bài 2 tiếp tục đúng mục từ bản 2 ở mốc %s', (guideStep, title) => {
+  localStorage.setItem(
+    prefix + 'learn.v1',
+    JSON.stringify({ records: { 'mo-man': { guideStep, guideVersion: 2 } } }),
+  )
+  go('learn', false, 'mo-man')
+  app = createApp(LearnView)
+  app.mount('#app')
+  expect(q('.board-guide-copy strong')?.textContent).toBe(title)
+  expect(useProgress().log.value.records['mo-man']).toMatchObject({ guideStep, guideVersion: 3 })
   go('home')
 })
 
@@ -884,6 +1001,7 @@ it('Tra luật mở đúng bài trên sân, liên kết có thể dùng lại v�
     }
   }
   expect(demos.length).toBeGreaterThanOrEqual(20)
+  expect(demos.filter((id) => id === 'san-va-thoi-tiet')).toHaveLength(2)
   for (const id of demos) expect(course.some((l) => l.id === id)).toBe(true)
   guard!.click()
   await nextTick()
@@ -982,7 +1100,7 @@ it('Học chơi · số bài bắt đầu lại ở Nâng cao và đường dẫ
   await click('.study-list .empty button')
 
   async function finishAndContinue(label = 'Bài tiếp') {
-    for (let i = 0; i < 20 && q('.study-beat'); i++) await click('.study-beat')
+    for (let i = 0; i < 64 && q('.study-beat'); i++) await click('.study-beat')
     expect(q('.study-line strong')?.textContent).toBe('Đã xem hết')
     const button = '.study-controls button:last-child'
     expect(q(button)?.textContent?.trim()).toBe(label)
@@ -994,6 +1112,9 @@ it('Học chơi · số bài bắt đầu lại ở Nâng cao và đường dẫ
   await finishAndContinue()
   expect(linkedLesson()).toBe('vuc')
   expect(q('.study-title span')?.textContent).toContain('Bài 8 ·')
+  await finishAndContinue()
+  expect(linkedLesson()).toBe('san-va-thoi-tiet')
+  expect(q('.study-title span')?.textContent).toContain('Bài 9 ·')
   await finishAndContinue()
   expect(linkedLesson()).toBe('quy-nguyen-hay-thoai-vi')
   expect(q('.study-title span')?.textContent).toContain('Bài 1 ·')
