@@ -24,6 +24,31 @@ defineProps<{ name: string }>()
       <circle cx="32" cy="51" r="5" fill="#f3a637" />
       <circle cx="32" cy="51" r="2.5" fill="#d95d33" />
     </g>
+    <g v-else-if="name === 'trials'">
+      <ellipse cx="32" cy="54" rx="28" ry="6" fill="#0b344a" stroke="#63bdb8" />
+      <path d="M9 47H55l5 7H4Z" fill="#4d8990" stroke="#f5c98a" />
+      <path d="M14 28h6v20h-6zm30 0h6v20h-6z" fill="#bd744a" stroke="#ffda98" />
+      <path d="M6 29Q19 26 32 14q13 12 26 15l-5 5H11Z" fill="#285b6d" stroke="#f2c37f" />
+      <path d="M15 17Q25 13 32 4q7 9 17 13l-5 4H20Z" fill="#bc7047" stroke="#ffe5a4" />
+      <path d="m32 25 8 8-8 8-8-8Z" fill="#77e4d7" stroke="#fff0b7" />
+      <path d="M25 49h14m-11 4h8" fill="none" stroke="#f9dc99" />
+      <circle cx="13" cy="38" r="3.2" fill="#ffbe65" />
+      <circle cx="51" cy="38" r="3.2" fill="#ffbe65" />
+    </g>
+    <g v-else-if="name === 'wave'">
+      <path
+        d="M5 34q13-23 28-6 12 15 26-5v20Q45 58 29 44q-11-11-24 4Z"
+        fill="#246680"
+        stroke="#f6cc82"
+      />
+      <path
+        d="M5 34q13-23 28-6 12 15 26-5M6 43q11-16 24-4 15 16 28 0"
+        fill="none"
+        stroke="#8ee3d9"
+        stroke-width="2.4"
+      />
+      <path d="m33 9 7 7-7 7-7-7Z" fill="#f9d783" />
+    </g>
     <g v-else-if="name === 'pvp'">
       <g v-for="n of [1, -1]" :key="n" :transform="n === 1 ? '' : 'translate(64 0) scale(-1 1)'">
         <path d="M9 5 22 10 48 41 41 48 10 19Z" fill="#fff6c4" />

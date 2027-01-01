@@ -1,7 +1,8 @@
 // Search is shared by the Web Worker and the cooperative main-thread fallback.
 import { palette, sameShade, shade, spreadColors } from './tileFormation.ts'
-import type { Action, Man, Masked, Observation, Side, State } from './model.ts'
+import type { Action, Man, Masked, Side, State } from './model.ts'
 import type { Engine } from './engine.ts'
+import { observationWorlds } from './observations.ts'
 import { createProfiles, type BotProfile, type Strategy } from './strategies.ts'
 import { adaptiveStrategy, partnerPlays } from './adaptive.ts'
 import type { Difficulty } from './difficulty.ts'
@@ -16,11 +17,6 @@ export interface Decision {
 }
 type Search<T> = Generator<void, T, unknown>
 
-function complete(x: Observation): State {
-  const men = x.men
-  if (!men.every((m): m is Man => m.id !== null)) throw Error('Chưa đủ quân cho thế giả định.')
-  return { ...x, men }
-}
 export function createStrategists(E: Engine) {
   const { cards, indices, legal, actionKey } = E
   const step = (s: State, a: Action) => E.step(s, a, undefined, undefined, false)
@@ -158,33 +154,7 @@ export function createStrategists(E: Engine) {
   }
   // Enumerate legal colour assignments using only the public roster and previously seen identities.
   function worlds(masked: Masked, me: Side): State[] {
-    const opponent = 1 - me,
-      hidden = indices[opponent].filter((i) => !masked.men[i].id)
-    const ids = masked.teams[opponent].filter(
-      (id) => !indices[opponent].some((i) => masked.men[i].id === id),
-    )
-    if (ids.length !== hidden.length) throw Error('Bảng số sai')
-    if (!ids.length) return [complete(masked)]
-    const out: State[] = []
-    function fill(order: string[], left: string[]) {
-      if (!left.length) {
-        // Rotations keep all four candidate kings equally represented, even in a small search.
-        for (let n = 0; n < order.length; n++) {
-          const x = { ...masked, men: masked.men.slice() }
-          hidden.forEach((i, j) => {
-            x.men[i] = { ...masked.men[i], id: order[(j + n) % order.length] }
-          })
-          out.push(complete(x))
-        }
-      } else
-        for (const k of left)
-          fill(
-            order.concat(k),
-            left.filter((id) => id !== k),
-          )
-    }
-    fill(ids.slice(0, 1), ids.slice(1))
-    return out
+    return observationWorlds(masked, indices, me)
   }
   function useful(s: State, a: Action): boolean {
     if (a.kind !== 'reset') return true

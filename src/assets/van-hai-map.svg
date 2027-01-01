@@ -218,6 +218,21 @@
  <use href="#gem" transform="translate(-22 3)rotate(-29)scale(.58)"/><use href="#gem" transform="translate(24 -2)rotate(29)scale(.61)"/>
  <use href="#lantern" x="-75"/><use href="#lantern" x="76"/>
 </g>
+<!-- Thí Luyện Đài, across the water from Học chơi. -->
+<g transform="translate(277 522)">
+ <ellipse cy="13" rx="88" ry="28" fill="#14354e" stroke="#72b6bb" stroke-width="2" stroke-opacity=".55"/>
+ <path d="M-82 7-52-26-8-34 49-28 86 5 42 39-41 35Z" fill="url(#stone)" stroke="#7f967f" stroke-width="2.5"/>
+ <path d="M-80 6-48-23-9-30 44-23 81 5 37 21-38 19Z" fill="url(#grass)" stroke="#b4ad73" stroke-width="2"/>
+ <circle cy="-24" r="54" fill="url(#blue)" opacity=".68"/>
+ <use href="#hall" transform="translate(0 -7) scale(.86)"/>
+ <use href="#hall" transform="translate(0 -45) scale(.55)"/>
+ <path d="m0-44 12 12-12 12-12-12Z" fill="#72e1d6" stroke="url(#gilt)" stroke-width="2.5"/>
+ <path d="M-26 11H26m-30 7H4m-9 8H5m-11 8H6" fill="none" stroke="#efc682" stroke-width="2"/>
+ <use href="#pine" transform="translate(-57 7) scale(.55)" color="#286760"/>
+ <use href="#pine" transform="translate(58 6) scale(.56)" color="#286760"/>
+ <use href="#lantern" transform="translate(-34 12) scale(.58)"/>
+ <use href="#lantern" transform="translate(34 12) scale(.58)"/>
+</g>
 </g><rect width="1440" height="900" fill="url(#shade)" opacity=".7"/>
 </svg>
 

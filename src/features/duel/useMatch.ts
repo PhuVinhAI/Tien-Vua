@@ -18,6 +18,8 @@ import { RULES_REVISION, TU_SAC_REVISION } from '../../core/skills/types.ts'
 import { sideOf } from '../../core/model.ts'
 import { isDifficulty } from '../../core/difficulty'
 import { isProfile } from '../../core/strategies'
+import { trialOf, type TrialId } from '../../core/trials/encounters'
+import { searchTrial } from '../../core/trials/search'
 import BotWorker from './bot.worker.ts?worker'
 import type { ThinkRequest, ThinkResponse } from './bot'
 import { createStrategists } from '../../core/ai.ts'
@@ -30,12 +32,17 @@ import { built, E, recognised, type Frame, type Match } from './match'
 import { elapsedTime, finishTime } from './matchTime'
 import { archiveMatch, playerKey } from '../replay/fromMatch'
 import { replayId } from '../replay/format'
+import { recordVictory, trialSaveKey } from '../trials/progress'
 
 import { pilotAt, spectatorKey, validPilot } from './watch'
-export function restoreMatch(watching = false) {
-  const m = read<Match | null>(watching ? spectatorKey : playerKey, null)
+export function restoreMatch(watching = false, trial?: TrialId) {
+  const m = read<Match | null>(
+    watching ? spectatorKey : trial ? trialSaveKey(trial) : playerKey,
+    null,
+  )
   if (
     !m ||
+    m.trial !== trial ||
     (m.bot !== 'custom' && !isProfile(m.bot)) ||
     ![0, 1].includes(m.me) ||
     !m.s ||
@@ -63,6 +70,7 @@ export function restoreMatch(watching = false) {
   )
     return null
   if (![0, 1].every((t) => new Set(E.indices[t].map((i) => s.men[i].id)).size === 4)) return null
+  if (trial && !trialOf(trial)?.team.every((id, i) => s.teams[1 - m.me][i] === id)) return null
   if (!!m.nearBot !== watching) return null
   if (watching && (m.me !== 0 || !validPilot(m.nearBot, s.teams[0]) || !validPilot(m, s.teams[1])))
     return null
@@ -171,7 +179,8 @@ export const playSpeeds = [1, 1.6, 2.5] as const
 const blocked = () => document.hidden || !!document.querySelector('dialog[open]')
 export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, online?: Online) {
   const watching = !!match.nearBot
-  const key = watching ? spectatorKey : playerKey
+  const trial = match.trial
+  const key = watching ? spectatorKey : trial ? trialSaveKey(trial) : playerKey
   const { legal, visible, actionKey } = E
   if (!online && match.s.won < 0) match.timing ??= { startedAt: Date.now() }
   const localTime = shallowRef(match.timing)
@@ -311,6 +320,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     match.playing = a
     match.playingRevision = revision
     store(key, match)
+    if (trial && next.won === match.me) recordVictory(trial)
     if (next.won >= 0 && !watching) void archiveMatch(match, { action: a, revision, next })
     advance()
   }
@@ -559,6 +569,8 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     const masked = visible(s, s.at),
       profile = pilot.bot,
       difficulty = pilot.difficulty
+    const record = trial ? match.recording?.at(-1) : undefined
+    const trialPlayed = record?.start.turn === s.turn ? record.keys : undefined
     let done = false,
       local = false
     const valid = () => !done && ticket === generation && live && match.s === s && !pause.value
@@ -589,8 +601,14 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       local = true
       dropWorker()
       clearTimeout(timer)
-      localAI ??= createStrategists(E)
-      const task = localAI.search(masked, profile, small() ? 0.4 : 0.55, difficulty)
+      const task = trial
+        ? searchTrial(E, masked, trial, trialPlayed)
+        : (localAI ??= createStrategists(E)).search(
+            masked,
+            profile,
+            small() ? 0.4 : 0.55,
+            difficulty,
+          )
       function chunk() {
         if (!valid()) return
         if (document.hidden || blocked()) {
@@ -642,6 +660,8 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
         id: ticket,
         effort: workScale,
         difficulty,
+        trial,
+        trialPlayed,
       } satisfies ThinkRequest)
     } catch {
       localOnly = true
@@ -656,6 +676,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     }
     if (!watching) {
       match.replayId ??= replayId()
+      if (trial && match.s.won === match.me) recordVictory(trial)
       if (match.s.won >= 0) void archiveMatch(match)
     }
     store(key, match)

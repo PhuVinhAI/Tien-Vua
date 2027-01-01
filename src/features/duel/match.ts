@@ -1,5 +1,6 @@
 import type { State, Action, Side } from '../../core/engine.ts'
 import type { Difficulty } from '../../core/difficulty'
+import type { TrialId } from '../../core/trials/encounters'
 import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
 import { castSkill, castStepText, type CastAction, type EffectDetail } from '../../core/model.ts'
@@ -53,6 +54,7 @@ export interface Pilot {
 }
 export interface Match extends Pilot {
   replayId?: string
+  trial?: TrialId
   online?: boolean
   round?: number
   audience?: string[]

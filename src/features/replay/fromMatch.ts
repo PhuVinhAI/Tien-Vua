@@ -8,6 +8,7 @@ import { elapsedTime } from '../duel/matchTime'
 import { framesFrom, recordAction, recordedState } from '../duel/recording'
 import { captureBeat, captureBoard, replayId, replayLineup, type ReplayArchive } from './format'
 import { addReplays } from './vault'
+import { trialSaveKey } from '../trials/progress'
 
 export const playerKey = 'duel.v1'
 
@@ -79,7 +80,7 @@ export async function archiveMatch(
   try {
     if (!m.replayId) {
       m.replayId = replayId()
-      store(playerKey, m, true)
+      store(m.trial ? trialSaveKey(m.trial) : playerKey, m, true)
     }
     if (ending) {
       // The original live save still holds the pending action. Snapshot that same action

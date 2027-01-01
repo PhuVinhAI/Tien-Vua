@@ -10,6 +10,7 @@ import {
   teamReturn,
   show,
   returnToSetup,
+  mapRequested,
 } from '../domain/navigation'
 import Icon from './Icon.vue'
 import Relic from './Relic.vue'
@@ -74,6 +75,7 @@ function dataMenu() {
 }
 const terrain: Record<Stop, [number, number]> = {
   learn: [200, 362],
+  trials: [277, 522],
   pvp: [1040, 344],
   watch: [831, 179],
   library: [436, 206],
@@ -298,7 +300,13 @@ function hotkey(e: KeyboardEvent) {
   e.preventDefault()
   void reveal()
 }
-onMounted(() => window.addEventListener('keydown', hotkey))
+onMounted(() => {
+  window.addEventListener('keydown', hotkey)
+  if (mapRequested.value) {
+    mapRequested.value = false
+    void reveal()
+  }
+})
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', hotkey)
   if (open.value) close()

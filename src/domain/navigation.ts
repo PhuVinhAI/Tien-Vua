@@ -4,6 +4,7 @@ export const sections = {
   home: 'Sảnh chính',
   library: 'Thư viện',
   learn: 'Học chơi',
+  trials: 'Thí Luyện Đài',
   roster: 'Sổ quân',
   skills: 'Tra chiêu',
   teams: 'Đội hình',
@@ -15,6 +16,7 @@ export const sections = {
 export type Page = keyof typeof sections
 export const places = [
   'learn',
+  'trials',
   'pvp',
   'watch',
   'library',
@@ -32,8 +34,16 @@ const routes = {
   '#luat-choi': 'rules',
   '#tang-anh-cac': 'replays',
 } as const
+export const isTrials = () => /^#thi-luyen-dai(?:\/[a-z0-9-]+)?$/.test(location.hash)
+export const linkedTrial = () => location.hash.match(/^#thi-luyen-dai\/([a-z0-9-]+)$/)?.[1] ?? ''
+export const trialId = ref(linkedTrial())
+export const mapRequested = ref(false)
+export function returnToVanHai() {
+  go('home')
+  mapRequested.value = true
+}
 export function linkedPage(): Page | undefined {
-  return routes[location.hash as keyof typeof routes]
+  return isTrials() ? 'trials' : routes[location.hash as keyof typeof routes]
 }
 export function stageY() {
   return document.getElementById('main')?.scrollTop ?? 0
@@ -152,6 +162,7 @@ export function go(p: Page, team: SavedTeam | false = false, lesson = '', watch 
   close()
   teamRequest.value = team ? { name: team.name, ids: team.ids.slice() } : undefined
   lessonId.value = p === 'learn' ? lesson : ''
+  trialId.value = p === 'trials' ? lesson : ''
   page.value = p
   if (p === 'pvp') {
     const next = isPvp() ? location.hash : '#pvp'
@@ -163,13 +174,15 @@ export function go(p: Page, team: SavedTeam | false = false, lesson = '', watch 
       ? roomHash
       : p === 'learn'
         ? '#hoc-choi' + (lesson ? '/' + lesson : '')
-        : p === 'duel'
-          ? watch
-            ? watchHash
-            : '#dau-may'
-          : p === 'teams'
-            ? '#doi-hinh'
-            : (Object.entries(routes).find(([, v]) => v === p)?.[0] ?? '')
+        : p === 'trials'
+          ? '#thi-luyen-dai' + (lesson ? '/' + lesson : '')
+          : p === 'duel'
+            ? watch
+              ? watchHash
+              : '#dau-may'
+            : p === 'teams'
+              ? '#doi-hinh'
+              : (Object.entries(routes).find(([, v]) => v === p)?.[0] ?? '')
   if (
     location.hash !== hash &&
     (hash ||

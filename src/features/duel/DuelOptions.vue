@@ -50,7 +50,7 @@ const teams = computed(() =>
     return {
       t,
       name: p.match.audience?.[t] ?? (pilot ? botTitle(pilot) : 'Bạn'),
-      level: p.online ? 'PvP' : pilot ? levelNames[pilot.difficulty] : '',
+      level: p.online ? 'PvP' : pilot && !p.match.trial ? levelNames[pilot.difficulty] : '',
     }
   }),
 )
@@ -204,6 +204,16 @@ const replayHint = computed(() =>
         </button>
       </footer>
     </template>
+    <footer v-else-if="match.trial" class="opt-exit">
+      <button class="opt-leave" @click="$emit('prepare')">
+        <Icon name="back" />
+        Về bản đồ
+      </button>
+      <button class="opt-hold" @click="$emit('hold')">
+        <Icon :name="duel.pause ? 'resume' : 'hold'" />
+        {{ duel.pause ? 'Tiếp tục' : 'Tạm dừng' }}
+      </button>
+    </footer>
     <footer v-else class="opt-exit">
       <button class="opt-leave" @click="go('home')">
         <Icon name="depart" />

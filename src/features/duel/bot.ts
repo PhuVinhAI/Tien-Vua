@@ -1,6 +1,14 @@
-import { createArena, type Action, type Masked, type SetInfo } from '../../core/engine.ts'
+import {
+  createArena,
+  type Action,
+  type Engine,
+  type Masked,
+  type SetInfo,
+} from '../../core/engine.ts'
 import type { Difficulty } from '../../core/difficulty'
-import { createStrategists, type BotProfile } from '../../core/ai.ts'
+import { createStrategists, type BotProfile, type Decision } from '../../core/ai.ts'
+import type { TrialId } from '../../core/trials/encounters'
+import { thinkTrial } from '../../core/trials/search'
 
 export interface ThinkRequest {
   id: number
@@ -10,6 +18,8 @@ export interface ThinkRequest {
   profile: BotProfile
   effort: number
   difficulty: Difficulty
+  trial?: TrialId
+  trialPlayed?: readonly string[]
   // Advisor wants the ordering, not the bot's randomized pick.
   rankMoves?: boolean
 }
@@ -22,6 +32,7 @@ export interface ThinkResponse {
 }
 
 export function createBotHandler() {
+  let engine: Engine | undefined
   let ai: ReturnType<typeof createStrategists> | undefined
   return ({
     sets,
@@ -31,13 +42,17 @@ export function createBotHandler() {
     difficulty,
     id,
     rankMoves,
+    trial,
+    trialPlayed,
   }: ThinkRequest): ThinkResponse => {
-    if (!ai) {
+    if (!engine) {
       if (!sets?.length) throw new Error('Thiếu bộ quân để khởi tạo máy.')
-      ai = createStrategists(createArena(sets))
+      engine = createArena(sets)
     }
     const then = performance.now()
-    const result = ai.think(view, profile, effort, difficulty)
+    const result: Pick<Decision, 'action' | 'nodes' | 'choices'> = trial
+      ? thinkTrial(engine, view, trial, trialPlayed)
+      : (ai ??= createStrategists(engine)).think(view, profile, effort, difficulty)
     const reply: ThinkResponse = {
       id,
       action: result.action,

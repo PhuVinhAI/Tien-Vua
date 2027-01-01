@@ -166,6 +166,18 @@ const resultTitle = computed(() =>
         : 'Thất bại',
 )
 const duel = game && proxyRefs(game)
+const trialMoment = computed(() => {
+  if (!match.trial || s.value.won < 0 || s.value.won === me) return
+  const entries = duel?.history.filter((entry) => entry.beat !== undefined) ?? []
+  return (
+    entries.find((entry) => entry.t === me && /Kháng Chỉ|Quy Nguyên/.test(entry.text)) ??
+    entries.find((entry) => entry.t !== me) ??
+    entries[0]
+  )
+})
+function reviewTrialTurn(turn: number, beat?: number) {
+  duel?.review(turn, beat)
+}
 const pause = computed(() => review?.pause ?? duel?.pause ?? false)
 const replaying = computed(() => !!archive || !!duel?.replaying)
 const bankTurn = computed(() => {
@@ -1441,6 +1453,13 @@ function hold() {
           <Icon name="history" />
           Xem lại theo lượt
         </button>
+        <slot
+          v-if="match.trial"
+          name="trial-result"
+          :won="s.won === me"
+          :moment="trialMoment"
+          :review="reviewTrialTurn"
+        />
         <template v-if="net?.room && audience">
           <span class="opponent-name">
             {{ net.room.closed ? 'Phòng đã khép lại.' : 'Bạn sẽ xem tiếp nếu hai kỳ thủ tái đấu.' }}
@@ -1473,8 +1492,8 @@ function hold() {
         </template>
         <div v-else>
           <button @click="$emit('prepare')">
-            <Icon name="mix" :size="16" />
-            Đổi đội
+            <Icon :name="match.trial ? 'back' : 'mix'" :size="16" />
+            {{ match.trial ? 'Về bản đồ' : 'Đổi đội' }}
           </button>
           <button class="primary" @click="$emit('restart')">
             <Icon name="resume" :size="16" />

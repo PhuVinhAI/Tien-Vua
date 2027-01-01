@@ -5,6 +5,7 @@ const routes = {
   duel: () => import('./views/DuelView.vue'),
   pvp: () => import('./views/PvpView.vue'),
   learn: () => import('./views/LearnView.vue'),
+  trials: () => import('./views/TrialsView.vue'),
   replays: () => import('./views/ReplayView.vue'),
 }
 type Route = keyof typeof routes

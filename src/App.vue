@@ -9,6 +9,9 @@ import {
   teamReturn,
   spectate,
   linkedLesson,
+  isTrials,
+  linkedTrial,
+  trialId,
   lessonId,
   linkedPage,
   page,
@@ -27,6 +30,7 @@ import PageTurns from './ui/PageTurns.vue'
 import MainNav from './ui/MainNav.vue'
 import UiArt from './ui/UiArt.vue'
 import { syncTeams } from './domain/desk'
+import { syncVictories } from './features/trials/progress'
 import MenuView from './views/MenuView.vue'
 import LibraryView from './views/LibraryView.vue'
 import RosterView from './views/RosterView.vue'
@@ -39,6 +43,7 @@ const views = {
   pvp: screen('pvp'),
   replays: screen('replays'),
   learn: screen('learn'),
+  trials: screen('trials'),
   home: MenuView,
   library: LibraryView,
   roster: RosterView,
@@ -48,6 +53,7 @@ const views = {
   rules: RulesView,
 }
 const owner = computed(() => teamReturn.value?.origin ?? page.value)
+const inTrialAtlas = computed(() => page.value === 'trials' && !trialId.value)
 const failed = ref(false)
 onErrorCaptured((error) => {
   console.error(error)
@@ -68,15 +74,18 @@ function hash() {
   else if (location.hash === watchHash) spectate()
   else if (location.hash === '#dau-may') go('duel')
   else if (isAcademy()) go('learn', false, linkedLesson())
+  else if (isTrials()) go('trials', false, linkedTrial())
   else go(linkedPage() ?? 'home')
 }
 onMounted(() => {
   window.addEventListener('hashchange', hash)
   window.addEventListener('storage', syncTeams)
+  window.addEventListener('storage', syncVictories)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', hash)
   window.removeEventListener('storage', syncTeams)
+  window.removeEventListener('storage', syncVictories)
   close()
 })
 const reload = () => location.reload()
@@ -86,14 +95,14 @@ const reload = () => location.reload()
   <div
     class="sky-stage"
     :data-place="page"
-    v-if="page !== 'home' && page !== 'pvp'"
+    v-if="page !== 'home' && page !== 'pvp' && !inTrialAtlas"
     aria-hidden="true"
   >
     <i class="high-clouds"></i>
     <i class="palace-eaves"></i>
   </div>
   <header
-    v-if="page !== 'pvp'"
+    v-if="page !== 'pvp' && !inTrialAtlas"
     class="game-hud"
     :class="{ 'duel-nav': page === 'duel', 'in-title': page === 'home' }"
   >
@@ -139,7 +148,13 @@ const reload = () => location.reload()
     v-show="!teamReturn"
     :id="teamReturn ? undefined : 'main'"
     :data-page="owner"
-    :class="{ 'duel-page': owner === 'duel' || owner === 'pvp' || owner === 'replays' }"
+    :class="{
+      'duel-page':
+        owner === 'duel' ||
+        owner === 'pvp' ||
+        owner === 'replays' ||
+        (owner === 'trials' && trialId),
+    }"
   >
     <div v-if="failed" role="alert">
       Chưa hiển thị được bàn cờ.
@@ -154,7 +169,12 @@ const reload = () => location.reload()
     </Suspense>
   </main>
   <main v-if="teamReturn" id="main" class="shell" data-page="teams"><TeamsView /></main>
-  <PageTurns v-if="page !== 'home'" :key="page + String(!!teamReturn)" stage label="Lật màn hình" />
+  <PageTurns
+    v-if="page !== 'home' && !inTrialAtlas"
+    :key="page + String(!!teamReturn)"
+    stage
+    label="Lật màn hình"
+  />
   <LibraryDialog v-for="(item, i) in modal" :key="i" :entry="item" :previous="i > 0" />
   <div id="toast" role="status" :class="{ open: !!toast }">{{ toast }}</div>
 </template>

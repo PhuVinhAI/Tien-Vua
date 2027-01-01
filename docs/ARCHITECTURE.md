@@ -15,6 +15,7 @@
 | Đội hình | `TeamsView.vue` | `features/formation/TeamVault.vue`, `TeamDraft.vue`, `savedTeams.ts` |
 | Luật chơi | `RulesView.vue` | `data/rulesData.json` |
 | Học chơi | `LearnView.vue` | `features/learn/course.ts`, `player.ts` |
+| Thí Luyện Đài | `TrialsView.vue` | `features/trials/`, `core/trials/` |
 | Đấu máy và Máy đấu máy | `DuelView.vue` | `features/duel/DuelSetup.vue`, `WatchSetup.vue`, `useMatch.ts` |
 | Đấu người và Xem đấu | `PvpView.vue` | `features/pvp/Lobby.vue`, `useRoom.ts`, `protocol.ts` |
 | Tàng Ảnh Các | `ReplayView.vue` | `features/replay/`, `features/duel/Arena.vue` |
@@ -34,6 +35,7 @@
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.
 - `bot.ts` và `bot.worker.ts` dùng chung thông điệp và đường tính dự phòng. Máy, Quân sư và mỗi bên trong Máy đấu máy chỉ nhận góc nhìn `visible(state, side)` của mình.
 - Ván mới chọn `normal`. Khi dữ liệu thiếu `difficulty`, dùng `hard`. `effort` điều khiển ngân sách tính toán. Mọi mức khó dùng cùng luật và Vương Uy.
+- Thí Luyện Đài dùng mã trận để tìm đội trong `core/trials/encounters.ts` và kế hoạch riêng trong `plans.ts`. Worker và luồng dự phòng chạy cùng `searchTrial` từ góc nhìn đã che. Thêm đảo cùng một cụm trận và các mốc mở theo chiến thuật cần luyện.
 
 ## Lưu trữ và quyền riêng tư
 
@@ -42,6 +44,7 @@
 | Đội hình | `domain/desk.ts` chỉ giữ yêu thích và kho đội. Mỗi đội gồm tên và bốn ID có thứ tự. Khi thiếu kho riêng, đọc danh sách từ `desk`. Danh sách trống là lựa chọn hợp lệ. Kiểm tra xung đột tab và dung lượng trước khi thay kho. |
 | Mã đội | Vua mặc định số 1, các Tướng số 2–4. Số trên sân và ID nội dung độc lập. Giữ thứ tự, kích thước và cách giải bảng mã ngắn trong `domain/codes.ts`. Dùng mã dài khi ID nằm ngoài bảng. |
 | Ván tại máy | `domain/storage.ts` tách dữ liệu theo đường dẫn. Giữ khóa lưu riêng của người chơi, Máy đấu máy và Phòng thử. Ván và màu kín lưu trên máy. Mốc thời gian lưu cùng ván. Duy trì `ult` từng phe qua Hộ Giá, lưu và phát lại. Quy Nguyên chính Vua cấp lại quyền ở dạng gốc. |
+| Thí Luyện Đài | Lưu ván và chiến thắng theo ID trận. Mỗi chiến thắng có khóa riêng để hai tab hoàn thành hai trận cùng lúc. Tàng Ảnh Các nhận replay của đài khi ván kết thúc. |
 | Đấu người | Chỉ hai ghế gửi màu tới `/api/pvp`. Máy chủ xác thực vé, lượt, quyền, đích và trạng thái phòng. Thời lượng lấy từ mốc bắt đầu và kết thúc của vòng đấu trên máy chủ. Mã K cấp ghế và chỉ gửi cho chủ phòng khi còn chỗ. Mã X dùng để xem. |
 | Khán giả | Dùng phiên chỉ đọc riêng. Máy chủ che ID quân ẩn của cả hai phe ở mọi nhịp trong phòng, kể cả kết quả và phát lại ở sân trực tuyến. Biểu cảm, hiện diện và lượng người xem độc lập với tiến trình ván. |
 | Tàng Ảnh Các | IndexedDB theo địa chỉ giữ danh mục và diễn biến riêng. Đấu máy dùng các mốc luật đã lưu. PvP chỉ giao bản ghi đầy đủ đội và màu cho hai ghế đã xác thực khi ván có kết quả. Trình xem dùng bàn Vân Hải ở chế độ chỉ đọc. ID replay giữ nguyên khi tải lại, nối lại hoặc nhập lại. |

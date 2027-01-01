@@ -609,7 +609,7 @@ it('Đấu tập dùng chung nút Vân Hải trong đội hình và bảng đổ
   expect(assigned()).toEqual([second, first, third, fourth])
 })
 
-it('Bản đồ mở đủ mười điểm đến trên điện thoại, chỉ vị trí, hỗ trợ phím và đóng bằng Esc', async () => {
+it('Bản đồ mở đủ mười một điểm đến trên điện thoại, chỉ vị trí, hỗ trợ phím và đóng bằng Esc', async () => {
   const viewport = (
     window as unknown as {
       happyDOM: { setViewport: (size: { width: number; height: number }) => void }
@@ -620,7 +620,7 @@ it('Bản đồ mở đủ mười điểm đến trên điện thoại, chỉ v
     viewport.setViewport({ width: 320, height: 568 })
     await navigate('Thư viện')
     await at('.open-chart')
-    expect(all('.chart[open] .islet')).toHaveLength(10)
+    expect(all('.chart[open] .islet')).toHaveLength(11)
     expect(all('.chart footer button > svg.chart-action-icon')).toHaveLength(2)
     expect(all('.chart footer .chart-action-label').map((label) => label.textContent)).toEqual([
       'Sảnh chính',
@@ -628,9 +628,10 @@ it('Bản đồ mở đủ mười điểm đến trên điện thoại, chỉ v
     ])
     expect(all('.chart [aria-current]')[0].textContent?.trim()).toBe('Thư viện')
     expect(all('.open-chart')[0].getAttribute('aria-expanded')).toBe('true')
-    expect(new Set(all('.terrain .islet').map((b) => b.style.left)).size).toBe(10)
-    expect(new Set(all('.terrain .islet').map((b) => b.style.top)).size).toBe(10)
+    expect(new Set(all('.terrain .islet').map((b) => b.style.left)).size).toBe(11)
+    expect(new Set(all('.terrain .islet').map((b) => b.style.top)).size).toBe(11)
     expect(all('.terrain [data-place="replays"]')[0].textContent).toContain('Tàng Ảnh Các')
+    expect(all('.terrain [data-place="trials"]')[0].textContent).toContain('Thí Luyện Đài')
     const initialWidth = parseFloat(all('.terrain')[0].style.width)
     await at('[aria-label="Phóng to bản đồ"]')
     expect(parseFloat(all('.terrain')[0].style.width)).toBe(initialWidth)
@@ -651,7 +652,7 @@ it('Bản đồ mở đủ mười điểm đến trên điện thoại, chỉ v
     here.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
     expect(document.activeElement?.textContent?.trim()).toBe('Đội hình')
     viewport.setViewport({ width: 844, height: 390 })
-    expect(all('.chart[open] .islet')).toHaveLength(10)
+    expect(all('.chart[open] .islet')).toHaveLength(11)
     all('.chart')[0].dispatchEvent(new Event('cancel', { cancelable: true }))
     await nextTick()
     expect(all('dialog[open]')).toHaveLength(0)
@@ -866,7 +867,7 @@ it('Bản đồ và hồ sơ quân dùng lại các lớp SVG khi đổi trang, 
   expect(defs).toBeTruthy()
   await at('.open-chart')
   const links = all('.chart .islet use')
-  expect(links).toHaveLength(10)
+  expect(links).toHaveLength(11)
   for (const use of links) expect(document.querySelector(use.getAttribute('href')!)).toBeTruthy()
   await click('Sổ quân', '.chart .islet')
   const first = all('.collect-open')[0].getAttribute('aria-label')
