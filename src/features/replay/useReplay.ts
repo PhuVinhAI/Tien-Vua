@@ -3,77 +3,125 @@ import { sides } from '../../domain/catalog'
 import { read } from '../../domain/storage'
 import { beatDuration, effects } from '../duel/effects'
 import type { Match, Frame } from '../duel/match'
-import type { Action } from '../../core/model'
+import type { Action, State } from '../../core/model'
 import { playSpeeds } from '../duel/useMatch'
 import { displayBoard, type ReplayArchive } from './format'
 
 export function useReplay(archive: ReplayArchive, arena: Ref<HTMLElement | undefined>, me: number) {
+  const history: Match['history'] = []
+  for (let i = archive.beats.length - 1; i >= 0; i--) {
+    const b = archive.beats[i]
+    if (b.text) history.push({ turn: b.board.turn, t: b.actor, text: b.text, beat: i })
+  }
+  return usePlayback(
+    arena,
+    me,
+    archive.beats.map((b) => b.board.turn),
+    history,
+    (i) => {
+      const { cue, targets, text, ...shot } = archive.beats[i]
+      const state = displayBoard(shot.board, archive)
+      const action =
+        cue === 'decree'
+          ? { kind: cue }
+          : cue && targets.length
+            ? { kind: cue, i: targets[0] }
+            : null
+      return {
+        state,
+        frame: {
+          ...shot,
+          state,
+          action,
+          targets,
+          text:
+            text ||
+            'Phe ' +
+              sides[state.at] +
+              (state.ask === 'block' ? ' có quyền đáp chiêu.' : ' có quyền đi.'),
+        },
+      }
+    },
+  )
+}
+
+export type PlaybackBeat = {
+  state: State
+  frame: Frame | null
+  motions?: Frame[]
+  duration?: number
+  reading?: boolean
+}
+
+export function usePlayback(
+  arena: Ref<HTMLElement | undefined>,
+  me: number,
+  turns: readonly number[],
+  history: Match['history'],
+  at: (index: number) => PlaybackBeat,
+) {
   const cursor = ref(0)
   const pause = ref(true)
   const speed = ref<(typeof playSpeeds)[number]>(1)
   const lite = ref(read('duel-lite', false))
-  const last = archive.beats.length - 1
+  const last = turns.length - 1
   const done = computed(() => cursor.value === last)
-  const beat = computed(() => archive.beats[cursor.value])
-  const state = computed(() => displayBoard(beat.value.board, archive))
-  const frame = computed<Frame>(() => {
-    const { cue, targets, text, ...shot } = beat.value
-    const s = state.value
-    const action =
-      cue === 'decree' ? { kind: cue } : cue && targets.length ? { kind: cue, i: targets[0] } : null
-    return {
-      ...shot,
-      state: s,
-      action,
-      targets,
-      text:
-        text ||
-        'Phe ' + sides[s.at] + (s.ask === 'block' ? ' có quyền đáp chiêu.' : ' có quyền đi.'),
-    }
-  })
-  const counter = computed(() => cursor.value + 1 + '/' + archive.beats.length)
+  const beat = computed(() => at(cursor.value))
+  const state = computed(() => beat.value.state)
+  const frame = computed(() => beat.value.frame)
+  const counter = computed(() => cursor.value + 1 + '/' + turns.length)
   const choices = shallowRef<Action[]>([])
   const canAct = ref(false)
-  const history: Match['history'] = []
-  for (let i = last; i >= 0; i--) {
-    const b = archive.beats[i]
-    if (b.text) history.push({ turn: b.board.turn, t: b.actor, text: b.text, beat: i })
-  }
   const fx = effects()
   let timer = 0
   let alive = true
-  function queue(ms = beatDuration(frame.value, speed.value)) {
+  let captured = -1
+  function queue(
+    ms = (beat.value.duration ?? 0) / speed.value ||
+      (frame.value ? beatDuration(frame.value, speed.value) : 950),
+  ) {
     clearTimeout(timer)
     if (pause.value || done.value) return
     timer = window.setTimeout(() => {
-      if (document.hidden || document.querySelector('dialog[open]')) return queue(160)
-      show(cursor.value + 1)
+      if (document.hidden || (!beat.value.reading && document.querySelector('dialog[open]')))
+        return queue(160)
+      void show(cursor.value + 1)
     }, ms)
   }
-  function show(i: number) {
+  function show(i: number, capture = false) {
     cursor.value = Math.max(0, Math.min(i, last))
+    captured = capture ? cursor.value : -1
     if (done.value) pause.value = true
     fx.clearFx()
-    const shot = frame.value
-    void nextTick(() => {
-      if (alive && arena.value && frame.value === shot)
-        fx.animate(arena.value, shot, me, speed.value, pause.value)
+    const shot = beat.value
+    if (capture) clearTimeout(timer)
+    else queue()
+    return nextTick(() => {
+      if (!alive || !arena.value || beat.value !== shot) return
+      for (const motion of shot.motions ?? (shot.frame ? [shot.frame] : []))
+        fx.animate(arena.value, motion, me, speed.value, !capture && pause.value)
     })
-    queue()
+  }
+  async function captureAt(i: number, ms: number) {
+    if (captured !== i) {
+      pause.value = false
+      await show(i, true)
+    }
+    fx.seek(ms)
   }
   function seek(turn: number, offset?: number) {
     pause.value = true
-    const index = offset ?? archive.beats.findIndex((b) => b.board.turn === turn)
-    if (index >= 0) show(index)
+    const index = offset ?? turns.indexOf(turn)
+    if (index >= 0) void show(index)
   }
   function step(delta: number) {
     pause.value = true
-    show(cursor.value + delta)
+    void show(cursor.value + delta)
   }
   function toggle() {
     pause.value = !pause.value
     fx.hold(pause.value)
-    if (!pause.value && done.value) show(0)
+    if (!pause.value && done.value) void show(0)
     else queue()
   }
   function pace() {
@@ -102,6 +150,7 @@ export function useReplay(archive: ReplayArchive, arena: Ref<HTMLElement | undef
     pace,
     seek,
     step,
+    captureAt,
     play: () => {},
   }
 }

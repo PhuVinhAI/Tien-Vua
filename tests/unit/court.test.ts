@@ -274,6 +274,7 @@ it('Kéo trên huy hiệu, chụm, lăn, căn lại và bấm chọn tách riên
     onPromote: promote,
     live: true,
     force: 3,
+    legacyXp: true,
   })
   app.mount('#app')
   const node = one('[data-form="XP-B"]')!
@@ -364,6 +365,7 @@ it('Toàn cảnh phân biệt nhánh khóa, đủ điều kiện và xác nhận
   app = createApp(SkillBook, {
     id: 'XP-V',
     force: 2,
+    legacyXp: true,
     check: (id: string) => (id === 'XP-A' ? '' : 'Cần ít nhất 3 Lực.'),
     onPromote: promote,
   })

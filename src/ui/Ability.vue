@@ -1,41 +1,82 @@
 <script setup lang="ts">
-import type { Skill } from '../domain/types'
-import { bname, rankColor, types, cdText, whenText, costText } from '../domain/catalog'
+import { computed } from 'vue'
+import { skillForce } from '../core/model'
+import type { Skill, SkillDisplay } from '../domain/types'
+import { bname, rankColor, types, cdText, whenText, costText, uyName } from '../domain/catalog'
 import Pips from './Pips.vue'
-defineProps<{ r: Skill; b: number; single?: boolean }>()
+import RoyalEmblem from './RoyalEmblem.vue'
+import './royal-skill.css'
+const props = defineProps<{
+  r: Skill
+  b: number
+  single?: boolean
+  display?: SkillDisplay
+  owner?: string
+  form?: string
+}>()
+const view = computed<SkillDisplay | undefined>(
+  () =>
+    props.display ??
+    (props.r.type === 'M' ? { theme: 'mandate', rank: 'Thiên Mệnh', counter: null } : undefined),
+)
+const need = computed(() => view.value?.need ?? skillForce(props.r, props.b))
+const uy = computed(() => (props.b === 4 && props.r.type === 'B' ? uyName(props.form) : undefined))
+const counter = computed(() => {
+  if (view.value?.counter !== undefined) return view.value.counter
+  if (props.r.type === 'B')
+    return (
+      'Miễn nhiễm Kháng Chỉ và Chặn thường. Chỉ chiêu chuyên khắc chế ' +
+      (uy.value ?? 'Vương Uy') +
+      ' mới chặn được.'
+    )
+  if (props.r.type === 'T') return 'Đối thủ có thể phá thế chuẩn bị trước khi Tuyệt Kỹ được khai.'
+  if (props.r.blocksBP) return 'Có thể chặn Vương Uy nếu đủ điều kiện ghi trên thẻ.'
+})
 </script>
 <template>
-  <section class="ability" :class="{ royal: b === 4 }">
-    <div class="between">
+  <section class="ability" :class="{ royal: b === 4 }" :data-royal="view?.theme">
+    <div v-if="view?.theme" class="royal-card-heading">
+      <RoyalEmblem :theme="view.theme" framed />
+      <div class="royal-plaque-copy">
+        <span class="chip">{{ view.rank }}</span>
+        <h4>{{ r.name }}</h4>
+        <small v-if="owner" class="royal-card-owner">{{ owner }}</small>
+      </div>
+    </div>
+    <div v-else class="between">
       <div class="row tight">
-        <span class="chip" :class="rankColor(b, r)">{{ bname(b, r) }}</span>
+        <span class="chip" :class="rankColor(b, r)">{{ view?.rank ?? bname(b, r, form) }}</span>
         <h4>{{ r.name }}</h4>
       </div>
-      <span class="chip">{{ types[r.type][0] }}</span>
+      <span class="chip">{{ view?.type ?? uy ?? types[r.type][0] }}</span>
     </div>
-    <div class="row costs">
-      <Pips :value="Math.min(3, b)" />
-      Cần {{ Math.min(3, b) }} Lực
+    <div v-if="!view?.theme" class="row costs">
+      <Pips :value="need" />
+      Cần {{ need }} Lực
       <i></i>
-      <b>Phí · {{ costText(r) }}</b>
+      <b>Phí · {{ view?.fee ?? costText(r) }}</b>
     </div>
     <dl>
-      <dt>Khi khai</dt>
-      <dd>{{ whenText(r) }}</dd>
+      <dt>
+        {{
+          view?.theme === 'law'
+            ? 'Hiệu lực'
+            : view?.theme === 'passive'
+              ? 'Khi tác động'
+              : 'Khi khai'
+        }}
+      </dt>
+      <dd>{{ view?.when ?? whenText(r) }}</dd>
       <dt>Hiệu ứng</dt>
       <dd>{{ r.text }}</dd>
-      <template v-if="b === 4 || r.blocksBP">
+      <template v-if="counter">
         <dt>Khắc chế</dt>
-        <dd>
-          {{
-            b === 4
-              ? 'Miễn nhiễm Kháng Chỉ và Chặn thường. Chỉ chiêu chuyên khắc chế Vương Uy mới chặn được.'
-              : 'Có thể chặn Vương Uy nếu đủ điều kiện ghi trên thẻ.'
-          }}
-        </dd>
+        <dd>{{ counter }}</dd>
       </template>
-      <dt>Dùng lại</dt>
-      <dd>{{ cdText(r, b) }}</dd>
+      <template v-if="!view?.theme || view.theme === 'mandate'">
+        <dt>Dùng lại</dt>
+        <dd>{{ view?.cooldown ?? cdText(r, b) }}</dd>
+      </template>
     </dl>
     <details class="lightdetail" v-if="r.why">
       <summary>Lý do đặt phí</summary>

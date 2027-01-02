@@ -761,12 +761,13 @@ it('Bài 9 cho bấm Bơi né và xem huy hiệu, bảng báo bão và hồ sơ 
   expect(q('.storm-backdrop')).toBeNull()
   await click(lane(0))
   await click('.quick-rune.study-glow')
+  await click('.skill-preview-use.study-glow')
   await click('.tray-commit.study-glow')
   await vi.advanceTimersByTimeAsync(3000)
   expect(q('.storm-backdrop')).not.toBeNull()
   expect(q('.weather-notice[data-weather="storm"]')?.textContent).toContain('Thời tiết thay đổi')
   await vi.runAllTimersAsync()
-  await click('.weather-badge[data-weather="storm"]')
+  await click('.world-badge[data-weather="storm"]')
   expect(q('dialog[open] .weather-panel')?.textContent).toContain('Phe P gọi · Còn 3 nhịp')
   await click('dialog[open] .modal-close')
   await click('[data-lane="1"] .dv-unit')
@@ -800,6 +801,7 @@ for (const l of exercises)
             await click(lane(r.source!))
             if (a.kind === 'cast') {
               await click('.quick-rune.study-glow')
+              await click('.skill-preview-use.study-glow')
               if (!q('.field-confirm')) for (const i of a.a) await click(lane(i))
               if (a.distance && !q('.tray-commit.study-glow')) await click('.distance.study-glow')
             } else if (a.kind === 'reset' || a.kind === 'banish')
@@ -832,8 +834,8 @@ it.each([
   ['Sân và Lộ ở L0', 'mau-lenh', 'Chiêu Sân và Lộ', 4, 10],
   ['Hồi chiêu theo mốc Lực', 'mat-dich', 'Lực và hồi chiêu', 5, 17],
   ['Vương Uy (VU)', 'ho-gia', 'Vương Lệnh và Vương Uy', 6, 14],
-  ['Thăng Vị (TV) · Hai nhánh cho mỗi Vua', 'ket-tran', 'Thăng Vị và Thoái Vị', 7, 12],
-  ['Thăng Vị (TV) · Hai nhánh cho mỗi Vua', 'doi-nhanh', 'Thoái Vị rồi đổi nhánh', 2, 9],
+  ['Thăng Vị (TV)', 'ket-tran', 'Thăng Vị và Thoái Vị', 7, 12],
+  ['Thăng Vị (TV)', 'doi-nhanh', 'Thoái Vị rồi đổi nhánh', 2, 9],
   ['Rơi, Vực và trục xuất', 'vuc', 'Tướng rơi, Vực và Trục xuất', 8, 11],
 ] as const)(
   'Tra luật %s mở đúng bài và bắt đầu lại tiến độ của nội dung cũ',
@@ -898,7 +900,7 @@ it('Bài Nhận diện sân chỉ từng vị trí trên thế cờ cố định
     ['Đèn Lực', '[data-lane="6"].lesson-power .pips .on', 2],
     ['Hàng Ấn của phe', '.dv-local .dv-seal.study-glow[aria-label="2 Ấn"]', 1],
     ['Huy hiệu loại sân', '.terrain-badge.study-glow[data-terrain="clouds"]', 2],
-    ['Huy hiệu thời tiết', '.weather-badge.study-glow[data-weather="clear"]', 1],
+    ['Thế giới', '.world-badge.study-glow[data-weather="clear"]', 1],
   ] as const
   const position = () =>
     [...document.querySelectorAll('.dv-here,.dv-out')].map((piece) => [
@@ -934,9 +936,9 @@ it('Bài Nhận diện sân chỉ từng vị trí trên thế cờ cố định
         await click('dialog[open] .modal-close')
       }
     }
-    if (title === 'Huy hiệu thời tiết') {
+    if (title === 'Thế giới') {
       expect(q('.weather-notice[data-weather="clear"]')).not.toBeNull()
-      await click('.weather-badge.study-glow')
+      await click('.world-badge.study-glow')
       expect(q('dialog[open] .weather-panel')?.textContent).toContain('Toàn sân')
       await click('dialog[open] .modal-close')
     }

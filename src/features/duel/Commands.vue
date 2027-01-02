@@ -118,7 +118,7 @@ const targets = computed(() => {
     read-label="Xem chiêu"
     @details="$emit('details')"
   >
-    <template #badge>{{ bname(action.b, spell) }}</template>
+    <template #badge>{{ bname(action.b, spell, source) }}</template>
     <span v-if="draft" class="spell-price">{{ costText(spell) }} ·</span>
     {{ effect }}
   </CommandCard>

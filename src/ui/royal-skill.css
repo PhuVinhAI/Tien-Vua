@@ -1,0 +1,118 @@
+.royal-emblem {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  object-fit: contain;
+}
+
+[data-royal='mandate'] {
+  --royal-ink: #ffe7a8;
+  --royal-rim: #e6ad65;
+  --royal-light: #8beccf;
+  --royal-stone: #24203c;
+}
+[data-royal='law'] {
+  --royal-ink: #ffe7b0;
+  --royal-rim: #d6ad73;
+  --royal-light: #a7e8df;
+  --royal-stone: #1c3557;
+  --royal-frame-art: url('../assets/than-luat-frame.svg');
+  --royal-socket-width: 15%;
+  --royal-socket-height: 62%;
+}
+[data-royal='passive'] {
+  --royal-ink: #f3ecc4;
+  --royal-rim: #b4bf87;
+  --royal-light: #aeebbe;
+  --royal-stone: #1a3d43;
+  --royal-frame-art: url('../assets/thanh-tinh-frame.svg');
+  --royal-socket-width: 12.6%;
+  --royal-socket-height: 52%;
+}
+
+.royal-emblem-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--royal-frame-art) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.royal-emblem-frame .royal-emblem {
+  position: absolute;
+  /* Both frame SVGs center their socket at (115, 79) in a 652 × 158 viewBox. */
+  left: 17.64%;
+  top: 50%;
+  translate: -50% -50%;
+  width: var(--royal-socket-width);
+  height: var(--royal-socket-height);
+}
+.royal-emblem-frame + .royal-plaque-copy {
+  min-width: 0;
+  width: 56%;
+  margin-inline-start: 31%;
+}
+
+.ability[data-royal] {
+  position: relative;
+  background: linear-gradient(155deg, var(--royal-stone), #0c1a2c 74%);
+  border-color: var(--royal-rim);
+  overflow: clip;
+}
+.royal-card-heading {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 75px;
+  padding: 7px 12px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--royal-rim) 56%, transparent);
+  color: var(--royal-ink);
+}
+.royal-card-heading .royal-emblem {
+  font-size: clamp(48px, 8vw, 68px);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--royal-light) 42%, transparent));
+}
+.royal-card-heading .chip {
+  color: var(--royal-ink);
+  background: color-mix(in srgb, var(--royal-stone) 70%, #151f31);
+}
+.ability .royal-card-heading h4 {
+  margin: 4px 0 0;
+  color: var(--royal-ink);
+  font: 700 clamp(18px, 3.7vw, 27px) / 1.15 var(--serif, Georgia, serif);
+  text-shadow: 0 2px 4px #040f22;
+}
+.royal-card-owner {
+  display: block;
+  margin-top: 3px;
+  color: var(--royal-light);
+  font: 750 clamp(11px, 2.7vw, 14px) / 1.2 Nunito, sans-serif;
+}
+.ability:is([data-royal='law'], [data-royal='passive']) .royal-card-heading {
+  min-height: 106px;
+  padding: 12px 0;
+}
+.ability[data-royal='mandate'] .royal-card-heading {
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10% 15px;
+  min-height: 139px;
+  text-align: center;
+}
+.ability[data-royal='mandate'] .royal-card-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px 3px;
+  z-index: -1;
+  background: url('../assets/thien-menh-frame.svg') center / 100% 100% no-repeat;
+}
+.ability[data-royal='mandate'] .royal-card-heading .chip {
+  background: #0d2333;
+  color: #bceee1;
+  letter-spacing: .08em;
+}
+.ability[data-royal] :is(dt, dd strong) {
+  color: var(--royal-ink);
+}

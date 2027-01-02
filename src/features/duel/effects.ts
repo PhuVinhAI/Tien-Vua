@@ -1,6 +1,6 @@
 import { paintAccent, tint } from './accents'
 import { commandSide } from '../../core/orders'
-import type { Effect } from '../../core/model'
+import { royalEffect, type Effect } from '../../core/model'
 import { ceremonyFor, performCeremony } from './ceremony'
 import { activeUnit, E } from './match'
 import type { Frame } from './match'
@@ -46,9 +46,15 @@ const holds: Record<string, number> = {
   abyss: 670,
   end: 1130,
 }
-export function beatDuration(f: Pick<Frame, 'fx' | 'text' | 'farewell' | 'herald'>, speed: number) {
+export function beatDuration(
+  f: Pick<Frame, 'fx' | 'text' | 'farewell' | 'herald' | 'royal' | 'detail'>,
+  speed: number,
+) {
   if (f.herald) return Math.max(1620, 2240 / speed)
   if (f.farewell) return Math.max(1350, 2050 / speed)
+  const royal = f.royal ?? royalEffect(f.detail)
+  if (royal === 'law' || royal === 'passive')
+    return Math.max(1050, (royal === 'law' ? 1720 : 1570) / speed)
   const min = f.fx === 'order' ? (/chọn màu phe/i.test(f.text) ? 1350 : 730) : (holds[f.fx] ?? 0)
   return Math.max(min, (beats[f.fx] || 950) / speed)
 }
@@ -194,6 +200,78 @@ export function effects() {
       if (!reduced && el?.animate)
         motions.push(el.animate(frames, { duration: duration * ratio, easing, fill: 'both' }))
     }
+    const royal = f.royal ?? royalEffect(f.detail)
+    if (royal) {
+      const notice = field.querySelector('.royal-notice')
+      const mandate = royal === 'mandate'
+      anim(
+        notice,
+        [
+          { opacity: 0 },
+          { opacity: 1, offset: 0.15 },
+          { opacity: 1, offset: 0.81 },
+          { opacity: 0 },
+        ],
+        0.99,
+      )
+      anim(
+        notice?.querySelector('.royal-notice-plaque') ?? null,
+        [
+          { scale: light ? '1' : '.82', translate: '0 12px' },
+          { scale: light ? '1' : '1.05', translate: '0 0', offset: 0.3 },
+          { scale: '1', translate: '0 0' },
+        ],
+        0.73,
+        'ease-out',
+      )
+      if (mandate && !light) {
+        anim(
+          notice?.querySelector('.royal-dawn') ?? null,
+          [
+            { opacity: 0, scale: '.35 1' },
+            { opacity: 1, offset: 0.24 },
+            { opacity: 0.5, scale: '1.13 1' },
+          ],
+          0.97,
+          'ease-out',
+        )
+        anim(
+          notice?.querySelector('.royal-horizon') ?? null,
+          [{ scale: '1.27' }, { scale: '1.01' }],
+          1,
+          'ease-out',
+        )
+      }
+      if (!mandate && !light) {
+        anim(
+          notice?.querySelector('.royal-emblem-frame') ?? null,
+          [
+            { scale: '.25 1', opacity: 0 },
+            { scale: '1.03 1', opacity: 1, offset: 0.42 },
+            { scale: '1 1', opacity: 1 },
+          ],
+          0.51,
+          'ease-out',
+        )
+        anim(
+          notice?.querySelector('.royal-emblem') ?? null,
+          [
+            { scale: '.42', rotate: '-16deg', opacity: 0 },
+            { scale: '1.1', rotate: '3deg', opacity: 1, offset: 0.56 },
+            { scale: '1', rotate: '0deg' },
+          ],
+          0.5,
+          'ease-out',
+        )
+        if (royal === 'law')
+          anim(
+            line(f.from)?.querySelector('.royal-law-mark') ?? null,
+            [{ scale: '1' }, { scale: '1.27', offset: 0.34 }, { scale: '1' }],
+            0.85,
+            'ease-out',
+          )
+      }
+    }
     function gustWake(i: number) {
       const lane = line(i)
       const piece = target(i)
@@ -337,6 +415,7 @@ export function effects() {
     }
     if (
       !reduced &&
+      !royal &&
       (f.fx === 'promote' ||
         (f.fx === 'ult' && publicTargets.includes(f.from)) ||
         f.fx === 'block' ||
@@ -347,7 +426,8 @@ export function effects() {
         'dv-impact coronation' + (f.fx === 'end' || f.fx === 'block' ? ' sever' : '')
       flare.setAttribute('aria-hidden', 'true')
       flare.textContent =
-        f.fx === 'promote'
+        f.title ??
+        (f.fx === 'promote'
           ? activeUnit(f.state, f.from).name
           : f.fx === 'ult'
             ? activeUnit(f.state, f.from).skills[4].name
@@ -357,7 +437,7 @@ export function effects() {
                 : 'Chặn'
               : f.state.stormDraw
                 ? 'Hai phe hòa'
-                : 'Hạ Vua'
+                : 'Hạ Vua')
       attach(field, flare)
       anim(
         flare,
@@ -534,6 +614,12 @@ export function effects() {
     }
   }
   return {
+    seek(ms: number) {
+      for (const motion of [...motions, ...swimMotions]) {
+        motion.pause()
+        motion.currentTime = ms
+      }
+    },
     // Manual stepping still plays its one beat. Pause only an in-flight beat.
     hold(on: boolean) {
       for (const motion of [...motions, ...swimMotions]) {

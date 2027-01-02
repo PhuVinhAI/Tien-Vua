@@ -41,6 +41,7 @@ it('Cặp đối xứng nhận thứ tự ngược và vẫn giữ tham chiếu 
 })
 it('Dấu rơi không tiết lộ Vua ẩn, không trừ Ấn, không sửa ván', () => {
   const s = scenario('seal')
+  delete s.xpRules
   s.phase = 'pre'
   const a = E.legal(s).find((a) => a.code === 'XP-V:0' && a.a?.[0] === 4)!
   expect(a).toBeTruthy()

@@ -7,10 +7,23 @@ import { afterFall, canPush, resolveCommand, nextCommand } from '../../../src/co
 import { shallowRef } from 'vue'
 import { blank, desk as d, mayMark, cleanMarks, ownMarks, gameForSeat, ready } from '../desk'
 import { validSeat } from '../../../src/domain/codes'
-import { label, orderLabel, sides, by, colors, four } from '../../../src/domain/catalog'
+import {
+  label,
+  orderLabel,
+  sides,
+  by as currentUnit,
+  colors,
+  four,
+} from '../../../src/domain/catalog'
 import { say } from '../../../src/domain/navigation'
 import type { Unit } from '../../../src/domain/types'
-const rules = createArena(books)
+import { STORM_RECALL_REVISION } from '../../../src/core/skills/types.ts'
+import { legacyXpUnit } from '../../../src/core/xungPhong.ts'
+const rules = createArena(books, STORM_RECALL_REVISION)
+const by = (id: string): Unit => {
+  const legacy = legacyXpUnit(id)
+  return legacy ? { ...legacy, set: 'XP' } : currentUnit(id)
+}
 export const lanes = Array.from({ length: 8 }, (_, i) => i),
   zones = ['Gốc 0', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']
 export function newGame() {

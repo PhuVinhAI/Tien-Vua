@@ -92,8 +92,8 @@ export const basics: Chapter<CourseLesson> = {
           cue: { lanes: [], area: 'terrain' },
         },
         {
-          title: 'Huy hiệu thời tiết',
-          text: 'Bấm Trời Quang trên thanh đầu để xem thời tiết chung. Bảng báo hiện nhanh khi vào trận hoặc khi thời tiết đổi.',
+          title: 'Thế giới',
+          text: 'Bấm Thế giới trên thanh đầu và xem tab Thời tiết. Bảng báo hiện nhanh khi vào trận hoặc khi thời tiết đổi.',
           cue: { lanes: [], area: 'weather' },
         },
       ],

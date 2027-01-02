@@ -10,182 +10,190 @@
         "id": "XP-V",
         "name": "Bá Vương",
         "king": true,
-        "role": "Phá cặp",
+        "role": "Chốt đòn",
         "skills": [
           {
             "type": "I",
-            "name": "Xé hàng",
-            "brief": "Đẩy 1 bước",
-            "text": "Đẩy 1 quân địch 1 bước.",
+            "name": "Điều Quân",
             "cost": 0,
+            "brief": "Cho một quân nhà tiến 1",
+            "text": "Chọn một quân nhà ở ô 0–2 tiến 1 bước.",
             "when": ""
           },
           {
             "type": "X",
-            "name": "Chọc thủng",
-            "brief": "Địch tiến 1 · Chung hàng với đồng đội thì Vua lùi 1",
-            "text": "Chọn 1 quân địch ở ô 1–3 và cho tiến 1 bước. Nếu trước đó nó có đồng đội cùng hàng, bản thân lùi 1 bước.",
+            "name": "Bắt Trớn",
             "cost": 0,
-            "when": ""
+            "brief": "Bá Vương +1 Lực",
+            "text": "Bá Vương tự nhận 1 Lực.",
+            "when": "Sau Cú chính, Bá Vương có đúng 1 Lực và có một đường đánh."
           },
           {
             "type": "X",
-            "name": "Đánh tạt",
-            "brief": "Rút 1 Lực rồi đẩy 2 bước",
-            "text": "Chọn 1 quân địch có đồng đội cùng hàng. Rút 1 Lực của nó rồi đẩy nó 2 bước.",
+            "name": "Dồn Mép",
+            "cost": 1,
+            "brief": "Đẩy địch ở đầu đường đánh 1 bước",
+            "text": "Đẩy quân địch đã chọn 1 bước.",
+            "when": "Chọn đường qua một Tướng nhà đứng ngay trước Vua và quân địch ngoài gốc trên cầu đối diện Tướng."
+          },
+          {
+            "type": "X",
+            "name": "Xuyên Cầu",
             "cost": 2,
-            "when": ""
-          },
-          {
-            "type": "X",
-            "name": "Phá thế",
-            "brief": "Đẩy 3 bước · Có đồng đội cùng hàng thì đẩy 4",
-            "text": "Đẩy 1 quân địch ngoài gốc 3 bước. Nếu lúc chọn nó có đồng đội cùng hàng, đẩy 4 bước thay cho 3 bước.",
-            "cost": 3,
-            "when": ""
+            "brief": "Đẩy 2 bước · Tiến áp sát thì đẩy 3",
+            "text": "Đẩy địch đối diện Tướng 2 bước. Có thể chọn cho Bá Vương tiến 1 bước trước khi đẩy để đẩy 3 bước. Cầu đánh được chọn lúc khai.",
+            "when": "Chọn đường qua một Tướng nhà đứng ngay trước Vua và quân địch ngoài gốc trên cầu đối diện Tướng."
           },
           {
             "type": "B",
-            "name": "Vạn mã",
-            "brief": "Đẩy cả hai địch 3 bước mỗi quân",
-            "text": "Chọn 2 cặp đó. Đẩy mỗi quân địch trong 2 cặp 3 bước.",
+            "name": "Phá Quan",
             "cost": 3,
-            "when": "Có 2 cặp đối diện ngang hàng ngoài gốc."
+            "brief": "Đẩy vượt mép · Bá Vương tiến 1",
+            "text": "Đẩy địch vừa đủ vượt mép. Nếu ván còn tiếp, Bá Vương tiến 1 bước.",
+            "when": "Chọn đường có Tướng ở ô 2 trở lên và địch đối diện ở ô 3–4."
           }
-        ]
+        ],
+        "skillKey": "XP-V94"
       },
       {
         "id": "XP-K",
         "name": "Kỵ binh",
         "king": false,
-        "role": "Đuổi theo",
+        "role": "Mở thế",
         "skills": [
           {
-            "type": "S",
-            "name": "Nối vó",
-            "brief": "Đẩy 1 bước · Kỵ binh +1 Lực",
-            "text": "Đẩy quân địch đó 1 bước. Bản thân nhận 1 Lực.",
+            "type": "A",
+            "name": "Mở Cầu",
             "cost": 0,
-            "trigger": "last",
-            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu."
+            "brief": "Kỵ binh lên ô 1 · Địch ở gốc cũng bị đẩy 1",
+            "text": "Từ gốc, Kỵ binh tiến lên ô 1. Nếu địch đối diện ở gốc, đẩy quân đó 1 bước.",
+            "when": "Kỵ binh còn ở gốc.",
+            "reveal": {
+              "type": "L",
+              "name": "Lấy Đà",
+              "cost": 0,
+              "brief": "Kỵ binh +1 Lực · Tiến 1 nếu còn ở gốc",
+              "text": "Nếu còn ở gốc, Kỵ binh tiến lên ô 1. Sau đó Kỵ binh tự nhận 1 Lực tại ô đang đứng.",
+              "when": "Kỵ binh vừa lộ và còn trên cầu."
+            }
           },
           {
-            "type": "U",
-            "name": "Chạy đà",
-            "brief": "Theo địch · Nhập hàng có bạn thì +1 Lực",
-            "text": "Bản thân tiến tới hàng của quân địch đó. Nếu đã có đồng minh ở hàng đến, Kỵ binh nhận 1 Lực.",
+            "type": "X",
+            "name": "Đón Mũi",
             "cost": 0,
-            "trigger": "ahead",
-            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu và ở trước bản thân."
+            "brief": "Đẩy địch ở gốc · Có đích ngoài gốc thì +1 Lực",
+            "text": "Nếu địch đối diện ở gốc, đẩy quân đó 1. Kỵ binh tự nhận 1 Lực khi địch đối diện ở ngoài gốc sau hiệu ứng.",
+            "when": "Kỵ binh đứng ngay trước một quân nhà và địch đối diện còn trên cầu."
           },
           {
-            "type": "U",
-            "name": "Truy kích",
-            "brief": "Đẩy 2 bước",
-            "text": "Đẩy quân địch đó 2 bước.",
+            "type": "X",
+            "name": "Thay Mũi",
             "cost": 1,
-            "trigger": "two",
-            "when": "Quân địch vừa đi cú chính 2 bước và vẫn còn trên cầu."
+            "brief": "Cho một đồng minh cùng hàng tiến 1",
+            "text": "Cho một đồng minh cùng hàng ở ô 0–3 tiến 1 bước.",
+            "when": ""
           },
           {
-            "type": "U",
-            "name": "Vượt trạm",
-            "brief": "Đẩy 3 bước · Kỵ binh về gốc",
-            "text": "Đẩy quân địch đó 3 bước rồi bản thân về gốc.",
+            "type": "X",
+            "name": "Xung Kích",
             "cost": 2,
-            "trigger": "last",
-            "when": "Quân địch vừa đi cú chính vẫn còn trên cầu."
+            "brief": "Ép lộ và đẩy 1 · Có thể cho Kỵ binh tiến 1",
+            "text": "Ép lộ địch đối diện ở ô 0–3 rồi đẩy 1. Có thể cho Kỵ binh tiến 1 nếu còn ô.",
+            "when": ""
           }
-        ]
+        ],
+        "skillKey": "XP-K94"
       },
       {
         "id": "XP-G",
         "name": "Giáo úy",
         "king": false,
-        "role": "Đấu cùng màu",
+        "role": "Giữ thế",
         "skills": [
           {
-            "type": "A",
-            "name": "So giáo",
-            "brief": "Ép lộ · Giáo úy +1 Lực",
-            "text": "Ép lộ quân đối diện. Bản thân nhận 1 Lực.",
+            "type": "N",
+            "name": "Đỡ Mũi",
             "cost": 0,
-            "when": ""
+            "brief": "Chặn đòn đẩy đơn · Đổi ô với đồng minh · +1 Lực",
+            "text": "Chặn chiêu đẩy, đổi ô với đồng minh được bảo vệ rồi tự nhận 1 Lực.",
+            "when": "Địch khai chiêu đẩy thường nhắm một đồng minh đứng ngay trước Giáo úy."
           },
           {
-            "type": "X",
-            "name": "Móc giáp",
-            "brief": "Rút 1 Lực rồi đẩy 1 bước",
-            "text": "Rút 1 Lực của quân đối diện rồi đẩy nó 1 bước.",
+            "type": "U",
+            "name": "Rút Quân",
             "cost": 1,
-            "when": ""
+            "brief": "Kéo một đồng minh vừa bị đẩy lùi 1",
+            "text": "Cho một đồng minh vừa bị đẩy lên ô 2–4 lùi 1 bước.",
+            "when": "Giáo úy đứng ngang hoặc ngay sau đồng minh đó."
           },
           {
-            "type": "X",
-            "name": "Đâm thẳng",
-            "brief": "Đẩy 2 · Địch vượt mép thì Giáo úy lùi 2",
-            "text": "Đẩy quân đối diện 2 bước. Nếu nó vượt mép, bản thân lùi 2 bước.",
+            "type": "C",
+            "name": "Chặn Hàng",
             "cost": 2,
+            "brief": "Chặn đòn đẩy đơn nhắm đồng minh cùng hàng",
+            "text": "Chặn chiêu đẩy thường nhắm một đồng minh cùng hàng với Giáo úy.",
             "when": ""
           },
           {
             "type": "X",
-            "name": "Phá giáp",
-            "brief": "Rút sạch Lực rồi đẩy 3 bước",
-            "text": "Đưa Lực của quân đối diện về 0 rồi đẩy nó 3 bước.",
-            "cost": 3,
+            "name": "Đổi Gác",
+            "cost": 2,
+            "brief": "Đổi ô với đồng minh đứng trước 1–2 hàng",
+            "text": "Đổi ô với một đồng minh đứng trước Giáo úy một hoặc hai hàng.",
             "when": ""
           }
-        ]
+        ],
+        "skillKey": "XP-G94"
       },
       {
         "id": "XP-T",
         "name": "Thám mã",
         "king": false,
-        "role": "Mở đường",
+        "role": "Nối đòn",
         "skills": [
           {
             "type": "A",
-            "name": "Dẫn quân",
-            "brief": "Ngang hàng quân đối diện · +1 Lực",
-            "text": "Chọn 1 quân nhà khác hàng với quân đối diện. Đặt quân nhà vào hàng của quân đối diện rồi cho quân nhà đó 1 Lực.",
+            "name": "Tiếp Sức",
             "cost": 0,
-            "when": "",
-            "reveal": {
-              "type": "L",
-              "name": "Tiếp cờ",
-              "brief": "Đồng minh +1 Lực",
-              "text": "Cho 1 đồng minh đang cùng hàng với quân đối diện của nó 1 Lực.",
-              "cost": 0,
-              "when": ""
-            }
-          },
-          {
-            "type": "X",
-            "name": "Rút cờ",
-            "brief": "Đồng minh lùi 1 bước",
-            "cost": 1,
-            "text": "Chọn 1 đồng minh ngoài gốc cùng hàng với quân đối diện của nó. Cho đồng minh ấy lùi 1 bước.",
+            "brief": "Đồng minh và Thám mã nhận mỗi quân 1 Lực",
+            "text": "Chọn một đồng minh đứng ngay sau một Tướng nhà đang có địch đối diện ngoài gốc. Cấp cho đồng minh đã chọn và Thám mã mỗi quân 1 Lực.",
             "when": ""
           },
           {
             "type": "X",
-            "name": "Đổi cánh",
-            "brief": "Đổi chỗ · Quân tiến +1 Lực",
-            "text": "Đổi chỗ 2 quân nhà khác hàng. Cho quân vừa tiến 1 Lực.",
+            "name": "Gom Lực",
+            "cost": 0,
+            "brief": "Thám mã tự nạp từ 0 hoặc 1 Lực",
+            "text": "Tự nhận 1 Lực nếu đang ở 0. Nếu đang ở 1, cần một đồng minh cùng hàng ngoài gốc để tự nhận điểm thứ hai.",
+            "when": "Sau Cú chính trong lượt mình. Một lần mỗi lượt.",
+            "minForce": 0,
+            "oncePerTurn": true
+          },
+          {
+            "type": "X",
+            "name": "Chuyền Lực",
             "cost": 1,
+            "brief": "Cấp 1 Lực cho đồng minh cùng hàng",
+            "text": "Cấp 1 Lực cho một đồng minh cùng hàng với Thám mã.",
             "when": ""
           },
           {
-            "type": "V",
-            "name": "Cờ cuối",
-            "brief": "Cả hai +1 Lực · Căn hàng nếu có địch đối diện",
-            "text": "Cho 2 quân nhà trên cầu mỗi quân 1 Lực. Chọn 1 trong 2 quân đó và đặt vào hàng của quân đối diện nếu có.",
-            "cost": 0,
+            "type": "X",
+            "name": "Chia Lực",
+            "cost": 3,
+            "brief": "Cấp 1 Lực cho mỗi đồng minh đã chọn",
+            "text": "Chọn một hoặc hai đồng minh cùng hàng. Cấp 1 Lực cho mỗi quân.",
             "when": ""
           }
-        ]
+        ],
+        "skillKey": "XP-T94"
       }
+    ],
+    "plan": "Kỵ binh dựng đường, Thám mã cấp Lực và Giáo úy bảo vệ thế. Bá Vương chọn đánh ngay hoặc giữ Lực để đưa đội lên dạng.",
+    "plays": [
+      "Mở Cầu rồi dùng Lấy Đà để Kỵ binh có Lực ở ô 1.",
+      "Tiếp Sức và Bắt Trớn giúp Bá Vương lên 2 Lực. Dồn Mép dùng 1 Lực, Chuyền Lực sáng lại L2 khi Vua về đúng ngưỡng.",
+      "Dựng hai mũi Vô Song để mở đường cho Thiên Mệnh."
     ]
   },
   {

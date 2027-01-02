@@ -63,17 +63,16 @@ test('the first pilot passes its skill window but still takes the compulsory mai
   expect(thinkTrial(E, E.visible(s, 0), 'don-may').action.kind).toBe('move')
 })
 
-test('Xé hàng introduces royal orders and the Bến Mây boss takes Tên đáp after a retreat', () => {
+test('Điều Quân đưa Kỵ binh lên hàng và Chủ Bến Mây nối Tên đáp sau khi lùi', () => {
   const opening = setup('xe-hang')
   opening.phase = 'pre'
   opening.at = opening.who = 0
   opening.cmd = 0
-  opening.men[4].p = 4
-  opening.men[4].known = true
+  opening.men[5].p = 1
   expect(thinkTrial(E, E.visible(opening, 0), 'xe-hang').action).toMatchObject({
     kind: 'cast',
-    code: 'XP-V:0',
-    a: [4],
+    code: 'XP-V94:0',
+    a: [1],
   })
 
   let s = setup('giu-ben')

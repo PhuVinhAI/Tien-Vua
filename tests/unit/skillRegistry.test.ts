@@ -5,14 +5,17 @@ import { registerRules, skillRules } from '../../src/core/skills'
 import { slotsOf } from '../../src/core/skills/slots'
 import { RULES_REVISION } from '../../src/core/skills/types'
 import type { Action, State } from '../../src/core/model'
-import { branches, qualifies } from '../../src/core/promotion'
+import { allBranches, qualifies } from '../../src/core/promotion'
+import { legacyXp } from '../../src/core/xungPhong'
 import { replayArena } from '../../src/core/replay'
 import { E, list, skillOf, type Match } from '../../src/features/duel/match'
 import { framesFrom, recordAction } from '../../src/features/duel/recording'
 import { landings } from '../../src/features/duel/targeting'
 
 it('every printed skill has one rule, including Lộ and all promoted forms', () => {
-  const ids = [...Object.values(E.cards), ...branches].flatMap(slotsOf).map((s) => s.code)
+  const ids = [...Object.values(E.cards), ...allBranches, ...legacyXp]
+    .flatMap(slotsOf)
+    .map((s) => s.code)
   expect(ids.sort()).toEqual(Object.keys(skillRules).sort())
   const duplicate = { 'XP-B:3': skillRules['XP-B:3'] }
   expect(() => registerRules([duplicate, duplicate])).toThrow(/trùng/)
@@ -22,6 +25,7 @@ it('every printed skill has one rule, including Lộ and all promoted forms', ()
 function setup(row: string) {
   const teams = [list('XP'), list('XP')]
   const s = E.init(teams, teams.flat())
+  delete s.xpRules
   s.phase = 'pre'
   s.cmd = 0
   s.at = s.who = 0

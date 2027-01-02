@@ -179,7 +179,7 @@ body.in-match dialog:not(:has(.match-options)) .modal-close {
 body.in-match dialog:not(:has(.match-options)) .mp {
   scrollbar-color: #af9260 #0b1c30;
 }
-body.in-match dialog .mp .primary,
+body.in-match dialog :is(.mp, .modal-actions) .primary,
 .dv-arena .dv-board .field-result .primary,
 .dv-arena .dv-board .tray-commit,
 .dv-arena .dv-board .field-resume,
@@ -191,7 +191,7 @@ body.in-match dialog .mp .primary,
     inset 0 0 0 2px #97582448,
     0 2px 0 #643f23;
 }
-body.in-match dialog .mp .primary:hover:not(:disabled),
+body.in-match dialog :is(.mp, .modal-actions) .primary:hover:not(:disabled),
 .dv-arena .dv-board .tray-commit:hover {
   filter: brightness(1.14);
 }
@@ -432,6 +432,16 @@ body.in-match dialog .ability dd {
 }
 body.in-match dialog .ability .costs b {
   color: #ffdc98;
+}
+body.in-match dialog .modal-actions {
+  flex: none;
+  padding: 8px 13px 10px;
+  border-top: 1px solid #c2a57172;
+  background: #11253d;
+}
+body.in-match dialog .skill-preview-lock {
+  margin: 0 0 6px;
+  color: #eccaa1;
 }
 /* Inside the board: preserve original bounds and ordering of all targets. */
 .dv-arena .dv-board .field-pop:not(.action-dock) {

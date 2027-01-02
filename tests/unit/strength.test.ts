@@ -24,6 +24,7 @@ it.each(reference)('Khó giữ thứ hạng, điểm và lượt tính v28 · $p
   const original = ['XP', 'LT', 'TC'] as const
   const other = original[(original.findIndex((id) => id === profile) + 1) % original.length]
   const s = me === 0 ? initial(profile, other) : initial(other, profile)
+  delete s.xpRules
   s.phase = 'pre'
   s.at = me
   s.who = me

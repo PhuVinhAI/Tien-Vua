@@ -357,7 +357,7 @@ body.palace-active {
   padding: 3px 12px;
 }
 .highcourt .dv-field .dv-bridge .dv-unit {
-  width: clamp(110px, 9.6vw, 200px);
+  width: clamp(132px, 13vw, 216px);
   gap: clamp(2px, 0.45dvh, 7px);
   padding: 6px;
   min-height: 0;
@@ -367,6 +367,9 @@ body.palace-active {
 .highcourt .dv-field .dv-unit strong {
   font: 700 clamp(15px, min(1.32vw, 2.4dvh), 25px) / 1.19 var(--serif);
   color: #fff2d7;
+}
+.highcourt .dv-field .dv-unit strong:has(.dv-form-suffix) {
+  font-size: clamp(12px, min(1.12vw, 2.1dvh), 20px);
 }
 .highcourt .dv-bridge .dv-color,
 .highcourt .dv-bridge .dv-mini,

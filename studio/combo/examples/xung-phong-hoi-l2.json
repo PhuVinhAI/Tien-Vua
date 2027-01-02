@@ -1,0 +1,528 @@
+{
+  "title": "Xung Phong · Hồi L2 từ đầu đến cuối lượt",
+  "teams": [
+    "Xung Phong",
+    "Hồi Triều"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "XP-V",
+      "number": 1,
+      "position": 1,
+      "force": 2,
+      "revealed": true
+    },
+    "P2": {
+      "id": "XP-T",
+      "number": 4,
+      "position": 1,
+      "force": 2,
+      "revealed": true
+    },
+    "P3": {
+      "id": "XP-G",
+      "number": 3,
+      "position": 1
+    },
+    "P4": {
+      "id": "XP-K",
+      "number": 2,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 1
+    },
+    "Q2": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 1
+    },
+    "Q3": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 2
+    },
+    "Q4": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 3,
+      "revealed": true
+    }
+  },
+  "steps": [
+    {
+      "title": "Đầu lượt 5 · Xung Phong",
+      "caption": "Bá Vương và Thám mã cùng ô 1, mỗi quân 2 Lực. Kỵ binh ô 2 mở đường Triều Vương ô 3.",
+      "turn": 5,
+      "phase": "pre",
+      "order": "Q3",
+      "clock": 96,
+      "seconds": 2.6
+    },
+    {
+      "title": "L2 · Đẩy lên mép",
+      "caption": "L2 · Đẩy lên mép",
+      "effects": [
+        {
+          "kind": "cast",
+          "source": "P1",
+          "targets": [
+            "Q4"
+          ]
+        }
+      ],
+      "seconds": 0.94,
+      "card": {
+        "name": "Dồn Mép",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P1",
+        "targets": [
+          "Q4"
+        ],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Chọn đường đánh qua một Tướng nhà. Địch đối diện Tướng ở ngoài gốc.",
+        "text": "Đẩy địch đó đi 1 bước.",
+        "cooldown": "Sang lượt hoặc khi đèn L2 tắt rồi sáng lại."
+      },
+      "actor": "P",
+      "clock": 98,
+      "beats": [
+        {
+          "title": "Trả Lực",
+          "caption": "Bá Vương còn 1 Lực. Đèn L2 tắt.",
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P1"
+            }
+          ],
+          "changes": {
+            "P1": {
+              "force": 1
+            }
+          },
+          "seconds": 0.79
+        },
+        {
+          "title": "Q nhận quyền đáp",
+          "caption": "Hồi Triều chọn cách đáp Dồn Mép.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 0.94
+        },
+        {
+          "title": "Q chọn Cho qua",
+          "caption": "Chiêu được giải quyết rồi Hồi Triều nhận quyền.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.64
+        },
+        {
+          "title": "Thi triển Dồn Mép",
+          "caption": "Xung Phong thực hiện hiệu ứng đã khai.",
+          "effects": [
+            {
+              "kind": "hit",
+              "source": "P1",
+              "targets": [
+                "Q4"
+              ]
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.9
+        },
+        {
+          "title": "Triều Vương lên mép",
+          "caption": "Phe Q giữ 3 Ấn và có quyền tiếp theo.",
+          "effects": [
+            {
+              "kind": "move",
+              "source": "Q4"
+            }
+          ],
+          "changes": {
+            "Q4": {
+              "position": 4
+            }
+          },
+          "seconds": 0.89
+        }
+      ]
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "Đường qua Kỵ binh vẫn còn cho Bá Vương.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false,
+      "seconds": 0.7
+    },
+    {
+      "title": "Chuyền Lực · Hồi L2",
+      "caption": "Chuyền Lực · Hồi L2",
+      "effects": [
+        {
+          "kind": "cast",
+          "source": "P2",
+          "targets": [
+            "P1"
+          ]
+        }
+      ],
+      "seconds": 0.94,
+      "card": {
+        "name": "Chuyền Lực",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P2",
+        "targets": [
+          "P1"
+        ],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Thám mã chọn đồng minh cùng hàng.",
+        "text": "Đồng minh được chọn nhận 1 Lực.",
+        "cooldown": "Sang lượt hoặc khi đèn L2 của Thám mã tắt rồi sáng lại."
+      },
+      "actor": "P",
+      "clock": 105,
+      "beats": [
+        {
+          "title": "Trả Lực",
+          "caption": "Thám mã còn 1 Lực.",
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P2"
+            }
+          ],
+          "changes": {
+            "P2": {
+              "force": 1
+            }
+          },
+          "seconds": 0.79
+        },
+        {
+          "title": "Q nhận quyền đáp",
+          "caption": "Hồi Triều chọn cách đáp Chuyền Lực.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 0.94
+        },
+        {
+          "title": "Q chọn Cho qua",
+          "caption": "Chiêu được giải quyết rồi Hồi Triều nhận quyền.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.64
+        },
+        {
+          "title": "Thi triển Chuyền Lực",
+          "caption": "Xung Phong thực hiện hiệu ứng đã khai.",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P2",
+              "targets": [
+                "P1"
+              ]
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.9
+        },
+        {
+          "title": "+1 Lực",
+          "caption": "Bá Vương nhận 1 Lực, trở lại 2.",
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P1"
+            }
+          ],
+          "changes": {
+            "P1": {
+              "force": 2
+            }
+          },
+          "seconds": 0.86
+        },
+        {
+          "title": "Hồi lại Dồn Mép",
+          "caption": "Đèn L2 của Vua vừa tắt rồi sáng lại trong cùng lượt.",
+          "effects": [
+            {
+              "kind": "recharge",
+              "source": "P1"
+            }
+          ],
+          "seconds": 1.15
+        }
+      ]
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "Hồi Triều nhường. Bá Vương có thể dùng lại L2.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false,
+      "seconds": 0.7
+    },
+    {
+      "title": "L2 lần hai · Vượt mép",
+      "caption": "L2 lần hai · Vượt mép",
+      "effects": [
+        {
+          "kind": "cast",
+          "source": "P1",
+          "targets": [
+            "Q4"
+          ]
+        }
+      ],
+      "seconds": 0.94,
+      "card": {
+        "name": "Dồn Mép",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P1",
+        "targets": [
+          "Q4"
+        ],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Chọn đường đánh qua một Tướng nhà. Địch đối diện Tướng ở ngoài gốc.",
+        "text": "Đẩy địch đó đi 1 bước.",
+        "cooldown": "Sang lượt hoặc khi đèn L2 tắt rồi sáng lại."
+      },
+      "actor": "P",
+      "clock": 111,
+      "beats": [
+        {
+          "title": "Trả Lực",
+          "caption": "Bá Vương trả Lực để dùng lại Dồn Mép.",
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P1"
+            }
+          ],
+          "changes": {
+            "P1": {
+              "force": 1
+            }
+          },
+          "seconds": 0.79
+        },
+        {
+          "title": "Q nhận quyền đáp",
+          "caption": "Hồi Triều chọn cách đáp Dồn Mép.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 0.94
+        },
+        {
+          "title": "Q chọn Cho qua",
+          "caption": "Chiêu được giải quyết rồi Hồi Triều nhận quyền.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.64
+        },
+        {
+          "title": "Thi triển Dồn Mép",
+          "caption": "Xung Phong thực hiện hiệu ứng đã khai.",
+          "effects": [
+            {
+              "kind": "hit",
+              "source": "P1",
+              "targets": [
+                "Q4"
+              ]
+            }
+          ],
+          "actor": "Q",
+          "seconds": 0.9
+        },
+        {
+          "title": "Triều Vương vượt mép",
+          "caption": "Cú đẩy trúng Triều Vương ở ô 4.",
+          "effects": [
+            {
+              "kind": "fall",
+              "source": "Q4"
+            }
+          ],
+          "seconds": 1.07
+        },
+        {
+          "title": "Hộ Giá · Hồi Triều tiêu 1 Ấn",
+          "caption": "Phe Q dùng 1 Ấn để cứu Triều Vương.",
+          "effects": [
+            {
+              "kind": "seal",
+              "source": "Q4"
+            }
+          ],
+          "seals": [
+            3,
+            2
+          ],
+          "seconds": 1.12
+        },
+        {
+          "title": "Triều Vương về gốc",
+          "caption": "Triều Vương vẫn lộ. Phe Q còn 2 Ấn.",
+          "effects": [
+            {
+              "kind": "return",
+              "source": "Q4"
+            }
+          ],
+          "changes": {
+            "Q4": {
+              "position": 0
+            }
+          },
+          "seconds": 1.17
+        }
+      ]
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "Hồi Triều nhường sau Hộ Giá.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false,
+      "seconds": 0.7
+    },
+    {
+      "title": "P nhường quyền",
+      "caption": "Xung Phong khép đợt trước và thực hiện Cú chính.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": true,
+      "seconds": 0.7
+    },
+    {
+      "title": "P chọn Cú chính",
+      "caption": "Phe P đẩy Hoa tiêu đúng màu lệnh, đi 1 bước.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "Q3"
+          ]
+        }
+      ],
+      "phase": "move",
+      "actor": "P",
+      "clock": 119,
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Hoa tiêu tiến 1",
+          "caption": "Cú chính đưa Hoa tiêu đến ô 3.",
+          "effects": [
+            {
+              "kind": "move",
+              "source": "Q3"
+            }
+          ],
+          "changes": {
+            "Q3": {
+              "position": 3
+            }
+          },
+          "seconds": 0.89
+        },
+        {
+          "title": "Lệnh kế · Xanh nhạt phe P",
+          "caption": "Phe P mở đợt sau Cú chính.",
+          "effects": [
+            {
+              "kind": "order",
+              "targets": [
+                "P2"
+              ]
+            }
+          ],
+          "phase": "post",
+          "actor": "P",
+          "order": "P2",
+          "seconds": 0.9
+        }
+      ]
+    },
+    {
+      "title": "P nhường quyền",
+      "caption": "Xung Phong nhường ở đợt sau.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": false,
+      "seconds": 0.7
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "Hai lần nhường kết thúc lượt 5.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": true,
+      "seconds": 0.7
+    },
+    {
+      "title": "Bàn giao lượt 6",
+      "caption": "Hồi Triều nhận lượt 6 và lệnh đẩy Thám mã.",
+      "side": "Q",
+      "turn": 6,
+      "actor": "Q",
+      "phase": "pre",
+      "order": "P2",
+      "clock": 123,
+      "seconds": 2
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import {
   LAM_HAI_REVISION,
   PHUC_BAO_REVISION,
   RULES_REVISION,
+  STORM_RECALL_REVISION,
   TU_SAC_REVISION,
 } from './skills/types.ts'
 import catalog from '../data/catalog.json' with { type: 'json' }
@@ -27,6 +28,7 @@ export function replayArena(live: Engine, revision: number = 84): Engine {
       DAN_TRIEU_REVISION,
       LAM_HAI_REVISION,
       PHUC_BAO_REVISION,
+      STORM_RECALL_REVISION,
     ].includes(revision)
   )
     throw Error('Phiên bản luật của bản ghi chưa được hỗ trợ.')

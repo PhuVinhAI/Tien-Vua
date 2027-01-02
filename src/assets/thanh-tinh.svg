@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs><radialGradient id="jade"><stop stop-color="#2b585c"/><stop offset="1" stop-color="#122c38"/></radialGradient></defs>
+  <path d="m64 7 16 11 19 3 5 19 13 24-12 18-6 22-18 6-17 11-17-11-18-6-6-22L11 64l13-24 5-19 19-3Z" fill="#1b333b" stroke="#d3b778" stroke-width="2.8"/>
+  <circle cx="64" cy="64" r="47" fill="url(#jade)" stroke="#d5e9b4" stroke-width="2.2"/>
+  <circle cx="64" cy="64" r="44" stroke="#7dcbac" stroke-dasharray="2 4"/>
+  <path d="M32 76 46 54l9 11 15-24 14 20 12-5-11 27H41Z" fill="#7fe9c2" fill-opacity=".34" stroke="#e4ffe5" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 83q13-10 22 0 9 10 22 0M43 92q12-8 21 0 9 8 21 0" stroke="#a7eece" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="64" cy="31" r="4" fill="#f6efae"/>
+  <path d="m64 4 4 7-4 7-4-7Zm0 106 4 7-4 7-4-7ZM4 64l7-4 7 4-7 4Zm106 0 7-4 7 4-7 4Z" fill="#d6efc6"/>
+</svg>

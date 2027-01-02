@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formById } from '../core/promotion'
-import { types, costText, whenText, bname } from '../domain/catalog'
+import { skillForce } from '../core/model'
+import { types, costText, whenText, bname, uyName } from '../domain/catalog'
 import type { Unit } from '../domain/types'
 import { glyph } from './skillGlyph'
 import Icon from './Icon.vue'
@@ -16,6 +17,8 @@ const rows = computed(() =>
       unit,
       tag: formById(unit.id)?.tag ?? 'TV0',
       skill,
+      uy: skill?.type === 'B' ? uyName(unit.name) : undefined,
+      need: skill && skillForce(skill, props.tier),
       timing: skill && whenText(skill),
       effect: skill?.text.split(/(\d+(?:[–-]\d+)? (?:bước|Lực|ô|hàng|Ấn)|ô \d+(?:[–-]\d+)?)/gu),
     }
@@ -25,12 +28,16 @@ const commonTiming = computed(() => {
   const first = rows.value[0]?.timing
   return first && rows.value.every((row) => row.timing === first) ? first : ''
 })
+const commonNeed = computed(() => {
+  const needs = new Set(rows.value.flatMap(({ need }) => (need === undefined ? [] : [need])))
+  return needs.size === 1 ? [...needs][0] : undefined
+})
 </script>
 <template>
-  <div class="compare-rule">
-    <span>
+  <div v-if="commonNeed !== undefined || commonTiming" class="compare-rule">
+    <span v-if="commonNeed !== undefined">
       <Icon name="bolt" :size="16" />
-      Cần {{ Math.min(3, tier) }} Lực
+      Cần {{ commonNeed }} Lực
     </span>
     <span v-if="commonTiming">{{ commonTiming }}</span>
   </div>
@@ -57,13 +64,17 @@ const commonTiming = computed(() => {
           {{ row.skill.name }}
         </h4>
         <div class="form-cost">
-          <b>{{ bname(tier, row.skill) }} · {{ types[row.skill.type][0] }}</b>
+          <b>{{ row.uy ?? `${bname(tier, row.skill)} · ${types[row.skill.type][0]}` }}</b>
           <span>
             Phí
             <strong>{{ costText(row.skill) }}</strong>
           </span>
         </div>
         <dl>
+          <div v-if="commonNeed === undefined">
+            <dt>Ngưỡng</dt>
+            <dd>{{ row.need }} Lực</dd>
+          </div>
           <div v-if="!commonTiming">
             <dt>Khi khai</dt>
             <dd>{{ row.timing }}</dd>

@@ -755,7 +755,7 @@ body.in-match main {
     padding: 6px;
   }
   .dv-arena .dv-bridge .dv-unit {
-    width: clamp(103px, 9vw, 137px);
+    width: clamp(122px, 12vw, 177px);
   }
   .dv-arena .dv-bot .dv-unit {
     text-align: right;

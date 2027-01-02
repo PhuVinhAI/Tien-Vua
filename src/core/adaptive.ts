@@ -7,6 +7,7 @@ import { tidePlan, tideValue } from './tideStrategy.ts'
 import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
 import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
 import { tileColor } from './orders.ts'
+import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
 import type { Strategy } from './strategies.ts'
 
 export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
@@ -21,10 +22,12 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
     },
     plan(s, a) {
       if (a.kind === 'gift') return s.men[a.i].n === 2 ? 5 : 0
-      if (a.kind !== 'cast') return 0
+      const xp = s.xpRules ? xungPhongPlan(s, a, cards) : 0
+      if (a.kind !== 'cast') return xp
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
+        xp +
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
@@ -63,7 +66,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
           p = u.p,
           op = m[i ^ 4]
         // Promoted rulers already receive their own positional score in throne().
-        if (p > 4 || u.form) continue
+        if (p > 4 || u.form || (s.xpRules && u.id.startsWith('XP-'))) continue
         const ready = (b: number) => u.n >= b && !(u.used & (1 << b))
         const order = !u.f && !s.orders[t]
         const ult = u.n === 3 && !s.ult[t]
@@ -148,6 +151,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
+      if (s.xpRules && s.teams[t].some((id) => id.startsWith('XP-')))
+        v += xungPhongShape(s, t, cards)
       return v
     },
   }

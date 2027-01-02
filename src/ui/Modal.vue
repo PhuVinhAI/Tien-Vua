@@ -97,7 +97,8 @@ function outside(e: MouseEvent) {
       <div ref="panel" class="mp" tabindex="0" role="region" :aria-labelledby="id">
         <div class="stack"><slot /></div>
       </div>
-      <PageTurns v-if="!atlas && !bottomSheet" label="Lật nội dung" />
+      <div v-if="$slots.actions" class="modal-actions"><slot name="actions" /></div>
+      <PageTurns v-else-if="!atlas && !bottomSheet" label="Lật nội dung" />
     </dialog>
   </Teleport>
 </template>

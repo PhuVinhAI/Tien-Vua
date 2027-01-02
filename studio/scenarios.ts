@@ -1,8 +1,9 @@
-import { branches, formById } from '../src/core/promotion.ts'
+import { allBranches, formById } from '../src/core/promotion.ts'
+import { xpForms } from '../src/core/xungPhong.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
 import { castSkill, castStepText, opposite } from '../src/core/model.ts'
 import { raiseField } from '../src/core/fieldEffects.ts'
-import sets from '../src/data/catalog.json'
+import sets from '../src/data/catalog.json' with { type: 'json' }
 import { createArena, type Action, type State } from '../src/core/engine.ts'
 import type { Profile } from '../src/core/ai.ts'
 import type { Side } from '../src/core/model.ts'
@@ -10,7 +11,12 @@ export const engine = createArena(sets)
 export const decks = sets.filter((c) => c.kind === 'deck')
 export const presets = [
   { id: 'open', name: 'Mở màn' },
-  ...branches.map(({ id, name }) => ({ id, name: 'TV · ' + name })),
+  ...allBranches.map(({ id, name, untilRevision }) => ({
+    id,
+    name: 'TV · ' + name + (untilRevision ? ' · Luật 93' : ''),
+  })),
+  { id: 'xp-bridge', name: 'Xung Phong · Mở Cầu và Lấy Đà' },
+  { id: 'xp-reload', name: 'Xung Phong · Hồi Dồn Mép' },
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
@@ -125,10 +131,27 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
   s.at = 0
   s.cmd = 0
   s.phase = 'pre'
+  if (id === 'xp-bridge') return initial('XP', 'HT')
+  if (id === 'xp-reload') {
+    const match = initial('XP', 'HT')
+    Object.assign(match, { phase: 'pre', at: 0, who: 0, cmd: 6, turn: 5 })
+    ;[match.men[4], match.men[5]] = [match.men[5], match.men[4]]
+    Object.assign(match.men[0], { p: 1, n: 2, f: true, known: true })
+    Object.assign(match.men[1], { p: 2, f: true, known: true })
+    Object.assign(match.men[3], { p: 1, n: 2, f: true, known: true })
+    Object.assign(match.men[5], { p: 3, f: true, known: true })
+    return match
+  }
   if (f) {
     const setups: Record<string, number[]> = {
       'XP-A': [1, 1, 0, 0, 3, 1, 2, 0],
       'XP-B': [0, 1, 2, 3, 1, 1, 2, 3],
+      [xpForms.horse]: [1, 2, 1, 1, 1, 2, 1, 1],
+      [xpForms.scout]: [1, 2, 1, 1, 1, 2, 1, 1],
+      [xpForms.guard]: [2, 2, 1, 1, 1, 2, 1, 1],
+      [xpForms.holy]: [1, 2, 1, 1, 1, 2, 1, 1],
+      [xpForms.divine]: [1, 2, 2, 1, 1, 2, 2, 1],
+      [xpForms.emperor]: [3, 4, 4, 2, 1, 4, 1, 1],
       'LT-A': [1, 2, 3, 1, 1, 2, 3, 2],
       'LT-B': [1, 2, 3, 0, 3, 2, 1, 1],
       'TC-A': [1, 2, 4, 0, 2, 3, 0, 0],
@@ -147,7 +170,18 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       s.men[i].p = pos
       if (pos >= 5) s.men[i].f = s.men[i].known = true
     })
-    s.men[0].n = f.min
+    const promote = s.men.find((man) => man.id === f.base)!
+    promote.n = f.min
+    if (f.untilRevision) delete s.xpRules
+    if (f.parent) Object.assign(promote, { form: f.parent, f: true, known: true })
+    if (id === xpForms.holy || id === xpForms.emperor)
+      Object.assign(s.men[1], { form: xpForms.horse, f: true, known: true })
+    if (id === xpForms.emperor) {
+      ;[s.men[4].id, s.men[5].id] = [s.men[5].id, s.men[4].id]
+      Object.assign(s.men[2], { form: xpForms.guard, f: true, known: true })
+      Object.assign(s.men[5], { f: true, known: true })
+      s.mandateReady = 1
+    }
     if (id === 'XP-A') {
       s.phase = 'post'
       s.steps = 2
@@ -191,6 +225,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     s.cmd = 3
   } else if (id === 'ult') {
     const v = initial('XP', q)
+    delete v.xpRules
     v.at = 0
     v.cmd = 0
     v.phase = 'pre'
@@ -199,6 +234,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     return v
   } else if (id === 'block') {
     const v = initial('XP', 'TC')
+    delete v.xpRules
     v.cmd = 0
     v.phase = 'pre'
     v.at = 0

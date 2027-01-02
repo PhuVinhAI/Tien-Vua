@@ -5,6 +5,7 @@ import { phucBaoStrategy } from './phucBaoStrategy.ts'
 import { commandSide } from './orders.ts'
 import type { Action, Man, State, Side } from './model.ts'
 import type { Engine } from './engine.ts'
+import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
 export const profiles = ['XP', 'LT', 'TC', 'TS', 'HT', 'LH', 'PB'] as const
 export type Profile = (typeof profiles)[number]
 export type BotProfile = Profile | 'custom'
@@ -43,6 +44,14 @@ export function createProfiles({
       width: 4,
       depth: 6,
       extend(s, a, t) {
+        if (s.xpRules) {
+          return (
+            a.kind === 'promote' ||
+            ['XP-K94:0', 'XP-K94:0L', 'XP-T94:0', 'XP-T94:2', 'XP-TVS:2', 'XP-TVS:4'].includes(
+              a.code ?? '',
+            )
+          )
+        }
         // Keep a pursuit line alive through the pre/post move boundary.
         if (a.kind === 'move' && a.i >> 2 !== t && s.men[a.i].p + a.n <= 4) {
           const h = unit(s, t, 'XP-K')
@@ -53,6 +62,7 @@ export function createProfiles({
         )
       },
       shape(s, t) {
+        if (s.xpRules) return xungPhongShape(s, t, cards)
         const m = s.men,
           foe = 1 - t,
           horse = unit(s, t, 'XP-K'),
@@ -92,6 +102,7 @@ export function createProfiles({
         return v
       },
       plan(s, a, t) {
+        if (s.xpRules) return xungPhongPlan(s, a, cards)
         const m = s.men,
           foe = 1 - t,
           h = unit(s, t, 'XP-K')

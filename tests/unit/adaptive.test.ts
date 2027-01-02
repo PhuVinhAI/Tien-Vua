@@ -9,6 +9,7 @@ const ai = createStrategists(E)
 function position(team: string[], positions: number[], force: number[], revealed: number[]) {
   const teams = [team, ['TC-V', 'TC-S', 'LT-C', 'XP-G']]
   const s = E.init(teams, teams.flat())
+  delete s.xpRules
   s.at = 0
   s.phase = 'pre'
   s.cmd = 2

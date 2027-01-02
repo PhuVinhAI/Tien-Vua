@@ -36,7 +36,9 @@ const list = computed(() =>
       <Icon :name="glyph(r, b)" :size="23" />
       <div>
         <strong>{{ r.name }}</strong>
-        <small :class="{ decree: r.type === 'I' }">{{ bname(b, r) }} · {{ costText(r) }}</small>
+        <small :class="{ decree: r.type === 'I' }">
+          {{ bname(b, r, activeUnit(s, i).name) }} · {{ costText(r) }}
+        </small>
       </div>
     </div>
   </div>

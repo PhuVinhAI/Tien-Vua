@@ -134,6 +134,7 @@ describe('AI và thông tin bí mật', () => {
 for (const deck of ['XP', 'LT', 'TC'] as const) {
   it(deck + ' · Vương Uy luôn có, trừ 3 Lực, chỉ QN chính Vua cấp lại', () => {
     const s = initial(deck, 'LT')
+    delete s.xpRules
     s.phase = 'pre'
     s.at = 0
     if (deck === 'TC') {

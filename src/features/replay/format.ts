@@ -42,6 +42,8 @@ export type ReplayBoard = {
   stormCalls?: number
   stormReadyTurn?: number
   stormDraw?: true
+  xpRules?: true
+  xpUlt?: number
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -83,6 +85,7 @@ export function captureBoard(s: State): ReplayBoard {
   const fields = activeFields(s)
   const weather = weatherOf(s)
   const storm = stormOf(s)
+  const xpUlt = s.men.reduce((mask, man, i) => (man.usedUltimate ? mask | (1 << i) : mask), 0)
   return {
     lanes: s.men.map<Lane>((m) => {
       const lane: Lane = [
@@ -111,6 +114,8 @@ export function captureBoard(s: State): ReplayBoard {
     ...(s.stormCalls ? { stormCalls: s.stormCalls } : {}),
     ...(stormCallWait(s) ? { stormReadyTurn: s.stormReadyTurn } : {}),
     ...(s.stormDraw ? { stormDraw: true as const } : {}),
+    ...(s.xpRules ? { xpRules: s.xpRules } : {}),
+    ...(xpUlt ? { xpUlt } : {}),
   }
 }
 
@@ -154,6 +159,7 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     known: !!(flags & 2),
     f: !!(flags & 1),
     ...(flags & 4 ? { swam: true as const } : {}),
+    ...((b.xpUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
     d: '',
     l: false,
     r: -1,
@@ -183,6 +189,7 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     ...(b.stormCalls ? { stormCalls: b.stormCalls } : {}),
     ...(b.stormReadyTurn ? { stormReadyTurn: b.stormReadyTurn } : {}),
     ...(b.stormDraw ? { stormDraw: b.stormDraw } : {}),
+    ...(b.xpRules ? { xpRules: b.xpRules } : {}),
   }
 }
 
@@ -220,7 +227,17 @@ const effects: readonly Effect[] = [
   'storm',
 ]
 const fieldIds = Object.keys(fieldEffects) as FieldEffectId[]
-const details: readonly EffectDetail[] = ['swap', 'recharge', 'steal', 'restore', 'guard', 'gust']
+const details: readonly EffectDetail[] = [
+  'swap',
+  'recharge',
+  'steal',
+  'restore',
+  'guard',
+  'gust',
+  'passive',
+  'law',
+  'mandate',
+]
 const cues: readonly Cue[] = ['reset', 'decree', 'gift']
 const record = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -292,6 +309,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     stormCalls,
     stormReadyTurn,
     stormDraw,
+    xpRules,
+    xpUlt,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -315,6 +334,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (stormReadyTurn !== undefined &&
       (weather === 'storm' || !integer(stormReadyTurn, turn + 1, turn + stormCooldownTurns))) ||
     (stormDraw !== undefined && (stormDraw !== true || won !== 2)) ||
+    (xpRules !== undefined && xpRules !== true) ||
+    (xpUlt !== undefined && (!xpRules || !integer(xpUlt, 1, 255))) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
@@ -351,6 +372,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(stormCalls ? { stormCalls } : {}),
     ...(stormReadyTurn ? { stormReadyTurn } : {}),
     ...(stormDraw ? { stormDraw } : {}),
+    ...(xpRules ? { xpRules } : {}),
+    ...(xpUlt ? { xpUlt } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

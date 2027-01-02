@@ -230,8 +230,6 @@ body.in-match .dv-arena.cloud-mobile .dv-board {
   .cloud-mobile .dv-board .dv-field .dv-bridge .dv-unit strong {
     font-size: clamp(10px, 2.95vw, 16px);
     line-height: 1.1;
-    white-space: normal;
-    text-wrap: balance;
   }
   .cloud-mobile .dv-board .dv-bridge .dv-road {
     padding: 3px 4px 4px;

@@ -1,0 +1,253 @@
+{
+  "title": "Xung Phong · Hợp Kích Tiễn Vua",
+  "teams": [
+    "Xung Phong",
+    "Hồi Triều"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "XP-V",
+      "number": 1,
+      "position": 3,
+      "force": 3,
+      "revealed": true,
+      "form": "Thần Vương"
+    },
+    "P2": {
+      "id": "XP-T",
+      "number": 4,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "P3": {
+      "id": "XP-G",
+      "number": 3,
+      "position": 4,
+      "force": 1,
+      "revealed": true,
+      "form": "Vô Song"
+    },
+    "P4": {
+      "id": "XP-K",
+      "number": 2,
+      "position": 4,
+      "force": 1,
+      "revealed": true,
+      "form": "Vô Song"
+    },
+    "Q1": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 1
+    },
+    "Q2": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 2,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 3,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 4,
+      "revealed": true
+    }
+  },
+  "laws": [
+    {
+      "form": "Thần Vương",
+      "card": {
+        "name": "Lệch Hàng",
+        "kind": "Hiệu lực toàn phe",
+        "rank": "Thần Luật",
+        "theme": "law",
+        "source": "P1",
+        "when": "Áp dụng suốt khi Thần Vương còn trên cầu.",
+        "text": "Cùng hàng thường xét hai quân ở cùng số ô. Khi phe mình cấp Lực hoặc chặn hộ, yêu cầu cùng hàng cho phép đích lệch thêm đúng một hàng."
+      }
+    }
+  ],
+  "seals": [
+    2,
+    3
+  ],
+  "royalPassives": [
+    {
+      "forms": ["Thánh Vương", "Thần Vương"],
+      "card": {
+        "name": "Dẫn Lối",
+        "kind": "Thánh Tính kế thừa",
+        "rank": "Thánh Tính",
+        "theme": "passive",
+        "source": "P1",
+        "when": "Có một Tướng đứng trước Vua hai hàng và đứng ngang với địch đối diện.",
+        "text": "Vua có thể đánh qua Tướng đó."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt 11 · Hai Tướng Vô Song giữ mép",
+      "caption": "Bá Vương · Thần Vương ở ô 3 có 3 Lực. Giáo úy và Kỵ binh đã lên Vô Song, đứng ô 4. Triều Vương đã lộ ở cầu Hồng.",
+      "phase": "pre",
+      "turn": 11,
+      "order": "P2",
+      "clock": 312,
+      "seconds": 3
+    },
+    {
+      "title": "Thăng Vị · Thiên Đế",
+      "caption": "Bá Vương dùng hết 3 Lực để lên Thiên Đế.",
+      "effects": [
+        {
+          "kind": "spend",
+          "source": "P1"
+        }
+      ],
+      "changes": {
+        "P1": {
+          "force": 0
+        }
+      },
+      "seconds": 0.79,
+      "clock": 316,
+      "promotion": {
+        "source": "P1",
+        "path": [
+          {
+            "name": "Thánh Vương",
+            "need": 3,
+            "role": "Chốt đòn",
+            "when": "Một Tướng Vô Song đang mở đường đánh cho Bá Vương."
+          },
+          {
+            "name": "Thần Vương",
+            "need": 3,
+            "role": "Chốt đòn",
+            "when": "Hai Tướng đứng ngay trước Vua và mở đường vào hai địch ngoài gốc."
+          },
+          {
+            "name": "Thiên Đế",
+            "need": 3,
+            "role": "Chốt đòn",
+            "when": "Từ đầu lượt mình, Thần Vương ở ô 3, hai Tướng Vô Song ở ô 4 và Vua địch đã lộ ở ô 3–4 đối diện một trong hai Tướng. Thế còn đúng khi lên."
+          }
+        ],
+        "summary": "Tiêu hết 3 Lực. Khai Thiên Mệnh ngay sau khi lên Thiên Đế, trước khi chuyển quyền."
+      },
+      "beats": [
+        {
+          "title": "Thiên Đế lên ngôi",
+          "caption": "Bá Vương · Thiên Đế lộ diện và sẵn sàng khai Thiên Mệnh.",
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1"
+            }
+          ],
+          "changes": {
+            "P1": {
+              "form": "Thiên Đế",
+              "showForce": false
+            }
+          },
+          "seconds": 1.85
+        }
+      ]
+    },
+    {
+      "title": "Thiên Mệnh · Hợp Kích Tiễn Vua",
+      "caption": "Bá Vương · Thiên Đế tuyên bố Thiên Mệnh trước khi chuyển quyền.",
+      "effects": [
+        {
+          "kind": "mandate",
+          "source": "P1",
+          "targets": [
+            "P1",
+            "P3",
+            "P4"
+          ]
+        }
+      ],
+      "clock": 319,
+      "seconds": 2.1,
+      "card": {
+        "name": "Hợp Kích Tiễn Vua",
+        "kind": "Kết trận",
+        "rank": "Thiên Mệnh",
+        "theme": "mandate",
+        "source": "P1",
+        "targets": [
+          "Q4"
+        ],
+        "when": "Khai ngay sau khi lên Thiên Đế, trước khi chuyển quyền.",
+        "text": "Hai Tướng Vô Song hợp kích. Trục xuất thẳng Vua địch và thắng ngay, kể cả khi đối thủ còn 3 Ấn.",
+        "cooldown": "Một lần khi vừa lên Thiên Đế.",
+        "counter": "Phá thế từ lượt trước khi Thần Vương đủ điều kiện thăng lên Thiên Đế."
+      },
+      "beats": [
+        {
+          "title": "Giáo úy · Vô Song hợp kích",
+          "caption": "Cầu Xanh dương mở mũi thứ nhất của Thiên Mệnh.",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P1",
+              "targets": [
+                "P3"
+              ]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Kỵ binh · Vô Song tiễn Vua",
+          "caption": "Mũi thứ hai đánh thẳng qua cầu Hồng.",
+          "effects": [
+            {
+              "kind": "hit",
+              "source": "P4",
+              "targets": [
+                "Q4"
+              ]
+            }
+          ],
+          "seconds": 1.05
+        },
+        {
+          "title": "Triều Vương bị trục xuất",
+          "caption": "Thiên Mệnh hạ Vua ngay. Hồi Triều giữ nguyên 3 Ấn.",
+          "effects": [
+            {
+              "kind": "finish",
+              "source": "P1",
+              "targets": [
+                "Q4"
+              ]
+            }
+          ],
+          "changes": {
+            "Q4": {
+              "position": 6,
+              "force": 0
+            }
+          },
+          "winner": "P",
+          "seconds": 1.65
+        },
+        {
+          "title": "Xung Phong thắng · Kết trận",
+          "caption": "Hợp Kích Tiễn Vua kết thúc ván ngay trong lượt 11. Hồi Triều còn đủ 3 Ấn.",
+          "seconds": 3.4
+        }
+      ]
+    }
+  ]
+}

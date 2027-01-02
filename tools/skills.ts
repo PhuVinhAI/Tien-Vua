@@ -1,7 +1,8 @@
 import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
-import { branches } from '../src/core/promotion.ts'
+import { allBranches } from '../src/core/promotion.ts'
+import { legacyXp } from '../src/core/xungPhong.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
 import rules from '../src/data/rulesData.json' with { type: 'json' }
 import { skillRules } from '../src/core/skills/index.ts'
@@ -41,7 +42,15 @@ for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.ts'))
   visit(source)
 }
 const md = (x: string) => String(x).replaceAll('|', '\\|').replace(/\r?\n/g, ' ')
-for (const c of [...sets, { id: 'TV1', name: 'Thăng Vị', members: branches }]) {
+for (const c of [
+  ...sets,
+  { id: 'TV', name: 'Thăng Vị', members: allBranches.filter((form) => !form.untilRevision) },
+  {
+    id: 'XP',
+    name: 'Xung Phong trong bản ghi trước luật 94',
+    members: [...legacyXp, ...allBranches.filter((form) => form.untilRevision)],
+  },
+]) {
   body.push(
     '## ' + c.name + ' · ' + c.id,
     '',

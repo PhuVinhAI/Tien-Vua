@@ -385,15 +385,15 @@ body.in-match dialog .turn-report {
   gap: 10px;
   padding: clamp(12px, 2vw, 20px);
   background:
-    linear-gradient(112deg, transparent 74%, #e2faff08 74% 76%, transparent 76%),
-    radial-gradient(ellipse at 0 0, #205069, transparent 68%),
-    linear-gradient(128deg, #162d49, #08172d);
-  border: 1px solid #d4ac69;
-  border-radius: 18px 6px;
+    linear-gradient(98deg, #0d2137 4%, #112945f2 37%, #12233b50 80%),
+    url('../../assets/van-hai-turn-report.svg') right center / cover no-repeat,
+    #0c2037;
+  border: 1px solid #e3b872;
+  border-radius: 15px 5px;
   color: #e2eff8;
   box-shadow:
     inset 0 0 0 2px #061429,
-    inset 0 0 0 3px #96774688;
+    inset 0 0 0 3px #bd965480;
   text-align: left;
 }
 .turn-report :is(.report-head, .report-command, .report-route, .report-lane, .report-power) {
@@ -404,12 +404,21 @@ body.in-match dialog .turn-report {
 .turn-report .report-emblem {
   display: grid;
   place-items: center;
-  width: 44px;
+  width: clamp(40px, 7vw, 52px);
   flex: none;
   aspect-ratio: 1;
   background: url('../../assets/seal-skill.svg') center/contain no-repeat;
   color: #ffe49e;
+  filter: drop-shadow(0 0 6px #e6bd6f39);
 }
+.turn-report .report-turn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #bdebe5;
+}
+.turn-report .report-turn .van-hai-mark { width: 21px; height: 21px; flex: none; }
+.turn-report[data-side='Q'] .report-turn { --mark-stone: #493050; color: #edcee3; }
 .turn-report h3 {
   color: #ffe5a6;
   margin-top: 3px;
@@ -431,8 +440,8 @@ body.in-match dialog .turn-report {
   gap: 7px;
 }
 .turn-report :is(.report-route, .report-lane, .report-command) {
-  background: #07172bd9;
-  border: 1px solid #8bafc853;
+  background: linear-gradient(108deg, #213e5af2, #0b2039ed 42%, #0c223be6);
+  border: 1px solid #d1a66b72;
   border-radius: 11px 4px;
   padding: 9px 12px;
   font-size: 14px;
@@ -443,9 +452,15 @@ body.in-match dialog .turn-report {
 .turn-report .report-gem {
   flex: none;
   margin-inline: 2px;
+  width: 10px;
+  height: 10px;
+  background: color-mix(in srgb, var(--report-gem) 74%, #fff7df);
+  border: 1px solid #ffe1a9;
+  box-shadow: 0 0 0 2px #142940, 0 0 0 3px #b49363a3;
 }
 .turn-report .report-power {
-  gap: 2px;
+  gap: 4px;
+  padding: 3px 9px;
   margin-left: auto;
   flex: none;
   color: #ffe191;

@@ -78,7 +78,7 @@ function record(r: Room, turn: number, t: number, text: string, beat?: number) {
   if (r.history.length > 180) r.history.shift()
 }
 function slim(s: State) {
-  const { starts, recent, ...board } = s
+  const { starts, recent, recentCasts, ...board } = s
   return board
 }
 const hasFarewell = (s: State, legal: Action[]) => !!decisivePush(rules.cards, s, legal)

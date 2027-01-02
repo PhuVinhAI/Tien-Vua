@@ -146,6 +146,8 @@
 }
 .spell-rank.ultimate {
   filter: sepia(0.7) saturate(1.8);
+  font-size: clamp(12px, 2.2cqw, 15px);
+  text-align: center;
 }
 #app .dv-board .incoming-spell .spell-effect {
   grid-row: 2;

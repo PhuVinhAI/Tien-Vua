@@ -9,7 +9,8 @@ export const DAN_TRIEU_REVISION = 90
 export const LAM_HAI_REVISION = 91
 export const PHUC_BAO_REVISION = 92
 export const STORM_RECALL_REVISION = 93
-export const RULES_REVISION = STORM_RECALL_REVISION
+export const XUNG_PHONG_REVISION = 94
+export const RULES_REVISION = XUNG_PHONG_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
@@ -55,6 +56,7 @@ export interface EffectContext {
   revision: number
   state: State
   men: Man[]
+  cards: Record<string, Unit>
   action: CastAction
   blocked?: CastAction
   caster: number
@@ -75,6 +77,7 @@ export interface EffectContext {
   force: (index: number, amount: number, source?: number) => void
   steal: (source: number, limit: number) => number
   banish: (index: number) => void
+  defeatKing: (index: number) => void
   rescue: (index: number) => void
   intoLine: (index: number) => void
   raiseField: (id: FieldEffectId, scope: FieldScope, turns: number) => void

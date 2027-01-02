@@ -1,5 +1,5 @@
 import catalog from '../data/catalog.json' with { type: 'json' }
-import { branches } from './promotion.ts'
+import { allBranches } from './promotion.ts'
 
 // Only migrate game-authored event text. Names entered by players, IDs and moves stay intact.
 // Names in v79–v83 logs are permanent migration keys, independent of future profile edits.
@@ -28,7 +28,7 @@ const before84: Record<string, string> = {
   'Lucian Solus': 'TC-B',
 }
 const names = new Map(
-  [...catalog.flatMap((b) => b.members), ...branches].map((u) => [u.id, u.name]),
+  [...catalog.flatMap((b) => b.members), ...allBranches].map((u) => [u.id, u.name]),
 )
 const oldName = new RegExp(
   '\\b(?:' +

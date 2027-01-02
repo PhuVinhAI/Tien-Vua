@@ -4,9 +4,10 @@ import { ruleFor } from './index.ts'
 // Order is part of bot tie-breaking and saved action lists. The optional Lộ
 // effect shares L0 but has its own ID and follows the ordinary slots.
 export function slotsOf(unit: Unit) {
-  const slots = unit.skills.map((skill, tier) => ({ skill, tier, code: unit.id + ':' + tier }))
-  const reveal = unit.skills[0].reveal
-  if (reveal) slots.push({ skill: reveal, tier: 0, code: unit.id + ':0L' })
+  const key = unit.skillKey ?? unit.id
+  const slots = unit.skills.map((skill, tier) => ({ skill, tier, code: key + ':' + tier }))
+  const reveal = unit.skills[0]?.reveal
+  if (reveal) slots.push({ skill: reveal, tier: 0, code: key + ':0L' })
   return slots
 }
 export function compileSkills(units: Unit[]) {
@@ -17,6 +18,7 @@ export function compileSkills(units: Unit[]) {
         tier,
         code,
         type: skill.type,
+        skill,
         targets: ruleFor(code).targets,
       })),
     ]),

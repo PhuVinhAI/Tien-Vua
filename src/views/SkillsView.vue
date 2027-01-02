@@ -5,8 +5,19 @@ import Folio from '../ui/Folio.vue'
 import Insignia from '../ui/Insignia.vue'
 import { reactive, ref } from 'vue'
 import { branches, formById } from '../core/promotion'
+import { skillForce } from '../core/model'
 import { search as f, sets, skillRows as rows, reset } from '../features/library/useFilters'
-import { group, skills, levels, bname, rankColor, types, costText, csv } from '../domain/catalog'
+import {
+  group,
+  skills,
+  levels,
+  bname,
+  rankColor,
+  types,
+  costText,
+  csv,
+  uyName,
+} from '../domain/catalog'
 import { show } from '../domain/navigation'
 import Icon from '../ui/Icon.vue'
 import Pips from '../ui/Pips.vue'
@@ -32,7 +43,11 @@ const formScopes = {
   '': 'Tất cả',
   TV0: 'Gốc',
   TV1: 'Thăng Vị',
-  ...Object.fromEntries(branches.map(({ tag }) => [tag, 'Nhánh ' + tag.slice(4)])),
+  ...Object.fromEntries(
+    branches
+      .filter(({ tag }) => tag !== 'TV1')
+      .map(({ tag }) => [tag, tag.includes('-') ? 'Nhánh ' + tag.slice(4) : tag]),
+  ),
 }
 const filtersShown = ref(false)
 const { sheet, total, visible, turn, swipe } = useFolio(
@@ -89,6 +104,18 @@ const { sheet, total, visible, turn, swipe } = useFolio(
       >
         {{ bname(b) }}
       </button>
+      <button
+        v-for="[tag, name] in [
+          ['TK', 'Tuyệt Kỹ'],
+          ['TM', 'Thiên Mệnh'],
+        ]"
+        :key="tag"
+        :title="name"
+        :aria-pressed="f.level === tag"
+        @click="f.level = f.level === tag ? '' : tag"
+      >
+        {{ tag }}
+      </button>
     </div>
   </div>
   <div class="tools" id="filter-tray">
@@ -125,22 +152,22 @@ const { sheet, total, visible, turn, swipe } = useFolio(
     >
       <summary>
         <span>
-          <span class="chip" :class="rankColor(b, r)">{{ bname(b, r) }}</span>
+          <span class="chip" :class="rankColor(b, r)">{{ bname(b, r, u.name) }}</span>
           <b>{{ r.name }}</b>
         </span>
         <span class="record-owner">
           <Insignia :id="formById(u.id)?.base ?? u.id" :king="u.king" />
           {{ u.name }} {{ formById(u.id)?.tag }}
         </span>
-        <span>{{ types[r.type][0] }}</span>
+        <span>{{ (r.type === 'B' ? uyName(u.name) : undefined) ?? types[r.type][0] }}</span>
         <span>
-          <Pips :value="Math.min(b, 3)" />
-          Cần {{ Math.min(b, 3) }} Lực
+          <Pips :value="skillForce(r, b)" />
+          Cần {{ skillForce(r, b) }} Lực
         </span>
         <span>Phí · {{ costText(r) }}</span>
       </summary>
       <template v-if="opened.has(u.id + b + r.type)">
-        <Ability single :r="r" :b="b" />
+        <Ability single :r="r" :b="b" :form="u.name" />
         <button class="textbtn" @click="show('card', u.id, b)">
           Xem {{ u.name }}
           <Icon name="next" :size="14" />

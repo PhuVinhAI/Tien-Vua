@@ -9,6 +9,9 @@ const icons: Record<string, string> = {
   U: 'bolt',
   S: 'bolt',
   B: 'flame',
+  T: 'flame',
+  K: 'wall',
+  M: 'king',
 }
 export function glyph(r: Skill, b: number) {
   return icons[r.type] ?? ['duel', 'rush', 'link', 'flame', 'king'][b] ?? 'skills'

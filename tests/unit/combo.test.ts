@@ -46,6 +46,7 @@ function setup(home: string | string[], away: string, cells: string, side: Side)
   const team = typeof home === 'string' ? list(home) : home
   const teams = side ? [list(away), team] : [team, list(away)]
   const s = E.init(teams, teams.flat())
+  delete s.xpRules
   const lane = (i: number) => i ^ (4 * side)
   const man = (state: State, i: number) => state.men[lane(i)]
   const aim = (state: State, code: string, ...targets: number[]) =>

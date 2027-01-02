@@ -2,7 +2,7 @@
 import OpeningLesson from './OpeningLesson.vue'
 import { nextTick, computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import Arena from '../duel/Arena.vue'
-import WeatherBadge from '../duel/weather/WeatherBadge.vue'
+import WorldInfo from '../duel/WorldInfo.vue'
 import { beatName } from '../duel/ceremony'
 import { labels } from '../duel/effects'
 import { skillOf } from '../duel/match'
@@ -164,7 +164,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
           <strong>{{ lesson.name }}</strong>
         </button>
         <div class="battle-tools">
-          <WeatherBadge :state="s" compact />
+          <WorldInfo :state="s" compact />
           <template v-if="aim || hand != null">
             <button v-if="canUndo" aria-label="Lùi một đích" @click="undo">
               <Icon name="back" />

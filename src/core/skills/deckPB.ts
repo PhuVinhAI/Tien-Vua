@@ -1,6 +1,6 @@
 import { terrainOf } from '../fieldEffects.ts'
 import { canCallStorm, canPullStorm, stormOf } from '../weather.ts'
-import { giveOneForce, other, pushAllTwo, pushTwo } from './shared.ts'
+import { other, pushAllTwo, pushTwo, supportAllies, supportOneForce } from './shared.ts'
 import type { SkillTable } from './types.ts'
 
 export const neighboringBridges = (i: number, j: number) => Math.abs((i % 4) - (j % 4)) === 1
@@ -67,10 +67,10 @@ export const deckPB = {
     },
   },
   'PB-T1:1': {
-    targets({ actor, beside, low, one }) {
-      if (actor.p >= 1 && actor.p <= 3) one(beside.filter(low))
+    targets(c) {
+      if (c.actor.p >= 1 && c.actor.p <= 3) c.one(supportAllies(c).filter(c.low))
     },
-    resolve: giveOneForce,
+    resolve: supportOneForce,
   },
   'PB-T1:2': {
     targets({ actor, allies, men, pos, one }) {

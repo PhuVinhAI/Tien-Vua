@@ -105,7 +105,9 @@ export function* searchTrial(
           a.kind === 'allow' ||
           a.kind === 'gift' ||
           a.kind === 'pick' ||
-          (plan.lesson === 'command' && a.kind === 'cast' && a.code === 'XP-V:0'),
+          (plan.lesson === 'command' &&
+            a.kind === 'cast' &&
+            (a.code === 'XP-V:0' || a.code === 'XP-V94:0')),
       )
     : legal
   if (!moves.length) throw Error('Thử thách không còn nước hợp lệ.')

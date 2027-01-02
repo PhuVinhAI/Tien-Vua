@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { inject } from 'vue'
 import { tokenKey } from '../useCourt'
-defineProps<{ id: string | number; isKing: boolean }>()
+import type { PieceBadge } from '../presentation'
+import RoyalPieceBadges from '../RoyalPieceBadges.vue'
+defineProps<{ id: string | number; isKing: boolean; badges?: readonly PieceBadge[] }>()
+const emit = defineEmits<{ badge: [id?: string] }>()
 const refId = '#' + inject(tokenKey)!
 </script>
 <template>
@@ -26,5 +29,6 @@ const refId = '#' + inject(tokenKey)!
       </text>
     </g>
     <use v-if="isKing" :href="refId + 'crown'" />
+    <RoyalPieceBadges v-if="badges?.length" :badges="badges" @read="emit('badge', $event)" />
   </svg>
 </template>

@@ -82,6 +82,7 @@ it.each(cases)('%s · vị trí, nhận Lực và phản ứng trên cầu', (co
   let s = board(row)
   if (['TS-H:0', 'TS-H:2'].includes(code)) {
     s.who = s.at = 1
+    delete s.xpRules
     s = E.step(s, pick(s, 'XP-V:0', [0]))
     expect(s.ask).toBe('block')
   }

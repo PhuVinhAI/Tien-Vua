@@ -102,7 +102,7 @@
  .dv-arena .dv-field .dv-bridge{flex-direction:row;gap:2px;padding:1px 2px;min-height:0}
  .dv-arena .dv-field .dv-bot .dv-bridge{flex-direction:row-reverse}
  .dv-arena .dv-bridge .dv-unit{width:min(29%,94px);height:100%;flex:none;gap:1px;align-content:center}
- .dv-arena .dv-bridge .dv-unit strong{font-size:clamp(10px,1.8vw,13px);white-space:normal}
+ .dv-arena .dv-bridge .dv-unit strong{font-size:clamp(10px,1.8vw,13px)}
  .dv-arena .dv-unit .dv-mini{font-size:10px}
  .dv-arena .dv-unit .dv-color,.dv-arena .dv-unit .dv-pos{display:none}
  .dv-arena .dv-bridge .dv-road{flex-direction:row;height:85%;padding:2px 3px 3px;gap:3px}

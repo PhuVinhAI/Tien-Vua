@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff7bb"/><stop offset=".45" stop-color="#ffc665"/><stop offset="1" stop-color="#a96530"/>
+    </linearGradient>
+    <radialGradient id="sky"><stop stop-color="#227578"/><stop offset="1" stop-color="#0c243e"/></radialGradient>
+    <path id="ray" d="m64 3 5 14-5 13-5-13Z"/>
+  </defs>
+  <path d="M64 9 119 64 64 119 9 64Z" fill="#102238" stroke="#e9a85c" stroke-width="1.4"/>
+  <circle cx="64" cy="64" r="47" fill="url(#sky)" stroke="url(#gold)" stroke-width="2"/>
+  <circle cx="64" cy="64" r="40" stroke="#bfffec" stroke-opacity=".6" stroke-dasharray="2 5"/>
+  <g fill="url(#gold)"><use href="#ray"/><use href="#ray" transform="rotate(90 64 64)"/><use href="#ray" transform="rotate(180 64 64)"/><use href="#ray" transform="rotate(270 64 64)"/></g>
+  <path d="m35 74-9-27 21 12 17-26 17 26 21-12-9 27-29 14Zm4 6 25 13 25-13" stroke="#2a1a20" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m35 74-9-27 21 12 17-26 17 26 21-12-9 27-29 14Z" fill="url(#gold)" stroke="#fff2bc" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="m64 48 10 15-10 13-10-13Z" fill="#1d6668" stroke="#fff4ae" stroke-width="1.4"/>
+  <path d="M33 88q15 2 31 16 16-14 31-16M30 93q14 2 22 10m24 0q8-8 22-10" stroke="#f9c96d" stroke-linecap="round"/>
+</svg>

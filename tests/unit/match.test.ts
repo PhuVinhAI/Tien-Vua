@@ -229,7 +229,9 @@ for (const me of [0, 1] as Side[])
           waiting = 0
         while (m.s.won === -1 && rounds < 1500) {
           const beforeStep = m.s
-          if (game.canAct.value) {
+          if (m.s.drawWindow) {
+            game.decideDraw(true)
+          } else if (game.canAct.value) {
             const usable = game.choices.value.filter((a) => !['reset', 'decree'].includes(a.kind))
             const choice =
               usable.find((a) => a.kind === 'cast') ||
@@ -246,7 +248,7 @@ for (const me of [0, 1] as Side[])
             waiting = 0
           } else if (++waiting >= 1500) throw Error('Quá lâu không có nước đi ở lượt ' + m.s.turn)
         }
-        expect(m.s.won).not.toBe(-1)
+        expect(m.s.won, `Sau ${rounds} nước, đang ở lượt ${m.s.turn}`).not.toBe(-1)
         expect(JSON.stringify(desk)).toBe(before)
         expect(restoreMatch()!.s).toEqual(m.s)
       },
@@ -343,9 +345,8 @@ function onBoard(m: Match) {
     host.remove()
   }
   return async (selector: string) => {
-    const el = (
-      document.querySelector('dialog.sky-window[open]') ?? host
-    ).querySelector<HTMLElement>(selector)
+    const surface = document.querySelector('dialog[open]') ?? host
+    const el = surface.querySelector<HTMLElement>(selector)
     expect(el, selector).toBeTruthy()
     el!.click()
     await nextTick()
@@ -381,6 +382,7 @@ it('Tra hồ sơ giữa hai đích của Vương Uy không thêm, xóa hay đổ
   await nextTick()
   await tap('[data-lane="0"] .dv-road')
   await tap('.quick-rune.royal.usable')
+  await tap('.skill-preview-use')
   await tap('[data-lane="6"] .dv-road')
   await tap('[data-lane="6"] .dv-unit')
   expect(document.querySelector('dialog .tv-tree')).toBeTruthy()
@@ -407,6 +409,7 @@ it('Tra hồ sơ giữa hai đích của Vương Uy không thêm, xóa hay đổ
 })
 it('Xem Vua đang nhận lệnh trước và sau khi chọn +2 Rơi đều giữ nguyên dự báo', async () => {
   const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('seal'), history: [] }
+  delete m.s.xpRules
   Object.assign(m.s.men[0], { p: 3, form: 'XP-B', known: true, f: true })
   m.s.cmd = 0
   const tap = onBoard(m)
@@ -441,6 +444,7 @@ it('Dùng Vương Lệnh từ cầu, sửa đích và xác nhận đúng một l
   await nextTick()
   await select('[data-lane="0"]')
   await select('.quick-rune.usable')
+  await select('.skill-preview-use')
   await select('[data-lane="4"]')
   expect(document.querySelector('[data-lane="4"] .ghost-step')).toBeTruthy()
   await select('.tray-back')
@@ -618,6 +622,7 @@ it('Chọn Vạn mã, chọn hai đích và xác nhận trên bàn, không cần
   await nextTick()
   await tap('[data-lane="0"]')
   await tap('.quick-rune.royal.usable')
+  await tap('.skill-preview-use')
   await tap('[data-lane="6"]')
   expect(document.querySelector('.tray-commit')).toBeNull()
   await tap('[data-lane="7"]')

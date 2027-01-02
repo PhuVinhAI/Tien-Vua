@@ -1,4 +1,4 @@
-# Chỉ mục 208 chiêu
+# Chỉ mục 252 chiêu
 
 Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.
 
@@ -6,47 +6,47 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Bá Vương | XP-V:0 | Xé hàng | Vương Lệnh | Miễn phí · 1/lượt | [deckXP.ts · 13](../src/core/skills/deckXP.ts#L13) |
-| Bá Vương | XP-V:1 | Chọc thủng | Chủ động | 0 Lực | [deckXP.ts · 21](../src/core/skills/deckXP.ts#L21) |
-| Bá Vương | XP-V:2 | Đánh tạt | Chủ động | 2 Lực | [deckXP.ts · 31](../src/core/skills/deckXP.ts#L31) |
-| Bá Vương | XP-V:3 | Phá thế | Chủ động | 3 Lực | [deckXP.ts · 40](../src/core/skills/deckXP.ts#L40) |
-| Bá Vương | XP-V:4 | Vạn mã | Vương Uy | 3 Lực | [deckXP.ts · 48](../src/core/skills/deckXP.ts#L48) |
-| Kỵ binh | XP-K:0 | Nối vó | Sân · Ứng | Lộ | [deckXP.ts · 58](../src/core/skills/deckXP.ts#L58) |
-| Kỵ binh | XP-K:1 | Chạy đà | Ứng | 0 Lực | [deckXP.ts · 62](../src/core/skills/deckXP.ts#L62) |
-| Kỵ binh | XP-K:2 | Truy kích | Ứng | 1 Lực | [deckXP.ts · 71](../src/core/skills/deckXP.ts#L71) |
-| Kỵ binh | XP-K:3 | Vượt trạm | Ứng | 2 Lực | [deckXP.ts · 77](../src/core/skills/deckXP.ts#L77) |
-| Giáo úy | XP-G:0 | So giáo | Sân | Lộ | [deckXP.ts · 86](../src/core/skills/deckXP.ts#L86) |
-| Giáo úy | XP-G:1 | Móc giáp | Chủ động | 1 Lực | [deckXP.ts · 95](../src/core/skills/deckXP.ts#L95) |
-| Giáo úy | XP-G:2 | Đâm thẳng | Chủ động | 2 Lực | [deckXP.ts · 102](../src/core/skills/deckXP.ts#L102) |
-| Giáo úy | XP-G:3 | Phá giáp | Chủ động | 3 Lực | [deckXP.ts · 108](../src/core/skills/deckXP.ts#L108) |
-| Thám mã | XP-T:0 | Dẫn quân | Sân | Lộ | [deckXP.ts · 117](../src/core/skills/deckXP.ts#L117) |
-| Thám mã | XP-T:1 | Rút cờ | Chủ động | 1 Lực | [deckXP.ts · 132](../src/core/skills/deckXP.ts#L132) |
-| Thám mã | XP-T:2 | Đổi cánh | Chủ động | 1 Lực | [deckXP.ts · 140](../src/core/skills/deckXP.ts#L140) |
-| Thám mã | XP-T:3 | Cờ cuối | Vực | Trục xuất | [deckXP.ts · 146](../src/core/skills/deckXP.ts#L146) |
-| Thám mã | XP-T:0L | Tiếp cờ | Lộ | 0 Lực | [deckXP.ts · 126](../src/core/skills/deckXP.ts#L126) |
+| Bá Vương | XP-V94:0 | Điều Quân | Vương Lệnh | Miễn phí · 1/lượt | [xungPhong.ts · 222](../src/core/skills/xungPhong.ts#L222) |
+| Bá Vương | XP-V94:1 | Bắt Trớn | Chủ động | 0 Lực | [xungPhong.ts · 230](../src/core/skills/xungPhong.ts#L230) |
+| Bá Vương | XP-V94:2 | Dồn Mép | Chủ động | 1 Lực | [xungPhong.ts · 231](../src/core/skills/xungPhong.ts#L231) |
+| Bá Vương | XP-V94:3 | Xuyên Cầu | Chủ động | 2 Lực | [xungPhong.ts · 232](../src/core/skills/xungPhong.ts#L232) |
+| Bá Vương | XP-V94:4 | Phá Quan | Vương Uy | 3 Lực | [xungPhong.ts · 233](../src/core/skills/xungPhong.ts#L233) |
+| Kỵ binh | XP-K94:0 | Mở Cầu | Sân | Lộ | [xungPhong.ts · 256](../src/core/skills/xungPhong.ts#L256) |
+| Kỵ binh | XP-K94:1 | Đón Mũi | Chủ động | 0 Lực | [xungPhong.ts · 274](../src/core/skills/xungPhong.ts#L274) |
+| Kỵ binh | XP-K94:2 | Thay Mũi | Chủ động | 1 Lực | [xungPhong.ts · 275](../src/core/skills/xungPhong.ts#L275) |
+| Kỵ binh | XP-K94:3 | Xung Kích | Chủ động | 2 Lực | [xungPhong.ts · 276](../src/core/skills/xungPhong.ts#L276) |
+| Kỵ binh | XP-K94:0L | Lấy Đà | Lộ | 0 Lực | [xungPhong.ts · 265](../src/core/skills/xungPhong.ts#L265) |
+| Giáo úy | XP-G94:0 | Đỡ Mũi | Sân · Chặn | Lộ | [xungPhong.ts · 371](../src/core/skills/xungPhong.ts#L371) |
+| Giáo úy | XP-G94:1 | Rút Quân | Ứng | 1 Lực | [xungPhong.ts · 382](../src/core/skills/xungPhong.ts#L382) |
+| Giáo úy | XP-G94:2 | Chặn Hàng | Chặn | 2 Lực | [xungPhong.ts · 383](../src/core/skills/xungPhong.ts#L383) |
+| Giáo úy | XP-G94:3 | Đổi Gác | Chủ động | 2 Lực | [xungPhong.ts · 384](../src/core/skills/xungPhong.ts#L384) |
+| Thám mã | XP-T94:0 | Tiếp Sức | Sân | Lộ | [xungPhong.ts · 306](../src/core/skills/xungPhong.ts#L306) |
+| Thám mã | XP-T94:1 | Gom Lực | Chủ động | 0 Lực | [xungPhong.ts · 327](../src/core/skills/xungPhong.ts#L327) |
+| Thám mã | XP-T94:2 | Chuyền Lực | Chủ động | 1 Lực | [xungPhong.ts · 328](../src/core/skills/xungPhong.ts#L328) |
+| Thám mã | XP-T94:3 | Chia Lực | Chủ động | 3 Lực | [xungPhong.ts · 329](../src/core/skills/xungPhong.ts#L329) |
 
 ## Liên Trận · LT
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Vua Gương | LT-V:0 | Song kích | Vương Lệnh | Miễn phí · 1/lượt | [deckLT.ts · 9](../src/core/skills/deckLT.ts#L9) |
-| Vua Gương | LT-V:1 | Soi bóng | Chủ động | 1 Lực | [deckLT.ts · 18](../src/core/skills/deckLT.ts#L18) |
-| Vua Gương | LT-V:2 | Hai mặt | Chủ động | 2 Lực | [deckLT.ts · 27](../src/core/skills/deckLT.ts#L27) |
-| Vua Gương | LT-V:3 | Sóng đôi | Chủ động | 3 Lực | [deckLT.ts · 36](../src/core/skills/deckLT.ts#L36) |
-| Vua Gương | LT-V:4 | Thiên kính | Vương Uy | 3 Lực | [deckLT.ts · 42](../src/core/skills/deckLT.ts#L42) |
-| Người vẽ cầu | LT-C:0 | Kẻ vạch | Sân | Lộ | [deckLT.ts · 55](../src/core/skills/deckLT.ts#L55) |
-| Người vẽ cầu | LT-C:1 | Lệch nhịp | Chủ động | 1 Lực | [deckLT.ts · 72](../src/core/skills/deckLT.ts#L72) |
-| Người vẽ cầu | LT-C:2 | Cầu nối | Chủ động | 1 Lực | [deckLT.ts · 80](../src/core/skills/deckLT.ts#L80) |
-| Người vẽ cầu | LT-C:3 | Bắc nhịp | Chủ động | 1 Lực | [deckLT.ts · 89](../src/core/skills/deckLT.ts#L89) |
-| Người vẽ cầu | LT-C:0L | Tô nét | Lộ | 0 Lực | [deckLT.ts · 64](../src/core/skills/deckLT.ts#L64) |
-| Họa sư | LT-H:0 | Chấm son | Sân | Lộ | [deckLT.ts · 104](../src/core/skills/deckLT.ts#L104) |
-| Họa sư | LT-H:1 | Pha màu | Ứng | 0 Lực | [deckLT.ts · 111](../src/core/skills/deckLT.ts#L111) |
-| Họa sư | LT-H:2 | Vẽ lại | Chủ động | 2 Lực | [deckLT.ts · 117](../src/core/skills/deckLT.ts#L117) |
-| Họa sư | LT-H:3 | Tranh lưu | Rơi | 0 Lực | [deckLT.ts · 124](../src/core/skills/deckLT.ts#L124) |
-| Phán quan | LT-P:0 | Xử án | Lộ | 0 Lực | [deckLT.ts · 137](../src/core/skills/deckLT.ts#L137) |
-| Phán quan | LT-P:1 | Án phí | Chủ động | 1 Lực | [deckLT.ts · 153](../src/core/skills/deckLT.ts#L153) |
-| Phán quan | LT-P:2 | Đồng án | Chủ động | 2 Lực | [deckLT.ts · 163](../src/core/skills/deckLT.ts#L163) |
-| Phán quan | LT-P:3 | Đại án | Vực | Trục xuất | [deckLT.ts · 174](../src/core/skills/deckLT.ts#L174) |
+| Vua Gương | LT-V:0 | Song kích | Vương Lệnh | Miễn phí · 1/lượt | [deckLT.ts · 10](../src/core/skills/deckLT.ts#L10) |
+| Vua Gương | LT-V:1 | Soi bóng | Chủ động | 1 Lực | [deckLT.ts · 19](../src/core/skills/deckLT.ts#L19) |
+| Vua Gương | LT-V:2 | Hai mặt | Chủ động | 2 Lực | [deckLT.ts · 28](../src/core/skills/deckLT.ts#L28) |
+| Vua Gương | LT-V:3 | Sóng đôi | Chủ động | 3 Lực | [deckLT.ts · 37](../src/core/skills/deckLT.ts#L37) |
+| Vua Gương | LT-V:4 | Thiên kính | Vương Uy | 3 Lực | [deckLT.ts · 43](../src/core/skills/deckLT.ts#L43) |
+| Người vẽ cầu | LT-C:0 | Kẻ vạch | Sân | Lộ | [deckLT.ts · 56](../src/core/skills/deckLT.ts#L56) |
+| Người vẽ cầu | LT-C:1 | Lệch nhịp | Chủ động | 1 Lực | [deckLT.ts · 73](../src/core/skills/deckLT.ts#L73) |
+| Người vẽ cầu | LT-C:2 | Cầu nối | Chủ động | 1 Lực | [deckLT.ts · 81](../src/core/skills/deckLT.ts#L81) |
+| Người vẽ cầu | LT-C:3 | Bắc nhịp | Chủ động | 1 Lực | [deckLT.ts · 90](../src/core/skills/deckLT.ts#L90) |
+| Người vẽ cầu | LT-C:0L | Tô nét | Lộ | 0 Lực | [deckLT.ts · 65](../src/core/skills/deckLT.ts#L65) |
+| Họa sư | LT-H:0 | Chấm son | Sân | Lộ | [deckLT.ts · 105](../src/core/skills/deckLT.ts#L105) |
+| Họa sư | LT-H:1 | Pha màu | Ứng | 0 Lực | [deckLT.ts · 112](../src/core/skills/deckLT.ts#L112) |
+| Họa sư | LT-H:2 | Vẽ lại | Chủ động | 2 Lực | [deckLT.ts · 118](../src/core/skills/deckLT.ts#L118) |
+| Họa sư | LT-H:3 | Tranh lưu | Rơi | 0 Lực | [deckLT.ts · 125](../src/core/skills/deckLT.ts#L125) |
+| Phán quan | LT-P:0 | Xử án | Lộ | 0 Lực | [deckLT.ts · 141](../src/core/skills/deckLT.ts#L141) |
+| Phán quan | LT-P:1 | Án phí | Chủ động | 1 Lực | [deckLT.ts · 157](../src/core/skills/deckLT.ts#L157) |
+| Phán quan | LT-P:2 | Đồng án | Chủ động | 2 Lực | [deckLT.ts · 167](../src/core/skills/deckLT.ts#L167) |
+| Phán quan | LT-P:3 | Đại án | Vực | Trục xuất | [deckLT.ts · 178](../src/core/skills/deckLT.ts#L178) |
 
 ## Thủ Thành · TC
 
@@ -74,23 +74,23 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Quân sư | HB1-QS:0 | Dụ binh | Sân | Lộ | [packHB1.ts · 7](../src/core/skills/packHB1.ts#L7) |
-| Quân sư | HB1-QS:1 | Chia rẽ | Chủ động | 1 Lực | [packHB1.ts · 24](../src/core/skills/packHB1.ts#L24) |
-| Quân sư | HB1-QS:2 | Bám đuôi | Ứng | 1 Lực | [packHB1.ts · 32](../src/core/skills/packHB1.ts#L32) |
-| Quân sư | HB1-QS:3 | Ly gián | Chủ động | 2 Lực | [packHB1.ts · 42](../src/core/skills/packHB1.ts#L42) |
-| Quân sư | HB1-QS:0L | Điểm mặt | Lộ | 0 Lực | [packHB1.ts · 18](../src/core/skills/packHB1.ts#L18) |
-| Hộ vệ | HB1-HV:0 | Nghênh cứu | Sân | Lộ | [packHB1.ts · 56](../src/core/skills/packHB1.ts#L56) |
-| Hộ vệ | HB1-HV:1 | Chuyền khiên | Chủ động | 1 Lực | [packHB1.ts · 66](../src/core/skills/packHB1.ts#L66) |
-| Hộ vệ | HB1-HV:2 | Kết khiên | Chặn | 2 Lực | [packHB1.ts · 72](../src/core/skills/packHB1.ts#L72) |
-| Hộ vệ | HB1-HV:3 | Đoạn hậu | Chủ động | 2 Lực | [packHB1.ts · 79](../src/core/skills/packHB1.ts#L79) |
-| Du kích | HB1-DK:0 | Rút nhanh | Sân · Ứng | Lộ | [packHB1.ts · 91](../src/core/skills/packHB1.ts#L91) |
-| Du kích | HB1-DK:1 | Luồn tuyến | Ứng | 0 Lực | [packHB1.ts · 100](../src/core/skills/packHB1.ts#L100) |
-| Du kích | HB1-DK:2 | Cướp lương | Ứng | 1 Lực | [packHB1.ts · 108](../src/core/skills/packHB1.ts#L108) |
-| Du kích | HB1-DK:3 | Đánh chéo | Ứng | 2 Lực | [packHB1.ts · 117](../src/core/skills/packHB1.ts#L117) |
-| Chưởng kỳ | HB1-CK:0 | Dựng cờ | Sân | Lộ | [packHB1.ts · 127](../src/core/skills/packHB1.ts#L127) |
-| Chưởng kỳ | HB1-CK:1 | Trao cờ | Ứng | 1 Lực | [packHB1.ts · 136](../src/core/skills/packHB1.ts#L136) |
-| Chưởng kỳ | HB1-CK:2 | Đoạt kỳ | Chủ động | 1 Lực | [packHB1.ts · 146](../src/core/skills/packHB1.ts#L146) |
-| Chưởng kỳ | HB1-CK:3 | Tam kỳ | Chủ động | 3 Lực | [packHB1.ts · 157](../src/core/skills/packHB1.ts#L157) |
+| Quân sư | HB1-QS:0 | Dụ binh | Sân | Lộ | [packHB1.ts · 16](../src/core/skills/packHB1.ts#L16) |
+| Quân sư | HB1-QS:1 | Chia rẽ | Chủ động | 1 Lực | [packHB1.ts · 33](../src/core/skills/packHB1.ts#L33) |
+| Quân sư | HB1-QS:2 | Bám đuôi | Ứng | 1 Lực | [packHB1.ts · 41](../src/core/skills/packHB1.ts#L41) |
+| Quân sư | HB1-QS:3 | Ly gián | Chủ động | 2 Lực | [packHB1.ts · 51](../src/core/skills/packHB1.ts#L51) |
+| Quân sư | HB1-QS:0L | Điểm mặt | Lộ | 0 Lực | [packHB1.ts · 27](../src/core/skills/packHB1.ts#L27) |
+| Hộ vệ | HB1-HV:0 | Nghênh cứu | Sân | Lộ | [packHB1.ts · 65](../src/core/skills/packHB1.ts#L65) |
+| Hộ vệ | HB1-HV:1 | Chuyền khiên | Chủ động | 1 Lực | [packHB1.ts · 75](../src/core/skills/packHB1.ts#L75) |
+| Hộ vệ | HB1-HV:2 | Kết khiên | Chặn | 2 Lực | [packHB1.ts · 81](../src/core/skills/packHB1.ts#L81) |
+| Hộ vệ | HB1-HV:3 | Đoạn hậu | Chủ động | 2 Lực | [packHB1.ts · 95](../src/core/skills/packHB1.ts#L95) |
+| Du kích | HB1-DK:0 | Rút nhanh | Sân · Ứng | Lộ | [packHB1.ts · 110](../src/core/skills/packHB1.ts#L110) |
+| Du kích | HB1-DK:1 | Luồn tuyến | Ứng | 0 Lực | [packHB1.ts · 119](../src/core/skills/packHB1.ts#L119) |
+| Du kích | HB1-DK:2 | Cướp lương | Ứng | 1 Lực | [packHB1.ts · 127](../src/core/skills/packHB1.ts#L127) |
+| Du kích | HB1-DK:3 | Đánh chéo | Ứng | 2 Lực | [packHB1.ts · 136](../src/core/skills/packHB1.ts#L136) |
+| Chưởng kỳ | HB1-CK:0 | Dựng cờ | Sân | Lộ | [packHB1.ts · 146](../src/core/skills/packHB1.ts#L146) |
+| Chưởng kỳ | HB1-CK:1 | Trao cờ | Ứng | 1 Lực | [packHB1.ts · 155](../src/core/skills/packHB1.ts#L155) |
+| Chưởng kỳ | HB1-CK:2 | Đoạt kỳ | Chủ động | 1 Lực | [packHB1.ts · 165](../src/core/skills/packHB1.ts#L165) |
+| Chưởng kỳ | HB1-CK:3 | Tam kỳ | Chủ động | 3 Lực | [packHB1.ts · 176](../src/core/skills/packHB1.ts#L176) |
 
 ## Tứ Sắc · TS
 
@@ -180,20 +180,10 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Mũi Gió | PB-T3:2 | Dồn Vào Gió | Ứng | 2 Lực | [deckPB.ts · 151](../src/core/skills/deckPB.ts#L151) |
 | Mũi Gió | PB-T3:3 | Dạt Mũi | Chủ động | 3 Lực | [deckPB.ts · 166](../src/core/skills/deckPB.ts#L166) |
 
-## Thăng Vị · TV1
+## Thăng Vị · TV
 
 | Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
 |---|---|---|---|---|---|
-| Liệp Vương | XP-A:0 | Truy dấu | Chủ động | 0 Lực | [promotionXP.ts · 33](../src/core/skills/promotionXP.ts#L33) |
-| Liệp Vương | XP-A:1 | Kề gót | Ứng | 0 Lực | [promotionXP.ts · 43](../src/core/skills/promotionXP.ts#L43) |
-| Liệp Vương | XP-A:2 | Cắt viện | Chủ động | 1 Lực | [promotionXP.ts · 60](../src/core/skills/promotionXP.ts#L60) |
-| Liệp Vương | XP-A:3 | Tuyệt lộ | Chặn | 2 Lực | [promotionXP.ts · 66](../src/core/skills/promotionXP.ts#L66) |
-| Liệp Vương | XP-A:4 | Thiên lý truy sát | Vương Uy | 3 Lực | [promotionXP.ts · 82](../src/core/skills/promotionXP.ts#L82) |
-| Chấn Vương | XP-B:0 | Tách trận | Chủ động | 0 Lực | [promotionXP.ts · 91](../src/core/skills/promotionXP.ts#L91) |
-| Chấn Vương | XP-B:1 | Dẫn chấn | Ứng | 0 Lực | [promotionXP.ts · 106](../src/core/skills/promotionXP.ts#L106) |
-| Chấn Vương | XP-B:2 | Xung chấn | Chủ động | 1 Lực | [promotionXP.ts · 117](../src/core/skills/promotionXP.ts#L117) |
-| Chấn Vương | XP-B:3 | Dư chấn | Ứng | 2 Lực | [promotionXP.ts · 128](../src/core/skills/promotionXP.ts#L128) |
-| Chấn Vương | XP-B:4 | Thiên băng địa liệt | Vương Uy | 3 Lực | [promotionXP.ts · 137](../src/core/skills/promotionXP.ts#L137) |
 | Đồng Kính Vương | LT-A:0 | Song hành | Chủ động | 0 Lực | [promotionLT.ts · 22](../src/core/skills/promotionLT.ts#L22) |
 | Đồng Kính Vương | LT-A:1 | Hoán kính | Chủ động | 0 Lực | [promotionLT.ts · 33](../src/core/skills/promotionLT.ts#L33) |
 | Đồng Kính Vương | LT-A:2 | Kính phản | Chặn | 1 Lực | [promotionLT.ts · 48](../src/core/skills/promotionLT.ts#L48) |
@@ -254,4 +244,63 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Hộ Đê Vương | PB-F2:2 | Theo Phao | Ứng | 1 Lực | [promotionPB.ts · 83](../src/core/skills/promotionPB.ts#L83) |
 | Hộ Đê Vương | PB-F2:3 | Chỉnh Đê | Chủ động | 2 Lực | [promotionPB.ts · 92](../src/core/skills/promotionPB.ts#L92) |
 | Hộ Đê Vương | PB-F2:4 | Khóa Cửa Biển | Vương Uy | 3 Lực | [promotionPB.ts · 104](../src/core/skills/promotionPB.ts#L104) |
+| Kỵ binh · Vô Song | XP-KVS:0 | Dựng Mũi | Chủ động | 0 Lực | [xungPhong.ts · 277](../src/core/skills/xungPhong.ts#L277) |
+| Kỵ binh · Vô Song | XP-KVS:1 | Đón Mũi | Chủ động | 0 Lực | [xungPhong.ts · 287](../src/core/skills/xungPhong.ts#L287) |
+| Kỵ binh · Vô Song | XP-KVS:2 | Thay Mũi | Chủ động | 1 Lực | [xungPhong.ts · 288](../src/core/skills/xungPhong.ts#L288) |
+| Kỵ binh · Vô Song | XP-KVS:3 | Xung Kích | Chủ động | 2 Lực | [xungPhong.ts · 289](../src/core/skills/xungPhong.ts#L289) |
+| Kỵ binh · Vô Song | XP-KVS:4 | Song Mũi | Tuyệt Kỹ | 3 Lực | [xungPhong.ts · 290](../src/core/skills/xungPhong.ts#L290) |
+| Thám mã · Vô Song | XP-TVS:0 | Về Hàng | Chủ động | 0 Lực | [xungPhong.ts · 330](../src/core/skills/xungPhong.ts#L330) |
+| Thám mã · Vô Song | XP-TVS:1 | Gom Lực | Chủ động | 0 Lực | [xungPhong.ts · 358](../src/core/skills/xungPhong.ts#L358) |
+| Thám mã · Vô Song | XP-TVS:2 | Chuyền Lực | Chủ động | 1 Lực | [xungPhong.ts · 359](../src/core/skills/xungPhong.ts#L359) |
+| Thám mã · Vô Song | XP-TVS:3 | Chia Lực | Chủ động | 3 Lực | [xungPhong.ts · 360](../src/core/skills/xungPhong.ts#L360) |
+| Thám mã · Vô Song | XP-TVS:4 | Dốc Lực | Tuyệt Kỹ | 3 Lực | [xungPhong.ts · 361](../src/core/skills/xungPhong.ts#L361) |
+| Giáo úy · Vô Song | XP-GVS:0 | Vào Gác | Chủ động | 0 Lực | [xungPhong.ts · 385](../src/core/skills/xungPhong.ts#L385) |
+| Giáo úy · Vô Song | XP-GVS:1 | Rút Quân | Ứng | 1 Lực | [xungPhong.ts · 401](../src/core/skills/xungPhong.ts#L401) |
+| Giáo úy · Vô Song | XP-GVS:2 | Chặn Hàng | Chặn | 2 Lực | [xungPhong.ts · 402](../src/core/skills/xungPhong.ts#L402) |
+| Giáo úy · Vô Song | XP-GVS:3 | Đổi Gác | Chủ động | 2 Lực | [xungPhong.ts · 403](../src/core/skills/xungPhong.ts#L403) |
+| Giáo úy · Vô Song | XP-GVS:4 | Giữ Cầu | Tuyệt Kỹ · Chặn | 3 Lực | [xungPhong.ts · 404](../src/core/skills/xungPhong.ts#L404) |
+| Bá Vương · Thánh Vương | XP-THANH:0 | Gom Thế | Chủ động | 0 Lực | [xungPhong.ts · 234](../src/core/skills/xungPhong.ts#L234) |
+| Bá Vương · Thánh Vương | XP-THANH:1 | Bắt Trớn | Chủ động | 0 Lực | [xungPhong.ts · 235](../src/core/skills/xungPhong.ts#L235) |
+| Bá Vương · Thánh Vương | XP-THANH:2 | Dồn Mép | Chủ động | 1 Lực | [xungPhong.ts · 236](../src/core/skills/xungPhong.ts#L236) |
+| Bá Vương · Thánh Vương | XP-THANH:3 | Xuyên Cầu | Chủ động | 2 Lực | [xungPhong.ts · 237](../src/core/skills/xungPhong.ts#L237) |
+| Bá Vương · Thánh Vương | XP-THANH:4 | Vượt Quan | Vương Uy | 3 Lực | [xungPhong.ts · 238](../src/core/skills/xungPhong.ts#L238) |
+| Bá Vương · Thần Vương | XP-THAN:0 | Gom Thế | Chủ động | 0 Lực | [xungPhong.ts · 239](../src/core/skills/xungPhong.ts#L239) |
+| Bá Vương · Thần Vương | XP-THAN:1 | Bắt Trớn | Chủ động | 0 Lực | [xungPhong.ts · 240](../src/core/skills/xungPhong.ts#L240) |
+| Bá Vương · Thần Vương | XP-THAN:2 | Dồn Mép | Chủ động | 1 Lực | [xungPhong.ts · 241](../src/core/skills/xungPhong.ts#L241) |
+| Bá Vương · Thần Vương | XP-THAN:3 | Xuyên Cầu | Chủ động | 2 Lực | [xungPhong.ts · 242](../src/core/skills/xungPhong.ts#L242) |
+| Bá Vương · Thần Vương | XP-THAN:4 | Phá Hai Cầu | Vương Uy | 3 Lực | [xungPhong.ts · 243](../src/core/skills/xungPhong.ts#L243) |
+| Bá Vương · Thiên Đế | XP-DE:0 | Hợp Kích Tiễn Vua | Thiên Mệnh | 0 Lực | [xungPhong.ts · 244](../src/core/skills/xungPhong.ts#L244) |
+
+## Xung Phong trong bản ghi trước luật 94 · XP
+
+| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
+|---|---|---|---|---|---|
+| Bá Vương | XP-V:0 | Xé hàng | Vương Lệnh | Miễn phí · 1/lượt | [deckXP.ts · 13](../src/core/skills/deckXP.ts#L13) |
+| Bá Vương | XP-V:1 | Chọc thủng | Chủ động | 0 Lực | [deckXP.ts · 21](../src/core/skills/deckXP.ts#L21) |
+| Bá Vương | XP-V:2 | Đánh tạt | Chủ động | 2 Lực | [deckXP.ts · 31](../src/core/skills/deckXP.ts#L31) |
+| Bá Vương | XP-V:3 | Phá thế | Chủ động | 3 Lực | [deckXP.ts · 40](../src/core/skills/deckXP.ts#L40) |
+| Bá Vương | XP-V:4 | Vạn mã | Vương Uy | 3 Lực | [deckXP.ts · 48](../src/core/skills/deckXP.ts#L48) |
+| Kỵ binh | XP-K:0 | Nối vó | Sân · Ứng | Lộ | [deckXP.ts · 58](../src/core/skills/deckXP.ts#L58) |
+| Kỵ binh | XP-K:1 | Chạy đà | Ứng | 0 Lực | [deckXP.ts · 62](../src/core/skills/deckXP.ts#L62) |
+| Kỵ binh | XP-K:2 | Truy kích | Ứng | 1 Lực | [deckXP.ts · 71](../src/core/skills/deckXP.ts#L71) |
+| Kỵ binh | XP-K:3 | Vượt trạm | Ứng | 2 Lực | [deckXP.ts · 77](../src/core/skills/deckXP.ts#L77) |
+| Giáo úy | XP-G:0 | So giáo | Sân | Lộ | [deckXP.ts · 86](../src/core/skills/deckXP.ts#L86) |
+| Giáo úy | XP-G:1 | Móc giáp | Chủ động | 1 Lực | [deckXP.ts · 95](../src/core/skills/deckXP.ts#L95) |
+| Giáo úy | XP-G:2 | Đâm thẳng | Chủ động | 2 Lực | [deckXP.ts · 102](../src/core/skills/deckXP.ts#L102) |
+| Giáo úy | XP-G:3 | Phá giáp | Chủ động | 3 Lực | [deckXP.ts · 108](../src/core/skills/deckXP.ts#L108) |
+| Thám mã | XP-T:0 | Dẫn quân | Sân | Lộ | [deckXP.ts · 117](../src/core/skills/deckXP.ts#L117) |
+| Thám mã | XP-T:1 | Rút cờ | Chủ động | 1 Lực | [deckXP.ts · 132](../src/core/skills/deckXP.ts#L132) |
+| Thám mã | XP-T:2 | Đổi cánh | Chủ động | 1 Lực | [deckXP.ts · 140](../src/core/skills/deckXP.ts#L140) |
+| Thám mã | XP-T:3 | Cờ cuối | Vực | Trục xuất | [deckXP.ts · 146](../src/core/skills/deckXP.ts#L146) |
+| Thám mã | XP-T:0L | Tiếp cờ | Lộ | 0 Lực | [deckXP.ts · 126](../src/core/skills/deckXP.ts#L126) |
+| Liệp Vương | XP-A:0 | Truy dấu | Chủ động | 0 Lực | [promotionXP.ts · 33](../src/core/skills/promotionXP.ts#L33) |
+| Liệp Vương | XP-A:1 | Kề gót | Ứng | 0 Lực | [promotionXP.ts · 43](../src/core/skills/promotionXP.ts#L43) |
+| Liệp Vương | XP-A:2 | Cắt viện | Chủ động | 1 Lực | [promotionXP.ts · 60](../src/core/skills/promotionXP.ts#L60) |
+| Liệp Vương | XP-A:3 | Tuyệt lộ | Chặn | 2 Lực | [promotionXP.ts · 66](../src/core/skills/promotionXP.ts#L66) |
+| Liệp Vương | XP-A:4 | Thiên lý truy sát | Vương Uy | 3 Lực | [promotionXP.ts · 82](../src/core/skills/promotionXP.ts#L82) |
+| Chấn Vương | XP-B:0 | Tách trận | Chủ động | 0 Lực | [promotionXP.ts · 91](../src/core/skills/promotionXP.ts#L91) |
+| Chấn Vương | XP-B:1 | Dẫn chấn | Ứng | 0 Lực | [promotionXP.ts · 106](../src/core/skills/promotionXP.ts#L106) |
+| Chấn Vương | XP-B:2 | Xung chấn | Chủ động | 1 Lực | [promotionXP.ts · 117](../src/core/skills/promotionXP.ts#L117) |
+| Chấn Vương | XP-B:3 | Dư chấn | Ứng | 2 Lực | [promotionXP.ts · 128](../src/core/skills/promotionXP.ts#L128) |
+| Chấn Vương | XP-B:4 | Thiên băng địa liệt | Vương Uy | 3 Lực | [promotionXP.ts · 137](../src/core/skills/promotionXP.ts#L137) |
 

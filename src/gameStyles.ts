@@ -1,0 +1,23 @@
+import './css/app.css'
+import './css/arena.css'
+import './css/depth.css'
+import './css/seals.css'
+import './css/teams.css'
+import './css/mobile.css'
+import './css/court.css'
+import './css/battle.css'
+import './css/controls.css'
+import './css/formation.css'
+import './css/vanHai.css'
+import './css/harbor.css'
+
+// Keep battle styles together so the first dialog has its layout on every route.
+import './features/duel/duelOptions.css'
+import './features/duel/pocketCourt.css'
+import './features/duel/arenaTheme.css'
+import './features/duel/zones.css'
+
+import './css/realm.css'
+import './css/palace.css'
+import './css/imperial.css'
+import './css/filters.css'

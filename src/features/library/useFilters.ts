@@ -1,6 +1,7 @@
 import { identityOf } from '../../domain/identities'
 import { matchesOrigin, profileOf } from '../../domain/origins'
 import { formById, formsOf } from '../../core/promotion'
+import { isPeerUltimate } from '../../core/xungPhong'
 import { computed, reactive, watch } from 'vue'
 import { books, types, searchable, group, by, units, skills, recall } from '../../domain/catalog'
 import { desk } from '../../domain/desk'
@@ -56,7 +57,7 @@ const matchingUnits = searchable(
       u,
       u.skills.flatMap((s) => (s.reveal ? [s, s.reveal] : [s])),
     ),
-    ...(u.king ? formsOf(u.id).map((form) => description(form, form.skills)) : []),
+    ...formsOf(u.id).map((form) => description(form, form.skills)),
   ],
   () => roster.q,
 )
@@ -82,10 +83,17 @@ export const skillRows = computed(() => {
       (!set || set === u.set) &&
       (!form || (form === 'TV1' ? !!formById(u.id) : (formById(u.id)?.tag ?? 'TV0') === form)) &&
       (!kind || r.type === kind) &&
-      (!level || (level === 'VL' ? r.type === 'I' : r.type !== 'I' && b === +level)) &&
+      (!level || matchLevel(r, b, level)) &&
       (!fee || r.cost === +fee || (fee === 'A' ? 'ASN'.includes(r.type) : r.type === fee)),
   )
 })
+function matchLevel(skill: Skill, tier: number, level: string) {
+  if (level === 'VL') return skill.type === 'I'
+  if (level === 'TK') return isPeerUltimate(skill.type)
+  if (level === 'TM') return skill.type === 'M'
+  if (level === '4') return skill.type === 'B'
+  return tier === Number(level) && skill.type !== 'I' && skill.type !== 'M'
+}
 watch(skillRows, () => (search.limit = 36))
 watch(rosterRows, () => (roster.limit = 36))
 export function reset(f: typeof search) {

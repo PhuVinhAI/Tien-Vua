@@ -64,6 +64,7 @@ it.each(cases)(
   '%s · thẻ, chọn đích, phí, chặn và kết quả trên bàn',
   (code, before, after, force) => {
     let s = initial('HT', 'XP')
+    if (code === 'HT-N:2') delete s.xpRules
     s.phase = 'pre'
     s.at = s.who = 0
     s.cmd = 0
@@ -181,6 +182,7 @@ it.each([0, 1] as const)('Phe %i · rơi, cứu, giữ Lực, đối thủ chen 
 
 it('Thợ lặn giữ đòn Rơi đã dùng và không được cứu hai lần trong cùng đợt', () => {
   let s = initial('HT', 'XP')
+  delete s.xpRules
   Object.assign(s, { phase: 'move', who: 1, at: 1, cmd: 2 })
   Object.assign(s.men[0], { p: 3, n: 3 })
   Object.assign(s.men[1], { p: 3, n: 1 })

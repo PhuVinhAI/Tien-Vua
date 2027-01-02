@@ -5,14 +5,17 @@ import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
 import { castSkill, castStepText, type CastAction, type EffectDetail } from '../../core/model.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
-import { formById } from '../../core/promotion'
+import { formById, formsOf } from '../../core/promotion'
+import { legacyXpUnit } from '../../core/xungPhong'
+import { STORM_RECALL_REVISION } from '../../core/skills/types'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
 import { terrainOf } from '../../core/fieldEffects.ts'
 import { sideOf } from '../../core/model.ts'
 import type { TurnRecord } from './recording'
 import type { MatchTime } from './matchTime'
-import type { SavedTeam } from '../../domain/types'
+import type { SavedTeam, SkillTheme } from '../../domain/types'
 import { by, label, orderLabel, group, colors } from '../../domain/catalog'
+import { presentPiece } from './presentation'
 export const zones = ['Gốc', 'Ô 1', 'Ô 2', 'Ô 3', 'Mép 4', 'Vực', 'Trục xuất']
 // Only official data, shared with the server. Local JSON imports stay in the library.
 export const built = catalog
@@ -74,6 +77,8 @@ export interface Match extends Pilot {
 export interface Frame {
   state: State
   text: string
+  title?: string
+  royal?: SkillTheme
   fx: string
   detail?: EffectDetail
   farewell?: boolean
@@ -100,9 +105,12 @@ export function known(s: State, me: number, i: number) {
   if (!s.men[i]?.id) return false
   return me === ALL_PIECES || s.won >= 0 || i >> 2 === me || s.men[i].known
 }
-export const activeUnit = (s: State, i: number) => formById(s.men[i].form) ?? by(s.men[i].id)
+export const activeUnit = (s: State, i: number) =>
+  formById(s.men[i].form) ?? (!s.xpRules ? legacyXpUnit(s.men[i].id) : undefined) ?? by(s.men[i].id)
+export const matchForms = (s: State, id: string) =>
+  formsOf(id, s.xpRules ? undefined : STORM_RECALL_REVISION)
 export const identity = (s: State, me: number, i: number) =>
-  known(s, me, i) ? activeUnit(s, i).name : 'Quân ẩn'
+  known(s, me, i) ? (presentPiece(s, i)?.name ?? activeUnit(s, i).name) : 'Quân ẩn'
 export function botTitle(m: Pilot) {
   return m.bot === 'custom' ? m.botName || 'Đội trong kho' : group(m.bot).name
 }

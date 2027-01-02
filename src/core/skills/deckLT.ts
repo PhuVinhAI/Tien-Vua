@@ -1,5 +1,6 @@
 import { COMBO_REVISION, type SkillTable, type SkillRule } from './types.ts'
-import { other, pairs, pushAllTwo, revealTarget } from './shared.ts'
+import { other, pairs, pushAllTwo, revealTarget, showSupportLaw } from './shared.ts'
+import { supportSame } from '../xungPhong.ts'
 const allyOnOtherRow: SkillRule['targets'] = ({ caster, allies, same, one }) => {
   one(allies.filter((x) => !same(caster, x)))
 }
@@ -122,12 +123,15 @@ export const deckLT = {
     },
   },
   'LT-H:3': {
-    targets({ friendly, low, same, add }) {
+    targets({ state, friendly, low, add }) {
       pairs(friendly, (x, y) => {
-        if (same(x, y) && (low(x) || low(y))) add([x, y])
+        if (supportSame(state, x, y) && (low(x) || low(y))) add([x, y])
       })
     },
-    resolve({ x, y, force }) {
+    resolve(c) {
+      const { state, x, y, force } = c
+      if (!supportSame(state, x, y)) return
+      showSupportLaw(c, x, y)
       force(x, 2)
       force(y, 2)
     },

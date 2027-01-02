@@ -11,7 +11,8 @@ import {
 import { historyText } from '../../src/core/historyNames'
 import books from '../../src/data/catalog.json'
 import { identities } from '../../src/domain/identities'
-import { branches as forms } from '../../src/core/promotion'
+import { allBranches as forms, branches } from '../../src/core/promotion'
+import { slotsOf } from '../../src/core/skills/slots'
 import { profiles } from '../../src/core/strategies'
 import { matchesOrigin, profileOf } from '../../src/domain/origins'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
@@ -118,15 +119,12 @@ it('Bộ, pack, Kho đội, máy, AI và trọng tài cùng nhận mọi quân c
   }
 })
 it('Có đủ chiêu trong chỉ mục và đường Thăng Vị có thể thực hiện cho mọi nhánh', () => {
-  const expected = [...books.flatMap((b) => b.members), ...forms].flatMap((u) =>
-    u.skills.flatMap((s, b) => [
-      u.id + ':' + b,
-      ...('reveal' in s && s.reveal ? [u.id + ':0L'] : []),
-    ]),
-  )
+  const expected = [...books.flatMap((b) => b.members), ...branches]
+    .flatMap(slotsOf)
+    .map((slot) => slot.code)
   expect(
     skills.value
-      .map(({ u, r, b }) => u.id + ':' + b + (u.skills[b].reveal === r ? 'L' : ''))
+      .map(({ u, r, b }) => (u.skillKey ?? u.id) + ':' + b + (u.skills[b].reveal === r ? 'L' : ''))
       .sort(),
   ).toEqual(expected.sort())
   for (const f of forms) {
@@ -150,9 +148,10 @@ it('Tách tên thật và tên dạng khỏi biệt danh trên bàn, thẻ và n
     const piece = [...books.flatMap((c) => c.members), ...forms].find((u) => u.id === id)!
     expect(visibleText).not.toContain(name)
     // Only the pre-v84 cast had Latin names written to game logs.
-    if (/^(XP|TC|LT|HB1)-/.test(id))
+    if (/^(XP-[VKTGAB]$|TC-|LT-|HB1-)/.test(id))
       expect(historyText(name + ' khai chiêu')).toBe(piece.name + ' khai chiêu')
-    else expect(historyText(name + ' khai chiêu')).toBe(name + ' khai chiêu')
+    else if (!id.startsWith('XP-'))
+      expect(historyText(name + ' khai chiêu')).toBe(name + ' khai chiêu')
     expect(historyText(piece.name)).toBe(piece.name)
   }
   expect(historyText('Aurelius Venator → Aurelius Tonans → Aurelius')).toBe(

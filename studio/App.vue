@@ -12,14 +12,16 @@ import {
 } from './scenarios'
 import type { Profile } from '../src/core/ai.ts'
 import type { Action, State } from '../src/core/engine.ts'
-import { formById, branches } from '../src/core/promotion.ts'
-import sets from '../src/data/catalog.json'
+import { formById, allBranches } from '../src/core/promotion.ts'
+import sets from '../src/data/catalog.json' with { type: 'json' }
+import { legacyXp } from '../src/core/xungPhong.ts'
+import { slotsOf } from '../src/core/skills/slots.ts'
 import { activeFields, coversSide } from '../src/core/fieldEffects.ts'
 import FieldEffectsArt from '../src/features/duel/fields/FieldEffectsArt.vue'
 import TerrainBadge from '../src/features/duel/fields/TerrainBadge.vue'
 import SwimBadge from '../src/features/duel/fields/SwimBadge.vue'
 import SwimWake from '../src/features/duel/fields/SwimWake.vue'
-import WeatherBadge from '../src/features/duel/weather/WeatherBadge.vue'
+import WorldInfo from '../src/features/duel/WorldInfo.vue'
 import StormBackdrop from '../src/features/duel/weather/StormBackdrop.vue'
 import { weatherOf } from '../src/core/weather.ts'
 
@@ -37,21 +39,9 @@ const filtered = computed(() =>
       .includes(search.value.toLowerCase().trim()),
   ),
 )
-const entries: { name: string; skill: import('../src/core/model.ts').Skill; code: string }[] =
-  sets.flatMap((c) =>
-    c.members.flatMap((u) =>
-      u.skills.flatMap((skill, b) => [
-        { name: u.name, skill, code: u.id + ':' + b },
-        ...('reveal' in skill && skill.reveal
-          ? [{ name: u.name, skill: skill.reveal, code: u.id + ':0L' }]
-          : []),
-      ]),
-    ),
-  )
-for (const branch of branches)
-  branch.skills.forEach((skill, b) =>
-    entries.push({ name: branch.name, skill, code: branch.id + ':' + b }),
-  )
+const entries = [...sets.flatMap((c) => c.members), ...allBranches, ...legacyXp].flatMap((u) =>
+  slotsOf(u).map(({ skill, code }) => ({ name: u.name, skill, code })),
+)
 const visible = computed(() =>
   seat.value === -1 ? current.value : E.visible(current.value, seat.value),
 )
@@ -77,7 +67,9 @@ const hand = computed(() =>
       : 'Đến quyền ' + side(current.value.at),
 )
 const fixedTeams = computed(() =>
-  ['block', 'lh-flood', 'pb-storm', 'pb-recall', 'pb-edge'].includes(preset.value),
+  ['block', 'xp-bridge', 'xp-reload', 'lh-flood', 'pb-storm', 'pb-recall', 'pb-edge'].includes(
+    preset.value,
+  ),
 )
 function reset() {
   const f = formById(preset.value)
@@ -174,7 +166,7 @@ function save() {
       <section class="board">
         <div class="row">
           <strong>Lượt {{ current.turn }} · {{ phase }}</strong>
-          <WeatherBadge :state="current" />
+          <WorldInfo :state="current" />
           <select aria-label="Góc nhìn trên cầu" v-model="seat">
             <option :value="-1">Xem cả hai phe</option>
             <option :value="0">Góc nhìn P</option>

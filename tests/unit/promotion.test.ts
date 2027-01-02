@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it } from 'vitest'
 import { initial, scenario, engine as E, type Preset } from '../../studio/scenarios'
-import { branches, formById } from '../../src/core/promotion'
+import { allBranches, availableForm, formById } from '../../src/core/promotion'
+import { STORM_RECALL_REVISION } from '../../src/core/skills/types'
 import type { State, Action } from '../../src/core/model'
 import type { Profile } from '../../src/core/strategies'
 import { desk, restore } from '../legacy/desk'
@@ -24,6 +25,7 @@ function choice(s: State, code: string, i?: number) {
   return a
 }
 const play = (s: State, code: string, i?: number) => E.step(s, choice(s, code, i))
+const branches = allBranches.filter((form) => availableForm(form, STORM_RECALL_REVISION))
 it.each(branches)('$id · chuyển dạng, hồi VU, giữ màu, lưu, QN và trở về TV0', (f) => {
   const s = scenario(f.id as Preset)
   const m = s.men[0]
@@ -122,6 +124,7 @@ it.each(branches)('$id · Thoái Vị bằng Ấn cuối bảo toàn Lực, gi�
 })
 it('Chiêu đẩy Vua Q xuống Vực cũng gây thoái vị. Kháng Chỉ chỉ tiêu Ấn', () => {
   const s = scenario('seal')
+  delete s.xpRules
   s.phase = 'pre'
   Object.assign(s.men[4], { form: 'LT-A', f: true, known: true, n: 3 })
   const pending = play(s, 'XP-V:0')
@@ -235,6 +238,7 @@ it('Thoái vị giữ VU đã dùng, QN Tướng không hồi lệnh, QN Vua h�
 })
 it('Phe Q, màu khác ID, đối phương có quyền đáp trước khi dùng L0, đổi Lực không hồi L0', () => {
   const s = initial('LT', 'XP')
+  delete s.xpRules
   ;[s.men[4], s.men[7]] = [s.men[7], s.men[4]]
   s.men[7].n = 3
   s.phase = 'pre'
@@ -320,6 +324,7 @@ it.each(cases)(
     const [id, b] = code.split(':'),
       f = formById(id)!
     let s = initial(f.set as Profile, code === 'XP-A:3' ? 'TC' : 'XP')
+    delete s.xpRules
     s.phase = 'pre'
     s.at = s.who = 0
     s.cmd = 0

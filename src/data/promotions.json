@@ -45,7 +45,8 @@
         "cost": 3,
         "text": "Khi Vua địch đã lộ, dẫn đầu và đứng ngay trước Vua nhà, đẩy Vua địch vừa đủ vượt mép. Đẩy mỗi địch khác số bước bằng ô cũ của Vua địch."
       }
-    ]
+    ],
+    "untilRevision": 94
   },
   {
     "id": "XP-B",
@@ -93,7 +94,8 @@
         "cost": 3,
         "text": "Khi Vua ở ô 4 và có địch ở đủ các ô 1, 2, 3, đưa Vua về gốc. Đẩy mọi địch ở ba hàng đó vừa đủ vượt mép."
       }
-    ]
+    ],
+    "untilRevision": 94
   },
   {
     "id": "LT-A",
@@ -670,5 +672,320 @@
     "tag": "TV1-B",
     "min": 2,
     "condition": "Vua ở ô 0–2 trên Cầu Ngập và có hai đồng minh khác Vua ở ô 1 và ô 3."
+  },
+  {
+    "id": "XP-KVS",
+    "base": "XP-K",
+    "set": "XP",
+    "tag": "TV1",
+    "name": "Kỵ binh · Vô Song",
+    "king": false,
+    "role": "Mở thế",
+    "min": 3,
+    "sinceRevision": 94,
+    "condition": "Có 3 Lực, đứng ngay trước Vua và có địch đối diện ngoài gốc.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Dựng Mũi",
+        "cost": 0,
+        "brief": "Cho một quân nhà tiến 1 · Mở đường cho Vua thì +1 Lực",
+        "text": "Chọn Kỵ binh hoặc một đồng minh ở ô 0–3 tiến 1. Nếu bước đó mở đường đánh cho Vua qua quân vừa tiến, Kỵ binh nhận 1 Lực.",
+        "when": ""
+      },
+      {
+        "type": "X",
+        "name": "Đón Mũi",
+        "cost": 0,
+        "brief": "Đẩy địch ở gốc · Có đích ngoài gốc thì +1 Lực",
+        "text": "Nếu địch đối diện ở gốc, đẩy quân đó 1. Kỵ binh tự nhận 1 Lực khi địch đối diện ở ngoài gốc sau hiệu ứng.",
+        "when": "Kỵ binh đứng ngay trước một quân nhà và địch đối diện còn trên cầu."
+      },
+      {
+        "type": "X",
+        "name": "Thay Mũi",
+        "cost": 1,
+        "brief": "Cho một đồng minh cùng hàng tiến 1",
+        "text": "Cho một đồng minh cùng hàng ở ô 0–3 tiến 1 bước.",
+        "when": ""
+      },
+      {
+        "type": "X",
+        "name": "Xung Kích",
+        "cost": 2,
+        "brief": "Ép lộ và đẩy 1 · Có thể cho Kỵ binh tiến 1",
+        "text": "Ép lộ địch đối diện ở ô 0–3 rồi đẩy 1. Có thể cho Kỵ binh tiến 1 nếu còn ô.",
+        "when": ""
+      },
+      {
+        "type": "T",
+        "name": "Song Mũi",
+        "cost": 3,
+        "brief": "Dựng mũi thứ hai · Đẩy hai địch 1 bước",
+        "text": "Chọn một Tướng đang mở đường vào địch ở ô 1–3. Chọn Tướng khác đang ngang Vua, đối diện địch ở ô 0–3. Cho Tướng thứ hai tiến 1 rồi đẩy hai địch đã chọn mỗi quân 1 bước theo thứ tự màu.",
+        "when": ""
+      }
+    ]
+  },
+  {
+    "id": "XP-TVS",
+    "base": "XP-T",
+    "set": "XP",
+    "tag": "TV1",
+    "name": "Thám mã · Vô Song",
+    "king": false,
+    "role": "Nối đòn",
+    "min": 3,
+    "sinceRevision": 94,
+    "condition": "Có 3 Lực, đứng cùng hàng Vua và Vua có một đường đánh.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Về Hàng",
+        "cost": 0,
+        "brief": "Về ngang đồng minh · Tự +1 Lực",
+        "text": "Thám mã tiến hoặc lùi 1 về ngang một đồng minh, hoặc đứng yên nếu đã cùng hàng, rồi tự nhận 1 Lực. Từ lượt mình kế tiếp sau khi lên Vô Song, cấp thêm 1 cho đồng minh đó nếu họ đứng trước hoặc sau một Tướng nhà đúng một hàng.",
+        "when": ""
+      },
+      {
+        "type": "X",
+        "name": "Gom Lực",
+        "cost": 0,
+        "brief": "Có 1 Lực và đồng minh cùng hàng ngoài gốc thì tự +1",
+        "text": "Khi Thám mã có 1 Lực và đứng cùng hàng với một đồng minh ngoài gốc, Thám mã tự nhận 1 Lực.",
+        "when": "Sau Cú chính trong lượt mình. Một lần mỗi lượt.",
+        "minForce": 1,
+        "oncePerTurn": true
+      },
+      {
+        "type": "X",
+        "name": "Chuyền Lực",
+        "cost": 1,
+        "brief": "Cấp 1 Lực cho đồng minh cùng hàng",
+        "text": "Cấp 1 Lực cho một đồng minh cùng hàng với Thám mã.",
+        "when": ""
+      },
+      {
+        "type": "X",
+        "name": "Chia Lực",
+        "cost": 3,
+        "brief": "Cấp 1 Lực cho mỗi đồng minh đã chọn",
+        "text": "Chọn một hoặc hai đồng minh cùng hàng. Cấp 1 Lực cho mỗi quân.",
+        "when": ""
+      },
+      {
+        "type": "T",
+        "name": "Dốc Lực",
+        "cost": 3,
+        "brief": "Đưa Lực của Vua lên 3",
+        "text": "Đưa Vua nhà lên đủ 3 Lực.",
+        "when": "Vua có đường đánh và đang có dưới 3 Lực."
+      }
+    ]
+  },
+  {
+    "id": "XP-GVS",
+    "base": "XP-G",
+    "set": "XP",
+    "tag": "TV1",
+    "name": "Giáo úy · Vô Song",
+    "king": false,
+    "role": "Giữ thế",
+    "min": 3,
+    "sinceRevision": 94,
+    "condition": "Có 3 Lực, đứng ngang hoặc ngay sau Vua đang ở ngoài gốc.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Vào Gác",
+        "cost": 0,
+        "brief": "Về gần Vua · Giáo úy +1 Lực",
+        "text": "Giáo úy tiến hoặc lùi 1 về ngang hoặc ngay sau Vua, rồi tự nhận 1 Lực. Giáo úy có thể lấy đà tại chỗ nếu đã đúng hàng.",
+        "when": ""
+      },
+      {
+        "type": "U",
+        "name": "Rút Quân",
+        "cost": 1,
+        "brief": "Kéo một đồng minh vừa bị đẩy lùi 1",
+        "text": "Cho một đồng minh vừa bị đẩy lên ô 2–4 lùi 1 bước.",
+        "when": "Giáo úy đứng ngang hoặc ngay sau đồng minh đó."
+      },
+      {
+        "type": "C",
+        "name": "Chặn Hàng",
+        "cost": 2,
+        "brief": "Chặn đòn đẩy đơn · Có thể cho quân được bảo vệ lùi 1",
+        "text": "Chặn chiêu đẩy thường nhắm một đồng minh cùng hàng với Giáo úy. Có thể cho đồng minh đó lùi 1 bước.",
+        "when": ""
+      },
+      {
+        "type": "X",
+        "name": "Đổi Gác",
+        "cost": 2,
+        "brief": "Đổi ô với đồng minh đứng trước 1–2 hàng",
+        "text": "Đổi ô với một đồng minh đứng trước Giáo úy một hoặc hai hàng.",
+        "when": ""
+      },
+      {
+        "type": "K",
+        "name": "Giữ Cầu",
+        "cost": 3,
+        "brief": "Chặn đòn đẩy nhiều quân · Có thể đổi ô cứu đồng minh",
+        "text": "Chặn chiêu đẩy thường nhắm ít nhất hai quân nhà. Sau khi chặn, có thể đổi ô với một quân được bảo vệ ở trước Giáo úy một hoặc hai hàng.",
+        "when": ""
+      }
+    ]
+  },
+  {
+    "id": "XP-THANH",
+    "base": "XP-V",
+    "set": "XP",
+    "tag": "TV1",
+    "name": "Bá Vương · Thánh Vương",
+    "king": true,
+    "role": "Chốt đòn",
+    "min": 3,
+    "sinceRevision": 94,
+    "condition": "Có 3 Lực và một Tướng Vô Song đứng ngay trước Vua, mở đường đánh vào địch ngoài gốc.",
+    "royalSkills": {
+      "passive": {
+        "name": "Dẫn Lối",
+        "when": "Có Tướng đứng trước Vua đúng hai hàng và đứng ngang địch đối diện.",
+        "text": "Vua có thể dùng đường đánh qua Tướng đó. Điều kiện riêng của từng chiêu vẫn áp dụng."
+      }
+    },
+    "skills": [
+      {
+        "type": "X",
+        "name": "Gom Thế",
+        "cost": 0,
+        "brief": "Bá Vương +1 Lực",
+        "text": "Bá Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
+        "when": "Một lần mỗi lượt mình."
+      },
+      {
+        "type": "X",
+        "name": "Bắt Trớn",
+        "cost": 0,
+        "brief": "Bá Vương +1 Lực",
+        "text": "Bá Vương tự nhận 1 Lực.",
+        "when": "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối."
+      },
+      {
+        "type": "X",
+        "name": "Dồn Mép",
+        "cost": 1,
+        "brief": "Đẩy địch ở đầu đường đánh 1 bước",
+        "text": "Đẩy quân địch đã chọn 1 bước.",
+        "when": "Chọn đường đánh qua Tướng nhà. Địch đối diện Tướng ở ngoài gốc."
+      },
+      {
+        "type": "X",
+        "name": "Xuyên Cầu",
+        "cost": 2,
+        "brief": "Đẩy 2 bước · Tiến áp sát thì đẩy 3",
+        "text": "Đẩy địch đối diện Tướng 2 bước. Có thể chọn cho Bá Vương tiến 1 bước trước khi đẩy để đẩy 3 bước. Cầu đánh được chọn lúc khai.",
+        "when": "Chọn đường đánh qua Tướng nhà. Địch đối diện Tướng ở ngoài gốc."
+      },
+      {
+        "type": "B",
+        "name": "Vượt Quan",
+        "cost": 3,
+        "brief": "Đẩy vượt mép · Có thể tiến 1",
+        "text": "Đẩy địch vừa đủ vượt mép. Bá Vương có thể tiến 1 bước sau đòn nếu ván còn tiếp.",
+        "when": "Đích ở ô 2–4 trên một đường đánh hợp lệ."
+      }
+    ]
+  },
+  {
+    "id": "XP-THAN",
+    "base": "XP-V",
+    "set": "XP",
+    "tag": "TV2",
+    "name": "Bá Vương · Thần Vương",
+    "king": true,
+    "role": "Chốt đòn",
+    "min": 3,
+    "sinceRevision": 94,
+    "parent": "XP-THANH",
+    "condition": "Có 3 Lực và hai Tướng đứng ngay trước Vua, mở đường vào hai địch ngoài gốc.",
+    "royalSkills": {
+      "passive": {
+        "name": "Dẫn Lối",
+        "when": "Có Tướng đứng trước Vua đúng hai hàng và đứng ngang địch đối diện.",
+        "text": "Vua có thể dùng đường đánh qua Tướng đó. Điều kiện riêng của từng chiêu vẫn áp dụng."
+      },
+      "law": {
+        "name": "Lệch Hàng",
+        "when": "Áp dụng suốt khi Thần Vương còn trên cầu.",
+        "text": "Cùng hàng thường xét hai quân ở cùng số ô. Với chiêu cấp Lực hoặc chặn hộ phe mình có điều kiện cùng hàng, đích lệch đúng một hàng cũng hợp lệ."
+      }
+    },
+    "skills": [
+      {
+        "type": "X",
+        "name": "Gom Thế",
+        "cost": 0,
+        "brief": "Bá Vương +1 Lực",
+        "text": "Bá Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
+        "when": "Một lần mỗi lượt mình."
+      },
+      {
+        "type": "X",
+        "name": "Bắt Trớn",
+        "cost": 0,
+        "brief": "Bá Vương +1 Lực",
+        "text": "Bá Vương tự nhận 1 Lực.",
+        "when": "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối."
+      },
+      {
+        "type": "X",
+        "name": "Dồn Mép",
+        "cost": 1,
+        "brief": "Đẩy địch ở đầu đường đánh 1 bước",
+        "text": "Đẩy quân địch đã chọn 1 bước.",
+        "when": "Chọn đường đánh qua Tướng nhà. Địch đối diện Tướng ở ngoài gốc."
+      },
+      {
+        "type": "X",
+        "name": "Xuyên Cầu",
+        "cost": 2,
+        "brief": "Đẩy 2 · Áp sát đẩy 3 hoặc giữ ô để đánh cầu thứ hai",
+        "text": "Đẩy đích chính 2 bước. Bá Vương có thể tiến 1 để đẩy đích chính 3, hoặc giữ ô và đẩy thêm một địch ở ô 1–3 trên đường thứ hai 1 bước.",
+        "when": "Chọn đường đánh hợp lệ."
+      },
+      {
+        "type": "B",
+        "name": "Phá Hai Cầu",
+        "cost": 3,
+        "brief": "Đẩy đích chính vượt mép · Có thể đẩy thêm một địch",
+        "text": "Đẩy đích chính vừa đủ vượt mép. Có thể chọn thêm một địch ở ô 1–3 trên đường thứ hai để đẩy 1 bước.",
+        "when": "Đích chính ở ô 2–4 trên một đường đánh hợp lệ."
+      }
+    ]
+  },
+  {
+    "id": "XP-DE",
+    "base": "XP-V",
+    "set": "XP",
+    "tag": "TV3",
+    "name": "Bá Vương · Thiên Đế",
+    "king": true,
+    "role": "Chốt đòn",
+    "min": 3,
+    "sinceRevision": 94,
+    "parent": "XP-THAN",
+    "condition": "Có 3 Lực. Từ đầu lượt mình và lúc lên, Vua ở ô 3, hai Tướng Vô Song ở ô 4, Vua địch đã lộ ở ô 3–4 đối diện một trong hai Tướng.",
+    "skills": [
+      {
+        "type": "M",
+        "name": "Hợp Kích Tiễn Vua",
+        "cost": 0,
+        "brief": "Trục xuất Vua địch và thắng ngay",
+        "text": "Hai mũi Vô Song hợp kích. Thiên Đế trục xuất thẳng Vua địch và thắng ngay, kể cả khi đối thủ còn Ấn.",
+        "when": "Khai ngay sau khi hóa Thiên Đế."
+      }
+    ]
   }
 ]

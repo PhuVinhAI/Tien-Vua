@@ -2,6 +2,8 @@ import { castStepText, type Action, type Side, type State } from '../../core/mod
 import { E, list, recognised, skillOf, type Frame, type Match } from '../duel/match'
 import { by, label } from '../../domain/catalog'
 import { formById } from '../../core/promotion'
+import { replayArena } from '../../core/replay'
+import { STORM_RECALL_REVISION } from '../../core/skills/types'
 
 export interface Cue {
   lanes: number[]
@@ -111,7 +113,7 @@ export function initial(setup: Setup) {
   // A lesson fixes the private mapping for repeatable demonstrations.
   // The public roster always starts with the king, even if he is on a different lane.
   const roster = teams.map((t) => t.slice().sort((a, b) => Number(by(b).king) - Number(by(a).king)))
-  const s = E.init(roster, teams.flat())
+  const s = replayArena(E, STORM_RECALL_REVISION).init(roster, teams.flat())
   if (setup.start !== 'open') {
     s.phase = setup.start ?? 'pre'
     s.at = s.who = setup.who ?? 0

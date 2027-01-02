@@ -30,6 +30,7 @@ beforeEach(() => {
 })
 it('Tái hiện đủ 153 thao tác của v46 và hai Vạn mã ở lượt 15, có và không có hoạt ảnh', () => {
   let s = E.init([p, q], [...p, ...q])
+  delete s.xpRules
   let n = 0
   const actions: number[] = []
   for (const [i, a] of road.entries()) {
@@ -74,6 +75,7 @@ it('Tuyệt lộ xét đoạn lùi ngay lúc khai, chưa xử lý thắng thua',
 })
 it('Không mở Tuyệt lộ khi đoạn lùi có điều kiện không xảy ra', () => {
   const s = E.step(E.init([q, q], [...q, ...q]), { kind: 'open', i: 0 })
+  delete s.xpRules
   Object.assign(s.men[2], { n: 2, f: true, known: true, p: 1 })
   Object.assign(s.men[4], { n: 3, f: true, known: true, form: 'XP-A' })
   for (const [pos, expected] of [
@@ -109,6 +111,7 @@ it('QN quân chưa lộ giữ kín dấu hồi lệnh kể cả trong lịch s�
     const ids = q.slice()
     if (!king) [ids[0], ids[1]] = [ids[1], ids[0]]
     let s = E.step(E.init([q, q], [...ids, ...q]), { kind: 'open', i: 0 })
+    delete s.xpRules
     s = E.step(s, E.legal(s).find((a) => a.code === 'XP-V:0')!)
     s = E.step(E.step(s, { kind: 'allow' }), { kind: 'pass' })
     s = E.step(s, { kind: 'reset', i: 0 })

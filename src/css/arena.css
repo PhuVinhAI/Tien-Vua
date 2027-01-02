@@ -34,11 +34,11 @@ body.in-match main{width:min(96vw,1500px);padding-top:14px}
 button:where(.dv-unit,.dv-road){appearance:none;min-height:0;font:inherit;color:inherit;border:0;background:none;padding:0;justify-content:normal;transition:none}
 .dv-bridge button:active:not(:disabled){transform:none}
 .dv-bot .dv-bridge{flex-direction:row-reverse}
-.dv-bridge .dv-unit{width:clamp(90px,8vw,121px);flex-shrink:0;text-align:left;display:grid;gap:3px;justify-items:start;padding:0 2px}
+.dv-bridge .dv-unit{width:clamp(90px,8vw,121px);flex-shrink:0;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;justify-items:start;padding:0 2px}
 .dv-bot .dv-unit{text-align:right;justify-items:end}
 .dv-color,.dv-mini{gap:5px;font:600 12px/1.2 Nunito,sans-serif}
 .dv-color{color:var(--hue)}.dv-color .dot{width:10px;height:10px}
-.dv-unit strong{color:#fff6dc;font:700 clamp(13px,1.12vw,17px)/1.22 Nunito,sans-serif}
+.dv-unit strong{color:#fff6dc;font:700 clamp(13px,1.12vw,17px)/1.22 Nunito,sans-serif;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .dv-mini{color:#c2d7cd}.dv-mini .pips i{width:8px;height:10px;border:1px solid #8ca6a1;background:#102527}
 .dv-mini .pips i.on{background:#ffcc65;box-shadow:0 0 6px #ffa127;border-color:#ffe1a8}
 .dv-road{display:flex;flex:1;gap:3px;align-items:stretch;position:relative;isolation:isolate;height:70%;padding:5px 0;border-block:2px solid #cba16a8c}
@@ -75,7 +75,7 @@ button:where(.dv-unit,.dv-road){appearance:none;min-height:0;font:inherit;color:
  .dv-local .dv-bridge{flex-direction:column-reverse}
  .dv-bridge .dv-unit{justify-items:center;text-align:center;gap:2px;width:100%;padding:0;line-height:1}
  .dv-color,.dv-mini{font-size:11px;gap:3px}.dv-color .dot{width:8px;height:8px}.dv-mini .pips{gap:2px}.dv-mini .pips i{width:6px;height:8px}
- .dv-unit strong{font-size:clamp(11px,3.1vw,15px);line-height:1.2;white-space:normal;min-height:1.25em}
+ .dv-unit strong{font-size:clamp(11px,3.1vw,15px);line-height:1.2;min-height:1.25em}
  .dv-road,.dv-bot .dv-road{flex:0 0 auto;flex-direction:column;width:83%;height:clamp(118px,17.8svh,171px);padding:0 3px;border-block:0;border-inline:2px solid #cba16a87;gap:2px}
  .dv-local .dv-road{flex-direction:column-reverse}
  .dv-step{border-radius:4px;min-height:0}

@@ -1,5 +1,6 @@
 import { identityOf } from '../../domain/identities'
-import type { Action, State } from '../../core/model'
+import { skillForce, type Action, type State } from '../../core/model'
+import { isBlockSkill, isPeerUltimate, legacyXpLockHints } from '../../core/xungPhong'
 import { E, activeUnit, identity, known, skillOf } from './match'
 import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/orders'
 import { colors, sides, orderLabel } from '../../domain/catalog'
@@ -122,7 +123,7 @@ export function responses(choices: Action[]) {
   // Collapse alternate targets of the same counter, not different eligible sources.
   const result = new Map<string, Extract<Action, { kind: 'cast' }>>()
   for (const a of choices)
-    if (a.kind === 'cast' && ['C', 'N'].includes(skillOf(a).type)) result.set(a.i + '/' + a.code, a)
+    if (a.kind === 'cast' && isBlockSkill(skillOf(a).type)) result.set(a.i + '/' + a.code, a)
   return [...result.values()]
 }
 
@@ -134,6 +135,7 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
   const side = i >> 2
   if (m.p === 6) return 'Đã trục xuất'
   if (r.type === 'B' && s.ult[side]) return 'Đã dùng VU'
+  if (isPeerUltimate(r.type) && m.usedUltimate) return 'Đã dùng Tuyệt Kỹ'
   if (r.type === 'I') {
     if (m.f) return 'Vua đã lộ'
     if (s.orders[side]) return 'Đã ra lệnh'
@@ -149,22 +151,23 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
     if (wait) return 'Còn ' + wait + ' lượt hồi'
   }
   if (m.used & (1 << b)) return 'Đã dùng trong lượt'
-  if (m.n < Math.min(b, 3)) return 'Thiếu ' + (Math.min(b, 3) - m.n) + ' Lực'
+  const need = skillForce(r, b)
+  if (m.n < need) return 'Thiếu ' + (need - m.n) + ' Lực'
   if (!canAct || s.at !== side) return 'Chưa đến quyền'
-  if (s.ask === 'block' && !'CN'.includes(r.type)) return 'Chỉ được chặn'
-  if ('CN'.includes(r.type) && s.ask !== 'block') return 'Chờ chặn'
+  if (s.ask === 'block' && !isBlockSkill(r.type)) return 'Chỉ được chặn'
+  if (isBlockSkill(r.type) && s.ask !== 'block') return 'Chờ chặn'
   if (s.phase === 'move') return 'Đang đẩy chính'
   if (s.ask === 'gift') return 'Cần trao Lực'
   if (s.ask === 'fork') return 'Chọn quân chịu đẩy'
   if (s.phase === 'open') return 'Chờ mở màn'
-  if ('AIXB'.includes(r.type) && s.who !== side) return 'Chờ lượt mình'
+  if ('AIXBTM'.includes(r.type) && s.who !== side) return 'Chờ lượt mình'
   if (callsStorm && weatherOf(s) !== defaultWeather) return 'Chờ Trời Quang'
   if (u.id === 'TS-V' && b === 1 && s.who !== side) {
     const friendly = E.indices[side].filter((j) => s.men[j].p < 5)
     if (friendly.length !== 3) return 'Cần đúng một tướng ở Vực hoặc đã trục xuất'
     if (!canRespondWithDiemSac(friendly, s.men)) return 'Chờ quân nhà trên cầu vừa bị đẩy'
   }
-  const info = identityOf(u.id)
+  const info = (!s.xpRules && legacyXpLockHints(u.id)) || identityOf(u.id)
   if (r !== base) return info?.revealNeed ?? 'Thiếu đích Lộ'
   return info?.needs[b] || 'Thiếu đích hợp lệ'
 }

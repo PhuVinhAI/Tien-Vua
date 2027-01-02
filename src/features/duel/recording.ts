@@ -6,7 +6,9 @@ import { resolvingCast, type Action, type State, type Man } from '../../core/mod
 
 // One checkpoint per recorded turn. IDs never change lanes, so avoid duplicating
 // the secret lineup. Keep each lane's knowledge bits as they were at that moment.
-type Snapshot = Omit<State, 'men' | 'teams' | 'starts' | 'recent'> & { men: Omit<Man, 'id'>[] }
+type Snapshot = Omit<State, 'men' | 'teams' | 'starts' | 'recent' | 'recentCasts'> & {
+  men: Omit<Man, 'id'>[]
+}
 export type TurnRecord = {
   start: Snapshot
   keys: string[]
@@ -15,7 +17,7 @@ export type TurnRecord = {
 }
 
 function checkpoint(s: State): Snapshot {
-  const { teams, recent, starts, men, ...rest } = s
+  const { teams, recent, recentCasts, starts, men, ...rest } = s
   return { ...rest, men: men.map(({ id, ...lane }) => lane) }
 }
 export function recordAction(m: Match, a: Action, revision: number = RULES_REVISION) {

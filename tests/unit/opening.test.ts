@@ -14,8 +14,12 @@ import { store } from '../../src/domain/storage'
 import { createApp } from 'vue'
 import Commands from '../../src/features/duel/Commands.vue'
 
-const start = (p: Profile = 'XP', q: Profile = 'TC') =>
-  E.step(initial(p, q), { kind: 'open', i: 0 })
+const start = (p: Profile = 'XP', q: Profile = 'TC', historical = false) => {
+  const s = initial(p, q)
+  if (historical) delete s.xpRules
+  return E.step(s, { kind: 'open', i: 0 })
+}
+const startOldXp = (q: Profile = 'TC') => start('XP', q, true)
 function choose(s: State, code: string, where: (a: Action) => boolean = () => true) {
   const a = E.legal(s).find((x) => (x.kind === code || x.code === code) && where(x))
   if (!a) throw Error('Thiếu ' + code)
@@ -34,7 +38,7 @@ it('32 quân, 135 ô, 3 L0 kép và không còn Tự Lộ', () => {
   expect(cards).toHaveLength(32)
   expect(cards.flatMap((c) => c.skills)).toHaveLength(135)
   expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
-    'XP-T',
+    'XP-K',
     'LT-C',
     'HB1-QS',
   ])
@@ -57,7 +61,7 @@ it.each(profiles)('%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, ph�
     const ids = s.men.map((x) => x.id)
     s.men[0].id = ids[other]
     s.men[other].id = ids[0]
-    const act = choose(s, p + '-V:0')
+    const act = choose(s, p === 'XP' ? 'XP-V94:0' : p + '-V:0', (a) => p !== 'XP' || a.a?.[0] === 2)
     const notes: string[] = [],
       frames: unknown[] = []
     const x = E.step(s, act, notes, (v, txt, fx, to, from) =>
@@ -83,7 +87,7 @@ it.each(profiles)('%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, ph�
   for (const i of [1, 2, 3]) expect(project(i)).toEqual(project(0))
 })
 it('Xé hàng không nhân đôi và Đẩy trả chỉ chặn khi nguồn ẩn', () => {
-  const s = start()
+  const s = startOldXp()
   s.men[4].p = s.men[5].p = 2
   s.men[5].n = 3
   const x = use(s, 'XP-V:0')
@@ -95,7 +99,7 @@ it('Xé hàng không nhân đôi và Đẩy trả chỉ chặn khi nguồn ẩn'
   expect(y.orders[0]).toBe(true)
 })
 it('Kháng Chỉ vẫn tính đã ra lệnh. QN Vua hồi ngay, cú chính không hồi lần nữa', () => {
-  let s = use(use(start(), 'XP-V:0'), 'decree')
+  let s = use(use(startOldXp(), 'XP-V:0'), 'decree')
   expect(s.seals).toEqual([3, 2])
   expect(has(s, 'XP-V:0')).toBe(false)
   s = use(
@@ -115,7 +119,7 @@ it('Kháng Chỉ vẫn tính đã ra lệnh. QN Vua hồi ngay, cú chính khôn
   expect(has(s, 'XP-V:0')).toBe(true)
 })
 it('L1 lộ Vua. QN bằng Ấn cuối cho phép dùng lệnh còn nguyên và giữ ký ức', () => {
-  let s = start()
+  let s = startOldXp()
   s.seals[0] = 1
   s.men[0].n = 1
   s.men[4].p = 1
@@ -161,7 +165,7 @@ it('Chặn Sân vẫn mở Lộ ngay với 0 Lực, sau khi khai bị chặn kh�
   expect(has(s, 'LT-C:0')).toBe(true)
 })
 it('Ép lộ trên cầu có thể mở Lộ. Hết đợt hoặc rơi thì mất cơ hội', () => {
-  let s = start('XP', 'LT')
+  let s = startOldXp('LT')
   ;[s.men[5], s.men[6]] = [s.men[6], s.men[5]]
   s = use(use(s, 'XP-G:0'), 'allow')
   expect(has(s, 'LT-C:0L')).toBe(true)
@@ -185,7 +189,7 @@ it('Phán quan chỉ có Lộ. Khai Án phí để mở Xử án, kiểm lại c
   expect(has(s, 'LT-P:0')).toBe(false)
 })
 it('Thám mã nối Tiếp cờ rồi Rút cờ', () => {
-  let s = start()
+  let s = startOldXp()
   s.men[3].n = 1
   s.men[4].p = 2
   s = use(

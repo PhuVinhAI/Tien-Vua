@@ -48,7 +48,7 @@ const demos: Record<string, [string, string][]> = {
     ['quy-nguyen-hay-thoai-vi', 'Giữ Lực hay cấp lại Vương Uy'],
   ],
   'Quy ước ký hiệu': [['mat-dich', 'Ngưỡng và phí L1–L3']],
-  'Thăng Vị (TV) · Hai nhánh cho mỗi Vua': [
+  'Thăng Vị (TV)': [
     ['ket-tran', 'Thăng Vị và Thoái Vị'],
     ['doi-nhanh', 'Thoái Vị rồi đổi nhánh'],
     ['quy-nguyen-hay-thoai-vi', 'Quy Nguyên hay Thoái Vị?'],

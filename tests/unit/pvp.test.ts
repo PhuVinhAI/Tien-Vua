@@ -502,13 +502,15 @@ it('Khán giả chỉ nhận các tướng đã lộ, kể cả khi xem từng n
     expect((await send(5, c, battle)).gone).toBe(true)
   await send(q, { op: 'play', key: 'open/0//' }, battle)
   const view = (await send(p, { op: 'read' }, battle, { rev: 0 })).room!
-  const so = view.battle!.choices.find((a) => a.code === 'XP-G:0')!
+  const so = view.battle!.choices.find((a) => a.code === 'XP-K94:0')!
   const declared = (await send(p, { op: 'play', key: rules.actionKey(so) }, view)).room!
   const pending = await watch()
   expect(pending.battle!.s.men.filter((m) => m.id)).toHaveLength(1)
-  expect(pending.battle!.s.teams.flat().filter(Boolean)).toEqual(['XP-G'])
+  expect(pending.battle!.s.teams.flat().filter(Boolean)).toEqual(['XP-K'])
   await send(q, { op: 'play', key: 'allow///' }, declared)
-  expect((await watch()).battle!.s.men.filter((m) => m.id)).toHaveLength(2)
+  const resolved = (await watch()).battle!.s.men
+  expect(resolved.filter((m) => m.id)).toHaveLength(1)
+  expect(resolved[so.i! ^ 4]).toMatchObject({ p: 1, id: '' })
   const reload = (await send(p, { op: 'read' }, battle, { rev: 0 })).room!
   const reset = reload.battle!.choices.find((a) => a.kind === 'reset' && a.i === so.i)!
   const after = (await send(p, { op: 'play', key: rules.actionKey(reset) }, reload)).room!
@@ -517,7 +519,7 @@ it('Khán giả chỉ nhận các tướng đã lộ, kể cả khi xem từng n
   const b = end.battle!
   expect(b.s.won).toBe(0)
   expect(b.s.men[so.i!].id).toBe('')
-  expect(b.s.teams.flat().filter(Boolean)).toEqual(['XP-G'])
+  expect(b.s.teams.flat().filter(Boolean)).toEqual([])
   for (const snap of [b.s, ...b.events.flatMap((item) => item.frames.map((f) => f.state))]) {
     for (const man of snap.men) expect(Boolean(man.id)).toBe(man.f)
     expect(snap.teams.flat().filter(Boolean).sort()).toEqual(
@@ -527,7 +529,7 @@ it('Khán giả chỉ nhận các tướng đã lộ, kể cả khi xem từng n
         .sort(),
     )
   }
-  expect(JSON.stringify(end)).not.toMatch(/XP-[VKT]|Bá Vương|Thám mã|Kỵ binh/)
+  expect(JSON.stringify(end)).not.toMatch(/XP-[VGT]|Bá Vương|Thám mã|Giáo úy/)
 })
 it('Vương Lệnh không gửi mã Vua, tên Vua hoặc vị trí Vua cho khán giả', async () => {
   const { send, battle, p, q } = await setup(xp)

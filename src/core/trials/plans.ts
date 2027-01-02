@@ -70,9 +70,13 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.65,
     seal: 1,
     reply: 0,
-    casts: { 'XP-V:0': 8 },
+    casts: { 'XP-V:0': 8, 'XP-V94:0': 8 },
     move: (s, a) =>
-      a.kind === 'cast' && a.code === 'XP-V:0' ? 2 * distanceToEdge[s.men[a.a[0]].p] : 0,
+      a.kind === 'cast' && a.code === 'XP-V94:0' && s.men[a.a[0]].id === 'XP-K'
+        ? 14
+        : a.kind === 'cast' && a.code === 'XP-V:0'
+          ? 2 * distanceToEdge[s.men[a.a[0]].p]
+          : 0,
   },
   'giu-ben': {
     order: 0.55,
@@ -95,7 +99,18 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.73,
     seal: 0.85,
     reply: 0.14,
-    casts: { 'XP-K:0': 11, 'XP-K:1': 9, 'XP-K:2': 16, 'XP-K:3': 13, 'XP-T:0L': 10 },
+    casts: {
+      'XP-K:0': 11,
+      'XP-K:1': 9,
+      'XP-K:2': 16,
+      'XP-K:3': 13,
+      'XP-T:0L': 10,
+      'XP-K94:0': 11,
+      'XP-K94:0L': 12,
+      'XP-K94:1': 9,
+      'XP-T94:0': 13,
+      'XP-V94:2': 15,
+    },
     position: (s, t) => (onBridge(row(s, t, 'XP-K')) ? force(s, t, 'XP-K') * 8 : 0),
   },
   'doc-sac': {
@@ -145,7 +160,15 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.64,
     seal: 1.16,
     reply: 0.24,
-    casts: { 'HB1-HV:0': 15, 'TC-C:0': 14, 'TC-C:2': 9, 'XP-K:0': 9, 'XP-K:2': 8 },
+    casts: {
+      'HB1-HV:0': 15,
+      'TC-C:0': 14,
+      'TC-C:2': 9,
+      'XP-K:0': 9,
+      'XP-K:2': 8,
+      'XP-K94:0': 9,
+      'XP-K94:0L': 8,
+    },
     position: (s, t) =>
       archer(s, t) +
       (allies(s, t).some((m) => m.p <= 4 && m.p === row(s, t, 'HB1-HV') + 2) ? 13 : 0),
@@ -154,7 +177,15 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.85,
     seal: 0.94,
     reply: 0.27,
-    casts: { 'LT-C:2': 11, 'XP-K:2': 15, 'XP-K:3': 19, 'HB1-QS:0': 8, 'HB1-QS:2': 10 },
+    casts: {
+      'LT-C:2': 11,
+      'XP-K:2': 15,
+      'XP-K:3': 19,
+      'XP-K94:2': 15,
+      'XP-K94:3': 19,
+      'HB1-QS:0': 8,
+      'HB1-QS:2': 10,
+    },
     position: (s, t) => force(s, t, 'XP-K') * 13 + force(s, t, 'LT-C') * 5,
     move: (s, a) =>
       a.kind === 'cast' && a.code === 'LT-C:2' && s.men[a.a[0]].id === 'XP-K' ? 9 : 0,
@@ -206,7 +237,15 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.97,
     seal: 1.12,
     reply: 0.35,
-    casts: { 'XP-T:0L': 18, 'XP-T:2': 11, 'HB1-DK:1': 13, 'HB1-DK:3': 15, 'TC-C:2': 14 },
+    casts: {
+      'XP-T:0L': 18,
+      'XP-T:2': 11,
+      'XP-T94:1': 12,
+      'XP-T94:2': 18,
+      'HB1-DK:1': 13,
+      'HB1-DK:3': 15,
+      'TC-C:2': 14,
+    },
     position: (s, t) =>
       archer(s, t) + (onBridge(row(s, t, 'HB1-DK')) ? force(s, t, 'HB1-DK') * 10 : 0),
   },

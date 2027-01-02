@@ -1,13 +1,39 @@
 import { skillRules, type SkillCode } from '../../core/skills/index.ts'
-import type { Action, State } from '../../core/model.ts'
+import { castStepText, type Action, type CastAction, type State } from '../../core/model.ts'
 import { E, known } from './match'
 
 // The engine already enumerates every legal action. Keep the original objects for
 // useMatch, which rejects reconstructed actions. For unordered pairs, any tap order is valid.
-type AimProfile = { hints: string[]; orderedRoles?: [string, string] }
+type AimProfile = { hints: string[]; orderedRoles?: string[] }
+const attackRoad: AimProfile = {
+  hints: [
+    'Chọn Tướng mở đường',
+    'Chọn địch ở đầu cầu',
+    'Chọn thêm Tướng ở cầu thứ hai',
+    'Chọn địch ở đầu cầu thứ hai',
+  ],
+  orderedRoles: ['Mở đường', 'Đòn chính', 'Mở đường thứ hai', 'Đòn phụ'],
+}
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
 const profiles = {
+  'XP-V94:2': attackRoad,
+  'XP-V94:3': attackRoad,
+  'XP-V94:4': attackRoad,
+  'XP-THANH:2': attackRoad,
+  'XP-THANH:3': attackRoad,
+  'XP-THANH:4': attackRoad,
+  'XP-THAN:2': attackRoad,
+  'XP-THAN:3': attackRoad,
+  'XP-THAN:4': attackRoad,
+  'XP-DE:0': {
+    hints: ['Chọn mũi đối diện Vua địch', 'Chọn mũi hợp kích', 'Chọn Vua địch'],
+    orderedRoles: ['Tiễn Vua', 'Hợp kích', 'Trục xuất'],
+  },
+  'XP-KVS:4': {
+    hints: ['Chọn Tướng đang mở đường', 'Chọn Tướng ngang Vua để tiến'],
+    orderedRoles: ['Mũi đang mở', 'Mũi thứ hai'],
+  },
   'PB-V:4': {
     hints: ['Chọn địch ở ô 3', 'Chọn địch ở ô 4 trên cầu liền kề'],
     orderedRoles: ['Ô 3 · Đẩy 2', 'Ô 4 · Đẩy 2'],
@@ -97,8 +123,25 @@ const profiles = {
 } satisfies Partial<Record<SkillCode, AimProfile>>
 const aimProfiles: Readonly<Record<string, AimProfile | undefined>> = profiles
 // The forward Dệt lối keeps its original action key, which omits distance.
+const optionalStep = new Set<string>([
+  'XP-V94:3',
+  'XP-K94:3',
+  'XP-KVS:3',
+  'XP-THANH:3',
+  'XP-THANH:4',
+  'XP-THAN:3',
+  'XP-GVS:0',
+  'XP-GVS:2',
+])
 export const choiceDistance = (a: Action) =>
-  a.n ?? a.distance ?? (a.code === 'TS-D:2' ? 1 : undefined)
+  a.n ??
+  a.distance ??
+  (a.code === 'TS-D:2' ? 1 : a.code && optionalStep.has(a.code) ? 0 : undefined)
+export function castChoiceLabel(a: CastAction) {
+  if (a.code === 'TS-D:2') return a.distance === -1 ? 'Lùi 1' : 'Tiến 1'
+  if (optionalStep.has(a.code)) return a.distance ? castStepText(a) : 'Giữ ô'
+  return '−' + a.distance
+}
 export function route(a: Action) {
   if (a.kind === 'cast') return a.a
   if (a.i != null) return [a.i]

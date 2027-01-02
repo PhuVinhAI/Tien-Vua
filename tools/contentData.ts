@@ -111,7 +111,8 @@ export function validate(data: Content) {
       u.id + ' · Kiểm tra biệt danh, tên trùng hoặc vai trò.',
     )
     names.add(u.name)
-    ensure(u.skills.length === (u.king ? 5 : 4), u.id + ' · Cần đủ chiêu, kể cả VU của Vua.')
+    const count = form && u.king && u.skills[0]?.type === 'M' ? 1 : u.king || form ? 5 : 4
+    ensure(u.skills.length === count, u.id + ' · Cần đủ chiêu theo dạng.')
     const info = identities[u.id]
     ensure(
       info && Array.isArray(info.needs) && info.needs.length === u.skills.length,
@@ -147,7 +148,7 @@ export function validate(data: Content) {
     if (form || !u.king || info.emblem !== undefined)
       ensure(pathData(info.emblem), u.id + ' · Cần đường nét SVG cho bản đồ 2D.')
     u.skills.forEach((s, b) => {
-      const code = u.id + ':' + b
+      const code = (u.skillKey ?? u.id) + ':' + b
       ensure(
         filled(s.brief) && filled(info.needs[b]),
         code + ' · Thiếu tóm tắt hoặc lời nhắc khi khóa.',
@@ -185,12 +186,12 @@ export function validate(data: Content) {
   for (const f of forms) {
     const base = pieces.get(f.base)
     ensure(
-      base?.unit.king && f.king === true && base.book.id === f.set,
-      f.id + ' · Sai Vua gốc hoặc bộ của nhánh.',
+      base && base.unit.king === f.king && base.book.id === f.set,
+      f.id + ' · Sai quân gốc hoặc bộ của dạng.',
     )
     const tag = f.base + ':' + f.tag
     ensure(
-      /^TV1-[A-Z0-9]+$/.test(f.tag) &&
+      /^(TV[1-3]|TV1-[A-Z0-9]+)$/.test(f.tag) &&
         !tags.has(tag) &&
         filled(f.condition) &&
         Number.isInteger(f.min) &&

@@ -13,15 +13,29 @@ export type Skill = {
   why?: string
   reveal?: Skill
   blocksBP?: boolean
+  minForce?: number
+  oncePerTurn?: boolean
 }
-export type Unit = { id: string; name: string; king: boolean; role: string; skills: Skill[] }
+export type Unit = {
+  id: string
+  name: string
+  king: boolean
+  role: string
+  skills: Skill[]
+  skillKey?: string
+}
+export const skillForce = (skill: Pick<Skill, 'minForce'>, tier: number) =>
+  skill.minForce ?? Math.min(3, tier)
 export type SetInfo = { id: string; name: string; kind: string; members: Unit[] }
 
 import { formById } from './promotion.ts'
+import { xpSkillUnit } from './xungPhong.ts'
 import type { FieldEffect } from './fieldEffects.ts'
 import type { Storm, WeatherId } from './weather.ts'
 export interface Man {
   form?: string
+  promotedTurn?: number
+  usedUltimate?: true
   id: string
   /** 0..4 on bridge, 5 in abyss, 6 banished */
   p: number
@@ -56,6 +70,18 @@ export interface CastAction {
   n?: never
 }
 export function castStepText(action: CastAction) {
+  if (
+    action.code === 'XP-V94:3' ||
+    action.code === 'XP-K94:3' ||
+    action.code === 'XP-KVS:3' ||
+    action.code === 'XP-THANH:3' ||
+    action.code === 'XP-THANH:4' ||
+    action.code === 'XP-THAN:3'
+  )
+    return action.distance ? 'Tiến 1 bước' : ''
+  if (action.code === 'XP-GVS:2') return action.distance ? 'Cho đồng minh lùi 1 bước' : ''
+  if (action.code === 'XP-GVS:0')
+    return action.distance === 1 ? 'Tiến 1 bước' : action.distance === -1 ? 'Lùi 1 bước' : ''
   if (action.code === 'TS-D:2') return action.distance === -1 ? 'Lùi 1 bước' : 'Tiến 1 bước'
   return action.distance ? 'Lùi ' + action.distance + ' bước' : ''
 }
@@ -98,8 +124,13 @@ export interface State extends Repetition {
   seals: number[]
   /** Recent public board positions at the main push. Contains no IDs. */
   recent?: string[]
+  /** Public cast signatures in the current skill window, for the bot. */
+  recentCasts?: string[]
   orders: boolean[]
   ult: boolean[]
+  xpRules?: true
+  /** Lanes that met the public Thiên Đế formation at this turn's start. */
+  mandateReady?: number
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */
@@ -146,7 +177,18 @@ export type Effect =
   | 'swim'
   | 'storm'
 // Extra playback cues carry only public information. No extra beat or saved state.
-export type EffectDetail = 'swap' | 'recharge' | 'steal' | 'restore' | 'guard' | 'gust'
+export type EffectDetail =
+  | 'swap'
+  | 'recharge'
+  | 'steal'
+  | 'restore'
+  | 'guard'
+  | 'gust'
+  | 'passive'
+  | 'law'
+  | 'mandate'
+export const royalEffect = (detail?: EffectDetail) =>
+  detail === 'passive' || detail === 'law' || detail === 'mandate' ? detail : undefined
 export type Recorder = (
   snapshot: State,
   text: string,
@@ -163,7 +205,11 @@ export function resolvingCast(action: Action, effect: Effect) {
 // An order comes from the public roster, never from an identifiable bridge.
 // A second L0 effect has stable suffix 0L but shares threshold zero.
 export const casterId = (action: CastAction) => action.code.split(':')[0]
+export const castUnit = (cards: Record<string, Unit>, action: CastAction) => {
+  const id = casterId(action)
+  return formById(id) ?? xpSkillUnit(id) ?? cards[id]
+}
 export function castSkill(cards: Record<string, Unit>, action: CastAction): Skill {
-  const skill: Skill = (formById(casterId(action)) ?? cards[casterId(action)]).skills[action.b]
+  const skill = castUnit(cards, action).skills[action.b]
   return action.code.endsWith(':0L') ? skill.reveal! : skill
 }

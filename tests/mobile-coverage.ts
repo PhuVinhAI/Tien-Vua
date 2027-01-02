@@ -11,6 +11,9 @@ import {
 import { createStrategists } from '../src/core/ai.ts'
 import { profiles } from '../src/core/strategies.ts'
 import { raiseField, spendSwim } from '../src/core/fieldEffects.ts'
+import { slotsOf } from '../src/core/skills/slots.ts'
+import { branches, formsOf } from '../src/core/promotion.ts'
+import { xpForms } from '../src/core/xungPhong.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -37,9 +40,13 @@ const beforeStormOfficers = officers.filter((id) => !id.startsWith('PB-'))
 const armies = (rosters: string[][], available: string[]) =>
   shuffle([pick(rosters)[0], ...shuffle(available).slice(0, 3)])
 const coverage: Record<string, number> = {},
-  all = Object.values(cards).flatMap((u) =>
-    u.skills.flatMap((a, b) => [u.id + ':' + b, ...(a.reveal ? [u.id + ':0L'] : [])]),
-  )
+  all = Object.values(cards)
+    .flatMap(slotsOf)
+    .map((slot) => slot.code),
+  promotedXp = branches
+    .filter((f) => f.set === 'XP' && f.id !== xpForms.emperor)
+    .flatMap(slotsOf)
+    .map((slot) => slot.code)
 let tests = 0
 function verify(s: State) {
   if (s.won < 0) assert(legal(s).length)
@@ -99,6 +106,16 @@ for (let r = 0; r < 21000; r++) {
     }
   }
   if (s.men[s.main].p === 5) s.main = -1
+  if (phucBao && s.xpRules && r % 2 === 0) {
+    for (const m of s.men) {
+      if (m.p >= 5 || !m.id.startsWith('XP-')) continue
+      const variants = formsOf(m.id).filter((f) => f.id !== xpForms.emperor)
+      m.form = variants[(r >> 1) % variants.length].id
+      m.f = m.known = true
+      m.l = false
+      m.promotedTurn = s.turn - 1
+    }
+  }
   for (const a of legal(s)) {
     if (a.kind !== 'cast') continue
     if ((coverage[a.code] || 0) > 50 && r > 1000) continue
@@ -126,7 +143,7 @@ console.log(
   'transitions,',
   Object.keys(coverage).length,
   'tested; missing',
-  all.filter((x) => !coverage[x]),
+  [...all, ...promotedXp].filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
 // Retain the original 70 and require every newly registered skill as well.
@@ -135,7 +152,7 @@ assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('PB-')).length, 17)
-assert.deepEqual(Object.keys(coverage).sort(), all.sort())
+assert.deepEqual(Object.keys(coverage).sort(), [...all, ...promotedXp].sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],
     s = init(a, a.flat())
@@ -165,6 +182,7 @@ s.cmd = 4
 s = act(s, 'move')
 assert.equal(s.won, 0)
 s = base()
+delete s.xpRules
 s.men[0].n = 3
 s.men[0].p = s.men[1].p = s.men[4].p = s.men[5].p = 3
 s = act(s, 'XP-V:4')
@@ -176,6 +194,7 @@ s = act(s, 'pass')
 s = act(s, 'reset', (a) => a.i === 0)
 assert(!s.ult[0] && !s.men[0].f && s.men[0].known)
 s = base(0, 2)
+delete s.xpRules
 s.men[4].p = 4
 s.men[0].n = 3
 s = act(s, 'XP-V:3')
@@ -205,10 +224,10 @@ s = act(s, 'reset', (a) => a.i === 2)
 s = act(s, 'pass')
 assert(legal(s).some((a) => a.code === 'TC-C:0'))
 s = base()
-s.men[4].p = 1
+s.men[1].p = s.men[5].p = 1
 s.men[3].n = 0
 s.men[0].used = 2
-s = act(s, 'XP-T:0', (a) => a.a?.[0] === 0)
+s = act(s, 'XP-T94:0', (a) => a.a?.[0] === 0)
 s = act(s, 'allow')
 assert.equal(s.men[0].used, 0)
 s = base(1, 2)

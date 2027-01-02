@@ -335,11 +335,12 @@ body dialog.sky-window .sky-map .sky-node .sky-tag {
   top: calc(100% + 6px);
   transform: translateX(-50%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 2px;
   width: max-content;
   min-width: min(180px, 39cqw);
-  max-width: 100%;
+  max-width: min(52cqw, 360px);
   padding: 7px clamp(10px, 1.6cqw, 24px);
   background: linear-gradient(110deg, #07192ce8, #091629fa);
   color: #fff1d5;
@@ -357,8 +358,14 @@ body dialog.sky-window .sky-map .sky-node[aria-pressed='true'] .sky-tag {
 }
 .sky-map .sky-tag b {
   font: 700 clamp(16px, 2.65cqw, 28px) / 1.25 var(--serif);
-  white-space: normal;
-  overflow-wrap: anywhere;
+}
+@container (max-width: 540px) {
+  body dialog.sky-window .sky-map.sky-linear .sky-node .sky-tag {
+    max-width: min(80cqw, 340px);
+  }
+  .sky-map.sky-linear .sky-tag b {
+    font-size: clamp(17px, 4.7cqw, 23px);
+  }
 }
 body dialog.sky-window .sky-map .sky-tag small {
   display: flex;
@@ -1641,13 +1648,19 @@ body dialog.sky-window .live-cast .skill-choices .rune-row {
   }
 }
 
-body dialog.sky-window .sky-heading .codex-title h2,
-body dialog.sky-window[open] .sky-map .sky-node .sky-tag b {
+body dialog.sky-window .sky-heading .codex-title h2 {
   white-space: normal;
   text-wrap: balance;
   overflow-wrap: anywhere;
   text-overflow: clip;
   line-height: 1.18;
+}
+body dialog.sky-window[open] .sky-map .sky-node .sky-tag b {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 /* Profile-only navigation. The live cast panel retains its own layout. */
 body dialog.sky-window[open] .profile-tabs {

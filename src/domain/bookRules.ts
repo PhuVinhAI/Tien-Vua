@@ -1,7 +1,21 @@
 import { formById } from '../core/promotion.ts'
 import type { Book, Piece, Skill } from './types.ts'
-export const bname = (b: number, skill?: Pick<Skill, 'type'>) =>
-  skill?.type === 'I' ? 'VL' : b === 4 ? 'VU' : 'L' + b
+export function uyName(form?: string | null) {
+  const title = form?.split(' · ').at(-1)
+  if (title === 'Thánh Vương') return 'Thánh Uy'
+  if (title === 'Thần Vương') return 'Thần Uy'
+}
+
+export const bname = (b: number, skill?: Pick<Skill, 'type'>, form?: string | null) =>
+  skill?.type === 'I'
+    ? 'VL'
+    : skill?.type === 'M'
+      ? 'Thiên Mệnh'
+      : skill?.type === 'T' || skill?.type === 'K'
+        ? 'Tuyệt Kỹ'
+        : b === 4
+          ? (uyName(form) ?? 'VU')
+          : 'L' + b
 export const modes = {
   rush: 'Song kiếm',
   link: 'Liên kết',
@@ -72,11 +86,17 @@ export function checkSet(c: Book, existing: Book[]) {
   return c
 }
 export function checkSlots(u: Piece, form = false) {
+  const emperor = form && u.king && u.skills.length === 1
   u.skills.forEach((s, b) => {
     const prefix = u.id + ' · ' + bname(b, s) + ' · ',
-      ok =
-        b === 4
-          ? ['B']
+      ok = emperor
+        ? ['M']
+        : b === 4
+          ? u.king
+            ? ['B']
+            : form
+              ? ['T', 'K']
+              : []
           : b === 0
             ? form
               ? ['X', 'U', 'C']
@@ -106,6 +126,11 @@ export function checkSlots(u: Piece, form = false) {
       )
     }
     requireValid(validText(s.name) && validText(s.text), prefix + 'Cần tên và hiệu ứng.')
+    requireValid(
+      s.minForce === undefined ||
+        (Number.isInteger(s.minForce) && s.minForce >= s.cost && s.minForce <= Math.min(3, b)),
+      prefix + 'Ngưỡng Lực không hợp lệ.',
+    )
     requireValid(
       Number.isInteger(s.cost) &&
         s.cost >= 0 &&

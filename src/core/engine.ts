@@ -30,10 +30,21 @@ import {
   RULES_REVISION,
   STORM_RECALL_REVISION,
   TU_SAC_REVISION,
+  XUNG_PHONG_REVISION,
 } from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
-import { branches, formById, formsOf, promotionError } from './promotion.ts'
+import { allBranches, availableForm, formById, formsOf, promotionError } from './promotion.ts'
+import {
+  isBlockSkill,
+  isPeerUltimate,
+  kingIn,
+  legacyXp,
+  legacyXpUnit,
+  mandateTarget,
+  xpForms,
+  xpPromotionMet,
+} from './xungPhong.ts'
 import {
   nextCommand,
   resolveCommand,
@@ -46,7 +57,8 @@ import {
   opposite,
   canRescue,
   castSkill,
-  casterId,
+  castUnit,
+  skillForce,
   sideOf as side,
   type Action,
   type CastAction,
@@ -85,7 +97,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
   const cards: Record<string, Unit> = Object.fromEntries(
     books.flatMap((set) => set.members.map((u) => [u.id, u] as const)),
   )
-  const skills = compileSkills([...Object.values(cards), ...branches])
+  const skills = compileSkills([...Object.values(cards), ...allBranches])
+  const olderXpSkills = compileSkills(legacyXp)
   const colours = ['Vàng', 'Xanh nhạt', 'Xanh dương', 'Hồng']
   const indices = [
       [0, 1, 2, 3],
@@ -121,6 +134,9 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       seals: [3, 3],
       orders: [false, false],
       ult: [false, false],
+      ...(revision >= XUNG_PHONG_REVISION && ids.some((id) => legacyXpUnit(id))
+        ? { xpRules: true }
+        : {}),
       won: -1,
     }
   }
@@ -153,16 +169,29 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
   }
   function promotionOff(s: State, i: number, id: string) {
     const u = s.men[i]
+    const branch = formById(id)
+    const edition = s.xpRules ? revision : Math.min(revision, XUNG_PHONG_REVISION - 1)
     if (
       !u ||
       s.won !== -1 ||
       (s.phase !== 'pre' && s.phase !== 'post') ||
       s.ask ||
       s.at !== s.who ||
-      side(i) !== s.who ||
-      u.form
+      side(i) !== s.who
     )
-      return 'Chỉ Thăng Vị Vua gốc khi đến quyền trong lượt mình.'
+      return 'Thăng Vị khi đến quyền trong lượt mình.'
+    if (
+      !branch ||
+      branch.base !== u.id ||
+      !availableForm(branch, edition) ||
+      branch.parent !== u.form ||
+      u.p >= 5
+    )
+      return 'Cần đúng dạng liền trước và quân còn trên cầu.'
+    if (branch.sinceRevision === XUNG_PHONG_REVISION) {
+      if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
+      return xpPromotionMet(s, cards, i, id) ? '' : branch.condition
+    }
     return promotionError(
       id,
       u.id,
@@ -176,7 +205,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         terrain: s.fields?.length ? terrainOf(s, side(i)) : undefined,
         stormRemaining: stormOf(s)?.remaining,
       },
-      revision,
+      edition,
     )
   }
   /** Generate moves in stable order. Ties in AI search preserve this order. */
@@ -203,14 +232,15 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     if (s.ask === 'fork') return requirePending(s).a.map((i) => ({ kind: 'pick', i }))
     const block = s.ask === 'block',
       own = s.who === t,
-      pending = block ? requirePending(s) : null
+      pending = block ? requirePending(s) : null,
+      emperor = home.find((i) => m[i].form === xpForms.emperor)
     if (pending) {
       res.push({ kind: 'allow' })
       if (s.seals[t]) res.push({ kind: 'decree' })
       if (s.fields?.length)
         for (const i of swimTargets(s, pending, ruleFor(pending.code).chooseVictim))
           res.push({ kind: 'swim', i })
-    } else {
+    } else if (emperor === undefined) {
       res.push({ kind: 'pass' })
       if (own)
         for (const i of home) {
@@ -241,26 +271,40 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     }
     for (const i of home) {
       const u = m[i]
-      if (u.p === 6) continue
-      if (!block && own && !u.form && u.n && cards[u.id].king)
-        for (const k of formsOf(u.id))
+      if (u.p === 6 || (emperor !== undefined && i !== emperor)) continue
+      if (!block && own && u.n && emperor === undefined)
+        for (const k of formsOf(
+          u.id,
+          s.xpRules ? revision : Math.min(revision, XUNG_PHONG_REVISION - 1),
+        ))
           if (!promotionOff(s, i, k.id)) res.push({ kind: 'promote', i, form: k.id })
       const id = u.form ?? u.id,
         op = other(i),
         allies = f.filter((j) => j !== i),
         beside = allies.filter((j) => same(i, j))
-      for (const { type: c, tier: b, code, targets } of skills[id]) {
+      const slots =
+        ((!s.xpRules || revision < XUNG_PHONG_REVISION) && olderXpSkills[id]) || skills[id]
+      for (const { type: c, tier: b, code, targets, skill } of slots) {
         if (revision < PHUC_BAO_REVISION && code.startsWith('PB-')) continue
-        if (block !== (c === 'N' || c === 'C')) continue
-        if ((c === 'V' || c === 'R') !== (u.p === 5) || u.n < Math.min(b, 3) || u.used & (1 << b))
+        if (block !== isBlockSkill(c)) continue
+        if (
+          (c === 'V' || c === 'R') !== (u.p === 5) ||
+          u.n < skillForce(skill, b) ||
+          u.used & (1 << b)
+        )
           continue
         if (
-          (!own && 'AIXB'.includes(c)) ||
+          (!own && 'AIXBTM'.includes(c)) ||
           (u.f && 'ASN'.includes(c)) ||
           (c === 'I' && (u.f || s.orders[t]))
         )
           continue
-        if ((c === 'L' && (!u.f || !u.l)) || (c === 'R' && u.r < b) || (c === 'B' && s.ult[t]))
+        if (
+          (c === 'L' && (!u.f || !u.l)) ||
+          (c === 'R' && u.r < b) ||
+          (c === 'B' && s.ult[t]) ||
+          (isPeerUltimate(c) && u.usedUltimate)
+        )
           continue
         const add = (a: number[] = [], hits: number[] = [], distance?: CastAction['distance']) =>
           res.push({
@@ -328,11 +372,19 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       ...(s.announced ?? s.orders).map(Number),
       ...s.ult.map(Number),
       ...s.men.map((m) => [m.p, m.n, +m.f, +m.known, m.used, m.form ?? ''].join('.')),
+      ...(s.xpRules
+        ? [s.men.map((m) => Number(!!m.usedUltimate)).join(''), s.mandateReady ?? 0]
+        : []),
       ...(s.fields?.length ? [fieldKey(s)] : []),
       ...(weather ? [weather] : []),
       a.i,
       a.n,
     ].join('/')
+  }
+  function castSignature(s: Observation, a: CastAction) {
+    return [moveSignature(s, a), actionKey(a), s.men.map((m) => `${m.d}${+m.l}`).join(',')].join(
+      '/',
+    )
   }
   /** Resolve one legal action. The UI may record intermediate snapshots. */
   function step(
@@ -362,6 +414,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             }
           : null
     delete s.drawWindow
+    if (revision < XUNG_PHONG_REVISION) delete s.xpRules
     const label = (j: number) => seats[side(j)] + ' ' + colours[j % 4],
       val = (j: number) => m[j].p,
       own = (j: number) => indices[side(j)]
@@ -381,6 +434,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     }
     function fresh() {
       s.pass = false
+      delete s.recentCasts
       for (const j of all) {
         clear(j)
         delete m[j].rescue
@@ -392,7 +446,12 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         v = h.n,
         before = h.used
       h.n = Math.max(0, Math.min(3, v + n))
-      for (let l = v + 1; l <= h.n; l++) h.used &= ~(1 << l)
+      for (let l = v + 1; l <= h.n; l++) {
+        if (!(h.used & (1 << l))) continue
+        const unit =
+          formById(h.form) ?? (!s.xpRules ? legacyXpUnit(h.id) : undefined) ?? cards[h.id]
+        if (!unit.skills[l]?.oncePerTurn) h.used &= ~(1 << l)
+      }
       if (log && h.n !== v)
         log(
           label(j) + ' ' + (h.n > v ? '+' : '−') + Math.abs(h.n - v) + ' Lực · còn ' + h.n,
@@ -427,6 +486,16 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       if (s.stormReadyTurn !== undefined && s.stormReadyTurn <= s.turn) delete s.stormReadyTurn
       for (const effect of weatherTypes[weatherOf(s)].effects)
         effect.onTurnStart?.({ state: s, revision, force, expose, gust })
+      if (s.xpRules) {
+        delete s.mandateReady
+        const king = kingIn(s, cards, s.who * 4)
+        if (
+          king !== undefined &&
+          m[king].form === xpForms.divine &&
+          mandateTarget(s, cards, king) !== undefined
+        )
+          s.mandateReady = 1 << king
+      }
       if (remember && s.won < 0) trackStart(s)
     }
     function changeWeather(id: WeatherId, announce = true) {
@@ -571,6 +640,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       s.reward = side(j)
       if (log) log(label(j) + ' bị trục xuất', 'abyss', [j])
     }
+    function defeatKing(j: number) {
+      clear(j)
+      m[j].p = 6
+      m[j].n = 0
+      s.won = opposite(side(j))
+      log?.('Hợp Kích Tiễn Vua · ' + label(j) + ' bị trục xuất', 'end', [j])
+    }
     function rescue(j: number) {
       const h = m[j]
       if (s.won >= 0 || !canRescue(h) || cards[h.id].king) return
@@ -604,7 +680,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           log(
             seats[t] +
               ' · Vương Lệnh của ' +
-              cards[casterId(act)].name +
+              castUnit(cards, act).name +
               ' · ' +
               r.name +
               (act.a.length ? ' → ' + act.a.map(label).join(' + ') : '') +
@@ -619,18 +695,22 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       expose(j)
       if (log)
         log(
-          (formById(h.form) ?? cards[h.id]).name +
-            ' khai ' +
-            r.name +
-            (act.a.length ? ' · ' + act.a.map(label).join(' + ') : ''),
-          b === 4 ? 'ult' : 'cast',
+          r.type === 'M'
+            ? r.name
+            : (formById(h.form) ?? cards[h.id]).name +
+                ' khai ' +
+                r.name +
+                (act.a.length ? ' · ' + act.a.map(label).join(' + ') : ''),
+          b === 4 || r.type === 'M' ? 'ult' : 'cast',
           [j, ...act.a],
           j,
+          r.type === 'M' ? 'mandate' : undefined,
         )
       if ((b > 0 || h.form) && b <= 3) h.used |= 1 << b
       if (r.type === 'R') h.r = -1
       if (r.type === 'L') h.l = false
       if (r.type === 'B') s.ult[q] = true
+      if (isPeerUltimate(r.type)) h.usedUltimate = true
       force(j, -r.cost)
       if (r.type === 'V') banish(j)
     }
@@ -673,6 +753,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         revision: effectRevision,
         state: s,
         men: m,
+        cards,
         action: act,
         blocked,
         caster: j,
@@ -693,6 +774,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         force,
         steal,
         banish,
+        defeatKing,
         rescue,
         intoLine,
         raiseField: (id, scope, turns) => {
@@ -810,17 +892,22 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         const reason = promotionOff(s, i, a.form)
         if (reason) throw Error(reason)
         const branch = formById(a.form)!,
-          king = m[i]
+          unit = m[i]
         expose(i, false)
-        force(i, -king.n)
-        king.form = a.form
-        king.used = 0
-        king.l = false
-        s.ult[t] = false
-        s.orders[t] = false
+        force(i, -unit.n)
+        unit.form = a.form
+        unit.used = 0
+        unit.l = false
+        if (branch.king) {
+          s.ult[t] = false
+          s.orders[t] = false
+        } else {
+          unit.promotedTurn = s.turn
+          delete unit.usedUltimate
+        }
         if (log)
           log(label(i) + ' · Thăng Vị thành ' + branch.name + ' · ' + branch.tag, 'promote', [i], i)
-        finish(opposite(t))
+        finish(branch.id === xpForms.emperor ? t : opposite(t))
         break
       }
       case 'reset': {
@@ -832,11 +919,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         w.n = 0
         w.f = false
         w.used = 0
+        delete w.form
+        delete w.promotedTurn
+        delete w.usedUltimate
         clear(i)
         if (cards[w.id].king) {
           s.ult[t] = false
           s.orders[t] = false
-          delete w.form
         }
         if (log) log('Quy Nguyên ' + label(i) + ' · −1 Ấn, về gốc, ẩn, 0 Lực', 'return', [i])
         finish(opposite(t))
@@ -893,6 +982,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         break
       }
       case 'cast':
+        if (s.xpRules && remember && a.b > 0 && a.i >= 0 && !a.hits.length && !s.ask)
+          s.recentCasts = [...(s.recentCasts ?? []).slice(-15), castSignature(s, a)]
         pay(a)
         if (s.ask === 'block') {
           const pending = requirePending(s)
@@ -905,7 +996,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             )
           resolve(a, pending)
           finish(opposite(t))
-        } else if (a.b === 4) {
+        } else if (a.b === 4 || castSkill(cards, a).type === 'M') {
           resolve(a)
           finish(opposite(t))
         } else {
@@ -930,7 +1021,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
     )
     const fields = s.fields?.length && fieldKey(s)
-    registerStart(s, [key, fields, weatherKey(s, revision)].filter(Boolean).join('/'))
+    const xp = s.xpRules && s.men.map((m) => Number(!!m.usedUltimate)).join('')
+    registerStart(
+      s,
+      [key, fields, weatherKey(s, revision), xp, s.mandateReady].filter(Boolean).join('/'),
+    )
   }
   // Either player may claim before the first action. Declining is not a pass.
   function decideDraw(source: State, claim: boolean): State {
@@ -969,6 +1064,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     step,
     actionKey,
     moveSignature,
+    castSignature,
     currentOrder,
     pushTargets,
     promotionOff,

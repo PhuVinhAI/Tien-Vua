@@ -45,6 +45,10 @@ async function tap(s: string) {
   el!.click()
   await nextTick()
 }
+async function useSkill(selector: string) {
+  await tap(selector)
+  await tap('.skill-preview-use')
+}
 beforeEach(() => {
   document.body.innerHTML = '<main><div id="app"></div></main>'
   localStorage.clear()
@@ -113,9 +117,9 @@ it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích c
   expect(text('.quick-rune:nth-child(2) .rune-lock')).toContain('ô 1–3')
   await tap('.quick-rune:nth-child(2)')
   expect(text('dialog')).toContain('Chọc thủng')
-  expect(text('.live-cast .skill-choices .codex-live')).toContain('ô 1–3')
-  expect(get('.live-cast .skill-choices .rune-row')).toBeTruthy()
-  expect(get('.codex-read .codex-live')).toBeNull()
+  expect(text('.skill-preview-lock')).toContain('ô 1–3')
+  expect(get('.skill-preview-use:disabled')).toBeTruthy()
+  expect(get('dialog .rune-row')).toBeNull()
 })
 it.each([0, 1] as const)('Thanh tên báo quyền mở màn Q trong Đấu máy ở ghế %s', async (me) => {
   const m = game('open')
@@ -136,9 +140,7 @@ it('Đếm lượt hồi trong thẻ Gọi Bão và Dựng Phong Kỳ trên sân
   m.s.men[1].n = 0
   await mount(m)
 
-  expect(get('.battle-crown .weather-badge')?.getAttribute('aria-label')).toBe(
-    'Thời tiết · Trời Quang · Xem thông tin',
-  )
+  expect(get('.battle-crown .world-badge')?.getAttribute('aria-label')).toBe('Thế giới')
   for (const [lane, tier, skill] of [
     [0, 1, 'Gọi Bão'],
     [1, 4, 'Dựng Phong Kỳ'],
@@ -148,8 +150,8 @@ it('Đếm lượt hồi trong thẻ Gọi Bão và Dựng Phong Kỳ trên sân
     expect(text(rune)).toContain(skill)
     expect(text(rune + ' .rune-lock')).toBe('Còn 2 lượt hồi')
     await tap(rune)
-    expect(text('dialog .codex-read')).toContain(skill)
-    expect(text('dialog .codex-live')).toContain('Còn 2 lượt hồi')
+    expect(text('dialog .ability')).toContain(skill)
+    expect(text('dialog .skill-preview-lock')).toContain('Còn 2 lượt hồi')
     await tap('dialog .modal-close')
   }
 })
@@ -200,7 +202,7 @@ it('Đích tự chọn không bị xóa khi chạm lại, bấm lùi hoặc mở
   const m = game('XP-B')
   await mount(m)
   await tap('[data-lane="2"] .dv-road')
-  await tap('.quick-rune.usable')
+  await useSkill('.quick-rune.usable')
   expect(text('[data-lane="6"] .lane-role')).toContain('Đã chọn')
   await tap('[data-lane="6"] .dv-road')
   await tap('.tray-back')
@@ -214,7 +216,7 @@ it('Vai trò trên cầu đi theo thứ tự chọn của Tách trận', async (
   Object.assign(m.s.men[0], { form: 'XP-B', known: true, f: true })
   await mount(m)
   await tap('[data-lane="0"] .dv-road')
-  await tap('.quick-rune.usable')
+  await useSkill('.quick-rune.usable')
   expect(text('[data-lane="4"] .lane-role')).toContain('1 · Lùi')
   await tap('[data-lane="4"] .dv-road')
   expect(text('[data-lane="5"] .lane-role')).toContain('2 · Đẩy')
@@ -235,7 +237,7 @@ it('Chiêu đang tới đi kèm đích, tất cả cách đáp hợp lệ và b�
   const guards = responses(E.legal(m.s))
   expect(guards.length).toBeGreaterThan(1)
   expect(document.querySelectorAll('.reply-guard')).toHaveLength(guards.length)
-  await tap('.reply-guard')
+  await useSkill('.reply-guard')
   expect(get('.tray-commit')).toBeTruthy()
   await tap('.tray-close')
   await tap('.response-bar .tray-stop')
@@ -304,6 +306,7 @@ it('Phát lại 153 thao tác và cả hai lần Vạn mã khớp với từng n
   const p = ['XP-V', 'XP-T', 'LT-H', 'TC-S'],
     q = ['XP-V', 'XP-T', 'XP-G', 'XP-K']
   const m = { ...game('XP-B'), s: E.init([p, q], [...p, ...q]) }
+  delete m.s.xpRules
   const expected: string[] = []
   let start15 = -1
   for (const event of road) {
@@ -684,6 +687,14 @@ for (const mode of ['Đấu máy', 'PvP']) {
     await render(m)
     await tap('[data-lane="' + i + '"] .dv-road')
     await tap('.quick-rune.usable')
+    expect(text('dialog .ability')).toContain('Chấm son')
+    expect(text('dialog .ability')).toContain('Hiệu ứng')
+    expect(get('.spell-preview')).toBeNull()
+    expect(JSON.stringify(m.s)).toEqual(before)
+    await tap('.skill-preview-actions button:first-child')
+    expect(get('dialog')).toBeNull()
+    expect(get('.field-pop .quick-rune.usable')).toBeTruthy()
+    await useSkill('.quick-rune.usable')
     expect(text('.spell-preview .spell-origin')).toContain('Chấm son')
     expect(text('.spell-preview .spell-price')).toContain('Lộ khi khai')
     expect(get('.spell-target')).toBeNull()
@@ -706,7 +717,7 @@ for (const mode of ['Đấu máy', 'PvP']) {
     Object.assign(m.s.men[0], { form: 'XP-B', known: true, f: true })
     await render(m)
     await tap('[data-lane="0"] .dv-road')
-    await tap('.quick-rune.usable')
+    await useSkill('.quick-rune.usable')
     expect(text('.spell-preview')).toContain('Chọn quân sẽ lùi')
     expect(text('.spell-preview')).not.toContain('Q · Vàng')
     await tap('[data-lane="4"] .dv-road')
@@ -724,7 +735,7 @@ for (const mode of ['Đấu máy', 'PvP']) {
     const m = game('block')
     m.s.men[5].n = 3
     await render(m)
-    await tap('.reply-guard')
+    await useSkill('.reply-guard')
     expect(text('.spell-preview')).toContain('Dựng khiên')
     expect(text('.spell-preview')).toContain('Nhân Vương')
     await tap('.tray-close')
@@ -743,7 +754,7 @@ it.each(['Đấu máy', 'PvP'])('%s · Rút quân chỉ hiện số bước sau 
   if (mode === 'PvP') await mountOnline(m)
   else await mount(m)
   await tap('[data-lane="0"] .dv-road')
-  await tap('.quick-rune.usable')
+  await useSkill('.quick-rune.usable')
   await tap('[data-lane="2"] .dv-road')
   expect(text('.spell-target')).toContain('Cung thủ')
   expect(text('.spell-effect')).toContain('Chọn số bước')
@@ -766,7 +777,7 @@ it.each(['Đấu máy', 'PvP'])('%s · Dệt lối chọn riêng ô tiến và �
   if (mode === 'PvP') await mountOnline(m)
   else await mount(m)
   await tap('[data-lane="1"] .dv-road')
-  await tap('.quick-rune:nth-child(3)')
+  await useSkill('.quick-rune:nth-child(3)')
   await tap('[data-lane="0"] .dv-road')
   expect(text('.spell-effect')).toContain('Chọn tiến hay lùi')
   expect(get('.tray-commit')).toBeNull()

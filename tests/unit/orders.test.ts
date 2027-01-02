@@ -77,6 +77,7 @@ it('QN sau khi rơi do cú chính không tạo ô đáp mới', () => {
 it('Xé hàng làm quân rơi chỉ ảnh hưởng đến khả năng đẩy, không đổi lệnh', () => {
   for (const cmd of [1, 5, CHOOSE_Q]) {
     const s = E.step(initial(), { kind: 'open', i: 1 })
+    delete s.xpRules
     s.cmd = cmd
     s.men[5].p = 4
     const spell = E.legal(s).find((a) => a.code === 'XP-V:0' && a.a?.[0] === 5)!

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-defineProps<{ id: string | number; isKing: boolean }>()
+import type { PieceBadge } from './presentation'
+import RoyalPieceBadges from './RoyalPieceBadges.vue'
+defineProps<{ id: string | number; isKing: boolean; badges?: readonly PieceBadge[] }>()
+const emit = defineEmits<{ badge: [id?: string] }>()
 const uid = 'stone' + useId()
 </script>
 <template>
@@ -75,5 +78,11 @@ const uid = 'stone' + useId()
       {{ id }}
     </text>
     <ellipse cx="27" cy="52" rx="11" ry="1.5" fill="var(--hue)" />
+    <RoyalPieceBadges
+      v-if="badges?.length"
+      :badges="badges"
+      transform="scale(.59)"
+      @read="emit('badge', $event)"
+    />
   </svg>
 </template>

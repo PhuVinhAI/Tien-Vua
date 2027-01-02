@@ -11,7 +11,8 @@ import BlindBoard from '../legacy/manual/BlindBoard.vue'
 import { manual } from '../legacy/manual/manual'
 import { rulings } from '../../src/features/learn/rulings'
 import { prepare } from '../../src/features/learn/course'
-import { branches } from '../../src/core/promotion'
+import { allBranches, availableForm } from '../../src/core/promotion'
+import { STORM_RECALL_REVISION } from '../../src/core/skills/types'
 import { prefix } from '../../src/domain/storage'
 let app: App | undefined
 const all = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s))
@@ -164,28 +165,31 @@ it('Có thể bỏ chọn kín giữa chừng mà vẫn còn ván trước', asy
   expect(all('dialog')).toHaveLength(0)
   expect(JSON.stringify(desk.G)).toBe(saved)
 })
-it.each(branches)('Dạng $id mất nhánh nhưng giữ cả bốn mức Lực và dấu VU ở cả hai phe', (f) => {
-  for (const t of [0, 1] as const)
-    for (const n of [0, 1, 2, 3])
-      for (const spent of [true, false]) {
-        const team = list(f.set)
-        const s = E.init([team, team], [...team, ...team]),
-          i = t * 4
-        s.phase = 'move'
-        s.at = s.who = t
-        s.cmd = i
-        s.ult[t] = spent
-        Object.assign(s.men[i], { p: 4, n, form: f.id, known: true, f: true })
-        const restored = E.step(s, { kind: 'move', i, n: 1 })
-        expect(restored.men[i]).toMatchObject({ p: 0, n, f: true, known: true })
-        expect(restored.men[i].form).toBeUndefined()
-        expect(restored.ult[t]).toBe(spent)
-        expect(restored.seals[t]).toBe(2)
-        const qn = E.step(restored, { kind: 'reset', i })
-        expect(qn.men[i]).toMatchObject({ p: 0, n: 0, f: false, known: true })
-        expect(qn.ult[t]).toBe(false)
-      }
-})
+it.each(allBranches.filter((form) => availableForm(form, STORM_RECALL_REVISION)))(
+  'Dạng $id mất nhánh nhưng giữ cả bốn mức Lực và dấu VU ở cả hai phe',
+  (f) => {
+    for (const t of [0, 1] as const)
+      for (const n of [0, 1, 2, 3])
+        for (const spent of [true, false]) {
+          const team = list(f.set)
+          const s = E.init([team, team], [...team, ...team]),
+            i = t * 4
+          s.phase = 'move'
+          s.at = s.who = t
+          s.cmd = i
+          s.ult[t] = spent
+          Object.assign(s.men[i], { p: 4, n, form: f.id, known: true, f: true })
+          const restored = E.step(s, { kind: 'move', i, n: 1 })
+          expect(restored.men[i]).toMatchObject({ p: 0, n, f: true, known: true })
+          expect(restored.men[i].form).toBeUndefined()
+          expect(restored.ult[t]).toBe(spent)
+          expect(restored.seals[t]).toBe(2)
+          const qn = E.step(restored, { kind: 'reset', i })
+          expect(qn.men[i]).toMatchObject({ p: 0, n: 0, f: false, known: true })
+          expect(qn.ult[t]).toBe(false)
+        }
+  },
+)
 it('Cùng thế có thể chuyển nhánh hoặc dùng VU, không cộng dồn 3 Lực', () => {
   const exercises = rulings.lessons
   const a = prepare(exercises.find((l) => l.id === 'doi-nhanh')!),

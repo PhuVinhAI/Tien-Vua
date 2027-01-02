@@ -1145,7 +1145,7 @@ body dialog.sky-window[open] .sky-map .sky-node .sky-tag {
   box-shadow: none;
   border-radius: 0;
   color: #fff0c3;
-  padding-inline: max(13px, 9%);
+  padding-inline: clamp(9px, 2.35cqw, 18px);
 }
 body dialog.sky-window[open] .sky-map .sky-node[aria-pressed='true'] .sky-tag {
   background: var(--vh-gold);
@@ -1313,6 +1313,10 @@ body dialog.sky-window[open] .sky-book .sky-condition.ready {
   }
   body dialog.sky-window[open] .sky-book .ability h4 {
     font-size: 18px;
+  }
+  body dialog.sky-window[open] .sky-panel .sky-commit button.primary {
+    padding-inline: 17px;
+    font-size: clamp(13px, 4.2vw, 15px);
   }
   body dialog.sky-window[open] .mbar .mt {
     font-size: 14px;

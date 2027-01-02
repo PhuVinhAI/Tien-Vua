@@ -3,6 +3,7 @@ import { PHUC_BAO_REVISION, RULES_REVISION, TU_SAC_REVISION } from './skills/typ
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
 import type { TerrainId } from './fieldEffects.ts'
+type RoyalFormSkill = { name: string; when: string; text: string; counter?: string }
 export type Branch = Unit & {
   base: string
   /** Immediate parent for the map. Omit for direct upgrades from base. */
@@ -11,11 +12,20 @@ export type Branch = Unit & {
   tag: string
   condition: string
   min: number
+  sinceRevision?: number
+  untilRevision?: number
+  // Public card text for the active form. Resolution belongs to the engine.
+  royalSkills?: { passive?: RoyalFormSkill; law?: RoyalFormSkill }
 }
-export const branches: Branch[] = data
-const registry = new Map(branches.map((x) => [x.id, x]))
+export const allBranches: Branch[] = data
+const registry = new Map(allBranches.map((x) => [x.id, x]))
 export const formById = (id?: string) => (id ? registry.get(id) : undefined)
-export const formsOf = (id: string) => branches.filter((x) => x.base === id)
+export const availableForm = (form: Branch, revision: number) =>
+  (form.sinceRevision === undefined || revision >= form.sinceRevision) &&
+  (form.untilRevision === undefined || revision < form.untilRevision)
+export const branches = allBranches.filter((form) => availableForm(form, RULES_REVISION))
+export const formsOf = (id: string, revision = RULES_REVISION) =>
+  allBranches.filter((form) => form.base === id && availableForm(form, revision))
 export interface Position {
   p: number[]
   main: number

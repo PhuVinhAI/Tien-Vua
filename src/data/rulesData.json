@@ -5,7 +5,7 @@
       "Mỗi phe có tối đa 3 Ấn và bắt đầu với cả 3 Ấn công khai. Mỗi lần Hộ Giá, Kháng Chỉ hoặc Quy Nguyên (QN) đều tốn 1 Ấn. Được dùng cả Ấn cuối. Vua giữ Ấn của phe, không giao cho tướng.",
       "Khi Vua vượt ô 4, lật Vua rồi kiểm tra số Ấn trước khi trừ. Nếu còn ít nhất 1 Ấn, Vua tự dùng đúng 1 Ấn để Hộ Giá, về ô 0 và vẫn lộ. Vua luôn giữ nguyên lượng Lực đang có, kể cả khi Thoái Vị. Kể cả khi vừa dùng Ấn cuối, Vua vẫn an toàn. Đây là luật tự động, không thể chặn và không kích hoạt chiêu cần lùi, Lộ hay Rơi. Nếu Vua đã có 0 Ấn trước khi rơi, trục xuất Vua ngay và phe đó thua.",
       "Thoái Vị xảy ra khi Hộ Giá cứu Vua đã Thăng Vị. Vua mất nhánh, trở về TV0 ở ô 0 và giữ nguyên 0–3 Lực hiện có. Vua vẫn lộ, dùng bộ chiêu gốc và giữ dấu đã dùng ở từng bậc. Hộ Giá không cấp thêm lệnh hay VU. Khi Thoái Vị, trạng thái VU của nhánh chuyển về TV0.",
-      "Trong các bộ hiện có, Kháng Chỉ chặn một chiêu đối phương đang khai, trừ Vương Uy. Kháng Chỉ không làm lộ Vua. Quy Nguyên đưa một quân nhà về trạng thái đầu ván. Hết Ấn vẫn được dùng Vương Lệnh nếu Vua còn ẩn.",
+      "Dùng Kháng Chỉ ở cửa đáp của chiêu đối phương. Kháng Chỉ giữ kín màu Vua. Quy Nguyên đưa một quân nhà về trạng thái đầu ván. Hết Ấn vẫn được dùng Vương Lệnh nếu Vua còn ẩn.",
       "Nếu giữ cả 3 Ấn để Hộ Giá, Vua sống qua ba lần rơi đầu và thua ở lần thứ tư. Nếu đã tiêu 1 Ấn cho việc khác, Vua còn được cứu hai lần. Dùng hết Ấn vẫn được chơi tiếp cho đến khi Vua rơi lần nữa."
     ],
     [
@@ -102,40 +102,32 @@
       "Vương Uy (VU)",
       "Vương Uy có trong mọi ván. Người chơi tự chọn thời điểm khai. Trong lượt mình, Vua trên cầu cần đủ 3 Lực và thỏa điều kiện riêng của chiêu. Khi khai, Vua lộ, tiêu 3 Lực và đánh dấu đã dùng VU. Khai VU không tốn Ấn.",
       "Vua có một lần khai VU khi bắt đầu ván và một lần mới sau mỗi lần chính Vua đó Quy Nguyên. Quyền chưa dùng không cộng dồn. QN đưa Vua về TV0 với 0 Lực, nên phải tích lại 3 Lực và dàn đúng thế.",
-      "Sang lượt, hồi chiêu theo đèn, Hộ Giá hoặc QN một tướng đều không cấp lại VU cho Vua. Mỗi lần Thăng Vị vào một nhánh TV1, Vua nhận một lần dùng VU của nhánh mới. Khi Thoái Vị, nếu VU đã dùng thì VU gốc cũng khóa. Nếu VU nhánh chưa dùng, quyền đó chuyển về TV0, kể cả khi VU gốc đã dùng trước lúc TV. Nếu giữ đủ 3 Lực và đúng thế, có thể khai VU gốc ngay khi đến quyền trong lượt mình, kể cả lần hai trong cùng lượt. Ví dụ Bá Vương dùng Vạn mã, lên Chấn Vương rồi Thoái Vị khi VU nhánh chưa dùng. Khi tái lập hai cặp ngang ngoài gốc và đủ Lực, Vạn mã dùng được lần hai.",
+      "Sang lượt, hồi Lực và Quy Nguyên Tướng giữ nguyên dấu Uy của Vua. Mỗi dạng Vua có Uy nhận một quyền khai khi vừa lên. Khi Hộ Giá làm Thoái Vị, dấu của dạng vừa rời chuyển về Vương Uy gốc. Quyền chưa dùng có thể khai ngay khi đủ 3 Lực, đúng thế và đến quyền.",
       "Kháng Chỉ và Chặn thường không chặn được VU. Chỉ chiêu ghi rõ khắc chế VU mới chặn được. Dù bị chặn vẫn mất phí và lần dùng. Hai bên giải quyết xong VU trước khi tiếp tục. Các chiêu chuẩn bị hoặc nối tiếp vẫn có thể bị chặn bình thường."
     ],
     [
       "Quy ước ký hiệu",
       "VL là Vương Lệnh của Vua gốc, miễn phí và giữ kín màu. L0–L3 là các chiêu thường cần tối thiểu 0–3 Lực. Phí thực trả ghi riêng trên thẻ. Khi Vua lên TV1, chiêu đầu tiên chuyển thành L0.",
-      "Ấn là tài nguyên chung của phe, tối đa 3. Dùng 1 Ấn để Hộ Giá, Kháng Chỉ hoặc Quy Nguyên. QN là Quy Nguyên. VU là Vương Uy, tuyệt kỹ riêng của Vua.",
-      "TV: Thăng Vị. TV0 là thân phận gốc; TV1-A, TV1-B là hai nhánh ở tầng thăng vị thứ nhất; TV2-A.1 và TV2-A.2 là các nhánh con đi từ TV1-A. Mã đường nhánh có thể nối dài, độc lập với ID của quân, mã chiêu L0–L3 và lượng Lực hiện có. Ví dụ TV1-A · 0 Lực nghĩa là quân ở thân phận thăng vị nhánh A, hiện không có tài nguyên Lực. Số nhánh và số tầng không cố định.",
-      "TV★ · Thăng Vị Tối Thượng. Theo thiết kế, Thiên Đế ở cuối Đế Lộ, sau Thần Vương TV2. TV★ không dùng Lực, chỉ có Thiên Mệnh và chưa áp dụng trong ván.",
-      "TM · Thiên Mệnh. Chiêu riêng của TV★, nằm ngoài L0–L3 và Vương Uy. Chủ quân có thể khai ngay khi chuyển dạng. Thiên Mệnh không thể bị chặn. Phe sở hữu thắng khi chiêu có hiệu lực.",
-      "Mỗi Vua gốc có hai nhánh TV1. Xem từng nhánh trong Sổ quân. Đội hình luôn dùng ID gốc."
+      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn có nhánh dùng tag như TV1-A và TV1-B.",
+      "TK là Tuyệt Kỹ của Tướng Vô Song. TM là Thiên Mệnh, chiêu duy nhất của Thiên Đế. Xem lộ trình từng quân trong Sổ quân. Đội hình luôn dùng ID gốc."
     ],
     [
-      "Thăng Vị (TV) · Hai nhánh cho mỗi Vua",
-      "Khi có quyền trước hoặc sau cú đẩy chính trong lượt mình, chọn một nhánh hợp lệ cho Vua TV0 trên cầu. Vua ẩn hoặc đã lộ đều được. Cần đủ Lực và thế cờ ngay lúc chọn. Đang xử lý chặn, chọn đích hay nhận Lực thưởng thì phải xử lý xong trước.",
-      "Giữ nguyên quân cờ, quyền sở hữu, màu cầu, số ánh xạ 1–4 và vị trí. Khi lên TV1, đặt Lực về 0. Bộ kỹ năng của nhánh mới thay thế toàn bộ chiêu cũ. Các nhánh TV1 hiện có dùng L0–L3 theo quy tắc ngưỡng Lực, phí và hồi chiêu chung. Thăng vị luôn công khai thân phận: nếu quân còn ẩn, phải xác nhận dạng cũ, sau đó công khai dạng mới và mã nhánh TV; nếu đã lộ, vẫn công khai dạng mới. Quân sau TV ở trạng thái đã lộ. Vì đã lộ, mọi dạng TV1 trở lên (và TV★) không sở hữu kỹ năng Sân, Sân · Ứng, Sân · Chặn hoặc Lộ. Những kỹ năng trên cầu không yêu cầu ẩn, như Chủ động, Ứng và Chặn, vẫn được thiết kế bình thường.",
-      "Vua Thăng Vị giữ số Ấn hiện tại, kể cả 0. Ở các nhánh TV1 hiện có, Vua nhận Vương Uy của dạng mới. Vì đã lộ, Vua sau Thăng Vị không thể dùng Vương Lệnh. Dù đã dùng VU ở dạng trước, Vua được khai VU một lần ở dạng vừa nhận nếu đủ 3 Lực và đúng điều kiện. VU vẫn chỉ bị chặn bởi chiêu chuyên khắc chế.",
-      "Quy Nguyên bỏ dạng Thăng Vị và toàn bộ chiêu của nhánh hiện tại. Quân về TV0 ở ô 0, ẩn và 0 Lực, lấy lại bộ chiêu gốc. Vua lấy lại cả Vương Lệnh và một lần dùng VU gốc. Phe chỉ giữ số Ấn còn lại sau khi trả phí QN. Muốn trở lại nhánh cũ hoặc đi nhánh khác, đi từ TV0 và đạt lại điều kiện từng bước.",
-      "TV là hành động chuyển dạng, không phải chiêu thông thường. Không thể dùng Kháng Chỉ để ngăn hoặc hủy một lần TV hợp lệ. Đối thủ vẫn có thể phá điều kiện trước khi TV hoặc khắc chế các chiêu của dạng mới theo luật riêng. Quyền can thiệp bằng kỹ năng chuyên biệt vào TV sẽ được bàn thêm khi thiết kế pack.",
-      "Khi lên TV1, dùng hết Lực đang có, kể cả phần vượt yêu cầu. Đối thủ nhận quyền đáp trước. Khi đến quyền, chủ quân có thể dùng chiêu mới nếu đủ điều kiện.",
-      "Dù rơi do cú chính hay do chiêu, Vua đã Thăng Vị được Hộ Giá cứu sẽ thoái vị về TV0, giữ nguyên lượng Lực tại thời điểm được cứu. Lần cứu này tốn đúng 1 Ấn. Vua vẫn lộ và giữ dấu chiêu đã dùng. Ngay khi đến quyền trong lượt mình, Vua có thể lên lại nhánh cũ hoặc chọn nhánh khác nếu đủ Lực và đúng thế tại ô 0. Lên lại TV1 vẫn tiêu toàn bộ Lực và cấp một quyền VU của nhánh. Quy Nguyên vẫn đưa Lực về 0."
+      "Thăng Vị (TV)",
+      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Xung Phong có một đường thẳng cho từng quân. Ba tướng lên Vô Song. Bá Vương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
+      "Thăng Vị giữ màu, vị trí, số quân và Ấn. Quân công khai dạng mới, tiêu hết Lực và chuyển quyền cho đối thủ. Thiên Đế giữ quyền để khai Thiên Mệnh ngay.",
+      "Vua nhận quyền Uy của dạng mới. Tướng Vô Song nhận một Tuyệt Kỹ phí 3 Lực. Hồi Lực, sang lượt và kéo từ Vực giữ dấu Tuyệt Kỹ. Quy Nguyên đưa quân về dạng gốc, ẩn và 0 Lực. Lên lại Vô Song sau Quy Nguyên cấp lại Tuyệt Kỹ.",
+      "Bá Vương · Thánh Vương có Thánh Tính Dẫn Lối. Thần Vương kế thừa Dẫn Lối và có Thần Luật Lệch Hàng. Cả hai phe xem được huy hiệu trên Vua đã lộ.",
+      "Hộ Giá đưa Vua về dạng gốc với lượng Lực, dấu có sẵn và quyền Uy của dạng vừa rời. Lên lại cần đúng dạng liền trước, đủ Lực và thế trên sân."
     ],
     [
-      "Thăng Vị Tối Thượng (TV★) · Thiên Mệnh (TM) · Chưa áp dụng",
-      "TV★ là dạng Thăng Vị mạnh nhất. Mỗi nhánh chỉ có một chiêu duy nhất mang tên Thiên Mệnh (TM). Chiêu này thay toàn bộ kỹ năng cũ, kể cả Vương Uy của Vua.",
-      "TV★ không dùng Lực. Khi chuyển dạng, bỏ thanh Lực của quân đó. Thiên Mệnh nằm ngoài L0–L3, không có ngưỡng Lực, phí Lực hay hồi chiêu theo đèn.",
-      "Đạt TV★ chưa kết thúc ván. Ngay khi công khai dạng mới, chủ quân có quyền tuyên bố “Khai Thiên Mệnh!” trước khi chuyển quyền cho đối thủ.",
-      "Thiên Mệnh không thể bị chặn. Kháng Chỉ, chiêu Chặn và cả chiêu chuyên khắc chế đều vô hiệu. Không mở lượt đáp giữa lúc khai chiêu và lúc xử lý hiệu ứng. Phe sở hữu chỉ thắng khi Thiên Mệnh có hiệu lực, kể cả khi Vua địch còn đủ 3 Ấn.",
-      "Muốn ngăn đòn kết thúc này, hãy phá điều kiện của nhánh trước khi đối thủ lên TV★. Các bộ và pack hiện tại chưa có nhánh TV★."
+      "Thiên Đế và Thiên Mệnh",
+      "Bá Vương · Thần Vương lên Thiên Đế khi đủ 3 Lực và đội giữ đúng thế từ đầu lượt tới lúc lên. Thiên Đế chỉ có Hợp Kích Tiễn Vua.",
+      "Hợp Kích Tiễn Vua là chiêu duy nhất của Thiên Đế. Khai trước khi chuyển quyền, miễn phí và giải quyết tức thì. Chiêu trục xuất thẳng Vua địch và Xung Phong thắng ngay khi hiệu ứng có hiệu lực. Đối thủ phá thế hợp kích trước lúc Bá Vương lên dạng."
     ],
     [
       "Hòa và lặp thế đầu lượt",
       "Ghi nhận lần đầu sau khi Q chỉ màu mở màn. Các lần sau xét ngay đầu mỗi lượt trước bất kỳ hành động nào. Cùng thế xuất hiện từ lần thứ ba thì một trong hai bên được yêu cầu hòa ngay. Không cần lặp liên tiếp. Chọn chơi tiếp không tốn lượt, không tính nhường. Đi tiếp sẽ khép quyền hòa đến lần lặp phù hợp kế tiếp.",
-      "So chủ lượt, lệnh gốc đã chốt (kể cả quyền chọn phe), Ấn, quyền VU, vị trí và vùng của từng quân, Lực, trạng thái ẩn, đã từng lộ và nhánh TV. Cầu trống không thay lệnh gốc khi so. Không đếm những thế trùng giữa combo hay giữa lượt.",
+      "So chủ lượt, lệnh gốc đã chốt (kể cả quyền chọn phe), Ấn, quyền Uy và Tuyệt Kỹ, vị trí và vùng của từng quân, Lực, trạng thái ẩn, đã từng lộ, dạng Thăng Vị và điều kiện Thiên Mệnh từ đầu lượt. Cầu trống không thay lệnh gốc khi so. Không đếm những thế trùng giữa combo hay giữa lượt.",
       "Đấu máy cho bạn chọn hòa hoặc chơi tiếp ở lần ba. Nếu chính thế đó xuất hiện lần bốn, máy yêu cầu hòa. Ván cũ chưa ghi lịch sử bắt đầu đếm từ đầu lượt tiếp theo."
     ],
     [
@@ -146,7 +138,7 @@
     [
       "Định hướng phát triển theo mùa",
       "Luật nền đã được chốt. Giữ ổn định sân, cấu trúc 1 Vua + 3 Tướng, cách đi quân, Ẩn/Lộ, Lực, Ấn, Quy Nguyên, chuỗi chiêu và các nguyên tắc chung. Chỉ sửa luật nền khi phát hiện lỗi nghiêm trọng hoặc mâu thuẫn cần thiết để trò chơi vận hành.",
-      "Giai đoạn hiện tại tập trung chơi thử Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều, Lam Hải, Phục Bão và pack bổ trợ Hợp Binh. Có thể ghép chéo quân giữa các bộ và pack. Mỗi Vua có hai nhánh đang chơi, TV1-A và TV1-B. TV★ vẫn đang ở giai đoạn ý tưởng.",
+      "Giai đoạn hiện tại chơi Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều, Lam Hải, Phục Bão và pack Hợp Binh. Có thể ghép chéo quân. Xung Phong dùng lộ trình thẳng và Thiên Mệnh. Các Vua khác dùng nhánh hiện hành.",
       "Mỗi mùa tập trung vào một hướng chính: một kiểu tương tác mới với luật, một cơ chế mở rộng hoặc một lối chơi mới. Phát hành theo từng bộ và pack; không bắt buộc thêm cơ chế nền mới mỗi mùa.",
       "Quân cũ phải còn cơ hội phối hợp với quân mới. Không lấy tăng sức mạnh làm mục tiêu mùa mới. Giữ các bộ cơ bản dễ học nhưng vẫn có giá trị khi thi đấu và ghép đội với nội dung nâng cao."
     ],
@@ -161,7 +153,7 @@
       "Banlist — quy định thi đấu và trạng thái hiện tại",
       "Tự do: quân được chọn và kết hợp bình thường theo luật xếp đội.",
       "Hạn chế: quân vẫn được chọn, nhưng không được xếp cùng một hay nhiều quân khác thuộc tổ hợp bị hạn chế. Ghi rõ ID các quân trong tổ hợp; không tự động cấm toàn bộ quân thành phần.",
-      "Cấm: quân không được chọn trong đội hình thi đấu chính thức của mùa áp dụng. Có thể chơi thử riêng ngoài giải nếu hai người đồng ý.",
+      "Luật 94 áp dụng bộ Xung Phong đã chỉnh cho ván mới. Ván đang chơi và bản ghi cũ tiếp tục đọc bộ chiêu đã lưu cho Xung Phong.",
       "Banlist có thể thay đổi theo meta, kể cả gỡ hạn chế hoặc đưa quân cũ trở lại. Mỗi lần cập nhật ghi mùa/phiên bản, thời điểm hiệu lực, ID quân hoặc tổ hợp, lý do và trạng thái mới; áp dụng từ ván hoặc giải tiếp theo đã công bố, không đổi giữa ván.",
       "Tất cả quân gốc trong các bộ và pack, gồm Phục Bão, đều ở trạng thái Tự do. Chưa có quân bị cấm hay tổ hợp bị hạn chế. Hai bên dùng luật xếp đội chung."
     ]
@@ -169,11 +161,11 @@
   "ideas": [
     [
       "TV · Cây thăng vị trong trận",
-      "Đã mở TV1-A và TV1-B cho mỗi Vua. Các nhánh của Tướng, TV2 và TV★ để dành cho các mùa sau. Từ TV1, chiêu thường không dùng Sân hay Lộ."
+      "Cây Thăng Vị cho thấy dạng hiện tại, dạng kế tiếp và điều kiện lên. Lộ trình có thể đi thẳng hoặc có nhánh tùy đội."
     ],
     [
-      "TV★ · Thiên Mệnh (TM)",
-      "TV★ không dùng Lực. Mỗi nhánh chỉ có một chiêu duy nhất là Thiên Mệnh, nằm ngoài L0–L3 và Vương Uy. Chủ quân được khai ngay khi chuyển dạng. Thiên Mệnh không thể bị chặn. Phe sở hữu chỉ thắng khi Thiên Mệnh có hiệu lực. Đội và pack tương lai có thể giúp dựng thế để lên TV★ sớm hoặc phá điều kiện của đối phương trước khi họ Thăng Vị."
+      "Thiên Mệnh (TM)",
+      "Mỗi Thiên Mệnh có một thế chốt. Thiết kế cách dựng thế và cách phá từ các lượt trước khi Vua lên Thiên Đế."
     ],
     [
       "Ấn và mạng Vua",
@@ -276,6 +268,18 @@
     "B": [
       "Vương Uy",
       "Lượt mình, Vua trên cầu đủ 3 Lực và đúng điều kiện. Mỗi lần TV cấp một quyền mới. Thoái Vị chuyển dấu VU hiện tại về TV0. QN Vua cấp lại quyền VU gốc. Chỉ chiêu chuyên khắc chế VU mới được chặn."
+    ],
+    "T": [
+      "Tuyệt Kỹ",
+      "Lượt mình, Tướng Vô Song trên cầu cần 3 Lực. Khai một lần mỗi lượt lên dạng."
+    ],
+    "K": [
+      "Tuyệt Kỹ · Chặn",
+      "Tướng Vô Song trả 3 Lực để chặn một chiêu đủ điều kiện. Dùng cùng quyền Tuyệt Kỹ của Tướng."
+    ],
+    "M": [
+      "Thiên Mệnh",
+      "Khai ngay khi lên Thiên Đế. Giải quyết tức thì và kết thúc ván."
     ]
   }
 }

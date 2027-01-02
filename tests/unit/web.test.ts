@@ -187,13 +187,13 @@ it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chi
   await at('dialog .unitline')
   expect(all('dialog .ability').length).toBeGreaterThanOrEqual(4)
   await at('dialog .branch-tabs button', 2)
-  expect(all('dialog .codex-title h2')[0].textContent).toContain('Chấn Vương')
+  expect(all('dialog .codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
   await at('dialog .rune-row button', 4)
   await click('Đối chiếu', 'dialog button')
-  expect(all('dialog .codex-compare article')).toHaveLength(3)
-  expect(
-    all('dialog .codex-compare article').every((x) => x.textContent?.includes('Vương Uy')),
-  ).toBe(true)
+  const forms = all('dialog .codex-compare article')
+  expect(forms).toHaveLength(4)
+  for (const [i, title] of ['Vương Uy', 'Thánh Uy', 'Thần Uy'].entries())
+    expect(forms[i].textContent).toContain(title)
   await click('So sánh', 'dialog button')
   await at('dialog .compare .picker')
   expect(all('[role=option]')).toHaveLength(rosterBase.length)
@@ -214,9 +214,9 @@ it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chi
   await at('.filter-toggle')
   await click('Nhánh A', '.skill-scopes button')
   await click('VU', '.skill-scopes button')
-  expect(skillRows.value).toHaveLength(kingCount)
-  await at('.folio button', 1)
-  expect(all('.record').some((r) => r.textContent?.includes('Điều Phong Vương'))).toBe(true)
+  expect(skillRows.value).toHaveLength(branches.filter((f) => f.tag === 'TV1-A').length)
+  if (all('.folio button').length) await at('.folio button', 1)
+  expect(skillRows.value.some(({ u }) => u.name === 'Điều Phong Vương')).toBe(true)
   await click('Đặt lại', '.tools button')
   expect(all('.skill-scopes button[aria-pressed=true]')[0].textContent).toContain('Tất cả')
 })
@@ -233,16 +233,16 @@ it('Sổ quân mở từng cây tại hồ sơ và chỉ gắn VL cho Vương L�
   expect(cards.size).toBe(rosterBase.length)
   expect(kings).toBe(kingCount)
   await at('.collect-open')
-  expect(all('.sky-node')).toHaveLength(3)
+  expect(all('.sky-node')).toHaveLength(4)
   await at('.modal-close')
   await click('Chiêu gốc')
   expect(all('.roster-forms')).toHaveLength(0)
   expect(all('.char .chip.decree')).toHaveLength(kingCount)
   expect(all('.char .chip.decree').every((el) => el.textContent === 'VL')).toBe(true)
   await at('.char .textbtn')
-  expect(all('.sky-node')).toHaveLength(3)
+  expect(all('.sky-node')).toHaveLength(4)
   expect(all('.rune-row button')[0].textContent).toContain('VL')
-  await at('[data-form="XP-A"]')
+  await at('[data-form="XP-THANH"]')
   expect(all('.rune-row button')[0].textContent).toContain('L0')
   expect(all('.rune-row button.decree')).toHaveLength(0)
   await at('.modal-close')
@@ -446,15 +446,15 @@ it('Đấu máy chỉ chọn đội, giữ nguyên độ khó, phe và màu khi 
   expect(all('.bot-vault strong')[0].textContent).toBe('Đội thử')
   expect(all('.lineup-launch strong')[0].textContent).toBe('Đội thử')
 })
-it('Tìm theo Vương Uy của nhánh mở đúng chiêu nhưng đội vẫn dùng ID gốc', async () => {
+it('Tìm theo Thần Uy mở đúng chiêu và đội dùng ID gốc', async () => {
   await navigate('Đội hình')
   await at('.team-presets button', 1)
-  await searchTeam('thien bang dia liet')
+  await searchTeam('pha hai cau')
   expect(all('.draft-piece')).toHaveLength(1)
-  expect(all('.draft-piece')[0].textContent).toContain('Thiên băng địa liệt')
+  expect(all('.draft-piece')[0].textContent).toContain('Phá Hai Cầu')
   await at('.draft-info')
-  expect(all('.codex-title h2')[0].textContent).toBe('Chấn Vương')
-  expect(all('.rune-row button[aria-pressed=true]')[0].textContent).toContain('Thiên băng địa liệt')
+  expect(all('.codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
+  expect(all('.rune-row button[aria-pressed=true]')[0].textContent).toContain('Phá Hai Cầu')
   await at('dialog .mp button.primary')
   await at('.draft-apply')
   expect(desk.pairs[0].ids[0]).toBe('XP-V')
@@ -724,37 +724,31 @@ it('Tạo đội từ pack giữ ba tướng sau khi chọn dự bị, chỉ c�
   expect(desk.pairs[0].ids).toEqual(['XP-V', 'HB1-QS', 'HB1-HV', 'HB1-CK'])
   expect(teamCode(0, desk.pairs[0].ids)).toHaveLength(4)
 })
-it('TV★ trong Tra luật và Ý tưởng chỉ xét thắng khi chiêu duy nhất có hiệu lực', async () => {
+it('Thiên Mệnh trong Tra luật ghi đúng thời điểm kết thúc ván', async () => {
   await navigate('Luật chơi')
   const field = document.querySelector<HTMLInputElement>('input[aria-label="Tìm trong luật"]')!
-  field.value = 'toi thuong'
+  field.value = 'thien menh'
   field.dispatchEvent(new Event('input'))
   await nextTick()
-  const chapter = all('.law-index button').find((tab) => tab.textContent?.includes('TV★'))
+  const chapter = all('.law-index button').find((tab) =>
+    tab.textContent?.includes('Thiên Đế và Thiên Mệnh'),
+  )
   expect(chapter).toBeDefined()
   chapter!.click()
   await nextTick()
   const rule = all('#rulelist article').find((row) =>
-    row.querySelector('h2')?.textContent?.includes('TV★'),
+    row.querySelector('h2')?.textContent?.includes('Thiên Đế và Thiên Mệnh'),
   )
-  expect(rule?.textContent).toContain('Chưa áp dụng')
-  expect(rule?.textContent).toContain('Đạt TV★ chưa kết thúc ván')
-  expect(rule?.textContent).toContain('Khai Thiên Mệnh!')
+  expect(rule?.textContent).toContain('chiêu duy nhất của Thiên Đế')
+  expect(rule?.textContent).toContain('Hợp Kích Tiễn Vua')
   expect(rule?.textContent).toContain('trước khi chuyển quyền')
-  expect(rule?.textContent).toContain('Không mở lượt đáp')
+  expect(rule?.textContent).toContain('giải quyết tức thì')
+  expect(rule?.textContent).toContain('thắng ngay khi hiệu ứng có hiệu lực')
   await click('Ý tưởng mở rộng')
   const idea = all('dialog details').find((row) =>
-    row.querySelector('summary')?.textContent?.includes('TV★'),
+    row.querySelector('summary')?.textContent?.includes('Thiên Mệnh (TM)'),
   )
-  for (const entry of [rule, idea]) {
-    expect(entry?.textContent).toContain('một chiêu duy nhất')
-    expect(entry?.textContent).toContain('Thiên Mệnh (TM)')
-    expect(entry?.textContent).toContain('TV★ không dùng Lực')
-    expect(entry?.textContent).toContain('nằm ngoài L0–L3')
-    expect(entry?.textContent).toContain('Thiên Mệnh không thể bị chặn')
-    expect(entry?.textContent).toContain('chỉ thắng khi Thiên Mệnh có hiệu lực')
-    expect(entry?.textContent).not.toContain('0 Lực')
-  }
+  expect(idea?.textContent).toContain('cách phá từ các lượt trước')
 })
 
 it('Mở bìa bộ quân vẫn giữ riêng từng hình trên bến Vân Hải', async () => {
@@ -952,13 +946,13 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     Vigilia: ['Nhân Vương', 'Lính gác', 'Cung thủ', 'Sứ thần', 'Hộ vệ'],
     Aestuaria: ['Triều Vương', 'Mỏ neo', 'Thợ lặn', 'Hoa tiêu'],
   }
-  expect(branches.map((x) => x.name).slice(0, 6)).toEqual([
-    'Liệp Vương',
-    'Chấn Vương',
-    'Đồng Kính Vương',
-    'Nghịch Kính Vương',
-    'Trấn Vương',
-    'Cô Vương',
+  expect(branches.filter((f) => f.set === 'XP').map((f) => f.name)).toEqual([
+    'Kỵ binh · Vô Song',
+    'Thám mã · Vô Song',
+    'Giáo úy · Vô Song',
+    'Bá Vương · Thánh Vương',
+    'Bá Vương · Thần Vương',
+    'Bá Vương · Thiên Đế',
   ])
   for (const branch of branches) expect(profileOf(branch.id)).toBe(profileOf(branch.base))
   for (const land of realms.flatMap((w) => [w.name, ...w.regions.map((r) => r.name)])) {
@@ -974,7 +968,9 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
   for (const [land, names] of Object.entries(groups)) {
     roster.origin = search.origin = land
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
-    expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(10)
+    expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(
+      land === 'Fulminia' ? 26 : 10,
+    )
   }
   for (const region of realms.flatMap((w) => w.regions))
     for (const country of region.countries) {
@@ -1117,7 +1113,7 @@ it('Đổi loại, phí và bậc chiêu rồi xóa nội dung tìm kiếm mà k
   await navigate('Tra chiêu')
   await at('.filter-toggle')
   await at('.picker[data-kind=skill]')
-  expect(all('.pickItem')).toHaveLength(12)
+  expect(all('.pickItem')).toHaveLength(15)
   await click('Chủ động', '.pickItem')
   await at('.picker[data-kind=fee]')
   await click('2 Lực', '.pickItem')
@@ -1181,18 +1177,18 @@ it('Ẩn cây khi đối chiếu vẫn giữ bậc, hiển thị điều kiện,
   await click('Đối chiếu', '.profile-tabs button')
   await at('.sky-toggle')
   const rows = all('.codex-compare article')
-  expect(rows).toHaveLength(3)
-  expect(rows[0].textContent).toContain('Có 2 cặp đối diện ngang hàng ngoài gốc.')
+  expect(rows).toHaveLength(4)
+  expect(rows[0].textContent).toContain('địch đối diện ở ô 3–4')
   expect(rows[0].querySelector('.form-cost strong')?.textContent).toBe('3 Lực')
   expect(rows[0].querySelector('dl div:last-child dd')?.textContent).toBe(
     books.value[0].members[0].skills[4].text,
   )
   expect(rows[1].classList.contains('form-selected')).toBe(true)
   await at('.form-link', 2)
-  expect(all('.codex-title h2')[0].textContent).toBe('Chấn Vương')
+  expect(all('.codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
   expect(all('.rune-row button')[4].getAttribute('aria-pressed')).toBe('true')
   await at('.sky-toggle')
-  expect(all('.sky-map [data-form="XP-B"]')[0].getAttribute('aria-pressed')).toBe('true')
+  expect(all('.sky-map [data-form="XP-THAN"]')[0].getAttribute('aria-pressed')).toBe('true')
 })
 
 it('Thanh lật nổi giữ cả hai mũi tên và ẩn ở cuối, hiện lại khi kéo lên', async () => {

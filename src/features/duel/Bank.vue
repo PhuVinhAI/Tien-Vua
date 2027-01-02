@@ -7,12 +7,14 @@ import { computed } from 'vue'
 import type { Action, State } from '../../core/engine.ts'
 import { inks, levels, colors, by, label, sides } from '../../domain/catalog'
 import { pilotAt } from './watch'
-import { ALL_PIECES, E, botTitle, zones, identity, known, type Match } from './match'
+import { ALL_PIECES, E, activeUnit, botTitle, zones, identity, known, type Match } from './match'
+import { presentPiece, type PieceBadge } from './presentation'
 import Icon from '../../ui/Icon.vue'
 import VanHaiMark from '../../ui/VanHaiMark.vue'
 import ZoneMark from '../../ui/ZoneMark.vue'
 import Pips from '../../ui/Pips.vue'
 import Seal from '../../ui/Seal.vue'
+import RoleLabel from '../../ui/RoleLabel.vue'
 import type { CourtKit } from './useCourt'
 import Figurine from './Figurine.vue'
 import FieldEffectsArt from './fields/FieldEffectsArt.vue'
@@ -45,6 +47,8 @@ const p = defineProps<{
   swimSpeed?: number
   swimmer?: number
   gusting?: readonly number[]
+  pieceEffects?: readonly (readonly PieceBadge[])[]
+  targeting?: boolean
 }>()
 const emit = defineEmits<{
   peek: [i?: number, pointer?: boolean]
@@ -52,6 +56,7 @@ const emit = defineEmits<{
   inspect: [number]
   info: [number]
   step: [number, number]
+  effects: [i: number, id?: string]
 }>()
 // Every legal destination has a single distance from its current square.
 const moves = computed(() => {
@@ -66,6 +71,11 @@ function landing(i: number, j: number) {
 function position(i: number, j: number) {
   const a = landing(i, j)
   if (a) emit('step', i, a)
+  else if (j === p.s.men[i].p) inspectRoad(i)
+  else emit('inspect', i)
+}
+function inspectRoad(i: number) {
+  if (!p.targeting && i >> 2 !== p.match.me && effectsAt(i)?.length) emit('effects', i)
   else emit('inspect', i)
 }
 const rows = computed(() => (p.match.me === 0 ? E.indices[p.t] : E.indices[p.t].slice().reverse()))
@@ -78,15 +88,11 @@ const marker = (i: number) => (p.s.phase === 'post' ? 'Kế' : 'Lệnh') + ' · 
 
 function loc(i: number) {
   const m = p.s.men[i]
+  const piece = seen(i) ? presentPiece(p.s, i) : undefined
+  const form = piece?.formInName ? undefined : piece?.form
   return m.p > 4
     ? zones[m.p]
-    : m.form
-      ? formById(m.form)?.tag
-      : m.f
-        ? 'Lộ'
-        : m.known
-          ? 'Ẩn lại'
-          : 'Ẩn'
+    : (form ?? (m.form ? formById(m.form)?.tag : m.f ? 'Lộ' : m.known ? 'Ẩn lại' : 'Ẩn'))
 }
 const bot = computed(() => pilotAt(p.match, p.t))
 const shortTurn = computed(() => {
@@ -96,11 +102,30 @@ const shortTurn = computed(() => {
 })
 const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
 const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
+const fieldNames = computed(() =>
+  p.s.men.map((man, i) => {
+    const full = name(i)
+    const split = man.form || presentPiece(p.s, i)?.formInName ? full.lastIndexOf(' · ') : -1
+    return split < 0
+      ? { nickname: full }
+      : { nickname: full.slice(0, split), form: full.slice(split + 3) }
+  }),
+)
+const effectsAt = (i: number) => (seen(i) ? p.pieceEffects?.[i] : undefined)
+const effectLabels = (i: number) =>
+  effectsAt(i)
+    ?.map(({ label }) => label)
+    .join(' · ')
+const showForce = (i: number) => !seen(i) || presentPiece(p.s, i)?.showForce !== false
 const fields = computed(() => activeFields(p.s).filter((field) => coversSide(field, p.t)))
 const water = computed(() => terrainOf(p.s, p.t) === 'water')
 const swimDuration = computed(() => Math.max(340, 650 / (p.swimSpeed ?? 1)) + 'ms')
 const infoLabel = (i: number) =>
-  seen(i) ? 'Xem hồ sơ ' + name(i) : 'Xem đội hình phe ' + sides[p.t]
+  effectsAt(i)?.length
+    ? (i >> 2 === p.match.me ? 'Kỹ năng của ' : 'Xem trạng thái của ') + name(i)
+    : seen(i)
+      ? 'Xem hồ sơ ' + name(i)
+      : 'Xem đội hình phe ' + sides[p.t]
 </script>
 <template>
   <section class="dv-bank" :class="t === match.me ? 'dv-local' : 'dv-bot'" :data-phe="t">
@@ -160,6 +185,9 @@ const infoLabel = (i: number) =>
           match.me,
           viewer,
           art,
+          presentPiece(s, i),
+          effectsAt(i),
+          targeting,
           s.teams[t].indexOf(s.men[i].id),
           s.men[i].id,
           s.men[i].form,
@@ -223,31 +251,47 @@ const infoLabel = (i: number) =>
           aria-haspopup="dialog"
           :title="infoLabel(i)"
           :aria-label="infoLabel(i) + ' · ' + label(i)"
-          @click.stop="$emit('info', i)"
+          @click.stop="effectsAt(i)?.length && !targeting ? inspectRoad(i) : $emit('info', i)"
         >
           <span class="dv-color">
             <Icon :name="pinned(i) ? 'target' : 'eye'" :size="14" />
             {{ pinned(i) ? sides[t] + ' · ' + colors[i % 4] : colors[i % 4] }}
           </span>
-          <strong>{{ name(i) }}</strong>
+          <strong>
+            {{ fieldNames[i].nickname }}
+            <span v-if="fieldNames[i].form" class="dv-form-suffix">· {{ fieldNames[i].form }}</span>
+          </strong>
           <span class="dv-mini">
-            <Pips :value="s.men[i].n" />
-            {{ s.men[i].p >= 5 ? s.men[i].n + ' Lực' : loc(i) }}
+            <Pips v-if="showForce(i)" :value="s.men[i].n" />
+            <span v-if="fieldNames[i].form && s.men[i].p < 5" class="dv-form-status">
+              {{ fieldNames[i].form }}
+            </span>
+            <span class="dv-piece-status">
+              {{ s.men[i].p >= 5 ? s.men[i].n + ' Lực' : loc(i) }}
+            </span>
           </span>
-          <span class="dv-pos">{{ s.men[i].p <= 4 ? zones[s.men[i].p] : '' }}</span>
+          <span v-if="s.men[i].p <= 4" class="dv-piece-meta">
+            <span class="dv-pos">{{ zones[s.men[i].p] }}</span>
+            <RoleLabel v-if="seen(i)" :role="activeUnit(s, i).role" compact />
+          </span>
         </button>
         <button
           type="button"
           class="dv-road"
+          :aria-haspopup="
+            effectsAt(i)?.length && !targeting && i >> 2 !== match.me ? 'dialog' : undefined
+          "
+          :title="effectsAt(i)?.length && !targeting ? effectLabels(i) : undefined"
           :aria-label="
             [
               label(i),
               pinned(i) ? marker(i) : '',
               badges.get(i),
               name(i),
+              effectLabels(i),
               zones[s.men[i].p],
               s.men[i].p < 5 ? 'Màu ô ' + colors[tileColor(i, s.men[i].p)] : '',
-              s.men[i].n + ' Lực',
+              showForce(i) ? s.men[i].n + ' Lực' : '',
               s.men[i].p < 5 ? loc(i) : '',
               s.men[i].swam ? 'Vừa Bơi né' : '',
               picks.includes(i)
@@ -266,7 +310,7 @@ const infoLabel = (i: number) =>
               .filter(Boolean)
               .join(' · ')
           "
-          @click.stop="$emit('inspect', i)"
+          @click.stop="inspectRoad(i)"
         >
           <span
             v-for="j in levels"
@@ -300,6 +344,8 @@ const infoLabel = (i: number) =>
               :class="{ 'swim-pose': swimmer === i && !lite }"
               :id="seen(i) ? s.teams[t].indexOf(s.men[i].id) + 1 : '?'"
               :is-king="seen(i) && by(s.men[i].id).king"
+              :badges="effectsAt(i)"
+              @badge="$emit('effects', i, $event)"
             />
             <SwimWake v-if="swimmer === i && s.men[i].p === j" :still="lite" />
             <StormWake v-if="gusting?.includes(i) && s.men[i].p === j" />
@@ -340,6 +386,64 @@ const infoLabel = (i: number) =>
 </template>
 
 <style scoped>
+.dv-piece-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dv-piece-meta:not(:has(.van-hai-role)) {
+  display: contents;
+}
+@media (max-width: 360px) {
+  .dv-bridge .dv-unit:has(.van-hai-role) {
+    gap: 0;
+  }
+  .dv-bridge .dv-unit:has(.van-hai-role) .dv-color {
+    display: none;
+  }
+}
+.dv-form-suffix {
+  font-size: 0.8em;
+  color: #ffe2aa;
+}
+.dv-form-status {
+  display: none;
+}
+@media (max-width: 980px), (max-height: 559px) {
+  .dv-form-suffix,
+  .dv-form-status + .dv-piece-status {
+    display: none;
+  }
+  .dv-form-status {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #ffe2aa;
+    font-size: 0.93em;
+  }
+  .dv-mini:has(.dv-form-status) {
+    max-width: 100%;
+    gap: 3px;
+  }
+  .dv-mini:has(.dv-form-status) :deep(.pips) {
+    flex: none;
+  }
+}
+@media (max-width: 360px) {
+  .dv-unit .dv-mini:has(.dv-form-status),
+  .dv-mini:has(.dv-form-status) :deep(.pips) {
+    gap: 1px;
+  }
+  .dv-mini:has(.dv-form-status) :deep(.pips i) {
+    width: 4px;
+    height: 7px;
+  }
+  .dv-form-status {
+    font-size: 0.9em;
+  }
+}
 .dv-roads {
   position: relative;
   --swim-direction: 1;

@@ -10,6 +10,7 @@ import { stormPressure } from './phucBaoStrategy.ts'
 import { stormOf } from './weather.ts'
 import { neighboringBridges } from './skills/deckPB.ts'
 import type { Difficulty } from './difficulty.ts'
+import { attackRoads, isVoSong, legacyXpUnit, mandateTarget, xpForms } from './xungPhong.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
 export interface Decision {
@@ -56,6 +57,16 @@ export function createStrategists(E: Engine) {
     const p = (k: number) => men[k].p
     const charged = king.n === 3 && !s.ult[t]
     switch (king.form) {
+      case xpForms.holy:
+        return 84 + attackRoads(s, cards, i).length * 14
+      case xpForms.divine:
+        return (
+          128 +
+          attackRoads(s, cards, i).length * 15 +
+          (mandateTarget(s, cards, i) === undefined ? 0 : 68)
+        )
+      case xpForms.emperor:
+        return 900
       case 'XP-A': {
         const prey = enemies.find((k) => enemies.every((j) => j === k || p(j) < p(k)))
         return (
@@ -159,6 +170,7 @@ export function createStrategists(E: Engine) {
     for (const i of indices[t]) {
       const x = m[i],
         king = isKing(x)
+      if (x.p < 5 && isVoSong(x.form)) v += x.usedUltimate ? 24 : 43
       if (king) {
         v -= progress[x.p] * (seals ? 1.48 : 3.7)
         v += x.n * 22 + (x.n === 3 ? 15 : 0) + (x.known ? 0 : 27) + (!x.f ? 24 : 0)
@@ -175,7 +187,8 @@ export function createStrategists(E: Engine) {
       }
       v -= progress[x.p] * 0.84
       v += x.n * 18 + (x.n >= 2 ? 8 : 0) + (x.f ? 0 : 12) + (x.known ? 0 : 5)
-      if (x.l && (cards[x.id].skills[0].reveal || cards[x.id].skills[0].type === 'L')) v += 12
+      const first = (!s.xpRules ? (legacyXpUnit(x.id) ?? cards[x.id]) : cards[x.id]).skills[0]
+      if (x.l && (first.reveal || first.type === 'L')) v += 12
     }
     return v
   }
@@ -230,9 +243,10 @@ export function createStrategists(E: Engine) {
     const options = legal(first).filter((a) => useful(first, a))
     if (!options.length) throw Error('Không còn nước hợp lệ.')
     if (options.length === 1) return { action: options[0], nodes: 1, worlds: list.length }
-    // Try an alternative after playing the same push once in the same public position.
+    // Try an alternative when a push or charge transfer has brought the game back to the same position.
     // Terminal wins and forced moves keep their original priority.
     const repetitionPenalty = (a: Action) => {
+      if (a.kind === 'cast' && masked.recentCasts?.includes(E.castSignature(masked, a))) return 500
       if (a.kind !== 'move' || !masked.recent) return 0
       const key = E.moveSignature(masked, a)
       const last = masked.recent.lastIndexOf(key)

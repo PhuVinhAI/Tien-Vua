@@ -3,15 +3,15 @@ import type { Cue } from '../learn/course'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { castStepText, type State, type Action, type CastAction } from '../../core/model'
 import { by, inks, bname, costText, types } from '../../domain/catalog'
-import { formsOf, formById } from '../../core/promotion'
+import { formById } from '../../core/promotion'
 import { forecastMove, lockHint } from './prompts'
 import { glyph } from '../../ui/skillGlyph'
 import Icon from '../../ui/Icon.vue'
 import Commands from './Commands.vue'
 import OrderPreview from './OrderPreview.vue'
 import { quickSkills } from './quickSkills'
-import { activeUnit, caption, titles } from './match'
-import { choiceDistance } from './targeting'
+import { activeUnit, caption, matchForms, titles } from './match'
+import { castChoiceLabel, choiceDistance } from './targeting'
 const p = defineProps<{
   s: State
   guide?: Cue['action']
@@ -26,19 +26,23 @@ const p = defineProps<{
   anchor: number
   docked?: boolean
   fixed?: boolean
+  effectCount?: number
 }>()
 defineEmits<{
   select: [a: Action]
   play: [a: Action]
   info: [i: number, b?: number]
+  readSkill: [lane: number, tier: number]
   cancel: []
   undo: []
   detail: []
   tv: [branch?: string]
+  effects: []
   distance: [n: number]
 }>()
 const unit = computed(() => activeUnit(p.s, p.source))
 const m = computed(() => p.s.men[p.source])
+const hasForms = computed(() => m.value.p < 5 && matchForms(p.s, m.value.id).length > 0)
 const quick = computed(() =>
   quickSkills(p.s, p.source, p.choices).map(({ r, b, a }) => ({
     r,
@@ -54,7 +58,12 @@ const extras = computed(() =>
 const commit = computed(() => {
   const a = p.complete
   if (!a) return 'Chọn đích'
-  if (a.kind === 'cast') return a.b === 4 ? 'Khai VU' : 'Thi triển'
+  if (a.kind === 'cast') {
+    const skill = unit.value.skills[a.b]
+    return a.b === 4 || skill.type === 'M'
+      ? 'Khai ' + bname(a.b, skill, unit.value.name)
+      : 'Thi triển'
+  }
   if (a.kind === 'promote') return 'Thăng Vị'
   if (a.kind === 'decree') return 'Chặn · 1 Ấn'
   if (a.kind === 'move') return 'Đẩy ' + a.n + ' bước'
@@ -324,7 +333,7 @@ onBeforeUnmount(() => {
             :aria-pressed="a === complete"
             @click="$emit('distance', choiceDistance(a)!)"
           >
-            {{ a.code === 'TS-D:2' ? (a.distance === -1 ? 'Lùi 1' : 'Tiến 1') : '−' + a.distance }}
+            {{ castChoiceLabel(a) }}
           </button>
         </template>
         <button
@@ -392,22 +401,26 @@ onBeforeUnmount(() => {
             'study-glow': a && guide?.code === a.code,
           }"
           :aria-label="
-            bname(b, r) + ' · ' + r.name + (a ? ' · Chọn đích' : ' · ' + off + ' · Xem chi tiết')
+            bname(b, r, unit.name) +
+            ' · ' +
+            r.name +
+            (a ? ' · Xem chi tiết' : ' · ' + off + ' · Xem chi tiết')
           "
           :title="types[r.type][0] + ' · ' + costText(r) + ' · ' + r.text"
-          @click="a ? $emit('select', a) : $emit('info', source, b)"
+          aria-haspopup="dialog"
+          @click="$emit('readSkill', source, b)"
         >
           <span class="rune-symbol">
             <Icon :name="a ? glyph(r, b) : 'lock'" :size="19" />
-            <b>{{ bname(b, r) }}</b>
+            <b>{{ bname(b, r, unit.name) }}</b>
           </span>
           <span>{{ r.name }}</span>
           <small :class="a ? 'rune-cost' : 'rune-lock'">{{ off || costText(r) }}</small>
         </button>
       </div>
-      <div v-if="extras.length || (unit.king && formsOf(m.id).length)" class="piece-rites">
+      <div v-if="extras.length || hasForms" class="piece-rites">
         <button
-          v-if="unit.king && formsOf(m.id).length"
+          v-if="hasForms"
           class="piece-tv"
           :class="{ available: tv, 'study-glow': tv && guide?.kind === 'promote' }"
           @click="$emit('tv', guide?.kind === 'promote' ? guide.form : undefined)"
@@ -425,6 +438,17 @@ onBeforeUnmount(() => {
           {{ a.kind === 'reset' ? 'QN · 1 Ấn' : titles[a.kind] }}
         </button>
       </div>
+      <button
+        v-if="effectCount"
+        type="button"
+        class="piece-effect-trigger"
+        aria-haspopup="dialog"
+        @click="$emit('effects')"
+      >
+        <Icon name="skills" :size="17" />
+        Trạng thái
+        <span>{{ effectCount }}</span>
+      </button>
     </template>
   </section>
 </template>

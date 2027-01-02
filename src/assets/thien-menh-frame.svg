@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 226" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="trim" x2="0" y2="1"><stop stop-color="#fce7a9"/><stop offset=".42" stop-color="#ae7043"/><stop offset=".64" stop-color="#ffe7a6"/><stop offset="1" stop-color="#ba7843"/></linearGradient>
+    <path id="wing" d="M10 111 95 86l37-53 32 7-36 48 68-21-12 22-86 24 86 24 12 22-68-21 36 48-32 7-37-53Z"/>
+  </defs>
+  <path d="M91 59 171 12h538l80 47 79 54-79 54-80 47H171l-80-47-79-54Z" fill="#0f1d36" fill-opacity=".58" stroke="url(#trim)" stroke-width="2"/>
+  <path d="M124 56 177 24h526l53 32 83 57-83 57-53 32H177l-53-32-83-57Z" stroke="#d5af703c"/>
+  <g stroke="url(#trim)" stroke-width="2" fill="#7c5b3b" fill-opacity=".16"><use href="#wing"/><use href="#wing" transform="translate(880) scale(-1 1)"/></g>
+  <path d="M184 12h191l65 24 65-24h191M184 214h191l65-24 65 24h191" stroke="#ffeab0" stroke-width="3"/>
+  <path d="m440 2 13 11-13 11-13-11Zm0 200 13 11-13 11-13-11Z" fill="#f9da91"/>
+  <path d="M191 41h151m196 0h151M191 185h151m196 0h151" stroke="#b9dcd8" stroke-opacity=".48" stroke-dasharray="3 5"/>
+</svg>

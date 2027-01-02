@@ -1,5 +1,6 @@
 import { bname, checkSet } from './bookRules'
-export { bname, checkSet, modes } from './bookRules'
+import { skillForce } from '../core/model'
+export { bname, checkSet, modes, uyName } from './bookRules'
 import { branches } from '../core/promotion'
 import { computed, ref, shallowRef, shallowReactive } from 'vue'
 import { choiceSide, fixedBridge } from '../core/orders.ts'
@@ -95,14 +96,19 @@ export const cdText = (r: Skill, b: number) =>
       L: 'Một lần trong đợt vừa lộ trên cầu. Chỉ có cơ hội mới khi ẩn lại rồi lộ lần nữa.',
       R: 'Một lần cho lần rơi này.',
       B: 'Một lần ở dạng hiện tại, kể cả khi bị chặn. Quy Nguyên Vua cấp lại quyền VU gốc. Cần tích lại 3 Lực và đúng thế.',
+      T: 'Một lần mỗi ván ở Tướng này. Quy Nguyên rồi lên lại Vô Song để nhận lại quyền.',
+      K: 'Một lần mỗi ván ở Tướng này. Quy Nguyên rồi lên lại Vô Song để nhận lại quyền.',
+      M: 'Khai ngay sau khi lên Thiên Đế và kết thúc ván.',
       V: 'Quân rời Vực ngay khi khai.',
     }) as Record<string, string>
   )[r.type] ||
-  (b === 0 && 'XUC'.includes(r.type)
-    ? 'Hồi khi sang lượt. Không có đèn L0.'
-    : b === 0
-      ? 'Sau QN, khi còn ẩn và đủ điều kiện. Sự kiện của quân khác vẫn được tính nếu còn hợp lệ trong cùng đợt.'
-      : 'Hồi khi sang lượt hoặc khi đèn thứ ' + b + ' tắt rồi sáng lại. Vẫn phải đủ điều kiện.')
+  (r.oncePerTurn
+    ? 'Một lần mỗi lượt, sang lượt mới mở lại.'
+    : b === 0 && 'XUC'.includes(r.type)
+      ? 'Hồi khi sang lượt. Không có đèn L0.'
+      : b === 0
+        ? 'Sau QN, khi còn ẩn và đủ điều kiện. Sự kiện của quân khác vẫn được tính nếu còn hợp lệ trong cùng đợt.'
+        : 'Hồi khi sang lượt hoặc khi đèn thứ ' + b + ' tắt rồi sáng lại. Vẫn phải đủ điều kiện.')
 const timings: Record<string, string> = {
   A: 'Lượt mình · Còn ẩn trên cầu',
   S: 'Cả hai lượt · Còn ẩn trên cầu',
@@ -115,6 +121,9 @@ const timings: Record<string, string> = {
   L: 'Đợt vừa lộ · Còn trên cầu',
   C: 'Khi địch khai chiêu · Trên cầu',
   B: 'Lượt mình · Vua trên cầu, đủ 3 Lực và đúng thế. Khai là lộ Vua',
+  T: 'Lượt mình · Tướng Vô Song trên cầu, đủ 3 Lực',
+  K: 'Khi địch khai chiêu · Tướng Vô Song trên cầu, đủ 3 Lực',
+  M: 'Ngay sau khi lên Thiên Đế · Giải quyết tức thì',
 }
 export function whenText(r: Skill) {
   return timings[r.type] + (r.when ? '. ' + r.when : '')
@@ -165,7 +174,7 @@ export function csv(a: typeof skills.value) {
       bname(b, r),
       r.name,
       types[r.type][0],
-      Math.min(3, b),
+      skillForce(r, b),
       r.cost,
       costText(r),
       whenText(r),

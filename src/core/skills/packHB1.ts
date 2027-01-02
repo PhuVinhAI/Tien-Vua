@@ -1,5 +1,14 @@
 import { COMBO_REVISION, type SkillTable } from './types.ts'
-import { blockOnly, giveOneForce, other, pairs, pushAllTwo, revealTarget } from './shared.ts'
+import {
+  other,
+  pairs,
+  pushAllTwo,
+  revealTarget,
+  showSupportLaw,
+  supportAllies,
+  supportOneForce,
+} from './shared.ts'
+import { supportSame } from '../xungPhong.ts'
 import { tileColor, flagSquare } from '../orders.ts'
 
 export const packHB1 = {
@@ -64,23 +73,33 @@ export const packHB1 = {
     },
   },
   'HB1-HV:1': {
-    targets({ actor, beside, low, one }) {
-      if (actor.p) one(beside.filter(low))
+    targets(c) {
+      if (c.actor.p) c.one(supportAllies(c).filter(c.low))
     },
-    resolve: giveOneForce,
+    resolve: supportOneForce,
   },
   'HB1-HV:2': {
-    targets({ caster, pending, beside, add }) {
-      if (pending?.hits.includes(caster) && beside.some((x) => pending.hits.includes(x)))
-        add(pending.hits)
+    targets(c) {
+      if (
+        c.pending?.hits.includes(c.caster) &&
+        supportAllies(c).some((i) => c.pending?.hits.includes(i))
+      )
+        c.add(c.pending.hits)
     },
-    resolve: blockOnly,
+    resolve(c) {
+      const allies = c.list.filter((i) => i !== c.caster && supportSame(c.state, c.caster, i))
+      if (allies.length && allies.every((i) => c.pos(i) !== c.pos(c.caster)))
+        showSupportLaw(c, c.caster, allies[0])
+    },
   },
   'HB1-HV:3': {
-    targets({ actor, beside, one }) {
-      if (actor.p) one(beside)
+    targets(c) {
+      if (c.actor.p) c.one(supportAllies(c))
     },
-    resolve({ caster, x, pos, row, move, force }) {
+    resolve(c) {
+      const { caster, x, pos, row, move, force } = c
+      if (!supportSame(c.state, caster, x)) return
+      showSupportLaw(c, caster, x)
       for (const k of row()) if (k !== caster) move(k, 0)
       force(x, 1)
       move(caster, pos(caster) + 1, 'pushed')

@@ -5,7 +5,7 @@ import type { Branch } from '../core/promotion'
 import { treeLayout } from './treeLayout'
 import { useTreeCamera } from './useTreeCamera'
 import { glyph } from './skillGlyph'
-import { group, bname } from '../domain/catalog'
+import { group, bname, uyName } from '../domain/catalog'
 import Icon from './Icon.vue'
 import { computed, watch, ref } from 'vue'
 
@@ -36,10 +36,21 @@ const nodes = computed(() =>
   p.units.map((unit, k) => {
     const branch = k ? (unit as Branch) : undefined
     const blocked = branch && p.check ? !!p.check(unit.id) : false
-    return { unit, k, branch, blocked, can: !!branch && !!p.check && !blocked }
+    return {
+      unit,
+      k,
+      branch,
+      blocked,
+      can: !!branch && !!p.check && !blocked,
+      uy: uyName(unit.name),
+    }
   }),
 )
 const layout = computed(() => treeLayout(p.units))
+const linear = computed(
+  () =>
+    !single.value && layout.value.points.every((point) => point.x === layout.value.points[0]?.x),
+)
 const traced = computed(() => layout.value.ancestors(p.selected))
 const edges = computed(() =>
   layout.value.lines
@@ -71,7 +82,7 @@ const king =
     ref="host"
     class="sky-map"
     :aria-label="single ? 'Bản đồ chiêu' : 'Cây Thăng Vị'"
-    :class="{ 'sky-single': single }"
+    :class="{ 'sky-single': single, 'sky-linear': linear }"
     @click="detail && $emit('dismiss')"
     tabindex="0"
     @pointerdown="start"
@@ -155,7 +166,7 @@ const king =
       </svg>
       <div class="branch-tabs" role="group" :aria-label="single ? 'Dạng gốc' : 'Nhánh Thăng Vị'">
         <button
-          v-for="{ unit, k, branch, blocked, can } in nodes"
+          v-for="{ unit, k, branch, blocked, can, uy } in nodes"
           :key="unit.id"
           type="button"
           :style="{ left: layout.points[k].x / 10 + '%', top: layout.points[k].y / 10 + '%' }"
@@ -208,7 +219,7 @@ const king =
             </svg>
           </span>
           <span class="sky-tag">
-            <b>{{ unit.name }}</b>
+            <b :title="unit.name">{{ unit.name }}</b>
             <small>
               <Icon
                 v-if="blocked || can || current === unit.id"
@@ -224,6 +235,7 @@ const king =
                     : group(unit.set).name
               }}
             </small>
+            <small v-if="uy">{{ uy }}</small>
           </span>
         </button>
       </div>

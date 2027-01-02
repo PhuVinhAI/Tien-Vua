@@ -8,10 +8,13 @@ import { identityOf } from '../domain/identities'
 import { profileOf } from '../domain/origins'
 import { formsOf, formById } from '../core/promotion'
 import { passiveOf, passives } from '../core/passives'
-import type { Unit } from '../domain/types'
+import type { PromotionPreview, Unit } from '../domain/types'
 import Ability from './Ability.vue'
 import Icon from './Icon.vue'
 import Insignia from './Insignia.vue'
+import RoleLabel from './RoleLabel.vue'
+import { legacyXpUnit } from '../core/xungPhong'
+import { STORM_RECALL_REVISION } from '../core/skills/types'
 import SkyMap from './SkyMap.vue'
 import './royal.css'
 import Pips from './Pips.vue'
@@ -27,11 +30,22 @@ const props = defineProps<{
   guide?: string
   live?: boolean
   readyName?: (b: number) => string
+  preview?: PromotionPreview
+  legacyXp?: boolean
 }>()
 const emit = defineEmits<{ promote: [id: string]; cast: [b: number] }>()
-const base = computed(() => by(formById(props.id)?.base ?? props.id))
+const legacyXp = computed(() => props.legacyXp || !!formById(props.id)?.untilRevision)
+const base = computed<Unit>(() => {
+  const id = formById(props.id)?.base ?? props.id
+  const old = legacyXp.value ? legacyXpUnit(id) : undefined
+  return old ? { ...old, set: 'XP' } : by(id)
+})
 const origin = computed(() => (props.profile && !props.live ? profileOf(base.value.id) : undefined))
-const options = computed<Unit[]>(() => [base.value, ...formsOf(base.value.id)])
+const options = computed<Unit[]>(() =>
+  props.preview
+    ? [{ ...base.value, name: props.preview.name, skills: [] }, ...props.preview.forms]
+    : [base.value, ...formsOf(base.value.id, legacyXp.value ? STORM_RECALL_REVISION : undefined)],
+)
 const hasBranches = computed(() => options.value.length > 1)
 const { mode, full, detail, mapId } = inject(skyViewKey, createSkyView, true)
 const panelId = useId()
@@ -119,9 +133,13 @@ function moveTab(e: KeyboardEvent) {
   page.value = tabs[i].key
   ;(e.currentTarget as HTMLElement).querySelectorAll('button')[i]?.focus({ preventScroll: true })
 }
-const branch = computed(() => formById(viewing.value.id))
+const branch = computed(() =>
+  props.preview
+    ? props.preview.forms.find((form) => form.id === viewing.value.id)
+    : formById(viewing.value.id),
+)
 const state = computed(() => (branch.value && props.check ? props.check(branch.value.id) : ''))
-const active = computed(() => viewing.value.id === props.id)
+const active = computed(() => viewing.value.id === (props.preview?.current ?? props.id))
 const liveCast = computed(() => props.live && active.value && !!props.status && !compare.value)
 const display = computed(() => viewing.value.skills[tier.value])
 watch(
@@ -203,9 +221,9 @@ function shift(e: KeyboardEvent) {
       @dismiss="mode = 'map'"
       :units="options"
       :selected="viewing.id"
-      :current="live ? id : undefined"
-      :guide="guide"
-      :check="check"
+      :current="live ? (preview?.current ?? id) : undefined"
+      :guide="preview?.destination ?? guide"
+      :check="preview ? undefined : check"
       @choose="inspect"
     />
     <div v-if="detail" aria-hidden="true" class="sky-shade" @click="mode = 'map'"></div>
@@ -235,8 +253,8 @@ function shift(e: KeyboardEvent) {
         </div>
         <div class="codex-title">
           <small>
-            {{ group(base.set).name }} · {{ branch?.tag ?? (base.king ? 'TV0' : 'Tướng') }} ·
-            <span style="white-space: nowrap">{{ viewing.id }}</span>
+            {{ group(base.set).name }} · {{ branch?.tag ?? (base.king ? 'TV0' : 'Tướng') }}
+            <span v-if="!preview" style="white-space: nowrap">· {{ viewing.id }}</span>
           </small>
           <div class="profile-name">
             <h2 aria-live="polite">{{ viewing.name }}</h2>
@@ -279,7 +297,7 @@ function shift(e: KeyboardEvent) {
               </svg>
             </button>
           </div>
-          <span>{{ viewing.role }}</span>
+          <RoleLabel :role="viewing.role" />
         </div>
         <div v-if="force != null" class="codex-fuel">
           <Pips :value="force" />
@@ -287,7 +305,7 @@ function shift(e: KeyboardEvent) {
         </div>
         <button
           class="sm"
-          v-if="hasBranches && !profileTabs.length"
+          v-if="hasBranches && !profileTabs.length && !preview"
           :aria-pressed="compare"
           @click="page = compare ? 'skills' : 'compare'"
         >
@@ -424,7 +442,7 @@ function shift(e: KeyboardEvent) {
               </small>
             </div>
           </div>
-          <div class="skill-choices">
+          <div v-if="viewing.skills.length" class="skill-choices">
             <div
               class="rune-row"
               :style="{
@@ -439,7 +457,9 @@ function shift(e: KeyboardEvent) {
                 :key="b"
                 :aria-pressed="tier === b"
                 :aria-label="
-                  liveCast ? bname(b, r) + ' · ' + r.name + (r.reveal ? ' + Lộ' : '') : undefined
+                  liveCast
+                    ? bname(b, r, viewing.name) + ' · ' + r.name + (r.reveal ? ' + Lộ' : '')
+                    : undefined
                 "
                 :class="{
                   decree: r.type === 'I',
@@ -450,7 +470,7 @@ function shift(e: KeyboardEvent) {
               >
                 <span>
                   <Icon v-if="!compare || b" :name="glyph(r, b)" :size="20" />
-                  <b>{{ compare && !b ? 'VL / L0' : bname(b, r) }}</b>
+                  <b>{{ compare && !b ? 'VL / L0' : bname(b, r, viewing.name) }}</b>
                 </span>
                 <small v-if="!compare">
                   {{ r.name }}
@@ -477,9 +497,9 @@ function shift(e: KeyboardEvent) {
             :tier="tier"
             @choose="change"
           />
-          <div v-else class="codex-read">
+          <div v-else-if="viewing.skills.length" class="codex-read">
             <div v-for="(r, b) in viewing.skills" :key="viewing.id + b" v-show="tier === b">
-              <Ability :r="r" :b="b" />
+              <Ability :r="r" :b="b" :form="viewing.name" />
             </div>
             <small v-if="display?.reveal">
               Sân và Lộ dùng chung L0. Mỗi chiêu có thời điểm khai riêng.
@@ -489,6 +509,7 @@ function shift(e: KeyboardEvent) {
       </div>
       <div class="tv-info sky-commit" v-if="!compare && check && branch">
         <p v-if="state" role="status">{{ reason }}</p>
+        <p v-else-if="preview">{{ preview.summary }}</p>
         <p v-else>Tiêu hết {{ force }} Lực, lộ Vua. Giữ ô và Ấn. Đối thủ nhận quyền.</p>
         <button
           type="button"

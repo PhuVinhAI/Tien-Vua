@@ -36,8 +36,15 @@ it('Tra mã chiêu và đổi góc nhìn', async () => {
   field.value = 'XP-V:4'
   field.dispatchEvent(new Event('input'))
   await nextTick()
-  expect(document.querySelectorAll('article')).toHaveLength(1)
-  expect(document.querySelector('article')?.textContent).toContain('Vạn mã')
+  expect(
+    Array.from(document.querySelectorAll('article')).some((card) =>
+      card.textContent?.includes('Vạn mã'),
+    ),
+  ).toBe(true)
+  field.value = 'XP-V94:4'
+  field.dispatchEvent(new Event('input'))
+  await nextTick()
+  expect(document.querySelector('article')?.textContent).toContain('Phá Quan')
   const perspective = document.querySelector('select')!
   perspective.selectedIndex = 1
   perspective.dispatchEvent(new Event('change'))
@@ -132,8 +139,12 @@ it('Phòng thử xem Bão Biển, đổi nhịp gió lấy Triều Dâng và ho�
   await click('Gọi Bão', '.actions button')
   await click('Cho qua')
   expect(document.querySelector('.board .storm-backdrop')).toBeTruthy()
-  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·3')
-  await click('Bão Biển')
+  expect(document.querySelector('.world-badge')?.textContent).toContain('P·3')
+  await click('Thế giới')
+  expect(
+    document.querySelector('dialog [role="tab"][aria-selected="true"]')?.textContent,
+  ).toContain('Thời tiết')
+  expect(document.querySelector('dialog .weather-panel h3')?.textContent).toBe('Bão Biển')
   expect(document.querySelector('dialog .weather-panel')?.textContent).toContain(
     'Phe P gọi · Còn 3 nhịp',
   )
@@ -142,12 +153,12 @@ it('Phòng thử xem Bão Biển, đổi nhịp gió lấy Triều Dâng và ho�
   await click('Nhường')
   await click('Kéo Bão', '.actions button')
   await click('Cho qua')
-  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·2')
+  expect(document.querySelector('.world-badge')?.textContent).toContain('P·2')
   expect(document.querySelector('[data-side="P"] [data-field="flood"]')).toBeTruthy()
   expect(document.querySelector('[data-side="Q"] [data-field="flood"]')).toBeNull()
   await click('Nhường')
   await click('Nhường')
-  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·1')
+  expect(document.querySelector('.world-badge')?.textContent).toContain('P·1')
   expect(document.querySelector('ol')?.textContent).toContain('Gió xô qua toàn sân')
 
   await click('Phục Bão · Hai Vua ở mép')
@@ -157,7 +168,7 @@ it('Phòng thử xem Bão Biển, đổi nhịp gió lấy Triều Dâng và ho�
   expect(document.querySelector('.board .storm-backdrop')).toBeNull()
   expect(document.querySelector('ol')?.textContent).toContain('Hai Vua cùng bị Bão Biển')
   await click('Hoàn tác')
-  expect(document.querySelector('.weather-badge')?.textContent).toContain('P·1')
+  expect(document.querySelector('.world-badge')?.textContent).toContain('P·1')
   expect(document.querySelector('.moves h2')?.textContent).toBe('Đến quyền Q')
 })
 
@@ -165,11 +176,12 @@ it('Trời Quang chỉ hiện thông tin thời tiết và Studio cho dựng c�
   await click('Phục Bão · Gọi bão lần nữa')
   await click('Nhường')
   await click('Nhường')
-  const badge = document.querySelector<HTMLButtonElement>('.weather-badge')!
+  const badge = document.querySelector<HTMLButtonElement>('.world-badge')!
   expect(badge.querySelector('.storm-count')).toBeNull()
   badge.click()
   await nextTick()
   const panel = document.querySelector('dialog[open] .weather-panel')!
+  expect(panel.querySelector('h3')?.textContent).toBe('Trời Quang')
   expect(panel.querySelector('strong')?.textContent).toBe('Toàn sân')
   expect(panel.querySelector('p')?.textContent).toBe('Chưa có hiệu ứng thời tiết.')
   document.querySelector<HTMLButtonElement>('dialog button[aria-label="Đóng"]')!.click()
@@ -184,7 +196,7 @@ it('Trời Quang chỉ hiện thông tin thời tiết và Studio cho dựng c�
     await click('Nhường')
     await click('Nhường')
   }
-  expect(badge.textContent).toContain('Trời Quang')
+  expect(badge.textContent?.trim()).toBe('Thế giới')
   expect(badge.querySelector('.storm-count')).toBeNull()
   await click('Dựng Phong Kỳ')
   await click('Cho qua')
