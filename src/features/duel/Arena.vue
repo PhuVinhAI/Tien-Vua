@@ -1995,6 +1995,7 @@ function hold() {
       <SkillBook
         v-if="known(s, viewer, index)"
         :id="activeUnit(s, index).id"
+        :profile="dialog === 'Thông tin cầu'"
         :initial="bookRank"
         :guide="cue?.action?.kind === 'promote' ? cue.action.form : undefined"
         :start-form="readingPromotion?.tree.destination ?? startForm"

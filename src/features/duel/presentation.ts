@@ -1,10 +1,11 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { State } from '../../core/model.ts'
-import { formById, type Branch } from '../../core/promotion'
+import { formById } from '../../core/promotion'
 import { royalSkillLabels } from '../../domain/types'
 import passiveMark from '../../assets/thanh-tinh.svg'
 import lawMark from '../../assets/than-luat.svg'
 import type { PromotionPreview, RoyalSkillKind, Skill, SkillDisplay } from '../../domain/types'
+import { royalFormCard } from '../../ui/royalForm'
 import type { usePlayback } from '../replay/useReplay'
 
 export type PresentedPiece = {
@@ -45,7 +46,6 @@ export type PieceBadge = {
   description?: string
   facts?: readonly { label: string; value: string }[]
 }
-type RoyalFormSkill = NonNullable<NonNullable<Branch['royalSkills']>[RoyalSkillKind]>
 const royalMarks = [
   { id: 'passive', icon: passiveMark },
   { id: 'law', icon: lawMark },
@@ -61,37 +61,19 @@ export function publicPieceEffects(state: State, lane: number): PieceBadge[] {
   return effects.concat(presentPiece(state, lane)?.effects ?? [])
 }
 
-function formCard(
-  kind: RoyalSkillKind,
-  data: RoyalFormSkill | undefined,
-  from: number,
-): PresentedCard | undefined {
-  if (!data) return
-  return {
-    skill: { name: data.name, text: data.text, type: 'X', cost: 0 },
-    tier: 0,
-    display: {
-      theme: kind,
-      rank: royalSkillLabels[kind],
-      when: data.when,
-      counter: data.counter ?? null,
-    },
-    from,
-    targets: [],
-  }
-}
-
 export function publicRoyalSkills(state: State, lane: number): RoyalPieceSkills | undefined {
   const man = state.men[lane]
   if (!man?.id || !man.f || man.p > 4 || state.won >= 0) return
   const presented = presentPiece(state, lane)?.royalSkills
   if (presented) return presented
   const form = formById(man.form)
-  if (form?.king && form.royalSkills)
-    return {
-      passive: formCard('passive', form.royalSkills.passive, lane),
-      law: formCard('law', form.royalSkills.law, lane),
-    }
+  if (!form?.king || !form.royalSkills) return
+  const cards: RoyalPieceSkills = {}
+  for (const { id } of royalMarks) {
+    const card = royalFormCard(id, form.royalSkills[id])
+    if (card) cards[id] = { ...card, tier: 0, from: lane, targets: [] }
+  }
+  return cards
 }
 
 export type ScriptedReview = {

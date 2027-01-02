@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { checkSet, checkSlots, modes } from '../src/domain/bookRules.ts'
 import { realms } from '../src/domain/origins.ts'
 import type { Identity } from '../src/domain/identities.ts'
@@ -16,6 +19,7 @@ const latin = (v: string) =>
   filled(v) && /^[\p{Script=Latin}\p{M} .’'-]+$/u.test(v) && /\p{Script=Latin}/u.test(v)
 const pathData = (v?: string) =>
   !!v && /^[Mm][MmLlHhVvSsTtQqCcAaZz0-9.,\s+-]+$/.test(v) && /\d/.test(v)
+const formArtDir = resolve(dirname(fileURLToPath(import.meta.url)), '../src/assets/forms')
 
 export function checkId(id: string) {
   ensure(
@@ -146,7 +150,11 @@ export function validate(data: Content) {
       )
     }
     if (form || !u.king || info.emblem !== undefined)
-      ensure(pathData(info.emblem), u.id + ' · Cần đường nét SVG cho bản đồ 2D.')
+      ensure(
+        pathData(info.emblem) ||
+          (form && info.emblem === undefined && existsSync(resolve(formArtDir, `${u.id}.svg`))),
+        u.id + ' · Cần biểu tượng SVG cho bản đồ 2D.',
+      )
     u.skills.forEach((s, b) => {
       const code = (u.skillKey ?? u.id) + ':' + b
       ensure(

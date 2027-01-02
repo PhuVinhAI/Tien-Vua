@@ -7,10 +7,11 @@ import { useTreeCamera } from './useTreeCamera'
 import { glyph } from './skillGlyph'
 import { group, bname, uyName } from '../domain/catalog'
 import Icon from './Icon.vue'
+import { formArt } from './formArt'
 import { computed, watch, ref } from 'vue'
 
 const p = defineProps<{
-  units: Unit[]
+  units: (Unit & { artId?: string })[]
   selected: string
   full: boolean
   detail: boolean
@@ -43,6 +44,7 @@ const nodes = computed(() =>
       blocked,
       can: !!branch && !!p.check && !blocked,
       uy: uyName(unit.name),
+      art: formArt(unit.artId ?? unit.id),
     }
   }),
 )
@@ -166,7 +168,7 @@ const king =
       </svg>
       <div class="branch-tabs" role="group" :aria-label="single ? 'Dạng gốc' : 'Nhánh Thăng Vị'">
         <button
-          v-for="{ unit, k, branch, blocked, can, uy } in nodes"
+          v-for="{ unit, k, branch, blocked, can, uy, art } in nodes"
           :key="unit.id"
           type="button"
           :style="{ left: layout.points[k].x / 10 + '%', top: layout.points[k].y / 10 + '%' }"
@@ -204,7 +206,17 @@ const king =
                 />
                 <path d="M80 8l4 5-4 5-4-5Z" fill="currentColor" />
               </g>
+              <image
+                v-if="art"
+                class="form-art"
+                :href="art"
+                x="29"
+                y="29"
+                width="102"
+                height="102"
+              />
               <path
+                v-else
                 transform="translate(32 32)"
                 :d="
                   identityOf(unit.id)?.emblem ??

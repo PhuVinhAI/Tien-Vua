@@ -86,6 +86,9 @@ it('Chặn sai nhánh, phí, SVG và lời nhắc Lộ bị thiếu', () => {
   d.identities['ZX-T1'].mark = '<image />'
   expect(fail).toThrow('SVG')
   d.identities['ZX-T1'].mark = 'M0 0L1 1'
+  delete d.identities['ZX-F1'].emblem
+  expect(fail).toThrow('ZX-F1 · Cần biểu tượng SVG')
+  d.identities['ZX-F1'].emblem = 'M1 1L9 9'
   const first = d.book.members[1].skills[0]
   first.reveal = { ...first, type: 'L' }
   expect(fail).toThrow('ZX-T1:0L')

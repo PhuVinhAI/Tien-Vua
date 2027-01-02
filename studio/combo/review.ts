@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import type { Effect as ArenaEffect, State } from '../../src/core/model.ts'
 import { CHOOSE_P, CHOOSE_Q } from '../../src/core/orders.ts'
+import { formsOf } from '../../src/core/promotion.ts'
 import { by, uyName } from '../../src/domain/catalog'
 import { royalSkillLabels } from '../../src/domain/types'
 import { beatDuration } from '../../src/features/duel/effects'
@@ -56,6 +57,12 @@ function formName(piece: Board['pieces'][number], form: string) {
   if (form.startsWith(`${piece.name} · `)) return form
   const title = form.startsWith(`${piece.name} `) ? form.slice(piece.name.length + 1) : form
   return `${piece.name} · ${title}`
+}
+
+function catalogFormId(piece: Board['pieces'][number], form: string) {
+  const title = formName(piece, form).slice(piece.name.length + 3)
+  const officialName = `${by(piece.id).name} · ${title}`
+  return formsOf(piece.id).find((entry) => entry.name === officialName)?.id
 }
 
 function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State {
@@ -155,6 +162,7 @@ function displayPromotion(promotion: Promotion, board: Board): PresentedPromotio
   const formId = (i: number) => `${base.id}-draft-${i + 1}`
   const forms = promotion.path.map(({ name, need, when, role }, i) => ({
     id: formId(i),
+    artId: catalogFormId(piece, name),
     base: base.id,
     parent: i ? formId(i - 1) : undefined,
     name: formName(piece, name),

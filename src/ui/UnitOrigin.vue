@@ -5,7 +5,7 @@ import Icon from './Icon.vue'
 import Crest from './Crest.vue'
 import Modal from './Modal.vue'
 
-defineProps<{ origin: OriginProfile; formName?: string }>()
+defineProps<{ origin: OriginProfile; formName?: string; formArt?: string }>()
 const open = shallowRef<OriginProfile['places'][number]>()
 </script>
 <template>
@@ -19,7 +19,8 @@ const open = shallowRef<OriginProfile['places'][number]>()
         <circle cx="150" cy="55" r="50" stroke-opacity=".45" />
         <circle cx="150" cy="55" r="54" stroke-dasharray="2 8" stroke-opacity=".55" />
       </svg>
-      <Crest :kind="origin.country.crest" />
+      <img v-if="formArt" class="form-art" :src="formArt" alt="" draggable="false" />
+      <Crest v-else :kind="origin.country.crest" />
     </div>
     <div class="origin-person">
       <div class="origin-real">

@@ -1191,6 +1191,47 @@ it('Ẩn cây khi đối chiếu vẫn giữ bậc, hiển thị điều kiện,
   expect(all('.sky-map [data-form="XP-THAN"]')[0].getAttribute('aria-pressed')).toBe('true')
 })
 
+it('Hồ sơ Bá Vương đọc Thánh Tính và Thần Luật của dạng đang xem', async () => {
+  await navigate('Sổ quân')
+  await at('[aria-label="Hồ sơ Bá Vương"]')
+  const tabs = () => all('.profile-tabs button').map((tab) => tab.textContent?.trim())
+  const card = () => all('.sky-scroll [data-royal]')[0]
+  expect(tabs()).toEqual(['Kỹ năng', 'Đối chiếu', 'Mô tả'])
+
+  await at('.sky-map [data-form="XP-THANH"]')
+  expect(tabs()).toEqual(['Kỹ năng', 'Thánh Tính', 'Đối chiếu', 'Mô tả'])
+  await click('Thánh Tính', '.profile-tabs button')
+  expect(card().dataset.royal).toBe('passive')
+  expect(card().textContent).toContain('Dẫn Lối')
+  expect(card().textContent).toContain('Bá Vương · Thánh Vương')
+
+  await at('.sky-map [data-form="XP-THAN"]')
+  expect(tabs()).toEqual(['Kỹ năng', 'Thánh Tính', 'Thần Luật', 'Đối chiếu', 'Mô tả'])
+  await click('Thánh Tính', '.profile-tabs button')
+  expect(card().textContent).toContain('Dẫn Lối')
+  expect(card().textContent).toContain('Bá Vương · Thần Vương')
+  all('.profile-tabs [aria-selected="true"]')[0].dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+  )
+  await nextTick()
+  expect(document.activeElement?.textContent?.trim()).toBe('Thần Luật')
+  expect(card().dataset.royal).toBe('law')
+  expect(card().textContent).toContain('Lệch Hàng')
+  expect(card().textContent).toContain('Áp dụng suốt khi Thần Vương còn trên cầu.')
+  expect(all('.codex-live, .sky-commit')).toHaveLength(0)
+  expect(all('.sky-panel .form-art')).toHaveLength(0)
+  const artFromTree = all('[data-form="XP-THAN"] .form-art')[0]?.getAttribute('href')
+  expect(artFromTree).toBeTruthy()
+  await click('Mô tả', '.profile-tabs button')
+  expect(all('.sky-scroll .form-art')[0]?.getAttribute('src')).toBe(artFromTree)
+  expect(all('.origin-form')[0]?.textContent).toContain('Aurelius Divinus')
+
+  await at('.sky-map [data-form="XP-DE"]')
+  expect(tabs()).toEqual(['Kỹ năng', 'Đối chiếu', 'Mô tả'])
+  expect(all('.profile-tabs [aria-selected="true"]')[0].textContent?.trim()).toBe('Kỹ năng')
+  expect(card().dataset.royal).toBe('mandate')
+})
+
 it('Thanh lật nổi giữ cả hai mũi tên và ẩn ở cuối, hiện lại khi kéo lên', async () => {
   await navigate('Sổ quân')
   const stage = all('main')[0]

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createApp, nextTick, type App } from 'vue'
+import { createApp, h, nextTick, type App } from 'vue'
 import { scenario } from '../../studio/scenarios'
 import { type Match } from '../../src/features/duel/match'
 import { wideScreen } from '../../src/features/duel/useCourt'
@@ -8,6 +8,7 @@ import Arena from '../../src/features/duel/Arena.vue'
 import LoadingScreen from '../../src/ui/LoadingScreen.vue'
 import { treeLayout } from '../../src/ui/treeLayout'
 import SkillBook from '../../src/ui/SkillBook.vue'
+import Modal from '../../src/ui/Modal.vue'
 import { prefix } from '../../src/domain/storage'
 
 let app: App | undefined
@@ -359,6 +360,44 @@ it('Toàn cảnh tướng mở đúng bậc, đóng bảng và giữ nguyên chi
   await nextTick()
   expect(one('.rune-row [aria-pressed="true"]')?.textContent).toContain('Đại án')
   expect(cast).not.toHaveBeenCalled()
+})
+it('Vách hồ sơ đổi độ rộng bằng bàn phím và giữ mức kéo khi quay lại từ toàn cảnh', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200)
+  app = createApp({
+    render: () =>
+      h(
+        Modal,
+        { title: 'Thăng Vị', atlas: true },
+        { default: () => h(SkillBook, { id: 'XP-V', profile: true }) },
+      ),
+  })
+  app.mount('#app')
+  await nextTick()
+  const divider = () => one('.sky-reader-divider')
+  const width = () => Number(divider()?.getAttribute('aria-valuenow'))
+  const key = async (key: string) => {
+    divider()?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await nextTick()
+  }
+  expect(width()).toBe(468)
+  await key('ArrowLeft')
+  expect(width()).toBe(500)
+  expect(one('.sky-book')?.style.getPropertyValue('--sky-reader-width')).toBe('500px')
+  await key('End')
+  expect(width()).toBe(864)
+  await key('ArrowLeft')
+  expect(width()).toBe(864)
+
+  one('.sky-expand')!.click()
+  await nextTick()
+  expect(divider()).toBeNull()
+  one('[data-form="XP-THAN"]')!.click()
+  await nextTick()
+  expect(one('.profile-tabs')?.textContent).toContain('Thần Luật')
+  expect(divider()).toBeNull()
+  one('.sky-return')!.click()
+  await nextTick()
+  expect(width()).toBe(864)
 })
 it('Toàn cảnh phân biệt nhánh khóa, đủ điều kiện và xác nhận', async () => {
   const promote = vi.fn()

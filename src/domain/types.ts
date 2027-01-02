@@ -22,7 +22,7 @@ export type SkillDisplay = {
 }
 export type PromotionPreview = {
   name: string
-  forms: Branch[]
+  forms: (Branch & { artId?: string })[]
   current: string
   destination: string
   summary: string

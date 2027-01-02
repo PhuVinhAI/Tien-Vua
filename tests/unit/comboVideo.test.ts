@@ -14,6 +14,7 @@ import PieceEffects from '../../src/features/duel/PieceEffects.vue'
 import type { PieceBadge } from '../../src/features/duel/presentation'
 import { E, list, type Match } from '../../src/features/duel/match'
 import { loadCourt } from '../../src/features/duel/useCourt'
+import { formArt } from '../../src/ui/formArt'
 import { lanes, readStoryboard } from '../../studio/combo/storyboard.ts'
 
 let app: App | undefined
@@ -139,6 +140,11 @@ it('Đọc Thăng Vị và Thiên Mệnh trước khi chiếu trục xuất Vua 
   )
   expect(tree?.querySelector('.sky-map')?.textContent).toContain('Bá Vương · Thánh Vương')
   expect(tree?.querySelector('.sky-map')?.textContent).toContain('Thánh Uy')
+  const treeArt = Array.from(tree?.querySelectorAll('.sky-map .form-art') ?? [], (el) =>
+    el.getAttribute('href'),
+  )
+  expect(treeArt).toEqual(['XP-THANH', 'XP-THAN', 'XP-DE'].map(formArt))
+  expect(document.querySelector('.dv-field .form-art')).toBeNull()
   expect(powerAndPosition(2)).toContain('Giáo úy · Vô Song')
   expect(powerAndPosition(3)).toContain('Kỵ binh · Vô Song')
   expect(tree?.querySelector('.sky-condition')?.textContent).toContain('3 Lực')
@@ -153,6 +159,8 @@ it('Đọc Thăng Vị và Thiên Mệnh trước khi chiếu trục xuất Vua 
   expect(powerAndPosition(0)).toContain('Thần Vương')
   await show('Thiên Đế lên ngôi')
   expect(powerAndPosition(0)).toContain('Bá Vương · Thiên Đế')
+  expect(document.querySelector('.dv-field .form-art')).toBeNull()
+  expect(document.querySelector('[data-lane="0"] .dv-man text')?.textContent?.trim()).toBe('1')
   expect(document.querySelector('[data-lane="0"] .dv-mini .pips')).toBeNull()
   expect(document.querySelector('.royal-piece-badge')).toBeNull()
 
@@ -275,6 +283,12 @@ it.each([0, 1] as const)('Màn trận phe %s đọc thẻ từ dạng đã lộ 
   expect(
     document.querySelector(`[data-phe="0"].${me ? 'dv-bot' : 'dv-local'} ${badge('law')}`),
   ).toBeTruthy()
+  expect(document.querySelector('.dv-field .form-art')).toBeNull()
+  expect(document.querySelector('[data-lane="0"] .dv-man text')?.textContent?.trim()).toBe('1')
+  const unknown = Array.from(document.querySelectorAll('.dv-bot .dv-man text')).filter(
+    (number) => number.textContent?.trim() === '?',
+  )
+  expect(unknown).toHaveLength(me === 0 ? 4 : 3)
   const roles = Array.from(
     document.querySelectorAll('.dv-field .van-hai-role'),
     (tag) => tag.textContent,
@@ -293,6 +307,17 @@ it.each([0, 1] as const)('Màn trận phe %s đọc thẻ từ dạng đã lộ 
   expect(effectTabs()).toHaveLength(2)
   await click('.piece-effects [data-tab="law"]')
   expect(openCard()?.textContent).toContain('Lệch Hàng')
+  if (me === 0) {
+    await click('dialog[open] .modal-close')
+    await click('.field-pop .piece-name')
+    const tabs = Array.from(document.querySelectorAll('dialog[open] .profile-tabs [role="tab"]'))
+    expect(tabs.map((tab) => tab.textContent?.trim())).toContain('Thần Luật')
+    tabs
+      .find((tab) => tab.textContent?.trim() === 'Thần Luật')!
+      .dispatchEvent(new MouseEvent('click'))
+    await nextTick()
+    expect(openCard()?.textContent).toContain('Lệch Hàng')
+  }
 })
 
 it('Bảng Trạng thái đọc các mục thêm bằng dữ liệu và đổi tab bằng phím', async () => {

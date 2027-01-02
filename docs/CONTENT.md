@@ -18,6 +18,7 @@
 | Bộ | Phiếu có bốn ID, quốc gia, bốn vai, combo, toàn bộ chiêu và video minh họa | Chơi từ khai cuộc tới đòn chốt, thử đường bị ngắt và đổi phe với AI đúng bộ |
 | Pack và xuất thân | Phiếu có đội chuẩn chứa quân trong pack, quân bị thay, toàn bộ chiêu mới và video phối hợp | So đội gốc với đội thay một Tướng, thử ghép chéo, dự bị, bộ lọc và lưu đội |
 | Thăng Vị | Dạng liền trước, điều kiện lên, cách nạp lại và quyền theo dạng | Thử từng bước lên dạng, hồi chiêu, Hộ Giá, Thoái Vị, Quy Nguyên và phát lại |
+| SVG khi đại tu | Liệt kê ID từng dạng Vua và Tướng. Phác hình riêng, giữ chi tiết nhận diện của quân gốc | So trong cây Thăng Vị và tab Mô tả trên PC, mobile, rồi kiểm cảnh mở cây trong video combo |
 | Thời tiết hoặc bị động mới | Phạm vi, lúc hiệu lực, thời hạn, phòng thủ và điều gì công khai | Thử hai phe, đội ghép, sang lượt, tải lại và mọi góc nhìn PvP |
 | Chỉnh chiêu | Mắt xích gặp vấn đề, một thế phải đổi, một thế phải giữ, các nơi dùng chung hàm | So cùng đầu vào, thử phản công, đội ghép, tải ván và hoàn tác |
 
@@ -122,6 +123,8 @@ Thần Luật sửa một điều khoản luật gốc. Ghi quy tắc đang áp 
 
 Mở bảng **Trạng thái** từ dấu trên quân hoặc từ mục cùng tên ở bảng chọn chiêu. Dùng một tab cho mỗi trạng thái, kèm mô tả, phạm vi và thời hạn nếu có. Thử cả trạng thái có lợi, bất lợi và ô báo số mục còn lại khi một quân có hơn bốn trạng thái. Hiện thông tin cấp thế giới qua nút **Thế giới**, với mỗi loại thông tin ở một tab riêng.
 
+Trong **Hồ sơ quân**, mở thẻ Thánh Tính và Thần Luật ở các tab mang tên tương ứng của dạng đang xem. Dùng chung nội dung và khung thẻ với bảng Trạng thái. Trên PC, kéo vách giữa cây Thăng Vị và khung thông tin để nới vùng đọc.
+
 ### Thiên Đế và Thiên Mệnh
 
 Thần Vương lên thẳng Thiên Đế khi đạt đủ điều kiện của dạng. Thiên Mệnh là chiêu duy nhất của Thiên Đế, được khai ngay sau khi công khai dạng và trước khi chuyển quyền. Chiêu miễn phí, giải quyết ngay và cho phe sở hữu thắng khi có hiệu lực. Đặt cửa đối phó ở thế cờ trước khi lên Thiên Đế.
@@ -171,13 +174,16 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 |---|---|---|
 | `book` | `src/data/catalog.json` | `id, kind, name, style, tagline, members`. Mỗi quân có `id, name, king, role, skills` |
 | `forms` | `src/data/promotions.json` | `id, base, set, tag, name, king, role, min, condition, skills`. Dùng `base` trỏ về quân gốc và `parent` trỏ tới dạng Thăng Vị liền trước khi có |
-| `identities` | `src/data/identities.json` | Khóa theo đúng ID. Quân gốc có `realName, country, bio, mark, needs`. Tướng và dạng Thăng Vị có `emblem`. Dạng mới có `formName` và kế thừa tên thật, xuất thân của quân gốc |
+| `identities` | `src/data/identities.json` | Khóa theo đúng ID. Quân gốc có `realName, country, bio, mark, needs`. Tướng gốc có `emblem`. Dạng Thăng Vị có `formName` và biểu tượng theo ID. Dạng mới kế thừa tên thật và xuất thân của quân gốc |
 
 - ID chính thức bắt đầu bằng A–Z, tiếp theo là chữ hoa, số, gạch nối hoặc gạch dưới. Giữ ID riêng cho từng bộ, quân và dạng. Khi chỉnh mã mẫu, đồng bộ khóa hồ sơ và tham chiếu.
 - `name` là biệt danh xuyên suốt thẻ, lời nhắc, bài học, sân và nhật ký. Mở mặc định tab Kỹ năng. Tab Mô tả hiện `realName` và `formName` Latin, xuất thân và `bio` một câu. Tìm kiếm hỗ trợ tên Latin. Khi đổi tên, giữ ID, tên đội và kỳ thủ, kiểm tra `src/core/historyNames.ts`.
 - Địa danh dùng tên Latin. Khai báo một lần ở `realms` trong `src/domain/origins.ts` theo thế giới → khu vực → quốc gia. Mỗi nơi cần tên và mô tả. Quốc gia có `crest` thuộc `modes` và `paint` dạng `#RRGGBB`. Chọn `style` từ `modes` trong `src/domain/bookRules.ts`.
-- `mark` là dữ liệu đường SVG `d` khung 32×32. `emblem` dùng khung 96×96 của bản đồ 2D. Vua gốc có thể dùng biểu tượng vương miện chung. Chỉ dùng SVG. Kiểm tra bằng mắt để tránh trùng hình, thiếu nét hoặc cắt viền.
-- Tra bị động kế thừa qua ID quân gốc trong `src/core/passives.ts`. Khi triển khai bị động của Thánh Vương, tra hiệu ứng riêng theo ID dạng đang hoạt động và cho Thần Vương kế thừa hiệu ứng đó. Thêm SVG vào `SkillBook.vue` và kiểm tra từ hồ sơ, đội ghép và góc nhìn cầu còn ẩn.
+- `mark` là dữ liệu đường SVG `d` khung 32×32. `emblem` là đường SVG `d` khung 96×96 của cây 2D. Vua gốc có thể dùng biểu tượng vương miện chung.
+- Khi đại tu bộ hoặc pack, vẽ SVG riêng cho từng dạng Thăng Vị của cả Vua lẫn Tướng. Đặt tại `src/assets/forms/<ID-dạng>.svg` với `viewBox="0 0 96 96"`. Dạng dùng tệp SVG có thể bỏ `emblem` trong hồ sơ. Giữ hình chính rõ ở kích thước nhỏ và tạo khác biệt bằng hình dáng, kể cả khi hai dạng có màu gần nhau.
+- Dùng SVG dạng ở hai vị trí là nút trên cây Thăng Vị và tab **Mô tả** của dạng đó. Quân trên sân dùng mẫu quân theo màu và số, kèm các dấu Trạng thái. Trong video combo, dùng đúng tên dạng để khớp SVG ở cảnh mở cây Thăng Vị.
+- Mở thế Thăng Vị theo ID trong `/studio/`. Thử lên dạng rồi mở cây và hồ sơ để so hình trên PC và mobile. Kiểm SVG ở cảnh mở cây và mẫu quân ở cảnh đấu. Chạy `npm run content:check` để kiểm dữ liệu và tệp theo ID.
+- Tra bị động kế thừa qua ID quân gốc trong `src/core/passives.ts`. Khi triển khai Thánh Tính, tra hiệu ứng riêng theo ID dạng đang hoạt động và cho Thần Vương kế thừa hiệu ứng đó. Kiểm tra từ hồ sơ, đội ghép và góc nhìn cầu còn ẩn.
 - `needs` chứa một lời nhắc cho mỗi ô theo thứ tự. Thêm `revealNeed` cho chiêu Lộ ghép. Mô tả điều kiện còn thiếu dựa trên dữ liệu người chơi được phép thấy.
 
 ### Ô chiêu và mã xử lý

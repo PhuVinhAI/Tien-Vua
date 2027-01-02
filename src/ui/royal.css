@@ -138,6 +138,55 @@ body dialog.sky-window[open] .lane-details span {
   background: #061326;
   isolation: isolate;
 }
+.sky-reader-divider {
+  display: none;
+}
+@media (pointer: fine) and (min-height: 541px) and (min-width: 1025px),
+  (pointer: fine) and (min-height: 541px) and (min-width: 761px) and (orientation: landscape) {
+  .sky-book.profile-split {
+    --sky-reader-track: var(--sky-reader-width, clamp(430px, 39%, 650px));
+    grid-template-columns: minmax(0, 1fr) var(--sky-reader-track);
+  }
+  .sky-reader-divider {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-end: calc(var(--sky-reader-track) - 9px);
+    width: 18px;
+    display: grid;
+    place-items: center;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .sky-reader-divider::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: #bfa3739c;
+  }
+  .sky-reader-divider::after {
+    content: '';
+    position: relative;
+    width: 14px;
+    height: 52px;
+    border: 1px solid #c2a373;
+    border-radius: 10px;
+    background:
+      linear-gradient(#edcb87, #edcb87) calc(50% - 2px) center / 1px 20px no-repeat,
+      linear-gradient(#edcb87, #edcb87) calc(50% + 2px) center / 1px 20px no-repeat,
+      #18334e;
+    box-shadow: 0 2px 10px #020910aa;
+  }
+  .sky-reader-divider:is(:hover, :focus-visible)::after {
+    border-color: #ffe9af;
+    background-color: #285674;
+  }
+  .sky-reader-divider:focus-visible {
+    outline: 2px solid #93f7de;
+    outline-offset: -2px;
+  }
+}
 .sky-map {
   position: relative;
   min-width: 0;
@@ -1687,6 +1736,10 @@ body dialog.sky-window[open] .profile-tabs button[role='tab'] {
   white-space: nowrap;
   text-shadow: 0 1px 2px #030d20;
 }
+.profile-tabs .royal-emblem {
+  width: 18px;
+  height: 18px;
+}
 body dialog.sky-window[open] .profile-tabs button[aria-selected='true'] {
   color: #3b1d0a;
   background: var(--vh-gold);
@@ -1719,8 +1772,18 @@ body dialog.sky-window[open] .profile-tabs + .sky-scroll {
     padding-inline: 5px;
     font-size: 14px;
   }
-  .profile-tabs:has(button:nth-child(3)) .ic {
+  .profile-tabs:has(button:nth-child(3)) .profile-tab-icon {
     display: none;
+  }
+}
+@container (max-width: 560px) {
+  .profile-tabs:has(button:nth-child(4)) .profile-tab-icon {
+    display: none;
+  }
+  body dialog.sky-window[open] .profile-tabs:has(button:nth-child(4)) button[role='tab'] {
+    padding-inline: 4px;
+    white-space: normal;
+    text-wrap: balance;
   }
 }
 @media (max-width: 480px), (max-height: 540px) {
@@ -1781,6 +1844,13 @@ body dialog.sky-window[open] .unit-origin {
   height: 79%;
   width: auto;
   max-width: 73px;
+}
+.heritage-seal > .form-art {
+  grid-area: 1/1;
+  display: block;
+  width: auto;
+  height: min(90%, 92px);
+  aspect-ratio: 1;
 }
 body dialog.sky-window[open] .unit-origin .origin-person {
   display: grid;
@@ -1971,7 +2041,7 @@ body#tv-game dialog[open] .place-description p {
   }
 }
 @container (max-height: 258px) {
-  .unit-origin .heritage-seal {
+  .unit-origin .heritage-seal:not(:has(.form-art)) {
     display: none;
   }
   .unit-origin .origin-links {
@@ -2006,7 +2076,7 @@ body#tv-game dialog[open] .place-description p {
     flex: 1 0 auto;
     overflow: visible;
   }
-  .sky-book:not(.is-full) .unit-origin .heritage-seal {
+  .sky-book:not(.is-full) .unit-origin .heritage-seal:not(:has(.form-art)) {
     display: none;
   }
   body dialog.sky-window[open] .sky-book:not(.is-full) .unit-origin {

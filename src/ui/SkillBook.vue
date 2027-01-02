@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { createSkyView, skyViewKey } from './skyView'
 import { by, group, bname } from '../domain/catalog'
 import UnitOrigin from './UnitOrigin.vue'
@@ -8,10 +8,11 @@ import { identityOf } from '../domain/identities'
 import { profileOf } from '../domain/origins'
 import { formsOf, formById } from '../core/promotion'
 import { passiveOf, passives } from '../core/passives'
-import type { PromotionPreview, Unit } from '../domain/types'
+import { royalSkillLabels, type PromotionPreview, type Unit } from '../domain/types'
 import Ability from './Ability.vue'
 import Icon from './Icon.vue'
 import Insignia from './Insignia.vue'
+import RoyalEmblem from './RoyalEmblem.vue'
 import RoleLabel from './RoleLabel.vue'
 import { legacyXpUnit } from '../core/xungPhong'
 import { STORM_RECALL_REVISION } from '../core/skills/types'
@@ -19,6 +20,9 @@ import SkyMap from './SkyMap.vue'
 import './royal.css'
 import Pips from './Pips.vue'
 import { glyph } from './skillGlyph'
+import { formArt } from './formArt'
+import { royalFormCard } from './royalForm'
+import { useProfileSplit } from './useProfileSplit'
 const props = defineProps<{
   id: string
   profile?: boolean
@@ -41,13 +45,26 @@ const base = computed<Unit>(() => {
   return old ? { ...old, set: 'XP' } : by(id)
 })
 const origin = computed(() => (props.profile && !props.live ? profileOf(base.value.id) : undefined))
-const options = computed<Unit[]>(() =>
+const options = computed<(Unit & { artId?: string })[]>(() =>
   props.preview
     ? [{ ...base.value, name: props.preview.name, skills: [] }, ...props.preview.forms]
     : [base.value, ...formsOf(base.value.id, legacyXp.value ? STORM_RECALL_REVISION : undefined)],
 )
 const hasBranches = computed(() => options.value.length > 1)
 const { mode, full, detail, mapId } = inject(skyViewKey, createSkyView, true)
+const profileLayout = computed(() => !!props.profile)
+const book = useTemplateRef<HTMLElement>('book')
+const {
+  minWidth,
+  maxWidth,
+  readerWidth,
+  readerStyle,
+  startResize,
+  moveResize,
+  endResize,
+  resizeWithKey,
+} = useProfileSplit(book, () => profileLayout.value)
+const splitProfile = computed(() => profileLayout.value && mode.value === 'split')
 const panelId = useId()
 const dismiss = ref<HTMLButtonElement>()
 // Dragging the sheet changes only its transform, never the skill tree.
@@ -85,6 +102,7 @@ watch(
   mode,
   (next) => {
     resetDrag()
+    endResize()
     if (next === 'detail') dismiss.value?.focus({ preventScroll: true })
   },
   { flush: 'post' },
@@ -95,6 +113,8 @@ const tier = ref(props.initial ?? 0)
 const conditionsOpen = ref(true)
 const pages = [
   { key: 'skills', label: 'Kỹ năng', icon: 'skills' },
+  { key: 'passive', label: royalSkillLabels.passive },
+  { key: 'law', label: royalSkillLabels.law },
   { key: 'compare', label: 'Đối chiếu', icon: 'compare' },
   { key: 'bio', label: 'Mô tả', icon: 'quill' },
 ] as const
@@ -102,11 +122,29 @@ const page = ref<(typeof pages)[number]['key']>('skills')
 const passive = computed(() => passiveOf(base.value.id))
 const passiveOpen = ref(false)
 const compare = computed(() => page.value === 'compare')
-const viewing = computed(() => options.value.find((u) => u.id === index.value) ?? base.value)
+const viewing = computed<Unit & { artId?: string }>(
+  () => options.value.find((u) => u.id === index.value) ?? base.value,
+)
 const description = computed(() => viewing.value.description || base.value.description)
+const branch = computed(() =>
+  props.preview
+    ? props.preview.forms.find((form) => form.id === viewing.value.id)
+    : formById(viewing.value.id),
+)
 const profileTabs = computed(() => {
-  if (!props.profile || props.live || (!origin.value && !description.value)) return []
-  return pages.filter((item) => item.key !== 'compare' || hasBranches.value)
+  const royal = branch.value?.royalSkills
+  const bio = !props.live && (origin.value || description.value)
+  if (!profileLayout.value || !(bio || royal)) return []
+  return pages.filter(({ key }) => {
+    if (key === 'passive' || key === 'law') return !!royal?.[key]
+    if (key === 'compare') return hasBranches.value
+    return key !== 'bio' || !!bio
+  })
+})
+const royalCard = computed(() => {
+  const kind = page.value
+  if (kind !== 'passive' && kind !== 'law') return
+  return royalFormCard(kind, branch.value?.royalSkills?.[kind])
 })
 function moveTab(e: KeyboardEvent) {
   const tabs = profileTabs.value
@@ -133,11 +171,6 @@ function moveTab(e: KeyboardEvent) {
   page.value = tabs[i].key
   ;(e.currentTarget as HTMLElement).querySelectorAll('button')[i]?.focus({ preventScroll: true })
 }
-const branch = computed(() =>
-  props.preview
-    ? props.preview.forms.find((form) => form.id === viewing.value.id)
-    : formById(viewing.value.id),
-)
 const state = computed(() => (branch.value && props.check ? props.check(branch.value.id) : ''))
 const active = computed(() => viewing.value.id === (props.preview?.current ?? props.id))
 const liveCast = computed(() => props.live && active.value && !!props.status && !compare.value)
@@ -207,8 +240,13 @@ function shift(e: KeyboardEvent) {
 </script>
 <template>
   <section
+    ref="book"
     class="tv-tree sky-book"
-    :class="[group(base.set).style, { 'is-full': full, 'with-detail': detail }]"
+    :class="[
+      group(base.set).style,
+      { 'is-full': full, 'with-detail': detail, 'profile-split': splitProfile },
+    ]"
+    :style="splitProfile ? readerStyle : undefined"
   >
     <SkyMap
       :id="mapId"
@@ -226,12 +264,32 @@ function shift(e: KeyboardEvent) {
       :check="preview ? undefined : check"
       @choose="inspect"
     />
+    <div
+      v-if="splitProfile"
+      class="sky-reader-divider"
+      role="separator"
+      tabindex="0"
+      aria-orientation="vertical"
+      aria-label="Độ rộng khung thông tin"
+      :aria-controls="panelId"
+      :aria-valuemin="minWidth"
+      :aria-valuemax="maxWidth"
+      :aria-valuenow="readerWidth"
+      :aria-valuetext="readerWidth + ' pixel'"
+      title="Kéo để đổi độ rộng khung thông tin"
+      @pointerdown="startResize"
+      @pointermove="moveResize"
+      @pointerup="endResize"
+      @pointercancel="endResize"
+      @lostpointercapture="endResize"
+      @keydown="resizeWithKey"
+    ></div>
     <div v-if="detail" aria-hidden="true" class="sky-shade" @click="mode = 'map'"></div>
     <div
       v-if="mode !== 'map'"
       :id="panelId"
       class="sky-panel"
-      :class="{ 'live-cast': liveCast }"
+      :class="{ 'live-cast': liveCast && page === 'skills' }"
       role="region"
       :aria-label="'Thông tin ' + viewing.name"
       ref="sheet"
@@ -341,7 +399,8 @@ function shift(e: KeyboardEvent) {
           :tabindex="page === item.key ? 0 : -1"
           @click="page = item.key"
         >
-          <Icon :name="item.icon" :size="16" />
+          <Icon v-if="'icon' in item" class="profile-tab-icon" :name="item.icon" :size="16" />
+          <RoyalEmblem v-else class="profile-tab-icon" :theme="item.key" />
           {{ item.label }}
         </button>
       </div>
@@ -363,9 +422,17 @@ function shift(e: KeyboardEvent) {
             v-if="origin"
             :origin="origin"
             :form-name="identityOf(viewing.id)?.formName"
+            :form-art="formArt(viewing.artId ?? viewing.id)"
           />
           <p v-if="description" class="codex-desc">{{ description }}</p>
         </template>
+        <Ability
+          v-else-if="royalCard"
+          :r="royalCard.skill"
+          :b="0"
+          :display="royalCard.display"
+          :owner="viewing.name"
+        />
         <template v-else>
           <section
             v-if="page === 'skills' && passive"
@@ -507,7 +574,7 @@ function shift(e: KeyboardEvent) {
           </div>
         </template>
       </div>
-      <div class="tv-info sky-commit" v-if="!compare && check && branch">
+      <div class="tv-info sky-commit" v-if="page === 'skills' && check && branch">
         <p v-if="state" role="status">{{ reason }}</p>
         <p v-else-if="preview">{{ preview.summary }}</p>
         <p v-else>Tiêu hết {{ force }} Lực, lộ Vua. Giữ ô và Ấn. Đối thủ nhận quyền.</p>

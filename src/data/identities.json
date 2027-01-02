@@ -579,7 +579,6 @@
   },
   "XP-KVS": {
     "formName": "Cassian Invictus",
-    "emblem": "M23 77Q22 61 44 45L28 52 14 43 34 20 35 9 46 17Q77 17 77 76ZM55 22Q69 40 57 61M36 32h3M19 46l5-7M17 84H82M68 23l11 3-6 5 10 7-5 4 7 9",
     "needs": [
       "Cho một quân nhà tiến 1 · Mở đường cho Vua thì +1 Lực",
       "Kỵ binh đứng ngay trước một quân nhà và địch đối diện còn trên cầu.",
@@ -590,7 +589,6 @@
   },
   "XP-TVS": {
     "formName": "Silvius Invictus",
-    "emblem": "M31 83V11M25 83h23M32 19Q47 9 62 18T85 15L73 33 85 48Q73 55 59 48T31 48M43 25l13 8-13 8M10 39h13M15 52h8M8 65h15",
     "needs": [
       "Về ngang đồng minh · Tự +1 Lực",
       "Sau Cú chính trong lượt mình. Một lần mỗi lượt.",
@@ -601,7 +599,6 @@
   },
   "XP-GVS": {
     "formName": "Valeria Invicta",
-    "emblem": "M13 84 65 32M57 23 84 11 72 39 55 41ZM48 35 61 48M58 49Q62 64 79 62L70 73Q52 70 49 55M21 68l8 8M29 61l7 7",
     "needs": [
       "Về gần Vua · Giáo úy +1 Lực",
       "Giáo úy đứng ngang hoặc ngay sau đồng minh đó.",
@@ -612,7 +609,6 @@
   },
   "XP-THANH": {
     "formName": "Aurelius Sanctus",
-    "emblem": "M15 72 70 17 82 14 79 27 24 82 28 68ZM23 26Q87 10 73 73M20 26 73 77M25 36 22 23 35 24M60 73 74 76 74 62M43 44 24 40M53 54l4 19",
     "needs": [
       "Một lần mỗi lượt mình.",
       "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối.",
@@ -623,7 +619,6 @@
   },
   "XP-THAN": {
     "formName": "Aurelius Divinus",
-    "emblem": "M15 72 70 17 82 14 79 27 24 82 28 68ZM23 26Q87 10 73 73M20 26 73 77M25 36 22 23 35 24M60 73 74 76 74 62M43 44 24 40M53 54l4 19",
     "needs": [
       "Một lần mỗi lượt mình.",
       "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối.",
@@ -634,7 +629,6 @@
   },
   "XP-DE": {
     "formName": "Aurelius Imperator",
-    "emblem": "M15 72 70 17 82 14 79 27 24 82 28 68ZM23 26Q87 10 73 73M20 26 73 77M25 36 22 23 35 24M60 73 74 76 74 62M43 44 24 40M53 54l4 19",
     "needs": [
       "Khai ngay sau khi hóa Thiên Đế."
     ]

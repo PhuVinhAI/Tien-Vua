@@ -29,6 +29,7 @@ Dùng `npm run league:vault -- PB-V` để chạy riêng các đội ghép lấy
 | Chiêu và nhánh | `skillRegistry`, `content`, `promotion`, `tuSac`, `combo` | Luật khớp từng mã, Lực, phí, hồi, đổi dạng, Quy Nguyên, màu ô và kết quả phát lại |
 | Chọn đích | `targeting`, `controls`, `ceremony` | Nguồn, đích theo thứ tự, dự báo, hủy, xác nhận, từng nhịp và kết quả cuối |
 | Video combo | `comboVideo`, `replay`, `court` | Đọc thẻ trên thế trước nhịp, giữ đủ tên và HUD, diễn hoạt trên sân Vân Hải và hiện kết quả từ JSON |
+| Hồ sơ và SVG Thăng Vị | `web`, `court`, `content`, `comboVideo` | Tab đúng dạng, vách kéo ở PC, cùng SVG ở cây và Mô tả, số quân và dấu Trạng thái trên sân |
 | Ván lưu và AI | `match`, `adaptive`, `advisor`, `strength`, `spectator` | Khôi phục, quyền Vương Uy, độ khó, lựa chọn hợp lệ, dữ liệu máy được thấy |
 | Thí Luyện Đài | `trials` | Mốc mở 18 trận, Cú chính ở trận đầu, đòn của chủ đài, góc nhìn AI và đối chiếu Worker |
 | Tàng Ảnh Các | `replay`, `pvp`, `web` | Chỉ lưu ván xong, lưu giữa nhịp kết liễu, giữ toàn bộ diễn biến qua giới hạn 32 hành động trực tiếp, phát lại đủ quân và nhập tệp |
@@ -62,6 +63,7 @@ Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.t
 - Xuất lại các [video combo Xung Phong](CONTENT.md#xuất-video-combo-từ-json). Dừng ở thẻ Dồn Mép đầu tiên để kiểm Bá Vương còn 2 Lực và Triều Vương ở ô 3. Xem riêng cảnh trả phí, Q đáp, đòn trúng và Triều Vương tiến ô 4. Xem Hộ Giá giảm Ấn rồi đưa Vua về gốc ngay trên sân. Từ đầu lượt tới bàn giao, kiểm Cú chính đúng cầu ghi ở lệnh và chỉ chuyển lượt sau hai lần nhường ở đợt sau.
 - Trong Studio, xem cùng Vua từ hai phía, bấm quân Vua rồi thử cả hai nút và từng huy hiệu trên quân. Thánh Vương có một huy hiệu Thánh Tính. Thần Vương có Thánh Tính và Thần Luật. Kiểm huy hiệu theo đúng ô quân và tên ghép biệt danh với dạng. Ở clip nhìn từ Hồi Triều, kiểm thẻ Dẫn Lối mang nhãn Thánh Tính và Lệch Hàng mang nhãn Thần Luật. Ở clip Thiên Mệnh, kiểm tên Thánh Uy và Thần Uy trên cây Thăng Vị, rồi kiểm hai huy hiệu biến mất khi Bá Vương lên Thiên Đế và Q còn 3 Ấn ở cảnh kết trận.
 - Kiểm tên từng nút trên cây Thăng Vị nằm trên một dòng. Trên sân dọc và ngang hẹp, đọc biệt danh ở dòng tên và dạng cạnh Lực. Huy hiệu đi theo Vua từ trên trái, trên phải, dưới trái đến dưới phải. Với năm huy hiệu, ô cuối hiện `+2`. Trong thẻ và thông báo Thánh Tính, Thần Luật, kiểm biểu tượng nằm đúng tâm ô tròn của khung.
+- Trong Sổ quân, mở Bá Vương rồi lần lượt chọn Thánh Vương, Thần Vương và Thiên Đế. Kiểm Dẫn Lối ở hai dạng đầu, Lệch Hàng ở Thần Vương và tab Kỹ năng ở Thiên Đế. Trên PC, kéo vách sang trái, dùng phím mũi tên, ẩn và mở lại cây, rồi thử đổi kích thước cửa sổ. Trên điện thoại, kiểm cả năm tab vừa khung và vuốt đọc được nội dung.
 - Kiểm tra dọc 320 × 568 và 390 × 844, ngang 844 × 390 và PC 1366 × 768. Mở sảnh, bản đồ, hồ sơ, Tra chiêu, bài học và Đội hình. Thử tên dài, bộ lọc, cuộn, quay lại, phím Tab, Enter, Esc, cảm ứng và giảm chuyển động.
 - Ở thế **Lam Hải · Triều Dâng**, cho qua **Gọi Nước** để xem mép bọt dâng từ dưới lên trong phạm vi cầu phe tạo. Khép lượt đối thủ để xem mép nước rút. Khi bấm **Bơi né**, đối chiếu vệt nước, cú lướt về ô cũ và huy hiệu người bơi ở góc ô. Trong Tàng Ảnh Các, tiến đến nhịp Bơi né, bấm phát rồi tạm dừng để kiểm ba phần cùng dừng và tiếp tục. Lùi rồi tiến một nhịp để xem lại. Thử ×2,5, chế độ **Nhẹ**, giảm chuyển động, tải lại và đóng đợt để kiểm mốc vừa bơi. Chạy `npm run test:unit -- tests/unit/ceremony.test.ts` để kiểm bộ điều khiển nhịp.
 - Bấm **Thế giới** trên thanh đầu bàn để mở tab **Thời tiết** và xem phạm vi **Toàn sân**. Trên mobile, bấm biểu tượng địa cầu. Trong Studio, đổi góc nhìn rồi dùng **Gọi Nước → Cho qua**. Hai huy hiệu loại sân phản ánh từng phe. Tab Thời tiết hiển thị tình trạng chung. Trong trận và replay, kiểm tra bảng báo lúc vào sân, tự tắt sau 2,6 giây và thay bảng khi thời tiết đổi. Bấm biểu tượng khi bảng báo đang hiện, tải ván cũ và thử chế độ giảm chuyển động.
@@ -138,6 +140,16 @@ Luật 94 đưa Xung Phong lên lộ trình mới với 44 mã chiêu. Ca thử 
 | Mẫu đối chứng AI | 26 trận Dễ–Vừa mỗi bản với cùng cách gán màu và đổi phe. Số lần khai chiêu tăng từ 721 lên 872. Số lượt trung bình tăng từ 14,2 lên 15,9. |
 | Chrome cục bộ | Kiểm ở 1366 × 768, 390 × 844, 320 × 568 và 844 × 390. Thử Trạng thái từ hai phe, bảng Thế giới trên mobile, đọc chiêu, quay lại và xác nhận chọn đích. Kiểm luồng hình của bốn clip MP4 1280 × 720. |
 | `npm run format`, `npm run verify`, `git diff --check` | Đạt 826 ca unit, 37.048 chuyển trạng thái qua 163 mã và hai bản dựng web, Studio. |
+
+#### SVG và hồ sơ Thăng Vị
+
+| Lần chạy | Kết quả |
+|---|---|
+| `/studio/` và Sổ quân | Thực hiện và hoàn tác đủ sáu lần Thăng Vị. Kiểm sáu SVG khác nhau và đối chiếu hình trên cây với tab Mô tả của từng dạng. |
+| Chrome cục bộ | Kéo khung đọc từ 532 lên 777 px tại 1366 × 768. Kiểm phím mũi tên, ẩn cây, toàn cảnh và giới hạn chiều rộng khi thu cửa sổ. Ở 320 × 568, 390 × 844 và 844 × 390, cả năm tab vừa khung, đọc được Thần Luật và xem được SVG trong Mô tả. |
+| Cảnh combo trong Studio | Xem cảnh Thần Vương và Thiên Đế trên Vân Hải ở 1366 × 768 và 390 × 844. SVG xuất hiện khi mở cây. Quân trên sân dùng số và dấu Trạng thái. |
+| `npm run format`, `npm run content:check`, `git diff --check` | Đạt 7 ca nội dung và khớp 252 mã chiêu. |
+| `npm run verify` | Đạt 827 ca unit, 37.048 chuyển trạng thái qua 163 mã, bản dựng web và Studio. |
 
 ### Lam Hải · Pelagia
 
