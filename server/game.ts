@@ -68,7 +68,10 @@ function clearRound(r: Room) {
   delete r.outcome
 }
 export function stopOutdatedRound(r: Room) {
-  if (!r.game || currentRules(r.game)) return false
+  const outdated = r.game
+    ? !currentRules(r.game)
+    : r.seats.some(({ ids }) => ids && !validTeam(ids))
+  if (!outdated) return false
   clearRound(r)
   r.rulesStopped = true
   return true

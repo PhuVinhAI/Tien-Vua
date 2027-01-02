@@ -116,7 +116,6 @@ const preview = computed(() => {
       (p.s.seals[p.me] === 1 ? 'Ấn cuối · ' : '') +
       (by(p.s.men[x.i].id).king ? 'Về dạng gốc · Ẩn, 0 Lực · Hồi lệnh và VU' : 'Về gốc, ẩn, 0 Lực')
     )
-  if (x.kind === 'pick') return caption(p.s, p.me, x) + ' chịu đẩy'
   if (x.kind === 'cast' && p.fixed && x.a.length === 1) return 'Đã chọn · ' + caption(p.s, p.me, x)
   return caption(p.s, p.me, x) || p.hint
 })

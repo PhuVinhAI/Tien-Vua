@@ -25,7 +25,7 @@ for (const king of selected) {
       for (let k = j + 1; k < allies.length; k++) {
         const t = rosters % 2 === 0 ? 0 : 1
         const ids = [allies[k], king, allies[j], allies[i]]
-        const teams = [ids, [kings[(rosters + 1) % kings.length], 'HB1-DK', 'LT-P', 'TC-L']]
+        const teams = [ids, [kings[(rosters + 1) % kings.length], 'LH-T1', 'LT-P', 'TC-L']]
         if (t) teams.reverse()
         const s = E.init(
           teams,

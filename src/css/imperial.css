@@ -1561,8 +1561,7 @@ body#tv-game
 #app .dv-arena .dv-board [data-waiting] {
   color: #ffdb9d;
 }
-#app .dv-arena .dv-board [data-waiting='block'],
-#app .dv-arena .dv-board [data-waiting='fork'] {
+#app .dv-arena .dv-board [data-waiting='block'] {
   color: #e4c7ff;
 }
 #app .dv-arena .dv-board .dv-chasm .waiting-cue {

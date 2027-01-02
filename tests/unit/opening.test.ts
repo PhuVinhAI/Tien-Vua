@@ -29,16 +29,11 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-it('32 quân, 135 ô, 4 L0 kép và không còn Tự Lộ', () => {
+it('28 quân, 119 ô, 3 L0 kép và không còn Tự Lộ', () => {
   const cards = Object.values(E.cards)
-  expect(cards).toHaveLength(32)
-  expect(cards.flatMap((c) => c.skills)).toHaveLength(135)
-  expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
-    'XP-K',
-    'LT-C',
-    'TC-L',
-    'HB1-QS',
-  ])
+  expect(cards).toHaveLength(28)
+  expect(cards.flatMap((c) => c.skills)).toHaveLength(119)
+  expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual(['XP-K', 'LT-C', 'TC-L'])
   for (const c of cards) {
     expect(c.skills[0].cost).toBe(0)
     expect(c.king ? 'I' : 'ASNL').toContain(c.skills[0].type)
@@ -194,24 +189,6 @@ it('Phán quan chỉ có Lộ. Khai Án phí để mở Xử án, kiểm lại c
   for (let i = 4; i < 8; i++) s.men[i].p = i - 4
   expect(has(s, 'LT-P:0')).toBe(false)
 })
-it('Quân sư nối Dụ binh, Điểm mặt, Chia rẽ theo ba lần đến quyền', () => {
-  let s = start()
-  s.teams[0][3] = s.men[3].id = 'HB1-QS'
-  s.men[4].p = 1
-  s.men[4].n = 2
-  s.men[5].p = 2
-  for (const code of ['HB1-QS:0', 'HB1-QS:0L', 'HB1-QS:1']) {
-    s = use(
-      use(
-        use(s, code, (a) => a.a?.[0] === 4),
-        'allow',
-      ),
-      'pass',
-    )
-  }
-  expect(s.men[4]).toMatchObject({ p: 2, n: 1, f: true })
-  expect(s.men[3].n).toBe(0)
-})
 it('Vương Lệnh không mất khi qua cú chính nếu chưa dùng, điều kiện cặp kiểm tra lúc ra lệnh', () => {
   const s = start('LT')
   expect(has(s, 'LT-V:0')).toBe(false)
@@ -222,99 +199,4 @@ it('Vương Lệnh không mất khi qua cú chính nếu chưa dùng, điều ki
   x = use(use(x, 'LT-V:0'), 'allow')
   expect(x.men.slice(0, 4).map((m) => m.p)).toEqual([1, 1, 0, 0])
   expect(x.men[0].f).toBe(false)
-})
-
-function flagBoard(t: 0 | 1 = 0) {
-  const home = ['XP-V', 'HB1-CK', 'XP-G', 'HB1-HV']
-  const foe = ['TC-V', 'TC-L', 'HB1-HV', 'TC-C']
-  const teams = t ? [foe, home] : [home, foe]
-  const s = E.init(teams, teams.flat())
-  s.phase = 'pre'
-  s.at = s.who = t
-  s.cmd = 3
-  return s
-}
-it.each([0, 1] as const)('Chưởng kỳ · phe %s dùng màu lót, giữ lệnh và hồi L0 khi QN', (t) => {
-  const s = flagBoard(t),
-    i = t * 4 + 1
-  s.men[i].p = 2
-  s.men[i - 1].p = 1
-  s.men[i + 1].p = 1
-  s.men[i + 2].p = 5
-  const choices = E.legal(s).filter((a) => a.code === 'HB1-CK:0')
-  expect(choices.map((a) => a.a)).toEqual([[i - 1]])
-  const paid = E.step(s, choices[0])
-  const denied = use(paid, 'decree')
-  expect(denied.men[i]).toMatchObject({ p: 2, f: true, n: 0 })
-  expect(has(denied, 'HB1-CK:0')).toBe(false)
-  expect(
-    has(
-      use(
-        use(denied, 'reset', (a) => a.i === i),
-        'pass',
-      ),
-      'HB1-CK:0',
-    ),
-  ).toBe(true)
-  const placed = use(paid, 'allow')
-  expect(placed.men[i]).toMatchObject({ p: 4, n: 1, f: true })
-  expect(placed.cmd).toBe(s.cmd)
-  const ours = use(placed, 'pass')
-  ours.who = t === 0 ? 1 : 0
-  const transfer = use(
-    use(ours, 'HB1-CK:1', (a) => a.a?.[0] === i - 1),
-    'allow',
-  )
-  expect(transfer.men[i]).toMatchObject({ p: 3, n: 0, d: 'back' })
-  expect(transfer.men[i - 1].n).toBe(1)
-  ours.men[i - 1].n = 3
-  expect(has(ours, 'HB1-CK:1')).toBe(false)
-})
-it('Đoạt kỳ cần Lực ở đích, hồi L2 ở mốc 2 và bị chặn thì mất phí', () => {
-  const s = flagBoard()
-  s.men[1].p = 2
-  s.men[1].n = 2
-  s.men[5].p = 2
-  expect(has(s, 'HB1-CK:2')).toBe(false)
-  s.men[5].n = 1
-  s.men[6].p = 1
-  s.men[6].n = 1
-  const paid = use(s, 'HB1-CK:2', (a) => a.a?.[0] === 5)
-  expect(paid.pending?.hits).toEqual([5])
-  expect(has(paid, 'TC-L:0')).toBe(false)
-  const blocked = use(paid, 'decree')
-  expect(blocked.men[1]).toMatchObject({ n: 1, f: true, used: 4 })
-  expect(blocked.men[5]).toMatchObject({ n: 1, p: 2 })
-  const hit = use(use(paid, 'allow'), 'pass')
-  expect(hit.men[1]).toMatchObject({ n: 2, used: 0 })
-  expect(hit.men[5]).toMatchObject({ p: 3, n: 0, d: 'hit' })
-  expect(choose(hit, 'HB1-CK:2').a).toEqual([6])
-  s.men[1].n = 3
-  const high = use(use(use(s, 'HB1-CK:2'), 'allow'), 'pass')
-  expect(high.men[1].n).toBe(3)
-  expect(has(high, 'HB1-CK:2')).toBe(false)
-})
-it('Tam kỳ cần ba ô cùng màu, đủ ba đích và Hộ vệ có thể chặn cả đòn', () => {
-  const s = flagBoard()
-  s.men[1].n = 3
-  s.men[6].n = 2
-  s.men[0].p = 3
-  s.men[1].p = 2
-  s.men[3].p = 2
-  expect(has(s, 'HB1-CK:3')).toBe(false)
-  s.men[2].p = 1
-  const declared = use(s, 'HB1-CK:3')
-  expect(declared.pending?.a).toEqual([0, 2])
-  expect(declared.pending?.hits.slice().sort()).toEqual([4, 5, 6])
-  expect(has(declared, 'TC-L:0')).toBe(false)
-  const block = use(declared, 'HB1-HV:2')
-  expect(block.men[1].n).toBe(0)
-  expect(block.men.slice(4).map((m) => m.p)).toEqual([0, 0, 0, 0])
-  const hit = use(declared, 'allow')
-  expect(hit.men.slice(4).map((m) => m.p)).toEqual([2, 2, 2, 0])
-  s.men[6].p = 5
-  expect(has(s, 'HB1-CK:3')).toBe(false)
-  s.men[6].p = 0
-  s.men[2].p = 5
-  expect(has(s, 'HB1-CK:3')).toBe(false)
 })

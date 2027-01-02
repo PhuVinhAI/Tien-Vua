@@ -1,7 +1,7 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 import type { WeatherId } from '../weather.ts'
-export const RULES_REVISION = 96
+export const RULES_REVISION = 97
 export const stoppedRulesText = 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.'
 export const currentRules = (data: {
   rulesRevision?: number
@@ -90,8 +90,6 @@ export interface EffectContext {
   seats: string[]
 }
 export interface SkillRule {
-  /** Opponent picks one of the offered targets before the block window. */
-  chooseVictim?: boolean
   /** Actual affected lanes for skills whose selections contain anchor lanes. */
   affected?: (action: CastAction) => number[]
   targets: (ctx: TargetContext) => void

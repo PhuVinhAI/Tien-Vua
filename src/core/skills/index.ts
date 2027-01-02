@@ -4,7 +4,6 @@ import { deckLT } from './deckLT.ts'
 import { deckTC } from './deckTC.ts'
 import { deckTS } from './deckTS.ts'
 import { promotionTS } from './promotionTS.ts'
-import { packHB1 } from './packHB1.ts'
 import { deckHT } from './deckHT.ts'
 import { promotionHT } from './promotionHT.ts'
 import { deckLH } from './deckLH.ts'
@@ -31,7 +30,6 @@ const tables = [
   promotionTC,
   deckLT,
   deckTC,
-  packHB1,
   deckTS,
   promotionTS,
   deckHT,

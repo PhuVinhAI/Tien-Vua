@@ -1,4 +1,4 @@
-# Chỉ mục 257 chiêu
+# Chỉ mục 240 chiêu
 
 Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.
 
@@ -70,28 +70,6 @@ Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp 
 | Sứ thần | TC-S:1 | Tiếp Ca | Ứng | 1 Lực | [deckTC.ts · 217](../src/core/skills/deckTC.ts#L217) |
 | Sứ thần | TC-S:2 | Chuyền Gác | Chủ động | 1 Lực | [deckTC.ts · 226](../src/core/skills/deckTC.ts#L226) |
 | Sứ thần | TC-S:3 | Giữ Phiên | Ứng | 2 Lực | [deckTC.ts · 233](../src/core/skills/deckTC.ts#L233) |
-
-## Hợp Binh · HB1
-
-| Quân | Mã | Chiêu | Loại | Phí | Điều kiện và hiệu ứng |
-|---|---|---|---|---|---|
-| Quân sư | HB1-QS:0 | Dụ binh | Sân | Lộ | [packHB1.ts · 16](../src/core/skills/packHB1.ts#L16) |
-| Quân sư | HB1-QS:1 | Chia rẽ | Chủ động | 1 Lực | [packHB1.ts · 33](../src/core/skills/packHB1.ts#L33) |
-| Quân sư | HB1-QS:2 | Bám đuôi | Ứng | 1 Lực | [packHB1.ts · 41](../src/core/skills/packHB1.ts#L41) |
-| Quân sư | HB1-QS:3 | Ly gián | Chủ động | 2 Lực | [packHB1.ts · 51](../src/core/skills/packHB1.ts#L51) |
-| Quân sư | HB1-QS:0L | Điểm mặt | Lộ | 0 Lực | [packHB1.ts · 27](../src/core/skills/packHB1.ts#L27) |
-| Hộ vệ | HB1-HV:0 | Nghênh cứu | Sân | Lộ | [packHB1.ts · 65](../src/core/skills/packHB1.ts#L65) |
-| Hộ vệ | HB1-HV:1 | Chuyền khiên | Chủ động | 1 Lực | [packHB1.ts · 75](../src/core/skills/packHB1.ts#L75) |
-| Hộ vệ | HB1-HV:2 | Kết khiên | Chặn | 2 Lực | [packHB1.ts · 81](../src/core/skills/packHB1.ts#L81) |
-| Hộ vệ | HB1-HV:3 | Đoạn hậu | Chủ động | 2 Lực | [packHB1.ts · 95](../src/core/skills/packHB1.ts#L95) |
-| Du kích | HB1-DK:0 | Rút nhanh | Sân · Ứng | Lộ | [packHB1.ts · 110](../src/core/skills/packHB1.ts#L110) |
-| Du kích | HB1-DK:1 | Luồn tuyến | Ứng | 0 Lực | [packHB1.ts · 119](../src/core/skills/packHB1.ts#L119) |
-| Du kích | HB1-DK:2 | Cướp lương | Ứng | 1 Lực | [packHB1.ts · 127](../src/core/skills/packHB1.ts#L127) |
-| Du kích | HB1-DK:3 | Đánh chéo | Ứng | 2 Lực | [packHB1.ts · 136](../src/core/skills/packHB1.ts#L136) |
-| Chưởng kỳ | HB1-CK:0 | Dựng cờ | Sân | Lộ | [packHB1.ts · 146](../src/core/skills/packHB1.ts#L146) |
-| Chưởng kỳ | HB1-CK:1 | Trao cờ | Ứng | 1 Lực | [packHB1.ts · 155](../src/core/skills/packHB1.ts#L155) |
-| Chưởng kỳ | HB1-CK:2 | Đoạt kỳ | Chủ động | 1 Lực | [packHB1.ts · 165](../src/core/skills/packHB1.ts#L165) |
-| Chưởng kỳ | HB1-CK:3 | Tam kỳ | Chủ động | 3 Lực | [packHB1.ts · 176](../src/core/skills/packHB1.ts#L176) |
 
 ## Tứ Sắc · TS
 

@@ -160,15 +160,14 @@ export const trialPlans: Record<TrialId, Plan> = {
     seal: 1.16,
     reply: 0.24,
     casts: {
-      'HB1-HV:0': 15,
+      'TC-S:0': 15,
+      'TC-S:1': 8,
       'TC-C:0': 14,
       'TC-C:2': 9,
       'XP-K94:0': 9,
       'XP-K94:0L': 8,
     },
-    position: (s, t) =>
-      archer(s, t) +
-      (allies(s, t).some((m) => m.p <= 4 && m.p === row(s, t, 'HB1-HV') + 2) ? 13 : 0),
+    position: archer,
   },
   'tiep-vo': {
     order: 0.85,
@@ -178,8 +177,8 @@ export const trialPlans: Record<TrialId, Plan> = {
       'LT-C:2': 11,
       'XP-K94:2': 15,
       'XP-K94:3': 19,
-      'HB1-QS:0': 8,
-      'HB1-QS:2': 10,
+      'LT-H:0': 10,
+      'LT-H:1': 8,
     },
     position: (s, t) => force(s, t, 'XP-K') * 13 + force(s, t, 'LT-C') * 5,
     move: (s, a) =>
@@ -196,12 +195,12 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.93,
     seal: 1.1,
     reply: 0.66,
-    casts: { 'LT-C:2': 12, 'HB1-HV:1': 6, 'TC-C:2': 15, 'LT-V:4': 34, 'LT-V:3': 13 },
+    casts: { 'LT-C:2': 12, 'PB-T1:1': 6, 'TC-C:2': 15, 'LT-V:4': 34, 'LT-V:3': 13 },
     position: (s, t) => archer(s, t) + lienTranShape(s, t),
     move: (s, a) => {
       if (a.kind !== 'cast') return 0
       const target = s.men[a.a[0]]?.id
-      if (a.code === 'HB1-HV:1' && target === 'TC-C') {
+      if (a.code === 'PB-T1:1' && target === 'TC-C') {
         const bow = lane(s, s.at, 'TC-C')
         const shot = allies(s, s.at).some(
           (_, i) => markedGate(s, s.at * 4 + i) && inWatchRange(s, bow, s.at * 4 + i),
@@ -215,7 +214,7 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.77,
     seal: 1.14,
     reply: 0.36,
-    casts: { 'HB1-CK:0': 11, 'HB1-CK:1': 11, 'HB1-CK:2': 14, 'TS-X:2': 12, 'TS-V:4': 24 },
+    casts: { 'LT-C:0': 11, 'TS-D:2': 10, 'TS-X:2': 12, 'TS-V:4': 24 },
     position: (s, t) => colors(s, t) * (s.ult[t] ? 3 : 13) + force(s, t, 'TS-X') * 8,
   },
   'doi-duong': {
@@ -225,11 +224,11 @@ export const trialPlans: Record<TrialId, Plan> = {
     casts: {
       'XP-T94:1': 12,
       'XP-T94:2': 18,
-      'HB1-DK:1': 13,
-      'HB1-DK:3': 15,
+      'LH-T1:1': 13,
+      'LH-T1:3': 10,
+      'TC-C:0': 10,
       'TC-C:2': 14,
     },
-    position: (s, t) =>
-      archer(s, t) + (onBridge(row(s, t, 'HB1-DK')) ? force(s, t, 'HB1-DK') * 10 : 0),
+    position: archer,
   },
 }

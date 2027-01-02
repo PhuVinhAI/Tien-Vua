@@ -1,4 +1,4 @@
-import { skillRules, type SkillCode } from '../../core/skills/index.ts'
+import type { SkillCode } from '../../core/skills/index.ts'
 import { castStepText, type Action, type CastAction, type State } from '../../core/model.ts'
 import { E, known } from './match'
 
@@ -188,11 +188,6 @@ const profiles = {
   'TC-S-VS:1': watchTransfer,
   'TC-S-VS:2': watchSwap,
   'TC-S-VS:4': watchSwap,
-  'HB1-CK:0': { hints: ['Chọn đồng minh đứng trên ô khác màu'] },
-  'HB1-CK:1': { hints: ['Chọn đồng minh cùng màu ô để trao Lực'] },
-  'HB1-CK:2': { hints: ['Chọn địch có Lực trên ô cùng màu'] },
-  'HB1-CK:3': { hints: ['Chọn đồng minh cùng màu ô', 'Chọn đồng minh thứ hai cùng màu ô'] },
-  'HB1-QS:2': { hints: ['Chọn quân làm mốc', 'Chọn quân bị kéo'], orderedRoles: ['Mốc', 'Kéo'] },
 } satisfies Partial<Record<SkillCode, AimProfile>>
 const aimProfiles: Readonly<Record<string, AimProfile | undefined>> = profiles
 // The forward Dệt lối keeps its original action key, which omits distance.
@@ -276,7 +271,7 @@ export function landings(s: State, a: Action | undefined, me: number) {
   if (!a) return marks
   if (a.kind === 'move') marks.set(a.i, Math.min(5, s.men[a.i].p + a.n))
   if (a.kind === 'reset') marks.set(a.i, 0)
-  if (a.kind === 'cast' && !skillRules[a.code]?.chooseVictim) {
+  if (a.kind === 'cast') {
     const visible = { ...s, men: s.men.map((m, i) => (known(s, me, i) ? m : { ...m, id: 'XP-K' })) }
     // A fall is recorded before Hộ Giá can move a known King back to the start.
     const forecast = (state: State, command: Action) =>

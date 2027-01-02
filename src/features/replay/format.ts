@@ -229,7 +229,7 @@ export function encodeReplays(replays: ReplayArchive[]) {
 
 const units = new Map(catalog.flatMap((set) => set.members.map((unit) => [unit.id, unit] as const)))
 const phases = ['open', 'pre', 'move', 'post'] as const
-const asks = ['', 'gift', 'block', 'fork'] as const
+const asks = ['', 'gift', 'block'] as const
 const effects: readonly Effect[] = [
   'note',
   'charge',

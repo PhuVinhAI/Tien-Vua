@@ -30,7 +30,7 @@ vi.mock('../../src/features/duel/bot.worker.ts?worker', () => ({
     terminate() {}
   },
 }))
-const team = () => ({ name: 'Cờ đêm', ids: ['LT-V', 'HB1-CK', 'XP-T', 'TC-L'] })
+const team = () => ({ name: 'Cờ đêm', ids: ['LT-V', 'TS-D', 'XP-T', 'TC-L'] })
 let app: App | undefined
 let pair: Pairing
 const all = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s))

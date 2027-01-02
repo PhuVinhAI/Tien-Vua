@@ -204,11 +204,6 @@ export function explain(s: State, me: Side, a: Action) {
         title: 'Trao Lực cho ' + lane(a.i),
         why: 'Cầu này nhận 1 Lực. Đủ Lực giúp mở thêm chiêu khi thỏa điều kiện.',
       }
-    case 'pick':
-      return {
-        title: 'Chọn ' + lane(a.i),
-        why: 'Chọn quân này chịu đẩy. Kiểm tra vị trí của cả hai quân trước khi chốt.',
-      }
     case 'banish':
       return {
         title: 'Tiễn ' + lane(a.i),

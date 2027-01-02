@@ -22,14 +22,13 @@
       "Xếp hai đội và giữ bí mật",
       "Mỗi người lấy 1 Vua và 3 tướng khác nhau. Hai bên có thể chọn trùng nhau. Mọi bộ và pack dùng chung luật. Có thể giữ nguyên đội hoặc ghép chéo. Đổi đội không đổi phí, điều kiện hay cách hồi chiêu của từng quân. Hai người chọn kín, chốt độc lập cả bốn quân cùng thứ tự ID trước khi xem đội đối phương. Khi cả hai đã chốt, mở đồng thời hai danh sách. Sau đó bốc thăm P đi trước và Q đi sau, rồi mới gán màu kín. Q chỉ màu mở màn của P. Không đổi quân hoặc ID sau khi chốt.",
       "Ở Đấu máy, máy rút kín từ các bộ chính thức và các đội trong Kho có đủ hiệu ứng tự động. Người chơi chốt rồi xem hai đội, bốc P/Q và xếp màu. Đấu tập cho tự chọn đối thủ và phe. Trong Đấu người, mỗi bên chọn một đội có sẵn hoặc một đội đã lưu rồi chốt kín.",
-      "Hợp Binh là pack bổ trợ gồm Quân sư, Hộ vệ, Du kích và Chưởng kỳ. Có thể chọn từ 0 đến 3 tướng trong pack. Mỗi đội vẫn phải có đúng 1 Vua và 3 tướng khác nhau.",
       "Công khai bảng ID 1–4 của từng phe sau khi cả hai đã chốt. Mỗi số ứng với một quân trong danh sách. Đội mới có Vua ở ID 1 và ba tướng ở ID 2–4. Trong Đội hình, chọn một vị trí rồi chọn tướng đã có trong đội để đổi chỗ.",
       "Mỗi bên bí mật gán bốn số cho bốn màu, không trùng số. Số đi theo màu đến hết ván. Chỉ mở số của màu vừa lộ. Nếu đã biết ID nhờ loại trừ nhưng chưa lật, quân vẫn được tính là ẩn.",
       "Bắt đầu 8 quân ở ô 0, tất cả ẩn, không có Lực. Q chỉ một màu phe P để P đi cú chính đầu."
     ],
     [
       "Một lượt và màu lệnh",
-      "Màu ô là màu lót cố định dưới chân quân, kể cả ở gốc và mép. Hai quân khác hàng vẫn có thể đứng trên ô cùng màu. Chưởng kỳ và bộ Tứ Sắc so màu lót dưới chân. Ví dụ ô 1 của cầu Vàng và gốc cầu Xanh nhạt đều có màu xanh nhạt. Quân trong Vực hoặc đã trục xuất không có màu ô.",
+      "Màu ô là màu lót cố định dưới chân quân, kể cả ở gốc và mép. Hai quân khác hàng vẫn có thể đứng trên ô cùng màu. Bộ Tứ Sắc so màu lót dưới chân. Ví dụ ô 1 của cầu Vàng và gốc cầu Xanh nhạt đều có màu xanh nhạt. Quân trong Vực hoặc đã trục xuất không có màu ô.",
       "Mỗi lượt có ba phần. Mở đợt chiêu trước cú chính, đẩy chính đúng một lần, mở đợt chiêu sau cú chính. Hai bên thay phiên làm chủ lượt. Lệnh chỉ ra màu và phe của quân phải đẩy, kể cả quân bên kia.",
       "Khi hai bên cùng nhường liên tiếp ở đợt trước, kiểm tra quân nhận lệnh. Nếu hợp lệ, phải đẩy đúng quân đó 1 hoặc 2 bước. Ở ô 4 chỉ đi 1. Vượt ô 4 là rơi. Không thể chặn cú chính.",
       "Nếu quân nhận lệnh không thể đẩy (đang ở Vực, đã trục xuất hoặc bị cấm đẩy), chủ lượt chỉ được chọn một quân hợp lệ của phe đối diện quân đó. Ví dụ, lệnh là Q · Hồng nhưng quân này đang ở Vực thì chọn màu phe P. Nếu Q · Hồng Quy Nguyên kịp trước cú chính thì phải đẩy đúng Q · Hồng.",
@@ -42,7 +41,7 @@
       "Xếp từ phía P nhìn qua là Vàng, Xanh nhạt, Xanh dương, Hồng. Xếp đối diện cùng màu, nên nhìn từ Q thì thứ tự trái phải đảo lại. Lót màu ô n là màu cầu tiến n nấc theo vòng Vàng → Xanh nhạt → Xanh dương → Hồng → Vàng. Hai đầu dùng cùng bảng.",
       "Một hàng là một số ô trên các cầu. Cùng hàng nghĩa là cùng số ô, kể cả ô 0 nếu không ghi ngoài gốc. Đối diện là quân cùng màu phía kia. Cặp ngang là hai quân đối diện có cùng số ô. “Bản thân” là quân khai chiêu. Quân nhà gồm cả mình. Đồng minh là quân nhà khác. Ở trước là gần Vực hơn. Quân gồm cả Vua, tướng không gồm Vua. Mặc định chọn trên cầu.",
       "Tiến, lùi và đặt dừng trong 0–4, chỉ đẩy mới làm rơi. Đến ô có số nhỏ hơn tính là lùi, lớn hơn tính là tiến, kể cả đổi chỗ. Đổi chỗ chỉ đổi số ô của hai quân nhà. Không chuyển màu, số 1–4, Lực hoặc thân phận cho nhau.",
-      "Bị đẩy gồm cú chính, chiêu đẩy và tự đẩy. Tiến, đặt và đổi chỗ lên ô cao hơn được tính là tiến, không tính bị đẩy. Tự đẩy không phải chiêu đẩy đơn của địch và không tạo mốc cho Bám đuôi.",
+      "Bị đẩy gồm cú chính, chiêu đẩy và tự đẩy. Tiến, đặt và đổi chỗ lên ô cao hơn được tính là tiến, không tính bị đẩy. Tự đẩy không phải chiêu đẩy đơn của địch.",
       "Đẩy đơn là chiêu đẩy đúng một quân địch dù đi bao nhiêu bước. Đòn có thêm vế soi hoặc rút Lực vẫn là đẩy đơn. Đòn đẩy hai đích, thao tác tiến hoặc đặt và cú chính đều không phải đẩy đơn. Xét số đích hợp lệ lúc khai."
     ],
     [
@@ -50,7 +49,7 @@
       "Chủ lượt mở mỗi đợt. Nếu cú chính làm một tướng rơi, chủ tướng đó mở đợt sau cú chính. Nếu Vua được Hộ Giá, chủ lượt vẫn mở đợt sau. Khi đến quyền, khai một chiêu hợp lệ, thực hiện một hành động hợp lệ như Quy Nguyên hoặc tiễn tướng, hay nhường. Hai lần nhường liên tiếp khép đợt. Sau một hành động, đếm nhường lại từ đầu.",
       "Khai tên chiêu và chọn đủ đích, lộ nguồn đang ẩn (trừ Vương Lệnh), trả phí. Đối thủ có thể chặn bằng đúng một chiêu Chặn phù hợp hoặc Kháng Chỉ. Riêng Vương Uy chỉ bị chặn bởi kỹ năng ghi rõ khắc chế Vương Uy; Kháng Chỉ và chiêu Chặn thông thường không áp dụng. Không chặn lồng nhau. Nếu bị chặn, phí và việc lộ vẫn giữ, bỏ toàn bộ nội dung chiêu gốc. Làm phần thưởng của chiêu chặn.",
       "Xét cửa Chặn ngay lúc khai, sau khi chọn đích và trả phí, trước khi phân thắng thua. Xét từng đoạn di chuyển của chiêu đang khai. Về gốc khi đã ở gốc không phải lùi. Vế có điều kiện chỉ tính nếu thỏa điều kiện. Hộ Giá không phải lùi.",
-      "Nếu không bị chặn, thực hiện trọn nội dung theo thứ tự. Làm xong từng vế trước khi sang vế kế. Với nhiều đích trong cùng một lần đẩy, xử lý Vàng, Xanh nhạt, Xanh dương, Hồng. Ly gián cho bên chịu đòn chọn đích trước khi chặn. Có thắng thua thì dừng ngay. Đẩy qua mép bỏ bước dư. Lực thưởng trục xuất trao sau khi chiêu giải quyết, kể cả khi bị chặn.",
+      "Nếu không bị chặn, thực hiện trọn nội dung theo thứ tự. Làm xong từng vế trước khi sang vế kế. Với nhiều đích trong cùng một lần đẩy, xử lý Vàng, Xanh nhạt, Xanh dương, Hồng. Có thắng thua thì dừng ngay. Đẩy qua mép bỏ bước dư. Lực thưởng trục xuất trao sau khi chiêu giải quyết, kể cả khi bị chặn.",
       "Người không vừa làm hành động cuối được quyền tiếp. Nếu P khai và Q chặn thì P được đi tiếp. Nếu Q chỉ để chiêu chạy, Q được quyền sau đó. Nếu bên này nhường thì bên kia có thể nối tiếp nhiều chiêu, mỗi lần đều dành cơ hội chen.",
       "Chữ “vừa” chỉ sự kiện trong đợt hiện tại, kể cả cú chính mở đợt sau. Tiến hoặc lùi xét lần dịch chuyển gần nhất của quân đó. Các chiêu ứng kiểm lại mốc sự kiện và vị trí khi đến quyền. Khi quân rơi, mọi cơ hội đã mở trên cầu của nó đều hết. “Vừa đi cú chính” chỉ áp dụng sau cú chính nếu quân ấy chưa rơi. Sang đợt mới bỏ hết cơ hội cũ. Kiểm lại người, vùng, trạng thái, đích và phí ngay trước mỗi lần khai. Mất điều kiện thì bỏ cơ hội, chưa trả phí. Không xếp hàng chiêu để giải quyết ngược. QN chỉ xóa sự kiện của quân được chọn. Các sự kiện còn hợp lệ của quân khác vẫn dùng được khi đến quyền trong cùng đợt."
     ],

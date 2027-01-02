@@ -222,7 +222,7 @@ it('Tải lại giữa Điểm sắc đánh trả giữ đích, phí và quyền
 for (const me of [0, 1] as Side[])
   for (const bot of [...profiles, 'custom'] as const) {
     it(
-      'Hoàn tất trận Hợp Binh với ' + bot + ' khi ngồi phe ' + me,
+      'Hoàn tất trận đội ghép với ' + bot + ' khi ngồi phe ' + me,
       async () => {
         const before = JSON.stringify(desk)
         vi.spyOn(Math, 'random').mockReturnValue(0.55)
@@ -231,10 +231,10 @@ for (const me of [0, 1] as Side[])
           bot,
           opponent:
             bot === 'custom'
-              ? { name: 'Rút nhanh', ids: ['TC-C', 'TC-V', 'HB1-DK', 'XP-T'] }
+              ? { name: 'Đổi bến', ids: ['TC-C', 'TC-V', 'LH-T1', 'XP-T'] }
               : undefined,
           origin: 'custom',
-          ids: ['LT-V', 'HB1-QS', 'HB1-HV', 'HB1-DK'],
+          ids: ['LT-V', 'LT-C', 'PB-T1', 'LH-T1'],
           hues: [1, 3, 0, 2],
           difficulty: 'hard',
         })
@@ -650,7 +650,7 @@ it('Chọn Đồng án, chọn hai đích và xác nhận trên bàn, không c�
 })
 
 it('Máy Q giữ bản xếp riêng khi đội trong kho bị sửa, chạy được trên luồng chính', async () => {
-  const ids = ['TC-C', 'XP-T', 'LT-V', 'HB1-DK']
+  const ids = ['TC-C', 'XP-T', 'LT-V', 'LH-T1']
   const opponent = { name: 'Đội Q', ids: ids.slice() }
   const setup = {
     bot: 'custom',

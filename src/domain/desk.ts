@@ -13,7 +13,7 @@ const kingsFirst = (a: string[]) => [...a].sort((a, b) => Number(by(b).king) - N
 export const setup = (c: Book) => kingsFirst(c.members.map((x) => x.id))
 
 export const teamKey = 'teams.v1'
-function cleanTeams(raw: unknown): SavedTeam[] {
+export function cleanTeams(raw: unknown): SavedTeam[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((p) => typeof p?.name === 'string' && p.name.trim() && valid(p.ids))

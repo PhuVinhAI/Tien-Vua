@@ -143,13 +143,11 @@ export const titles: Record<string, string> = {
   reset: 'Quy Nguyên',
   banish: 'Tiễn tướng',
   gift: 'Trao Lực',
-  pick: 'Chọn quân chịu đẩy',
   decree: 'Kháng Chỉ',
   swim: 'Bơi né',
 }
 export const helps: Record<string, string> = {
   open: 'Q chọn một màu của P để mở màn. P nhận lệnh đẩy chính ở cầu vừa chọn sau đợt ra chiêu đầu lượt.',
-  pick: 'Chọn một trong hai quân làm đích chịu đẩy của Ly gián. Sau khi xác nhận, bạn vẫn được chọn cách đáp chiêu.',
   gift: 'Trao 1 Lực thưởng cho một quân cùng phe chưa bị trục xuất và chưa đủ 3 Lực.',
   reset:
     'Trả 1 Ấn. Quân về gốc, ẩn, mất hết Lực và được đặt lại kỹ năng. Giữ lệnh đẩy chính. QN Vua đưa về dạng gốc, hồi Vương Lệnh và Vương Uy ngay.',
@@ -366,24 +364,6 @@ export function specificCaption(s: State, a: CastAction) {
       return mark(x ^ 4) + ' lùi 1 · ' + hit(x, 5 - p(x))
     case 'LT-P-VS:4':
       return a.a.map((lane) => hit(lane, 3)).join(' · ')
-    case 'HB1-QS:2':
-      return 'Kéo ' + mark(y) + ' đến hàng ' + mark(x)
-    case 'HB1-HV:3':
-      return 'Trao Lực cho ' + mark(x)
-    case 'HB1-CK:0': {
-      const color = tileColor(x, s.men[x].p)
-      return 'Đến ô ' + flagSquare(a.i, color) + ' · ' + colors[color] + ' · +1 Lực'
-    }
-    case 'HB1-CK:1':
-      return mark(x) + ' +1 Lực · Chưởng kỳ lùi 1'
-    case 'HB1-CK:2':
-      return 'Cướp 1 Lực · Đẩy ' + mark(x) + ' +1'
-    case 'HB1-CK:3':
-      return 'Mỗi đích +2 · ' + tags(a.hits)
-    case 'HB1-DK:3':
-      return 'Đẩy ' + tags(a.hits)
-    case 'HB1-QS:3':
-      return 'Chọn cặp ' + tags(a.a)
     case 'TC-V:3':
     case 'TC-A:3':
     case 'TC-B:3':
@@ -392,7 +372,6 @@ export function specificCaption(s: State, a: CastAction) {
     case 'TC-L-VS:1':
     case 'TC-L-VS:3':
     case 'TC-L-VS:4':
-    case 'HB1-HV:2':
       return 'Bảo vệ ' + tags(a.a)
   }
 }

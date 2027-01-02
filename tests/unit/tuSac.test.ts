@@ -129,17 +129,16 @@ it('Phất hiệu không cho phép suy ra cầu của Vua', () => {
   const seen = (s: State) => E.visible(run(s, pick(s, 'TS-V:0', [0])), 1)
   expect(seen(a)).toEqual(seen(b))
 })
-it('Chưởng kỳ vẫn thuộc pack, theo cờ của Thợ dệt để ghép màu cho Kỳ Vương', () => {
-  expect(profileOf('HB1-CK')!.country).toBe(profileOf('TS-V')!.country)
+it('Nhuộm cờ ghép màu cho Kỳ Vương trong đội có Người vẽ cầu', () => {
+  expect(profileOf('LT-C')!.country.name).toBe('Vitrea')
   expect(list('TS')).toEqual(['TS-V', 'TS-D', 'TS-X', 'TS-H'])
-  const s = board('00000000', ['TS-V', 'TS-D', 'TS-X', 'HB1-CK'])
+  const s = board('00000000', ['TS-V', 'TS-D', 'TS-X', 'LT-C'])
   s.men[0].n = 1
   const t = run(s, pick(s, 'TS-D:0', [0]))
   const u = E.step(t, pick(t, 'pass'))
   expect(pick(u, 'TS-V:2', [1, 5])).toBeDefined()
-  const v = run(u, pick(u, 'HB1-CK:0', [0]))
-  expect(v.men[3].p).toBe(2)
-  expect(sameShade((i) => v.men[i].p, 0, 3)).toBe(true)
+  expect(u.men[0].p).toBe(1)
+  expect(sameShade((i) => u.men[i].p, 0, 1)).toBe(true)
 })
 it('Liên tiễn giữ thứ tự, dự báo hai đích, cho Kháng Chỉ và phát lại đúng trên PvP', () => {
   const s = board()
@@ -180,16 +179,17 @@ it('máy biết dùng Xuyên sắc tiễn Vua đã lộ khi đủ Lực', () => 
   expect(decision.action.code).toBe('TS-X:2')
   expect(run(s, decision.action).won).toBe(0)
 })
-it('PvP chốt cả bộ Tứ Sắc lẫn đội ghép Chưởng kỳ và giấu màu đã gán', () => {
+it('PvP chốt cả bộ Tứ Sắc lẫn đội ghép Người vẽ cầu và giấu màu đã gán', () => {
   const r = create('Nhà')
   r.seats.push({ name: 'Khách' })
   const ids = list('TS')
   apply(r, 0, { op: 'team', ids })
-  apply(r, 1, { op: 'team', ids: [...ids.slice(0, 3), 'HB1-CK'] })
+  const mixed = [...ids.slice(0, 3), 'LT-C']
+  apply(r, 1, { op: 'team', ids: mixed })
   apply(r, 0, { op: 'ready', hues: [3, 2, 1, 0] })
   expect(r.game).toBeUndefined()
   apply(r, 1, { op: 'ready', hues: [1, 3, 0, 2] })
-  expect(r.game!.men.map((m) => m.id).sort()).toEqual([...ids, ...ids.slice(0, 3), 'HB1-CK'].sort())
+  expect(r.game!.men.map((m) => m.id).sort()).toEqual([...ids, ...mixed].sort())
   for (const t of [0, 1] as const)
     expect(rules.visible(r.game!, t).men.filter((m) => m.id === 'TS-V')).toHaveLength(1)
 })
@@ -237,7 +237,7 @@ it.each([0, 1] as const)('ba quân giữ ba màu mở Vương Uy và Tán Kỳ �
   const foe = king ^ 4
   const hits = [foe, foe + 1, foe + 3]
   for (const absent of [5, 6]) {
-    const ids = absent === 5 ? list('TS') : ['TS-V', 'TS-D', 'TS-X', 'HB1-CK']
+    const ids = absent === 5 ? list('TS') : ['TS-V', 'TS-D', 'TS-X', 'LT-C']
     const s = board('111' + absent + '2222', ids, side)
     s.ult[1 - side] = true
     const a = pick(s, 'TS-V:4', hits)

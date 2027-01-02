@@ -156,7 +156,6 @@ function exercise(s: State, cap = false) {
     assert.deepEqual(step(s, a), x)
     verify(x)
     tests++
-    if (x.ask === 'fork') x = step(x, pick(legal(x)))
     if (x.ask === 'block') {
       for (const b of legal(x)) {
         let y = step(x, b, log, (...args) => trace.push(args))
@@ -181,8 +180,11 @@ const mirrored = () => {
 const fallenArtist = mirrored()
 Object.assign(fallenArtist.men[2], { p: 5, n: 3, r: 3, fallen: true, f: true, known: true })
 exercise(fallenArtist)
+fallenArtist.men[2].form = ltForms.painter
+exercise(fallenArtist)
 const promotedArtist = mirrored()
-Object.assign(promotedArtist.men[2], { form: ltForms.painter, n: 3, f: true, known: true })
+Object.assign(promotedArtist.men[2], { p: 2, form: ltForms.painter, n: 3, f: true, known: true })
+promotedArtist.men[6].p = 2
 exercise(promotedArtist)
 const savedAlly = mirrored()
 savedAlly.men[3].n = 1
@@ -204,6 +206,18 @@ Object.assign(crossbow.men[2], {
 })
 crossbow.men[1].tcRetreat = true
 exercise(crossbow)
+const mirrorReply = base(1, 1)
+Object.assign(mirrorReply, { who: 1, at: 1 })
+for (const i of [0, 1, 4, 5]) mirrorReply.men[i].p = 2
+Object.assign(mirrorReply.men[0], { form: ltForms.holy, n: 3, f: true, known: true })
+mirrorReply.men[7].n = 1
+exercise(mirrorReply)
+const guardReply = base(0, 1)
+Object.assign(guardReply, { who: 1, at: 1 })
+for (const i of [0, 1, 4, 5]) guardReply.men[i].p = 2
+Object.assign(guardReply.men[2], { p: 1, form: xpForms.guard, n: 3, f: true, known: true })
+guardReply.men[7].n = 2
+exercise(guardReply)
 console.log(
   tests,
   'transitions,',
@@ -212,7 +226,7 @@ console.log(
   [...all, ...promoted].filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
-assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 71)
+assert.equal(all.filter((code) => /^(XP|LT|TC)-/.test(code)).length, 54)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)

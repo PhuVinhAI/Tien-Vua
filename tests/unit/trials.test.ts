@@ -139,7 +139,7 @@ test('all eighteen pilots play legal opening and midgame decisions across both s
   }
 })
 
-test('the Vân Môn pilot moves on after using Cầu nối and Chuyền khiên to recover Lực', () => {
+test('the Vân Môn pilot moves on after using Cầu nối and Cắm Cờ to recover Lực', () => {
   const teams = [[...trialOf('giu-ben')!.team], [...trialOf('chu-van-mon')!.team]]
   const lanes = [
     teams[0][1],

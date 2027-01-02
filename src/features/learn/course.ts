@@ -204,8 +204,6 @@ function gesture(a: Action, s: State, me: Side) {
       return who + ' · Trao Lực'
     case 'banish':
       return who + ' · Tiễn tướng · Xác nhận'
-    case 'pick':
-      return label(a.i) + ' · Xác nhận'
     case 'swim':
       return 'Bơi né · ' + label(a.i)
     case 'promote':

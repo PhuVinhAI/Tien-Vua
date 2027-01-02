@@ -1,10 +1,11 @@
 import { by, sides } from './catalog'
+import { retiredOfficer, retiredPackText } from './bookRules'
 import { valid } from './desk'
 
 export const HOST = 2
 export const validSeat = (r: number) => [0, 1, 2].includes(r)
 
-// Permanent first-edition codebook. New packs must not change the order or these radices.
+// Permanent first-edition codebook. Retired IDs reserve their positions and radices.
 // Each half of 32^3 holds 3 kings × 4 slots × 12 × 11 × 10 ordered lineups.
 const codeLetters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const shortKings = ['XP-V', 'LT-V', 'TC-V']
@@ -24,8 +25,7 @@ const shortOfficers = [
 ]
 const longTeamCode = (t: number, ids: string[]) => ['TV1-' + sides[t], ...ids].join('/')
 // Unused 3-character prefixes are the escape range for a fourth digit.
-// With Chưởng kỳ, encode its slot among the officers, then two old officer IDs.
-// This leaves all 31,680 first-edition strings and their side bits intact.
+// The extra digit for historic Chưởng kỳ lineups is still decoded before validation.
 const flag = 'HB1-CK'
 const shortBlockSize = 15840
 const flagCount = 3 * 4 * 3 * 12 * 11
@@ -35,26 +35,15 @@ export function teamCode(t: number, ids: string[]) {
     king = shortKings.indexOf(ids[pos])
   if (king < 0) return longTeamCode(t, ids)
   const officers = ids.filter((_, j) => j !== pos)
-  const slot = officers.indexOf(flag)
   const pool = shortOfficers.slice()
   let n = king * 4 + pos
-  if (slot >= 0) {
-    n = n * 3 + slot
-    officers.splice(slot, 1)
-  }
   for (const id of officers) {
     const j = pool.indexOf(id)
     if (j < 0) return longTeamCode(t, ids)
     n = n * pool.length + j
     pool.splice(j, 1)
   }
-  const prefix = slot < 0 ? n : shortBlockSize + (n >> 5)
-  return (
-    codeLetters[16 * t + (prefix >> 10)] +
-    codeLetters[(prefix >> 5) & 31] +
-    codeLetters[prefix & 31] +
-    (slot < 0 ? '' : codeLetters[n & 31])
-  )
+  return codeLetters[16 * t + (n >> 10)] + codeLetters[(n >> 5) & 31] + codeLetters[n & 31]
 }
 function shortPrefix(str: string) {
   const [a, b, c] = [...str.slice(0, 3).toUpperCase()].map((ch) => codeLetters.indexOf(ch))
@@ -116,6 +105,7 @@ export function parseTeamCodes(raw: string, r: number) {
     if (new Set(ids).size !== 4)
       throw Error('Phe ' + sides[t] + ' có quân bị trùng. Hãy chép lại mã đội.')
     const missing = ids.filter((id) => !by(id))
+    if (missing.some(retiredOfficer)) throw Error(retiredPackText + ' Hãy chọn đội khác.')
     if (missing.length)
       throw Error(
         'Máy này chưa có ' +

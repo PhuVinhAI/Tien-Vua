@@ -114,7 +114,9 @@ it('Bài 5 cho thấy phí L1–L3 và hồi đúng chiêu theo đèn hoặc san
     free,
     lightL2,
     firstL2,
+    refillL2,
     againL2,
+    paidWhileLit,
     stillUsed,
     lightL3,
     firstL3,
@@ -127,7 +129,7 @@ it('Bài 5 cho thấy phí L1–L3 và hồi đúng chiêu theo đèn hoặc san
     nextTurn,
   ] = rounds
   expect(dark.before.men[1].n).toBe(0)
-  expect(E.legal(dark.before).some(use('HB1-HV:1'))).toBe(false)
+  expect(E.legal(dark.before).some(use('PB-T1:1'))).toBe(false)
   expect(firstL1.before.men[1].n).toBe(1)
   expect(firstL1.after.men[1]).toMatchObject({ n: 0, used: 1 << 1 })
   expect(refillL1.after.men[1]).toMatchObject({ n: 1, used: 0 })
@@ -136,27 +138,25 @@ it('Bài 5 cho thấy phí L1–L3 và hồi đúng chiêu theo đèn hoặc san
   expect(free.after.men[0]).toMatchObject({ n: 1, used: 1 << 1 })
 
   expect(lightL2.before.men[1].n).toBe(1)
-  expect(E.legal(lightL2.before).some(use('HB1-CK:2'))).toBe(false)
+  expect(E.legal(lightL2.before).some(use('XP-T94:2'))).toBe(false)
   expect(firstL2.before.men[1].n).toBe(2)
   const forceFrames = (round: typeof firstL2) =>
     round.frames
       .filter((f) => f.targets[0] === 1 && (f.fx === 'spend' || f.fx === 'charge'))
       .map((f) => [f.fx, f.state.men[1].n, f.detail])
-  expect(forceFrames(firstL2)).toEqual([
-    ['spend', 1, undefined],
-    ['charge', 2, 'steal'],
+  expect(forceFrames(firstL2)).toEqual([['spend', 1, undefined]])
+  expect(forceFrames(refillL2)).toEqual([
+    ['charge', 2, undefined],
     ['charge', 2, 'recharge'],
   ])
   expect(againL2.before.men[1]).toMatchObject({ n: 2, used: 0 })
   expect(againL2.after.turn).toBe(firstL2.before.turn)
-  expect(stillUsed.before.men[1].n).toBe(3)
-  expect(forceFrames(stillUsed)).toEqual([
-    ['spend', 2, undefined],
-    ['charge', 3, 'steal'],
-  ])
+  expect(paidWhileLit.before.men[1].n).toBe(3)
+  expect(forceFrames(paidWhileLit)).toEqual([['spend', 2, undefined]])
+  expect(forceFrames(stillUsed)).toEqual([['charge', 3, undefined]])
   expect(stillUsed.after.men[1]).toMatchObject({ n: 3, used: 1 << 2 })
-  expect(stillUsed.after.men[6]).toEqual(stillUsed.before.men[6])
-  expect(E.legal(stillUsed.after).some(use('HB1-CK:2', 6))).toBe(false)
+  expect(stillUsed.after.men[3].n).toBe(0)
+  expect(E.legal(stillUsed.after).some(use('XP-T94:2', 2))).toBe(false)
 
   expect(lightL3.before.men[0].n).toBe(2)
   expect(E.legal(lightL3.before).some(use('LH-V:3'))).toBe(false)
@@ -423,7 +423,7 @@ it('Nâng cao · bố đúng ô đáp trước cú chính để mở Đồng án
   expect(blocked.men[2].p).toBe(1)
 })
 
-it('Nâng cao · Chuyền Lực và Chuyền khiên hồi lặp đúng mốc Lực', () => {
+it('Nâng cao · Chuyền Lực và Cắm Cờ hồi lặp đúng mốc Lực', () => {
   const lesson = chapters[1].lessons[4]
   expect(lesson).toMatchObject({ id: 'hoi-chieu-vo-tan', name: 'Hồi chiêu vô tận?' })
   if (lesson.kind === 'guide') throw Error('Bài hồi chiêu cần thực hành trên sân')
@@ -451,7 +451,7 @@ it('Nâng cao · Chuyền Lực và Chuyền khiên hồi lặp đúng mốc L�
   expect(returnL2.after.men[1]).toMatchObject({ n: 2, used: 0 })
   expect(noL1.after.men[2]).toMatchObject({ n: 2, used: 2 })
   expect(noL1.frames.some((f) => f.detail === 'recharge' && f.targets.includes(2))).toBe(false)
-  expect(E.legal(noL1.after).some(use('HB1-HV:1'))).toBe(false)
+  expect(E.legal(noL1.after).some(use('PB-T1:1'))).toBe(false)
 
   const stopped = E.step(E.step(start.before, start.action), { kind: 'decree' })
   expect(stopped.men[1]).toMatchObject({ n: 1, used: 4 })
@@ -792,7 +792,7 @@ import RulesView from '../../src/views/RulesView.vue'
 import { linkedLesson, go } from '../../src/domain/navigation'
 it.each([
   ['Sân và Lộ ở L0', 'mau-lenh', 'Chiêu Sân và Lộ', 4, 10],
-  ['Hồi chiêu theo mốc Lực', 'mat-dich', 'Lực và hồi chiêu', 5, 18],
+  ['Hồi chiêu theo mốc Lực', 'mat-dich', 'Lực và hồi chiêu', 5, 20],
   ['Vương Uy (VU)', 'ho-gia', 'Vương Lệnh và Vương Uy', 6, 15],
   ['Thăng Vị (TV)', 'ket-tran', 'Thăng Vị và Thoái Vị', 7, 11],
   ['Thăng Vị (TV)', 'doi-nhanh', 'Thoái Vị rồi đổi nhánh', 2, 6],
@@ -825,7 +825,11 @@ it.each([
     expect(q('.study-title strong')?.textContent).toBe(name)
     expect(q('.study-line')?.textContent).toContain('1/' + size)
     const { records } = useProgress().log.value
-    expect(records[id]).toMatchObject({ seen: false, practiced: 0, lessonVersion: 4 })
+    expect(records[id]).toMatchObject({
+      seen: false,
+      practiced: 0,
+      lessonVersion: id === 'mat-dich' ? 5 : 4,
+    })
     expect(records['nuoc-dau']).toMatchObject({ seen: true, practiced: 2 })
     go('home')
   },
@@ -1062,7 +1066,7 @@ it('Học chơi · số bài bắt đầu lại ở Nâng cao và đường dẫ
   await click('.study-list .empty button')
 
   async function finishAndContinue(label = 'Bài tiếp') {
-    for (let i = 0; i < 64 && q('.study-beat'); i++) await click('.study-beat')
+    for (let i = 0; i < 128 && q('.study-beat'); i++) await click('.study-beat')
     expect(q('.study-line strong')?.textContent).toBe('Đã xem hết')
     const button = '.study-controls button:last-child'
     expect(q(button)?.textContent?.trim()).toBe(label)

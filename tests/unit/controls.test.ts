@@ -418,7 +418,6 @@ for (const [watching, actor] of [
 it('PvP ưu tiên câu hỏi đang chờ trước giai đoạn của lượt', () => {
   const s = game('block').s
   expect(rivalDecision(s).title).toBe('Đáp chiêu')
-  expect(rivalDecision({ ...s, ask: 'fork' }).detail).toContain('quân chịu đẩy')
   expect(rivalDecision({ ...s, ask: 'gift' }).detail).toContain('nhận 1 Lực')
   s.ask = ''
   expect(rivalDecision({ ...s, phase: 'open' }).detail).toContain('màu mở màn')
@@ -572,7 +571,6 @@ it('Lời nhắc theo quyền thật, không mời Kháng Chỉ khi hết Ấn',
   s.seals[s.at] = 0
   expect(playerDecision(s, E.legal(s)).detail).not.toContain('Kháng Chỉ')
   expect(playerDecision({ ...s, ask: 'gift' }, []).title).toBe('Trao Lực')
-  expect(playerDecision({ ...s, ask: 'fork' }, []).detail).toContain('chịu đẩy')
   expect(playerDecision(initial(), []).title).toBe('Chọn màu')
   const m = game('XP-THANH').s
   expect(playerDecision(m, E.legal(m)).detail).toContain('nhường quyền')

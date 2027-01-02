@@ -52,17 +52,6 @@ function setup(home: string | string[], away: string, cells: string, side: Side)
   })
   return { s, lane, man, aim }
 }
-function pushTwo(s: State, i: number) {
-  const move = act(act(s, 'pass'), 'pass')
-  return E.step(
-    move,
-    assertAction(
-      E.legal(move).find((a) => a.kind === 'move' && a.i === i && a.n === 2),
-      'cú chính +2',
-    ),
-  )
-}
-
 for (const side of [0, 1] as const) {
   const seat = side ? 'Q' : 'P'
 
@@ -115,37 +104,6 @@ for (const side of [0, 1] as const) {
     man(cluster, 0).n = 3
     expect(E.legal(cluster).some((a) => a.kind === 'promote' && a.form === 'TS-A')).toBe(true)
     expect(aim(cluster, 'TS-V:2', 1, 5)).toBeDefined()
-  })
-
-  it(seat + ' · Rút nhanh chỉ nạp Du kích khi đưa đồng minh về gốc', () => {
-    const team = ['TC-V', 'TC-C', 'HB1-DK', 'LT-P']
-    const { s, lane, man, aim } = setup(team, 'XP', '01020000', side)
-    s.cmd = lane(4)
-    const opening = pushTwo(s, lane(4))
-    const rescue = aim(opening, 'HB1-DK:0', 1)
-    expect(man(blocked(opening, rescue), 2).n).toBe(0)
-    const far = ready(opening, aim(opening, 'HB1-DK:0', 3))
-    expect(man(far, 3).p).toBe(1)
-    expect(man(far, 2).n).toBe(0)
-    const t = ready(opening, rescue)
-    expect(man(t, 1)).toMatchObject({ p: 0, d: 'back' })
-    expect(man(t, 2).n).toBe(1)
-    expect(skills(t, 'TC-C:0')).toHaveLength(0)
-    const reset = act(act(t, 'reset', lane(2)), 'pass')
-    expect(reset.seals[side]).toBe(2)
-    expect(man(reset, 2)).toMatchObject({ n: 0, f: false })
-    expect(man(ready(reset, aim(reset, 'HB1-DK:0', 3)), 2).n).toBe(0)
-
-    const pre = act(t, 'pass')
-    const enemy = act(act(pre, 'pass'), 'pass')
-    const move = assertAction(
-      E.legal(enemy).find((a) => a.kind === 'move' && a.n === 1),
-      'cú chính +1',
-    )
-    const after = act(E.step(enemy, move), 'pass')
-    expect(aim(after, 'HB1-DK:1', 3)).toBeDefined()
-    const oneStep = { ...opening, steps: 1 }
-    expect(skills(oneStep, 'HB1-DK:0')).toHaveLength(0)
   })
 }
 

@@ -60,13 +60,6 @@ const card = computed(() => {
         subtitle: 'Chọn màu',
         effect: 'P nhận lệnh đẩy chính trên cầu này',
       }
-    case 'pick':
-      return {
-        title: 'Ly gián',
-        icon: 'target',
-        subtitle: 'Chọn đích',
-        effect: 'Quân chịu đẩy nếu chiêu không bị chặn',
-      }
     case 'gift':
       return {
         title,

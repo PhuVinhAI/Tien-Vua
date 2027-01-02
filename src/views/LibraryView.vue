@@ -17,6 +17,7 @@ const origin = ref(''),
   filter = ref('all'),
   q = ref('')
 const decks = computed(() => books.value.filter(full).length)
+const packs = computed(() => books.value.filter((book) => book.kind === 'pack').length)
 const matching = searchable(
   () => books.value,
   (c) =>
@@ -31,7 +32,7 @@ const matching = searchable(
 const found = computed(() =>
   matching.value.filter(
     (c) =>
-      (filter.value === 'all' || filter.value === c.kind) &&
+      (!packs.value || filter.value === 'all' || filter.value === c.kind) &&
       (!origin.value || c.members.some((u) => matchesOrigin(u.id, origin.value))),
   ),
 )
@@ -44,12 +45,13 @@ const { sheet, total, visible, turn, swipe } = useFolio(found, (w) =>
     <div>
       <h2>Bộ quân</h2>
       <small>
-        {{ decks }} bộ quân · {{ books.length - decks }} pack · {{ units.length }} quân ·
-        {{ skills.length }} chiêu
+        {{ decks }} bộ quân ·
+        <template v-if="packs">{{ packs }} pack ·</template>
+        {{ units.length }} quân · {{ skills.length }} chiêu
       </small>
     </div>
     <div class="row">
-      <div class="seg">
+      <div v-if="packs" class="seg">
         <button
           v-for="(title, k) in { all: 'Tất cả', deck: 'Bộ quân', pack: 'Pack' }"
           :key="k"

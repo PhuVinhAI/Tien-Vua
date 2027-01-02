@@ -165,7 +165,9 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
         : -1
     const row = await query(
       `SELECT owner,guest,rev,seen0,seen1,CASE WHEN rev=? AND
-        (COALESCE(json_type(data,'$.game'),'null')='null' OR json_extract(data,'$.game.rulesRevision')=?)
+        ((COALESCE(json_type(data,'$.game'),'null')='null' AND
+          json_type(data,'$.seats[0].ids') IS NULL AND json_type(data,'$.seats[1].ids') IS NULL)
+          OR json_extract(data,'$.game.rulesRevision')=?)
         THEN NULL ELSE data END AS data FROM tv_rooms WHERE code=? AND expires>?`,
       invitation ? -1 : rev,
       RULES_REVISION,
@@ -217,7 +219,7 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
       if (entering) await channel.watch()
       return {
         present: now - row.seen0 < 35000 && now - row.seen1 < 35000,
-        room: state ? present(state, -1, code, row.rev, cursor) : undefined,
+        room: state && row.rev !== rev ? present(state, -1, code, row.rev, cursor) : undefined,
         social: await channel.snapshot(),
       }
     }
@@ -250,7 +252,7 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
       return {
         present: active,
         social: await channel.snapshot(),
-        room: state ? present(state, seat, code, row.rev, cursor) : undefined,
+        room: state && row.rev !== rev ? present(state, seat, code, row.rev, cursor) : undefined,
       }
     }
     const r = state!
@@ -321,6 +323,7 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
     } else if (c.op === 'join') {
       if (r.game || r.closed || r.seats.length !== 1)
         return problem('Ghế này không còn trống.', true)
+      stopOutdatedRound(r)
       r.seats.push({ name: nick(c.name) })
     } else {
       try {

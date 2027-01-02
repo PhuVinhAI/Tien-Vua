@@ -349,9 +349,7 @@ const ready = computed(() =>
     ? [
         ...new Set(
           choices.value
-            .filter((a) =>
-              ['promote', 'cast', 'move', 'gift', 'open', 'pick', 'banish'].includes(a.kind),
-            )
+            .filter((a) => ['promote', 'cast', 'move', 'gift', 'open', 'banish'].includes(a.kind))
             .map((a) => sourceFor(a)!),
         ),
       ]
@@ -483,11 +481,7 @@ function sendKing() {
   if (a) act(a)
 }
 const sourceGlow = computed(() =>
-  !canAct.value ||
-  steps.value.length ||
-  s.value.phase === 'open' ||
-  s.value.ask === 'gift' ||
-  s.value.ask === 'fork'
+  !canAct.value || steps.value.length || s.value.phase === 'open' || s.value.ask === 'gift'
     ? undefined
     : hand.value,
 )
@@ -594,7 +588,7 @@ function keyboard(e: KeyboardEvent) {
       else if (match.length > 1) inspect(match.find((i) => i >> 2 === (e.shiftKey ? 1 - me : me))!)
     } else {
       const direct = choices.value.filter(
-        (a) => ['open', 'pick', 'gift', 'move'].includes(a.kind) && a.i != null && a.i % 4 === c,
+        (a) => ['open', 'gift', 'move'].includes(a.kind) && a.i != null && a.i % 4 === c,
       )
       inspect(direct[0]?.i ?? (e.shiftKey ? 1 - me : me) * 4 + c)
     }
@@ -716,7 +710,6 @@ const prompt = computed(() => {
   if (watching) return 'Máy ' + sides[v.at] + ' đang tính…'
   if (net?.status) return net.status
   if (v.at !== me) return waiting.value?.title ?? turnInfo.value
-  if (v.ask === 'fork') return 'Chọn quân chịu đẩy'
   if (v.phase === 'open') return 'Mở màn'
   return localDecision.value?.title ?? phase.value
 })
@@ -785,13 +778,11 @@ const banner = computed(() => {
   const icon =
     v.ask === 'gift'
       ? 'bolt'
-      : v.ask === 'fork'
-        ? 'target'
-        : v.phase === 'open'
-          ? 'board'
-          : v.phase === 'move'
-            ? 'step'
-            : 'skills'
+      : v.phase === 'open'
+        ? 'board'
+        : v.phase === 'move'
+          ? 'step'
+          : 'skills'
   return {
     kind: 'play',
     icon,
@@ -961,16 +952,13 @@ function inspect(i: number) {
     } else pickLane(i)
     return
   }
-  const direct = choices.value.find(
-    (a) => a.i === i && ['pick', 'gift', 'open', 'move'].includes(a.kind),
-  )
+  const direct = choices.value.find((a) => a.i === i && ['gift', 'open', 'move'].includes(a.kind))
   if (direct) return pick(direct)
   if (
     i >> 2 !== me ||
     s.value.phase === 'move' ||
     s.value.phase === 'open' ||
-    s.value.ask === 'gift' ||
-    s.value.ask === 'fork'
+    s.value.ask === 'gift'
   )
     return info(i)
   if (hand.value === i) {
@@ -1313,7 +1301,7 @@ function hold() {
             </div>
             <b v-else-if="frame">{{ counter }}</b>
             <button
-              v-else-if="(responding || s.ask === 'fork') && !aim && !showMenu && suggestion"
+              v-else-if="responding && !aim && !showMenu && suggestion"
               class="reply-tip"
               aria-label="Xem gợi ý của Quân sư"
               @click="dialog = 'Quân sư'"
@@ -1322,7 +1310,6 @@ function hold() {
               Quân sư
             </button>
             <b v-else-if="responding && !aim && !showMenu">Đáp chiêu</b>
-            <b v-else-if="canAct && !aim && s.ask === 'fork'">Chọn đích</b>
             <b v-else-if="!canAct && cue?.action?.kind === 'swim'" class="study-glow">Bơi né</b>
             <b
               v-else-if="

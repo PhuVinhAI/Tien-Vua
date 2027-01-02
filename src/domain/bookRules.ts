@@ -26,6 +26,10 @@ export const modes = {
   moon: 'Trăng',
 }
 // Catalog format: a deck is playable by itself. Packs feed the same unit index.
+const retiredPack = 'HB1'
+const retiredOfficers = new Set(['HB1-QS', 'HB1-HV', 'HB1-DK', 'HB1-CK'])
+export const retiredOfficer = (id: string) => retiredOfficers.has(id)
+export const retiredPackText = 'Hợp Binh đã rời danh mục.'
 
 const requireValid = (ok: unknown, msg: string) => {
     if (!ok) throw Error(msg)
@@ -38,6 +42,7 @@ export function checkSet(c: Book, existing: Book[]) {
     code(c.id) && validText(c.name),
     'Cần tên và mã bộ. Dùng chữ Latin không dấu, số, gạch nối, gạch dưới hoặc dấu chấm cho mã.',
   )
+  requireValid(c.id !== retiredPack, retiredPackText)
   requireValid(
     !existing.some((b) => b.id === c.id),
     'Trùng mã bộ ' + c.id + '. Dữ liệu cũ được giữ nguyên.',
@@ -68,6 +73,7 @@ export function checkSet(c: Book, existing: Book[]) {
       code(u.id),
       'Kiểm tra mã quân. Dùng chữ Latin không dấu hoặc số, không có khoảng trắng.',
     )
+    requireValid(!retiredOfficer(u.id), retiredPackText)
     requireValid(
       !formById(u.id) && !ids.has(u.id),
       'Trùng mã quân ' + u.id + '. Đặt mã mới để giữ riêng hai hồ sơ.',

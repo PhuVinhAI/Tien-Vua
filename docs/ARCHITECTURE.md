@@ -62,6 +62,8 @@ Với Thủ Thành, `thuThanh.ts` dùng chung vị trí công khai để xét C�
 | Tàng Ảnh Các | IndexedDB theo địa chỉ giữ danh mục và diễn biến riêng. PvP chỉ giao bản ghi đầy đủ đội và màu cho hai ghế đã xác thực khi ván có kết quả. Trình xem dùng bàn Vân Hải ở chế độ chỉ đọc. ID replay giữ nguyên khi tải lại, nối lại hoặc nhập lại. Replay thiếu mốc hoặc khác mốc hiện hành hiện nhãn **Lỗi thời** và bị khóa phát, xuất. |
 | Dữ liệu chia sẻ | Liên kết khán giả chỉ mang mã công khai. Tệp replay xuất từ Tàng Ảnh Các chỉ chứa thông tin ván đã kết thúc và các thế cờ cần thiết để phát lại. Vé xác thực, mã phòng và dữ liệu phòng nằm ngoài tệp. |
 
+Khi một quân rời danh mục, mã ngắn giữ nguyên vị trí của ID đó và báo đội đã hết hiệu lực. Kho đội dùng cùng bộ lọc hợp lệ khi tải, đồng bộ và so thay đổi từ tab khác. Phòng PvP đã chốt ID không còn hợp lệ quay về chọn đội và giữ ghế, kể cả trước khi tạo ván. [Ca gỡ Hợp Binh](QA.md#gỡ-hợp-binh)
+
 ## Ứng dụng Windows và Android
 
 [`apps/build.mjs`](../apps/build.mjs) dựng Vite ở chế độ `game` vào `apps/web/`. Electron đóng gói thư mục này trong ASAR. Capacitor đồng bộ vào tài sản Android. Hai ứng dụng dùng biểu tượng trong `public/` và lấy số phát hành từ `package.json` ở gốc.

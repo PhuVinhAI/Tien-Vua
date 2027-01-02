@@ -75,7 +75,7 @@ const stage = computed(() => {
     )
   if (result.value) return end.value ? (practice.value ? 'Đã thực hành' : 'Đã xem hết') : 'Kết quả'
   if (round.value.title) return round.value.title
-  if (s.value.ask) return { block: 'Phản ứng', fork: 'Chọn đích', gift: 'Trao Lực' }[s.value.ask]
+  if (s.value.ask) return { block: 'Phản ứng', gift: 'Trao Lực' }[s.value.ask]
   return { open: 'Mở màn', pre: 'Trước cú chính', move: 'Cú chính', post: 'Sau cú chính' }[
     s.value.phase
   ]

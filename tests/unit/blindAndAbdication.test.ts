@@ -16,7 +16,7 @@ const tap = async (sel: string, idx = 0) => {
   b.click()
   await nextTick()
 }
-const aa = ['LT-V', 'HB1-CK', 'XP-T', 'TC-L']
+const aa = ['LT-V', 'TS-D', 'XP-T', 'TC-L']
 beforeEach(() => {
   localStorage.clear()
   document.body.innerHTML = '<div id="app"></div>'

@@ -17,8 +17,6 @@ export function rivalDecision(s: DecisionPoint, actor = 'Đối thủ') {
       detail: actor + ' đang cân nhắc cách đáp chiêu.',
       cue: 'Chờ đáp chiêu',
     }
-  if (s.ask === 'fork')
-    return { title: 'Chọn đích', detail: actor + ' đang chọn quân chịu đẩy.', cue: 'Chờ chọn đích' }
   if (s.ask === 'gift')
     return { title: 'Trao Lực', detail: actor + ' đang chọn quân nhận 1 Lực thưởng.' }
   if (s.phase === 'open') return { title: 'Mở màn', detail: actor + ' đang chọn màu mở màn cho P.' }
@@ -47,7 +45,6 @@ export function playerDecision(s: DecisionPoint, actions: readonly Action[], riv
     ].filter(Boolean)
     return { title: 'Đáp chiêu', detail: replies.join(', ') + ' hoặc cho qua.' }
   }
-  if (s.ask === 'fork') return { title: 'Chọn đích', detail: 'Chọn một trong hai quân chịu đẩy.' }
   if (s.ask === 'gift') return { title: 'Trao Lực', detail: 'Chạm quân sáng để trao 1 Lực thưởng.' }
   if (s.phase === 'open')
     return { title: 'Chọn màu', detail: 'Chạm một cầu của P để chọn màu mở màn.' }
@@ -168,7 +165,6 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
   if (isBlockSkill(r.type) && s.ask !== 'block') return 'Chờ chặn'
   if (s.phase === 'move') return 'Đang đẩy chính'
   if (s.ask === 'gift') return 'Cần trao Lực'
-  if (s.ask === 'fork') return 'Chọn quân chịu đẩy'
   if (s.phase === 'open') return 'Chờ mở màn'
   if ('AIXBTM'.includes(r.type) && s.who !== side) return 'Chờ lượt mình'
   if (callsStorm && weatherOf(s) !== defaultWeather) return 'Chờ Trời Quang'

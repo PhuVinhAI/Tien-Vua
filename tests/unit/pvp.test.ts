@@ -727,6 +727,35 @@ it.each(['watch', 'play'] as const)(
   },
 )
 
+it('Bỏ đội Hợp Binh đã chốt trước khi gán màu, đồng bộ cả hai ghế và khán giả', async () => {
+  const ctx = localDatabase()
+  const send = table(ctx)
+  const host = (await send(1, { op: 'create', name: 'Chủ' })).room!
+  const guest = (await send(2, { op: 'join', name: 'Khách' }, host)).room!
+  const room = create('Chủ')
+  room.round = guest.round
+  room.first = 0
+  room.seats = [
+    { name: 'Chủ', ids: ['XP-V', 'HB1-HV', 'XP-G', 'XP-T'], hues },
+    { name: 'Khách', ids: tc },
+  ]
+  ctx.db.prepare('UPDATE tv_rooms SET data=? WHERE code=?').run(JSON.stringify(room), host.code)
+
+  const synced = (await send(3, { op: 'watch' }, guest)).room!
+  expect(synced).toMatchObject({ round: guest.round + 1, rev: guest.rev + 1, rulesStopped: true })
+  for (const token of [1, 2]) {
+    const view = (await send(token, { op: 'read' }, guest)).room!
+    expect(view).toMatchObject({ seats: ['Chủ', 'Khách'], ready: [false, false] })
+    expect(view.teams).toBeUndefined()
+  }
+  const p = (await send(1, { op: 'team', ids: xp }, synced)).room!
+  const q = (await send(2, { op: 'team', ids: tc }, p)).room!
+  const colors = (await send(1, { op: 'ready', hues }, q)).room!
+  const next = (await send(2, { op: 'ready', hues }, colors)).room!
+  expect(next.battle?.s.rulesRevision).toBe(RULES_REVISION)
+  expect(next.rulesStopped).toBeUndefined()
+})
+
 it('Nhật ký giữ tên ghế và bí mật Vương Lệnh với khán giả', () => {
   const r = create('Aurelius')
   r.seats.push({ name: 'B' })

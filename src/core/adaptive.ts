@@ -6,7 +6,6 @@ import { signalValue } from './signalStrategy.ts'
 import { tidePlan, tideValue } from './tideStrategy.ts'
 import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
 import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
-import { tileColor } from './orders.ts'
 import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
 import { lienTranPlan, lienTranShape } from './lienTranStrategy.ts'
 import { thuThanhPlan, thuThanhShape } from './thuThanhStrategy.ts'
@@ -44,65 +43,9 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
     },
     shape(s, t) {
       const home = indices[t],
-        away = indices[1 - t],
-        m = s.men
-      const ours = [0, 0, 0, 0, 0],
-        theirs = [0, 0, 0, 0, 0]
-      let backs = 0,
-        lined = 0,
-        paired = 0,
-        pressure = 0,
-        targets = 0
-      for (const i of away) {
-        const p = m[i].p
-        if (p > 4) continue
-        if (++theirs[p] === 2) pressure += p + 1
-        if (p > 0) targets++
-      }
-      for (const i of home) {
-        const u = m[i]
-        if (u.p > 4) continue
-        if (++ours[u.p] === 2 && u.p) paired++
-        if (u.p && u.p === m[i ^ 4].p) lined++
-        if (u.d === 'back') backs++
-      }
+        away = indices[1 - t]
       let v = 0
-      for (const i of home) {
-        const u = m[i],
-          p = u.p,
-          op = m[i ^ 4]
-        // Promoted rulers already receive their own positional score in throne().
-        if (p > 4 || u.form || u.id.startsWith('XP-') || u.id.startsWith('LT-')) continue
-        const ready = (b: number) => u.n >= b && !(u.used & (1 << b))
-        const last = s.main >= 0 && s.main >> 2 !== t && m[s.main].p < 5
-        switch (u.id) {
-          case 'TS-V':
-          case 'TS-X':
-          case 'TS-D':
-          case 'TS-H':
-            v += signalValue(s, i, home, away)
-            break
-          case 'HB1-QS':
-            if (pressure && (u.l || ready(1) || ready(3))) v += Math.min(13, pressure * 3)
-            break
-          case 'HB1-HV':
-            if (ours[p] > 1 && ready(2)) v += 16
-            if (p && ours[p] > 1 && ready(1)) v += 8
-            break
-          case 'HB1-CK': {
-            const linked = (x: number) => m[x].p < 5 && tileColor(i, p) === tileColor(x, m[x].p)
-            const partners = home.filter((x) => x !== i && linked(x))
-            if (p && ready(1) && partners.some((x) => m[x].n < 3)) v += 9
-            if (ready(2) && away.some((x) => linked(x) && m[x].n)) v += 14
-            if (ready(3) && op.p < 5 && partners.filter((x) => m[x ^ 4].p < 5).length >= 2) v += 43
-            break
-          }
-          case 'HB1-DK':
-            if (backs && ready(2)) v += 9
-            if (backs && last && ready(3)) v += 18
-            break
-        }
-      }
+      for (const i of home) if (s.men[i].id.startsWith('TS-')) v += signalValue(s, i, home, away)
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
@@ -154,13 +97,10 @@ export function* partnerPlays(
   const origin = first.kind === 'cast' ? first.i : -2
   for (const a of E.legal(s)) {
     if (a.kind !== 'cast' || existing.has(E.actionKey(a))) continue
-    // A newly planted flag can immediately unlock another tier on its own lane.
-    const flagChain = first.code === 'HB1-CK:0' && a.i === origin
-    if (!flagChain && a.i === origin) continue
+    if (a.i === origin) continue
     // A Vương Lệnh has no public source lane. Do not mistake the same
     // king's other skill for a different unit.
-    if (!flagChain && first.kind === 'cast' && a.code.split(':')[0] === first.code.split(':')[0])
-      continue
+    if (first.kind === 'cast' && a.code.split(':')[0] === first.code.split(':')[0]) continue
     yield { before: s, action: a, risk }
   }
 }

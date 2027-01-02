@@ -239,7 +239,6 @@ export function createArena(books: SetInfo[]) {
     if (s.phase === 'move') return mainMoves(s)
     const ready = home.filter((i) => m[i].p < 6 && m[i].n < 3)
     if (s.ask === 'gift') return ready.map((i) => ({ kind: 'gift', i }))
-    if (s.ask === 'fork') return requirePending(s).a.map((i) => ({ kind: 'pick', i }))
     const block = s.ask === 'block',
       own = s.who === t,
       pending = block ? requirePending(s) : null,
@@ -1065,15 +1064,6 @@ export function createArena(books: SetInfo[]) {
         s.ask = ''
         delete s.backTo
         break
-      case 'pick': {
-        const pending = requirePending(s)
-        const second = pending.a.find((k) => k !== i)
-        if (second === undefined) throw Error('Ly gián cần hai đích.')
-        s.pending = { ...pending, a: [i, second], hits: [i] }
-        s.ask = 'block'
-        if (log) log('Ly gián nhắm ' + label(i), 'order', [i])
-        break
-      }
       case 'decree': {
         const pending = requirePending(s)
         if (pending.b === 4) throw Error('Uy và Tuyệt Kỹ cần chiêu chuyên chặn.')
@@ -1145,7 +1135,7 @@ export function createArena(books: SetInfo[]) {
           s.pass = false
           s.pending = a
           s.at = opposite(t)
-          s.ask = ruleFor(a.code).chooseVictim ? 'fork' : 'block'
+          s.ask = 'block'
         }
         break
       default:

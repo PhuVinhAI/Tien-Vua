@@ -98,7 +98,7 @@ Mở **Thủ Thành · Giữ Tam Môn**. Cho Q đi cầu Vàng một bước, nh
 - Vào **Học chơi → Nâng cao → Bài 2**. Thoái Vị Hải Đăng Vương đã dùng Uy, giữ 3 Lực để lên Nghịch Triều Vương với 0 Ấn và dùng Ép bờ. Ở thế ngược lại, chờ lượt P để lên Hải Đăng Vương. Chạy `npm run test:unit -- tests/unit/learn.test.ts tests/unit/promotion.test.ts tests/unit/blindAndAbdication.test.ts`.
 - Trong **Học chơi → Nâng cao → Bài 3**, đẩy tướng P · Xanh nhạt +1 từ ô 3 lên mép 4. Nhường đến cú chính Q để thấy Q chỉ đẩy được tướng đó +1 Rơi. Ở lượt P kế, tập chọn nhiều màu còn quân của Q. Thử thế Q dùng Tên Sát Mép trước Cú chính rồi đẩy Vàng +1, P nhận đúng Q · Xanh nhạt. Chạy `npm run test:unit -- tests/unit/learn.test.ts tests/unit/orders.test.ts tests/unit/controls.test.ts` để kiểm tra lại.
 - Trong **Học chơi → Nâng cao → Bài 4**, so Canh gương để dàn cặp ô 2 và Đổi tuyến để dàn cặp ô 3. Thử Q · Xanh nhạt +1 và +2 rồi kiểm thứ tự đích của Đồng án và Hộ Giá của Vua Q. Chạy `npm run test:unit -- tests/unit/learn.test.ts tests/unit/orders.test.ts tests/unit/controls.test.ts`.
-- Trong **Học chơi → Nâng cao → Bài 5**, dùng Chuyền Lực và Chuyền khiên để bật lại đèn L2, L1 theo vòng trong cùng đợt. Chuyển Lực cho Cung thủ để dùng Tên Sát Mép qua Cửa mở. Thử lại khi Hộ vệ có 1 Lực từ đầu và so mốc 2 → 1 → 2 với 1 → 0 → 1 của Chuyền khiên. Chạy `npm run test:unit -- tests/unit/learn.test.ts tests/unit/opening.test.ts tests/unit/controls.test.ts` để kiểm tra lại.
+- Trong **Học chơi → Nâng cao → Bài 5**, dùng Chuyền Lực và Cắm Cờ để bật lại đèn L2, L1 trong cùng đợt. Chuyển Lực cho Cung thủ để dùng Tên Sát Mép qua Cửa mở. Thử lại khi Cờ Giông có 1 Lực từ đầu và so 2 → 1 → 2 với 1 → 0 → 1 của Cắm Cờ. Ở **Cơ bản → Bài 5**, kiểm lại mốc 3 → 2 → 3 của Thám mã giữ L2 đã dùng. Chạy `npm run test:unit -- tests/unit/learn.test.ts tests/unit/opening.test.ts tests/unit/controls.test.ts` để lặp lại.
 - Vào sân, đổi hướng màn hình, chọn Cú chính +1/+2, lùi đích, hủy và xác nhận. Kiểm tra nhắc phí, ô đáp, Vực, phản ứng, tốc độ phát, thoát và vào lại. Quan sát lớp phủ và vị trí nút ở mép màn hình.
 - Cho Q mở màn rồi thử một chiêu cần đối thủ đáp. Thanh tên sáng theo phe có quyền, kể cả khi chủ lượt là phe kia. Tải lại giữa trận, đối chiếu đồng hồ ở hai ghế PvP và phía khán giả. Khi hết ván, đồng hồ giữ số trên kết quả và bắt đầu từ 00:00 ở ván tái đấu.
 - Bật Quân sư rồi thử một đợt đáp chiêu trên PC. Nút Quân sư phải dễ bấm ở Vực và mở đúng lời gợi ý. Thử lại trên màn hình ngang thấp để kiểm tra nút vừa khoảng giữa hai cầu.
@@ -323,3 +323,20 @@ Cả 12 dạng dùng biệt danh riêng. Tên và màu đi theo mã dạng trên
 | `npm run format`, `git diff --check` và `npm run release` | Đạt 798 ca unit và 34.807 chuyển trạng thái qua 188 mã. Dựng web, Studio và Worker dry-run đạt. Sau khi ghi báo cáo, chạy lại sáu ca kiểm tài liệu. |
 
 Dùng các kịch bản [Lôi Đình Đế](../studio/combo/examples/xung-phong-thien-menh.json) và [Tứ Kiều Đế](../studio/combo/examples/lien-tran/khep-tran.json) để xuất lại. Chưa thử D1 thật hoặc bản công khai.
+
+### Gỡ Hợp Binh
+
+Mốc luật 97 gỡ `HB1`, bốn quân `HB1-QS/HV/DK/CK`, 17 chiêu và nhịp riêng chọn quân chịu Ly gián. Danh mục còn 28 quân và 240 chiêu tính cả các dạng. Bảng mã đội giữ vị trí đã phát của quân bị gỡ. Kho bỏ qua đội có quân thiếu và tiếp tục lưu được đội hợp lệ. Mã đã phát như `229`, `HH4Q` báo Hợp Binh đã rời danh mục. Thử gán màu sau khi nạp phòng chỉ vừa chốt đội Hợp Binh và thử khán giả đọc cùng mốc phòng. Cả hai ghế được giữ để chốt lại. Ván lưu và replay mốc 96 dùng cửa xử lý khác mốc.
+
+Thay thành viên ở Nghênh tiễn, Tiếp vó, Chủ Vân Môn, Đồng sắc và Đổi đường. Giữ ID ải và mốc đã thắng. Hai bài dùng Cắm Cờ và Chuyền Lực để luyện lại đúng đèn, giữ mã bài và cập nhật phiên bản tiến độ của riêng hai bài đó. Dùng `npm run test:unit -- tests/unit/desk.test.ts tests/unit/pvp.test.ts tests/unit/replay.test.ts tests/unit/trials.test.ts tests/unit/learn.test.ts` để lặp lại.
+
+| Lần chạy | Kết quả |
+|---|---|
+| `npm ci --ignore-scripts`, `npm run dev` | Cài thành công và mở Vite với SQLite tạm. |
+| Nội dung trước và sau khi gỡ | Từ 8 mục, 32 quân và 257 chiêu còn 7 bộ, 28 quân và 240 chiêu. Sửa ca thử khi bỏ các nhịp của Ly gián. Giữ riêng các mã đã phát trong bộ giải mã. |
+| `npm run content:check`, kiểm liên kết và TypeScript | 8 ca nội dung và 7 ca tài liệu đạt. Biên dịch TypeScript đạt. |
+| `npm run test:unit` | 847 ca đạt ở 42 tệp. Lần chạy cùng mô phỏng chạm giới hạn ở ca đội ghép gặp Xung Phong. Ca đó qua khi chạy riêng, sau đó chạy lại toàn bộ với 2 worker. |
+| `npm run test:game` | 30.544 chuyển trạng thái, phủ đủ 197 mã trong mẫu. Việc gỡ bốn Tướng làm mẫu ngẫu nhiên mất bốn cửa hiếm. Đã dựng lại ca Trả hàng, hai chiêu của Bút Son và Giữ Cầu bằng thế cố định. |
+| Chrome cục bộ | Ở 320 × 568, 844 × 390 và 1366 × 768, tìm Hợp Binh trong Thư viện không ra kết quả. Đội hình vẫn có Tứ Sắc và trang không tràn ngang. |
+| `npm run league:vault` theo `XP-V` và `LT-V` | Tổng cộng 2.660 đội ghép và 7.980 quyết định hợp lệ ở ba mức khó. Mẫu còn 21 Tướng để ghép, thay cho 25 trước khi gỡ. |
+| `npm run build`, `npm run build:studio`, `npm run cf:build` | Dựng web, Studio và Worker dry-run đạt. PvP được kiểm với SQLite tạm. |

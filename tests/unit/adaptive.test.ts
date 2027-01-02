@@ -22,7 +22,7 @@ function position(team: string[], positions: number[], force: number[], revealed
   return s
 }
 function retreat() {
-  const s = position(['TC-V', 'TC-C', 'HB1-DK', 'LT-P'], [2, 1, 0, 2, 4], [], [0])
+  const s = position(['TC-V', 'TC-C', 'LH-T1', 'LT-P'], [2, 1, 0, 2, 4], [0, 0, 1], [0])
   s.phase = 'post'
   s.main = 4
   s.steps = 2
@@ -41,14 +41,14 @@ function next(s: State, action: Action) {
 }
 const cases = [
   {
-    name: 'Dựng cờ nối ba ô hồng để tung Tam kỳ',
-    s: position(['TC-V', 'HB1-CK', 'TC-L', 'XP-K'], [3, 0, 1, 0, 3], [0, 2], [0, 2, 3]),
-    line: ['HB1-CK:0', 'HB1-CK:3'],
+    name: 'Nhuộm cờ đưa Xạ kỳ vào màu để dùng Xuyên sắc',
+    s: position(['TC-V', 'TS-D', 'TS-X', 'XP-K'], [0, 2, 0, 0, 3], [0, 0, 1], [0]),
+    line: ['TS-D:0', 'TS-X:2'],
   },
   {
-    name: 'Nghênh cứu mở Tên Qua Cửa',
-    s: position(['TC-V', 'HB1-HV', 'TC-C', 'XP-K'], [2, 0, 1, 2, 4], [], [0]),
-    line: ['HB1-HV:0', 'TC-C:0'],
+    name: 'Đổi Gác mở Tên Qua Cửa',
+    s: position(['TC-V', 'TC-S', 'TC-C', 'XP-K'], [2, 1, 1, 2, 4], [], [0]),
+    line: ['TC-S:0', 'TC-C:0'],
   },
   {
     name: 'Tiếp Sức trao đúng Lực cho Tên Sát Mép',
@@ -61,9 +61,9 @@ const cases = [
     line: ['LT-H:0', 'LT-P:2'],
   },
   {
-    name: 'Rút nhanh sau cú chính hai bước mở Tên Qua Cửa',
+    name: 'Dời Phao sau cú chính mở Tên Qua Cửa',
     s: retreat(),
-    line: ['HB1-DK:0', 'TC-C:0'],
+    line: ['LH-T1:1', 'TC-C:0'],
   },
 ]
 for (const level of ['normal', 'hard'] as const) {
@@ -79,12 +79,12 @@ for (const level of ['normal', 'hard'] as const) {
     expect(next(next(again, second), { kind: 'allow' }).won).toBe(0)
   })
 }
-it('Kháng Chỉ chặn Rút nhanh làm mất Tên Qua Cửa và máy phải tính lại', () => {
+it('Kháng Chỉ chặn Dời Phao làm mất Tên Qua Cửa và máy phải tính lại', () => {
   const s = retreat()
   s.seals = [1, 2]
   const pick = (v: State) => ai.think(E.visible(v, v.at), 'custom', 0.4, 'normal').action
   const opener = pick(s)
-  expect(opener.code).toBe('HB1-DK:0')
+  expect(opener.code).toBe('LH-T1:1')
   const denied = next(next(s, opener), { kind: 'decree' })
   expect(denied.at).toBe(0)
   expect(E.legal(denied).map((a) => a.code)).not.toContain('TC-C:0')
@@ -104,7 +104,7 @@ it('Mở cơ hội dùng Tên Qua Cửa khi Vua địch còn Ấn', () => {
   expect(after.seals).toEqual([1, 1])
 })
 it('Worker và đường tính từng phần nhận đúng góc nhìn của Q, kể cả khi hai đội giống nhau', () => {
-  const squad = ['HB1-HV', 'TC-C', 'LT-V', 'XP-T']
+  const squad = ['PB-T1', 'TC-C', 'LT-V', 'XP-T']
   const s = E.init([squad, squad], [...squad, ...squad.slice().reverse()])
   s.phase = 'pre'
   s.at = s.who = 1

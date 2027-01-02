@@ -35,7 +35,6 @@ const effect = computed(() => {
   }
   if (p.draft && a.code === 'TS-V:1' && p.s.who !== sideOf(a.i))
     return 'Đánh trả · Ép lộ rồi đẩy 1 bước'
-  if (p.draft && a.code === 'HB1-CK:0') return specificCaption(p.s, a)
   if (p.draft && (a.code === 'TS-D:0' || a.code === 'TS-X:1')) {
     return specificCaption(p.s, a) + (a.code === 'TS-D:0' ? ' · +1 Lực' : '')
   }
@@ -62,7 +61,6 @@ const targets = computed(() => {
   switch (a.code) {
     case 'TS-D:0':
     case 'TS-X:1':
-    case 'HB1-CK:0':
       if (p.draft) return { lanes: a.a }
       break
     case 'TS-B:0':
@@ -73,17 +71,9 @@ const targets = computed(() => {
     case 'TC-L:1':
     case 'TC-L:2':
     case 'TC-L:3':
-    case 'HB1-HV:2':
-    case 'HB1-CK:1':
-    case 'HB1-CK:2':
       return { lanes: a.a }
     case 'TS-A:4':
-    case 'HB1-CK:3':
-    case 'HB1-DK:3':
       return { lanes: a.hits }
-    case 'HB1-QS:3':
-      if (a.hits.length) return { lanes: a.hits }
-      break
   }
   const summary = specificCaption(p.s, a)
   return summary ? { summary } : { lanes: a.hits.length ? a.hits : a.a }

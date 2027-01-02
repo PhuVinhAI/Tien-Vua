@@ -311,9 +311,7 @@ const infoLabel = (i: number) =>
             :class="{
               'study-glow':
                 cue?.lanes.includes(i) &&
-                (cue.cell === j ||
-                  (cue.area === 'bridge' && (j === 0 || j === 4)) ||
-                  (cue.action?.code?.startsWith('HB1-CK:') && j === s.men[i].p)),
+                (cue.cell === j || (cue.area === 'bridge' && (j === 0 || j === 4))),
               'dv-here': s.men[i].p === j,
               'has-step': landing(i, j),
               'ghost-step': landings.get(i) === j,

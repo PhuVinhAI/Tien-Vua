@@ -1,15 +1,15 @@
 import { action, allow, block, doStep as step, pass, push, use, type Lesson } from './course'
 
 const freeL1 = { p: 'LT', cmd: 5, pos: [0, 0, 0, 0, 1, 4], force: { 0: 1 } }
-const flag = { p: ['XP-V', 'HB1-CK', 'LT-H', 'XP-T'], pos: [0, 2, 2, 0, 0, 2, 1] }
-const guard = { p: ['LT-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [2, 2, 3, 2, 0, 2, 1, 0] }
-const general = { p: ['LH-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [3, 3, 3, 5, 3, 3, 3, 0] }
-const supply = use('HB1-HV:1', 0)
+const secondLamp = { p: ['XP-V', 'XP-T', 'LT-H', 'PB-T1'], pos: [0, 2, 2, 2, 0, 2, 1, 0] }
+const guard = { p: ['LT-V', 'PB-T1', 'LT-H', 'XP-T'], pos: [2, 2, 3, 2, 0, 2, 1, 0] }
+const general = { p: ['LH-V', 'PB-T1', 'LT-H', 'XP-T'], pos: [3, 3, 3, 5, 3, 3, 3, 0] }
+const supply = use('PB-T1:1', 0)
 const routes = use('LH-V:3', 2)
 
 export const forceLesson: Lesson = {
   id: 'mat-dich',
-  version: 4,
+  version: 5,
   name: 'Lực và hồi chiêu',
   objective: 'Đọc ba đèn Lực, khai L1–L3 và bật lại đúng đèn để hồi chiêu.',
   overview: [
@@ -26,32 +26,32 @@ export const forceLesson: Lesson = {
       example: guard,
       ...step(
         use('LT-H:0', 1),
-        'Hộ vệ có 0 Lực. Dùng Chấm son lên Hộ vệ trong cặp ngang.',
-        'Đèn đầu của Hộ vệ sáng. Chuyền khiên đã đủ Lực để khai.',
+        'Cờ Giông có 0 Lực. Dùng Chấm son lên Cờ Giông trong cặp ngang.',
+        'Đèn đầu của Cờ Giông sáng. Cắm Cờ đã đủ Lực để khai.',
       ),
     },
     {
       title: 'Khai L1',
       ...step(
         supply,
-        'Hộ vệ có 1 Lực. Dùng Chuyền khiên cho Vua Gương cùng hàng.',
-        'Hộ vệ trả 1 Lực, đèn đầu tắt. L1 đã dùng trong lượt này.',
+        'Cờ Giông có 1 Lực. Dùng Cắm Cờ cho Vua Gương cùng hàng.',
+        'Cờ Giông trả 1 Lực, đèn đầu tắt. L1 đã dùng trong lượt này.',
       ),
     },
     {
       title: 'Hồi L1',
       ...step(
         use('XP-T94:0', 1),
-        'Dùng Tiếp Sức của Thám mã cấp lại 1 Lực cho Hộ vệ đang ở ngay sau Họa sư.',
-        'Đèn đầu của Hộ vệ sáng lại. Chuyền khiên hồi ngay trong lượt.',
+        'Dùng Tiếp Sức của Thám mã cấp lại 1 Lực cho Cờ Giông đang ở ngay sau Họa sư.',
+        'Đèn đầu của Cờ Giông sáng lại. Cắm Cờ hồi ngay trong lượt.',
       ),
     },
     {
       title: 'Khai lại L1',
       ...step(
         supply,
-        'Dùng Chuyền khiên lần hai cho Vua Gương.',
-        'Hộ vệ chuyển thêm 1 Lực và đèn đầu lại tắt.',
+        'Dùng Cắm Cờ lần hai cho Vua Gương.',
+        'Cờ Giông chuyển thêm 1 Lực và đèn đầu lại tắt.',
       ),
     },
     {
@@ -65,38 +65,52 @@ export const forceLesson: Lesson = {
     },
     {
       title: 'Bật đèn thứ hai',
-      example: { ...flag, force: { 1: 1, 5: 1, 6: 1 } },
+      example: { ...secondLamp, force: { 1: 1 } },
       ...step(
         use('LT-H:0', 1),
-        'Chưởng kỳ còn thiếu đèn thứ hai. Dùng Chấm son lên Chưởng kỳ.',
-        'Chưởng kỳ có 2 Lực và đứng trên ô Hồng. Đoạt kỳ đã đủ Lực để khai.',
+        'Thám mã còn thiếu đèn thứ hai. Dùng Chấm son lên Thám mã đang có cặp ngang.',
+        'Thám mã có 2 Lực và đủ điều kiện dùng Chuyền Lực.',
       ),
     },
     {
-      title: 'Khai và hồi L2',
+      title: 'Khai L2',
       ...step(
-        use('HB1-CK:2', 5),
-        'Chưởng kỳ có 2 Lực. Dùng Đoạt kỳ phí 1 Lực lên Q · Xanh nhạt.',
-        'Đoạt kỳ trả rồi cướp lại 1 Lực. Đèn thứ hai bật lại và hồi ngay L2.',
+        use('XP-T94:2', 3),
+        'Dùng Chuyền Lực cho Cờ Giông cùng hàng.',
+        'Thám mã còn 1 Lực và đèn thứ hai tắt. Cờ Giông nhận 1 Lực.',
+      ),
+    },
+    {
+      title: 'Hồi L2',
+      ...step(
+        use('PB-T1:1', 1),
+        'Dùng Cắm Cờ cấp lại 1 Lực cho Thám mã.',
+        'Đèn thứ hai của Thám mã sáng lại. Chuyền Lực hồi trong cùng lượt.',
       ),
     },
     {
       title: 'Khai lại L2',
       ...step(
-        use('HB1-CK:2', 6),
-        'Khai lại Đoạt kỳ lên Q · Xanh dương còn Lực trên ô Hồng.',
-        'L2 hồi lần nữa. Lần khai kế vẫn cần địch có Lực trên ô cùng màu.',
+        use('XP-T94:2', 2),
+        'Dùng lại Chuyền Lực cho Họa sư cùng hàng.',
+        'Họa sư nhận 1 Lực. Thám mã còn 1 Lực.',
+      ),
+    },
+    {
+      title: 'Trả phí khi có 3 Lực',
+      example: { ...secondLamp, force: { 1: 3 } },
+      ...step(
+        use('XP-T94:2', 3),
+        'Thám mã có 3 Lực. Dùng Chuyền Lực cho Cờ Giông.',
+        'Thám mã còn 2 Lực. Đèn thứ hai vẫn sáng.',
       ),
     },
     {
       title: 'Đèn thứ hai còn sáng',
-      example: { ...flag, force: { 1: 3, 5: 1, 6: 1 } },
       ...step(
-        use('HB1-CK:2', 5),
-        'Lần này Chưởng kỳ có 3 Lực. Vẫn dùng Đoạt kỳ lên Q · Xanh nhạt.',
+        use('PB-T1:1', 1),
+        'Dùng Cắm Cờ cấp lại Lực cho Thám mã.',
         'Lực đi 3 → 2 → 3. Đèn thứ hai luôn sáng nên L2 chưa hồi.',
-        allow,
-        pass,
       ),
     },
     {
@@ -120,7 +134,7 @@ export const forceLesson: Lesson = {
       title: 'Cấp lại đèn thứ hai',
       ...step(
         supply,
-        'Dùng Chuyền khiên để cấp 1 Lực cho Vua cùng hàng.',
+        'Dùng Cắm Cờ để cấp 1 Lực cho Vua cùng hàng.',
         'Vua có 2 Lực. Đèn thứ ba vẫn tắt.',
       ),
     },
@@ -144,8 +158,8 @@ export const forceLesson: Lesson = {
       title: 'Khai lại L3',
       ...step(
         use('LH-V:3', 1),
-        'Dùng lại Giật Luồng qua cầu của Hộ vệ.',
-        'Hộ vệ lùi một ô và địch đối diện rơi. Hải Lưu Vương còn 1 Lực.',
+        'Dùng lại Giật Luồng qua cầu của Cờ Giông.',
+        'Cờ Giông lùi một ô và địch đối diện rơi. Hải Lưu Vương còn 1 Lực.',
       ),
     },
     {

@@ -8,7 +8,6 @@ import { roster, search, reset, rosterRows, skillRows } from '../../src/features
 import { desk, loadDesk, star, teamKey } from '../../src/domain/desk'
 import { list } from '../../src/features/duel/match'
 import { go } from '../../src/domain/navigation'
-import { teamCode } from '../../src/domain/codes'
 import { books } from '../../src/domain/catalog'
 import official from '../../src/data/catalog.json'
 import { prefix } from '../../src/domain/storage'
@@ -145,23 +144,12 @@ it('Thí Luyện Đài dùng Kho đội chung và trở về đúng ải sau khi
   await vi.waitFor(() => expect(all('.trial-viewport')).toHaveLength(1))
   expect(location.hash).toBe('#thi-luyen-dai')
 })
-it('Lọc Hợp Binh, mở các tướng và giữ thẻ pack để tra cứu', async () => {
+it('Thư viện chỉ hiện bộ còn chơi được khi danh mục không có pack', async () => {
   await navigate('Thư viện')
-  await click('Pack', '.shelfbar .seg button')
-  expect(all('#shelf .book')).toHaveLength(1)
-  expect(all('#shelf .book > .cover h3')[0].textContent).toBe('Hợp Binh')
-  expect(all('#shelf .members .unitline b').map((x) => x.textContent)).toEqual([
-    'Quân sư',
-    'Hộ vệ',
-    'Du kích',
-    'Chưởng kỳ',
-  ])
-  await click('Xem pack', '#shelf .bookbar button')
-  expect(document.querySelector('dialog')?.textContent).toContain('Du kích')
-  await at('dialog .modal-close')
-  expect(document.body.textContent).not.toMatch(/Thế phối hợp|Kèo đối đầu/)
-  await click('Tất cả', '.shelfbar .seg button')
+  expect(all('.shelfbar .seg button')).toHaveLength(0)
   expect(all('#shelf .book > .cover')).toHaveLength(window.innerWidth >= 1110 ? 4 : 3)
+  expect(all('#shelf .book > .cover h3').map((x) => x.textContent)).not.toContain('Hợp Binh')
+  expect(document.querySelector('.shelfbar small')?.textContent).toContain('7 bộ quân')
 })
 it('Hộp thoại cuộn riêng bên dưới tiêu đề và giữ vị trí khi quay lại', async () => {
   await navigate('Thư viện')
@@ -360,12 +348,12 @@ it('Tìm tướng bằng tên chiêu, đọc hồ sơ, đổi chỗ và hoàn t�
   await navigate('Đội hình')
   await at('.team-presets button')
   await at('.draft-slots button', 1)
-  await searchTeam('du binh')
+  await searchTeam('ke vach')
   expect(all('.draft-piece')).toHaveLength(1)
   await at('.draft-info')
-  expect(all('.codex-title h2')[0].textContent).toBe('Quân sư')
+  expect(all('.codex-title h2')[0].textContent).toBe('Người vẽ cầu')
   await at('dialog .mp button.primary')
-  expect(all('.draft-slots button')[1].textContent).toContain('Quân sư')
+  expect(all('.draft-slots button')[1].textContent).toContain('Người vẽ cầu')
   await at('button[aria-label="Hoàn tác"]')
   expect(all('.draft-slots button')[1].textContent).toContain('Kỵ binh')
   await searchTeam('')
@@ -565,12 +553,12 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi
   expect(all('.draft-pick')).toHaveLength(kingCount)
   expect(all('.draft-apply:disabled')).toHaveLength(1)
   await fillValue('.draft-edit-name input', 'Đội gốc')
-  for (const unit of ['Nhân Vương', 'Kỵ binh', 'Quân sư', 'Cung thủ']) {
+  for (const unit of ['Nhân Vương', 'Kỵ binh', 'Người vẽ cầu', 'Cung thủ']) {
     await at('.draft-pick[aria-label="Chọn ' + unit + '"]')
   }
   expect(all('.draft-apply:disabled')).toHaveLength(0)
   await at('.draft-apply')
-  const ids = ['TC-V', 'XP-K', 'HB1-QS', 'TC-C']
+  const ids = ['TC-V', 'XP-K', 'LT-C', 'TC-C']
   expect(desk.pairs).toEqual([{ name: 'Đội gốc', ids }])
   expect(localStorage.getItem(prefix + 'desk')).toBe(before)
   await at('[aria-label="Nhân bản Đội gốc"]')
@@ -594,7 +582,7 @@ it('Tạo từ bốn ô trống, nhân bản rồi sửa bản sao và dùng khi
   expect(localStorage.getItem(prefix + 'desk')).toBe(before)
 })
 it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xóa đội trong kho', async () => {
-  const team = { name: 'Rút nhanh', ids: ['TC-C', 'XP-T', 'LT-V', 'HB1-DK'] }
+  const team = { name: 'Đổi bến', ids: ['TC-C', 'XP-T', 'LT-V', 'LH-T1'] }
   const before = localStorage.getItem(prefix + 'desk')
   updateSaved(undefined, team)
   await navigate('Đấu máy')
@@ -619,7 +607,7 @@ it('Chọn đội của máy riêng, đấu gương và đấu lại sau khi xó
   await click('Cho máy dùng', '.vault-use button')
   await at('.lineup-launch')
   await click('Dùng đội này', '.vault-use button')
-  expect(all('.dv-enter')[0].textContent).toContain('Rút nhanh · Khó')
+  expect(all('.dv-enter')[0].textContent).toContain('Đổi bến · Khó')
   await at('.dv-enter')
   expect(all('.dv-bot .bank-name')[0].textContent).toBe(team.name)
   expect(all('.dv-bot .dv-man text').every((el) => el.textContent === '?')).toBe(true)
@@ -721,18 +709,29 @@ it('Bản đồ mở đủ mười một điểm đến trên điện thoại, c
     viewport.setViewport(initial)
   }
 })
-it('Tạo đội từ pack giữ ba tướng sau khi chọn dự bị, chỉ cần thêm Vua', async () => {
-  await navigate('Thư viện')
-  await click('Pack', '.shelfbar .seg button')
-  await click('Xem pack', '#shelf .bookbar button')
-  await at('dialog .picker')
-  await at('[role=option]', 1)
-  await click('Tạo đội', 'dialog button')
-  expect(all('.draft-vacant')).toHaveLength(1)
-  await at('.draft-pick[aria-label="Chọn Bá Vương"]')
-  await at('.draft-apply')
-  expect(desk.pairs[0].ids).toEqual(['XP-V', 'HB1-QS', 'HB1-HV', 'HB1-CK'])
-  expect(teamCode(0, desk.pairs[0].ids)).toHaveLength(4)
+it('Tạo đội từ pack nhập thêm, chọn một dự bị rồi bổ sung Vua', async () => {
+  const original = books.value.length
+  const officers = official.flatMap((book) => book.members.filter((unit) => !unit.king))
+  const members = officers.slice(0, 4).map((unit, i) => ({
+    ...unit,
+    id: 'TEST-T' + i,
+    name: 'Tướng mẫu ' + (i + 1),
+  }))
+  try {
+    books.value.push({ id: 'TEST', kind: 'pack', name: 'Pack mẫu', style: 'moon', members })
+    await navigate('Thư viện')
+    await click('Pack', '.shelfbar .seg button')
+    await click('Xem pack', '#shelf .bookbar button')
+    await at('dialog .picker')
+    await at('[role=option]', 1)
+    await click('Tạo đội', 'dialog button')
+    expect(all('.draft-vacant')).toHaveLength(1)
+    await at('.draft-pick[aria-label="Chọn Bá Vương"]')
+    await at('.draft-apply')
+    expect(desk.pairs[0].ids).toEqual(['XP-V', 'TEST-T0', 'TEST-T1', 'TEST-T3'])
+  } finally {
+    books.value.splice(original)
+  }
 })
 it('Thiên Mệnh trong Tra luật ghi đúng thời điểm kết thúc ván', async () => {
   await navigate('Luật chơi')
@@ -975,10 +974,10 @@ it('Bản đồ và hồ sơ quân dùng lại các lớp SVG khi đổi trang, 
 
 it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ mọi chiêu', () => {
   const groups = {
-    Fulminia: ['Bá Vương', 'Kỵ binh', 'Giáo úy', 'Thám mã', 'Du kích'],
-    Vitrea: ['Vua Gương', 'Người vẽ cầu', 'Họa sư', 'Phán quan', 'Quân sư'],
-    Vexillia: ['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ', 'Chưởng kỳ'],
-    Vigilia: ['Nhân Vương', 'Lính gác', 'Cung thủ', 'Sứ thần', 'Hộ vệ'],
+    Fulminia: ['Bá Vương', 'Kỵ binh', 'Giáo úy', 'Thám mã'],
+    Vitrea: ['Vua Gương', 'Người vẽ cầu', 'Họa sư', 'Phán quan'],
+    Vexillia: ['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ'],
+    Vigilia: ['Nhân Vương', 'Lính gác', 'Cung thủ', 'Sứ thần'],
     Aestuaria: ['Triều Vương', 'Mỏ neo', 'Thợ lặn', 'Hoa tiêu'],
   }
   expect(branches.filter((f) => f.set === 'XP').map((f) => f.name)).toEqual([
@@ -1024,11 +1023,13 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
       }
     }
   expect(keys.size).toBe(skillTotal)
-  search.origin = 'Vitrea'
-  search.set = 'HB1'
-  expect(new Set(skillRows.value.map(({ u }) => u.name))).toEqual(new Set(['Quân sư']))
   search.origin = 'Vexillia'
-  expect(new Set(skillRows.value.map(({ u }) => u.name))).toEqual(new Set(['Chưởng kỳ']))
+  search.set = 'TS'
+  expect(
+    new Set(skillRows.value.filter(({ u }) => u.id.startsWith('TS-')).map(({ u }) => u.name)),
+  ).toEqual(new Set(['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ', 'Tụ Kỳ Vương', 'Tán Kỳ Vương']))
+  search.origin = 'Vitrea'
+  expect(skillRows.value).toHaveLength(0)
   roster.origin = ''
   roster.q = 'solus'
   expect(rosterRows.value.map((x) => x.name)).toEqual(['Nhân Vương'])
@@ -1091,19 +1092,19 @@ it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ
     skillRows.value.every(({ u }) => branches.some((f) => f.id === u.id && f.set === 'TC')),
   ).toBe(true)
 })
-it('Tìm bộ và từng quân xuyên quốc gia trong Hợp Binh', async () => {
+it('Tìm bộ, quân và chiêu theo quốc gia Vexillia', async () => {
   await navigate('Thư viện')
   await at('.origin-filter')
   await at('[data-land="Fulminia"]')
-  expect(all('.book .cover h3').map((e) => e.textContent)).toEqual(['Xung Phong', 'Hợp Binh'])
+  expect(all('.book .cover h3').map((e) => e.textContent)).toEqual(['Xung Phong'])
   await navigate('Đội hình')
   await at('.team-presets button')
   await at('.draft-slots button', 1)
   await at('.draft-tools .origin-filter')
   await at('[data-land="Vexillia"]')
-  await click('Hợp Binh', '.draft-filters button')
-  expect(all('.draft-piece')).toHaveLength(1)
-  await searchTeam('iris')
+  await click('Tứ Sắc', '.draft-filters button')
+  expect(all('.draft-piece')).toHaveLength(3)
+  await searchTeam('serica')
   expect(all('.draft-piece')).toHaveLength(1)
   await at('.draft-info')
   expect(all('.profile-tabs button')).toHaveLength(2)
@@ -1111,7 +1112,7 @@ it('Tìm bộ và từng quân xuyên quốc gia trong Hợp Binh', async () => 
   expect(all('.rune-row button')).toHaveLength(4)
   await click('Mô tả', '.profile-tabs button')
   expect(all('.unit-origin')[0].textContent).toContain('Vexillia')
-  expect(all('.unit-origin')[0].textContent).toContain('lá cờ sắc màu')
+  expect(all('.unit-origin')[0].textContent).toContain('dải màu')
   const tab = all('.profile-tabs [aria-selected=true]')[0]
   tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
   await nextTick()
@@ -1145,11 +1146,16 @@ it('Bộ lọc cũ có huy hiệu từng bộ, giữ xuất thân và thao tác 
   await key('ArrowDown')
   await key('End')
   const options = all('.pickItem .pname').map((e) => e.textContent)
-  for (let i = options.length - 1; i > options.indexOf('Hợp Binh'); i--) await key('ArrowLeft')
-  expect(all('.pickItem.pactive .pname')[0].textContent).toBe('Hợp Binh')
+  for (let i = options.length - 1; i > options.indexOf('Liên Trận'); i--) await key('ArrowLeft')
+  expect(all('.pickItem.pactive .pname')[0].textContent).toBe('Liên Trận')
   await key('Enter')
   expect(roster.origin).toBe('Vitrea')
-  expect(rosterRows.value.map((u) => u.name)).toEqual(['Quân sư'])
+  expect(rosterRows.value.map((u) => u.name)).toEqual([
+    'Vua Gương',
+    'Người vẽ cầu',
+    'Họa sư',
+    'Phán quan',
+  ])
   await at('.picker[data-kind="role"]')
   await at('.pickItem', 2)
   expect(roster.kind).toBe('0')
@@ -1181,10 +1187,10 @@ it('Đổi loại, phí và bậc chiêu rồi xóa nội dung tìm kiếm mà k
 
 it('Xuất thân dùng chung địa danh, xem từng nơi và đóng về đúng tab', async () => {
   const xp = profileOf('XP-V')!,
-    iris = profileOf('HB1-CK')!
-  expect(iris.places[0].place).toBe(xp.places[0].place)
-  expect(iris.places[1].place).toBe(xp.places[1].place)
-  expect(iris.places[2].place).toBe(profileOf('TS-A')!.country)
+    serica = profileOf('TS-D')!
+  expect(serica.places[0].place).toBe(xp.places[0].place)
+  expect(serica.places[1].place).toBe(xp.places[1].place)
+  expect(serica.places[2].place).toBe(profileOf('TS-A')!.country)
   for (const world of realms)
     for (const region of world.regions) {
       for (const country of region.countries) expect(country.bio.length).toBeGreaterThan(20)

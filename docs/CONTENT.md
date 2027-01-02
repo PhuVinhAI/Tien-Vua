@@ -17,6 +17,7 @@
 |---|---|---|
 | Bộ | Phiếu có bốn ID, quốc gia, bốn vai, combo, toàn bộ chiêu và video minh họa | Chơi từ khai cuộc tới đòn chốt, thử đường bị ngắt và đổi phe với AI đúng bộ |
 | Pack và xuất thân | Phiếu có đội chuẩn chứa quân trong pack, quân bị thay, toàn bộ chiêu mới và video phối hợp | So đội gốc với đội thay một Tướng, thử ghép chéo, dự bị, bộ lọc và lưu đội |
+| Gỡ pack | Liệt kê danh mục, hồ sơ, mã chiêu, bộ giải mã đội, kho đã lưu, Học chơi và các ải có quân bị gỡ | Thử mã đã phát, lưu đội khi kho còn dữ liệu cũ, phòng PvP đã chốt và replay khác mốc. [Ca sau khi gỡ Hợp Binh](QA.md#gỡ-hợp-binh) |
 | Thăng Vị | Biệt danh riêng, bậc, dạng liền trước, điều kiện lên, cách nạp lại và quyền theo dạng | So tên và màu trên cây, trên sân và trong hồ sơ. Thử từng bước lên dạng, hồi chiêu, Hộ Giá, Thoái Vị, Quy Nguyên và phát lại |
 | Đổi luật | Tăng `RULES_REVISION` và xóa mã, dữ liệu, nhánh chạy luật đã thay | Thử dừng ván cũ giữa quyền đáp, đồng bộ hai ghế và khán giả, đánh dấu replay cũ trong kho |
 | SVG khi đại tu | Liệt kê ID từng dạng Vua và Tướng. Phác hình riêng, giữ chi tiết nhận diện của quân gốc | So trong cây Thăng Vị và tab Mô tả trên PC, mobile, rồi kiểm cảnh mở cây trong video combo |
@@ -228,7 +229,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 ### Đăng ký chiêu
 
 1. Tìm mã trong [SKILLS.md](SKILLS.md). Đặt xử lý tại bảng tương ứng ở `src/core/skills/`. Tạo `deck…ts`, `promotion…ts` hoặc `pack…ts` khi cần. Dùng `satisfies SkillTable` và đăng ký ở `index.ts`.
-2. Mỗi mã có đúng một cặp `targets` và `resolve`. `targets` chỉ đọc trạng thái. `add(a, hits)` tách thứ tự chọn khỏi quân bị đẩy, `one` tạo lựa chọn đơn, `push` chọn một đích đẩy. Dùng `chooseVictim` khi đối thủ chọn nạn nhân trước quyền chặn.
+2. Mỗi mã có đúng một cặp `targets` và `resolve`. `targets` chỉ đọc trạng thái. `add(a, hits)` tách thứ tự chọn khỏi quân bị đẩy, `one` tạo lựa chọn đơn, `push` chọn một đích đẩy.
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
    Nếu cầu được chọn chỉ để làm mốc, khai rõ quân thực sự chịu hiệu ứng. Thử Bơi né, thẻ dự báo và nhật ký với cả cầu mốc và đích thật. Với Tiếp Ca, cùng một hậu vệ có thể làm mốc rồi nhận Lực. Thử chọn cầu đó ở cả hai bước, sau đó hủy và chọn lại. Nếu Thần Luật đổi mục tiêu Cú chính, dùng chung tập nước của `legal` và `step`, thử luật cùng Bước gương và so màu ô đáp trên cầu chịu đẩy.
 4. Giữ thứ tự ô và `0L` trong `slots.ts`. Lấy hành động từ `legal` rồi gọi `step`. Kiểm tra lại đích khi giải quyết, thứ tự hiệu ứng, giới hạn và nhật ký.

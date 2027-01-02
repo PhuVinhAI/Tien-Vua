@@ -96,15 +96,15 @@ it.each([2, 3])('Dồn Mép từ %s Lực chỉ hồi khi đèn L2 tắt', (stoc
   }
 })
 
-it('Máy thoát vòng chuyền Lực với Hộ vệ khi thế cờ lặp trong đợt', () => {
-  const teams = [['TC-V', 'XP-T', 'HB1-HV', 'HB1-DK'], list('HT')]
+it('Máy thoát vòng chuyền Lực với Cờ Giông khi thế cờ lặp trong đợt', () => {
+  const teams = [['TC-V', 'XP-T', 'PB-T1', 'LH-T1'], list('HT')]
   let s = step(E.init(teams, teams.flat()), 'open')
   Object.assign(s.men[0], { f: true, known: true })
   Object.assign(s.men[1], { p: 1, n: 2, f: true, known: true, d: 'back' })
   s.men[2].p = 1
   for (let i = 0; i < 2; i++) {
     s = play(s, 'XP-T94:2', (a) => a.a?.[0] === 2)
-    s = play(s, 'HB1-HV:1', (a) => a.a?.[0] === 1)
+    s = play(s, 'PB-T1:1', (a) => a.a?.[0] === 1)
   }
   const repeated = pick(s, 'XP-T94:2', (a) => a.a?.[0] === 2) as CastAction
   expect(s.recentCasts).toContain(E.castSignature(s, repeated))
@@ -252,9 +252,9 @@ describe('Thăng Vị Xung Phong', () => {
     expect(E.legal(rebuilt).some((a) => a.code === 'XP-V94:4')).toBe(!spent)
   })
 
-  it('Thần Luật cho Hộ vệ ghép đội chuyền Lực lệch một hàng ở cả hai phe', () => {
+  it('Thần Luật cho Cờ Giông ghép đội chuyền Lực lệch một hàng ở cả hai phe', () => {
     for (const side of [0, 1] as const) {
-      const home = ['XP-V', 'XP-K', 'HB1-HV', 'XP-T']
+      const home = ['XP-V', 'XP-K', 'PB-T1', 'XP-T']
       const teams = side ? [list('HT'), home] : [home, list('HT')]
       const s = E.init(teams, teams.flat())
       Object.assign(s, { phase: 'pre', who: side, at: side, cmd: side * 4 })
@@ -263,12 +263,12 @@ describe('Thăng Vị Xung Phong', () => {
       Object.assign(s.men[king], { p: 1, form: xpForms.divine, f: true, known: true })
       Object.assign(s.men[guard], { p: 2, n: 1 })
       const trace: string[] = []
-      const pending = step(s, 'HB1-HV:1', (a) => a.a?.[0] === king)
+      const pending = step(s, 'PB-T1:1', (a) => a.a?.[0] === king)
       const result = E.step(pending, pick(pending, 'allow'), trace)
       expect(result.men[king].n).toBe(1)
       expect(trace).toContain('Lệch Hàng')
       delete s.men[king].form
-      expect(E.legal(s).some((a) => a.code === 'HB1-HV:1' && a.a[0] === king)).toBe(false)
+      expect(E.legal(s).some((a) => a.code === 'PB-T1:1' && a.a[0] === king)).toBe(false)
     }
   })
 })

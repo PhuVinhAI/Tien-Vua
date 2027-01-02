@@ -158,59 +158,6 @@
       "Cần hai đầu Cửa mở, có người nhận được Lực"
     ]
   },
-  "HB1-QS": {
-    "realName": "Octavius",
-    "country": "Vitrea",
-    "bio": "Quân sư chuyên dẫn dụ đối phương vào những thế trận đã sắp đặt.",
-    "mark": "M16 26 2 13l6-4 3-5 5 3 5-3 3 5 6 4L16 26Zm-5-20 5 20 5-20M8 10l8 16 8-16",
-    "emblem": "M48 80Q34 57 7 37L20 21 37 15 48 10 59 15 76 21 89 37Q62 57 48 80ZM48 80 20 21M48 80V10M48 80 76 21M25 52Q48 34 71 52M42 86 55 71M54 86 41 71",
-    "needs": [
-      "Cần 2 địch cách 1 ô",
-      "Cặp địch lộ có Lực ngoài gốc",
-      "Địch vừa trúng đẩy đơn, có quân sau",
-      "Cặp địch ngoài gốc"
-    ],
-    "revealNeed": "Cặp địch ẩn ngoài gốc"
-  },
-  "HB1-HV": {
-    "realName": "Helena",
-    "country": "Vigilia",
-    "bio": "Nữ hộ vệ luôn đứng giữa đồng đội và hiểm nguy.",
-    "mark": "M16 3 27 8v8q0 7-11 13Q5 23 5 16V8zM16 9v13m-6-7h12",
-    "emblem": "M48 32Q33 37 13 21V47Q13 69 48 85 83 69 83 47V21Q63 37 48 32ZM48 42V71M33 56H63M36 20l12-12 12 12-12 6Z",
-    "needs": [
-      "Bạn ở trước 2 ô",
-      "Ngoài gốc, bạn ngang thiếu Lực",
-      "Bị nhắm cùng bạn ngang",
-      "Cần bạn ngang ngoài gốc"
-    ]
-  },
-  "HB1-DK": {
-    "realName": "Corvinus",
-    "country": "Fulminia",
-    "bio": "Chiến binh du kích chuyên tập kích và cướp đoạt tiếp tế của địch.",
-    "mark": "M4 28 16 16m-6-4 10 10M13 15 23 4l5-1-1 6-10 10M4 16l6 5m1 1 5 6",
-    "emblem": "M10 66 73 19 84 15 81 27 30 76ZM30 76 69 34M14 57 39 83M51 23H15M36 35H6M20 47H9M56 66H79M46 78H65",
-    "needs": [
-      "Chờ đẩy địch +2, bạn ngoài gốc",
-      "Đẩy địch +1, bạn khác hàng",
-      "Bạn vừa lùi đối địch có Lực",
-      "Cần bạn vừa lùi và 2 đích"
-    ]
-  },
-  "HB1-CK": {
-    "realName": "Iris",
-    "country": "Vexillia",
-    "bio": "Thiếu nữ điều khiển dòng chảy ma lực thông qua những lá cờ sắc màu.",
-    "mark": "M7 3v26M8 6c6-6 12 5 20 0l-3 6 3 6c-8 5-14-6-20 0zM4 29h7",
-    "emblem": "M22 85V11M15 14h14M23 22Q39 13 55 23T84 18L77 38 85 59Q67 69 54 59T23 59M47 32l10 11-10 11-10-11ZM17 84h11",
-    "needs": [
-      "Bạn đứng khác màu ô",
-      "Ngoài gốc, bạn cùng màu thiếu Lực",
-      "Địch cùng màu ô có Lực",
-      "Cần 3 quân nhà cùng màu và đủ đối diện"
-    ]
-  },
   "TC-A": {
     "formName": "Lucian Custos",
     "needs": [
@@ -247,7 +194,7 @@
   },
   "TS-D": {
     "realName": "Serica",
-    "bio": "Cô thợ dệt từng vá lá cờ đầu tiên của Iris và dạy nàng nối những dải màu từ hai bờ cầu.",
+    "bio": "Cô thợ dệt nối những dải màu từ hai bờ cầu thành cờ hiệu cho quân Vexillia.",
     "country": "Vexillia",
     "mark": "M4 10l12-6 12 6-12 6zM4 16l12 6 12-6M4 22l12 6 12-6M16 4v12",
     "emblem": "M12 27L48 9l36 18-36 18zM12 44l36 18 36-18M12 61l36 18 36-18M48 9v36M28 20l38 18M70 20L31 38",

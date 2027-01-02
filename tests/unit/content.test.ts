@@ -16,7 +16,7 @@ import { slotsOf } from '../../src/core/skills/slots'
 import { profiles } from '../../src/core/strategies'
 import { matchesOrigin, profileOf } from '../../src/domain/origins'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
-import { units, skills } from '../../src/domain/catalog'
+import { checkSet, units, skills } from '../../src/domain/catalog'
 import { E, built, decks, recognised } from '../../src/features/duel/match'
 import { rules, create, apply } from '../../server/game'
 import { scenario, presets, type Preset } from '../../studio/scenarios'
@@ -73,6 +73,12 @@ it('Bộ dùng chung quốc gia. Pack được trộn quốc gia đã đăng ký
   expect(() => combine(current, pack, 'ZX')).not.toThrow()
   pack.identities['ZX-T1'].country = '???'
   expect(() => combine(current, pack, 'ZX')).toThrow('Quốc gia')
+})
+it('Danh mục giữ riêng mã đã phát của Hợp Binh khi nhập pack', () => {
+  const { book } = sample('pack')
+  expect(() => checkSet({ ...book, id: 'HB1' }, books)).toThrow('Hợp Binh đã rời danh mục')
+  book.members[0].id = 'HB1-QS'
+  expect(() => checkSet(book, books)).toThrow('Hợp Binh đã rời danh mục')
 })
 it('Chặn sai nhánh, phí, SVG và lời nhắc Lộ bị thiếu', () => {
   const d = sample()

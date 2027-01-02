@@ -1,5 +1,5 @@
 import { by } from '../../domain/catalog'
-import { desk, teamKey, valid } from '../../domain/desk'
+import { cleanTeams, desk, teamKey, valid } from '../../domain/desk'
 import { read, store } from '../../domain/storage'
 import type { SavedTeam } from '../../domain/types'
 import { labelOf, lineup, same } from './formation'
@@ -34,7 +34,8 @@ export function updateSaved(
   const next = desk.pairs.map(snapshot)
   const changed = 'Kho đội đã thay đổi. Mở lại để xem bản mới nhất.'
   const persisted = read<unknown>(teamKey, null)
-  if (persisted !== null && JSON.stringify(persisted) !== JSON.stringify(next)) return changed
+  if (persisted !== null && JSON.stringify(cleanTeams(persisted)) !== JSON.stringify(next))
+    return changed
   const i = before ? next.findIndex((p) => same(p.ids, before.ids) && p.name === before.name) : -1
   if (before && i < 0) return changed
   if (after) {

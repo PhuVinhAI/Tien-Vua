@@ -104,7 +104,7 @@ export type Action =
   | (NoSkill &
       (
         | { kind: 'move'; i: number; n: 1 | 2 }
-        | { kind: 'open' | 'gift' | 'pick' | 'reset' | 'banish'; i: number; n?: never }
+        | { kind: 'open' | 'gift' | 'reset' | 'banish'; i: number; n?: never }
         | { kind: 'swim'; i: number; n?: never }
         | { kind: 'pass' | 'allow' | 'decree'; i?: never; n?: never }
       ))
@@ -117,7 +117,7 @@ export interface State extends Repetition {
   who: Side
   at: Side
   phase: 'open' | 'pre' | 'move' | 'post'
-  ask: '' | 'gift' | 'block' | 'fork'
+  ask: '' | 'gift' | 'block'
   pending: CastAction | null
   reward: Side | -1
   backTo?: Side

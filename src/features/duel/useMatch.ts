@@ -262,7 +262,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       const beat = recordAction(match, f.action)
       if (f.action.kind !== 'pass' || f.frames.some((frame) => frame.fx === 'storm')) {
         const extend =
-          ['allow', 'pick', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
+          ['allow', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
         last.value = extend ? [...last.value, ...f.frames].slice(-32) : f.frames
         match.history.push({
           turn: match.s.turn,
