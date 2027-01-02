@@ -57,54 +57,52 @@ it.each([0, 1] as const)('Vương Lệnh của phe %i che màu Vua và nước c
   expect(history.join()).not.toMatch(/Vàng|Xanh|Hồng/)
 })
 
-it.each([0, 1] as const)(
-  'Quân phe %i bơi né chiêu soi và đẩy, giữ ô, Lực, Ẩn và quyền',
-  (owner) => {
-    const initial = floodScenario(owner),
-      defender = owner * 4 + 2,
-      attacker = opposite(owner) * 4
-    initial.ult = [true, false]
-    const raised = E.step(cast(initial, order), allow)
-    const pending = cast(advance(raised), 'LT-V:1', [defender])
-    expect(swimmers(pending)).toEqual([defender])
-    expect(() => E.step(pending, { kind: 'swim', i: attacker })).toThrow(/bơi né/)
-    const notes: string[] = []
-    const response = { kind: 'swim', i: defender } as const
-    const next = E.step(pending, response, notes)
-    const allowed = E.step(pending, allow)
-    expect(allowed.men[defender]).toMatchObject({ f: true, known: true, p: 3 })
-    expect(next.men[defender]).toEqual({ ...pending.men[defender], swam: true })
-    expect(next.men[attacker]).toEqual(allowed.men[attacker])
-    expect(next.ult).toEqual(initial.ult)
-    expect(next.seals).toEqual(pending.seals)
-    expect(next).toMatchObject({
-      at: owner,
-      who: opposite(owner),
-      ask: '',
-      pending: null,
-      cmd: pending.cmd,
-    })
-    expect(notes.join()).toContain('bơi né Soi bóng')
-    expect(E.step(JSON.parse(JSON.stringify(pending)), response)).toEqual(next)
+it.each([0, 1] as const)('Quân phe %i bơi né Án phí, giữ ô, Lực, Ẩn và quyền', (owner) => {
+  const initial = floodScenario(owner),
+    defender = owner * 4 + 2,
+    attacker = opposite(owner) * 4
+  initial.ult = [true, false]
+  initial.men[defender].n = 1
+  const raised = E.step(cast(initial, order), allow)
+  const pending = cast(advance(raised), 'LT-P:1', [defender])
+  expect(swimmers(pending)).toEqual([defender])
+  expect(() => E.step(pending, { kind: 'swim', i: attacker })).toThrow(/bơi né/)
+  const notes: string[] = []
+  const response = { kind: 'swim', i: defender } as const
+  const next = E.step(pending, response, notes)
+  const allowed = E.step(pending, allow)
+  expect(allowed.men[defender]).toMatchObject({ f: false, n: 0, p: 3 })
+  expect(next.men[defender]).toEqual({ ...pending.men[defender], swam: true })
+  expect(next.men[attacker]).toEqual(allowed.men[attacker])
+  expect(next.ult).toEqual(initial.ult)
+  expect(next.seals).toEqual(pending.seals)
+  expect(next).toMatchObject({
+    at: owner,
+    who: opposite(owner),
+    ask: '',
+    pending: null,
+    cmd: pending.cmd,
+  })
+  expect(notes.join()).toContain('bơi né Án phí')
+  expect(E.step(JSON.parse(JSON.stringify(pending)), response)).toEqual(next)
 
-    const movedLater = advance({ ...next, cmd: defender })
-    expect(movedLater.men[defender].p).toBe(3)
-    expect(activeFields(movedLater)).toEqual([])
-    expect(terrainOf(movedLater, owner)).toBe('clouds')
-    expect(E.legal(movedLater).some((a) => a.code === order)).toBe(true)
-    const alreadyRevealed = advance({ ...allowed, cmd: defender })
-    expect(E.legal(alreadyRevealed).some((a) => a.code === order)).toBe(false)
-  },
-)
+  const movedLater = advance({ ...next, cmd: defender })
+  expect(movedLater.men[defender].p).toBe(3)
+  expect(activeFields(movedLater)).toEqual([])
+  expect(terrainOf(movedLater, owner)).toBe('clouds')
+  expect(E.legal(movedLater).some((a) => a.code === order)).toBe(true)
+  const pushed = advance({ ...allowed, cmd: defender })
+  expect(E.legal(pushed).some((a) => a.code === order)).toBe(true)
+})
 
 it('Bơi né một đích trong chiêu nhiều đích và không cấp lại trong cùng đợt nước', () => {
   const start = floodScenario()
-  start.men[4].n = 3
+  start.men[7].n = 3
   let s = advance(E.step(cast(start, order), allow))
-  s = cast(s, 'LT-V:1', [2])
+  s = cast(s, 'LT-P:1', [2])
   s = E.step(s, { kind: 'swim', i: 2 })
   s = E.step(s, { kind: 'pass' })
-  const pending = cast(s, 'LT-V:2', [2, 1])
+  const pending = cast(s, 'LT-P:2', [2, 1])
   expect(swimmers(pending)).toEqual([1])
   const next = E.step(pending, { kind: 'swim', i: 1 })
   expect(next.men[1].p).toBe(2)
@@ -125,11 +123,11 @@ it('Phe không có nước thiếu quyền bơi, Vương Uy vẫn chạy ngay v�
   s = advance(E.step(targetingQ, { kind: 'decree' }))
   s.men[4].n = 3
   s.men[1].p = 2
-  const ult = cast(s, 'LT-V:4', [1, 2])
+  const ult = cast(s, 'LT-V:4', [5, 6])
   expect(ult.ask).toBe('')
   expect(ult.ult[1]).toBe(true)
-  expect(ult.men[2]).toMatchObject({ p: 0, f: true })
-  expect(ult.seals[0]).toBe(2)
+  expect(ult.men[2]).toMatchObject({ p: 3, f: false })
+  expect(ult.seals[0]).toBe(3)
   expect(ult.fields?.[0].spent).toBe(0)
 })
 

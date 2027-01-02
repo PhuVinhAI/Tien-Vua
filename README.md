@@ -15,7 +15,7 @@ Dùng Node.js 24 và npm. Từ thư mục chứa `package.json`, chạy `npm ci 
 
 Mỗi địa chỉ có kho đội và ván lưu riêng trong trình duyệt. Để thử hai ghế trên cùng máy, mở hai hồ sơ trình duyệt cùng địa chỉ.
 
-**Tàng Ảnh Các** có ở sảnh chính và bản đồ Vân Hải. Kho tự lưu các ván Đấu máy, Thí Luyện Đài và PvP đã kết thúc trên thiết bị. Mở một replay để xem đủ hai đội trên sân Vân Hải. Dùng **Xuất** trong kho để lấy tệp JSON và **Nhập replay** để xem ván từ thiết bị hoặc kỳ thủ khác.
+**Tàng Ảnh Các** có ở sảnh chính và bản đồ Vân Hải. Kho tự lưu các ván Đấu máy, Thí Luyện Đài và PvP đã kết thúc trên thiết bị. Mở một replay để xem đủ hai đội trên sân Vân Hải. Dùng **Xuất** trong kho để lấy tệp JSON và **Nhập replay** để xem ván từ thiết bị hoặc kỳ thủ khác. Replay khác mốc luật hiện **Lỗi thời** và có thể xóa.
 
 **Thí Luyện Đài** mở từ bản đồ Vân Hải. Thắng các chủ đài để đi từ Bến Mây qua Cầu Ngược Triều đến Vân Môn. Chặng đầu có 12 trận trên đường chính và 6 trận nhánh. Mỗi trận có AI riêng theo đội hình, ván đang chơi và dấu chiến thắng lưu trên thiết bị.
 

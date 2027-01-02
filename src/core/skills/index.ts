@@ -1,8 +1,5 @@
 import type { SkillRule, SkillTable } from './types.ts'
-import { promotionXP } from './promotionXP.ts'
-import { promotionLT } from './promotionLT.ts'
 import { promotionTC } from './promotionTC.ts'
-import { deckXP } from './deckXP.ts'
 import { deckLT } from './deckLT.ts'
 import { deckTC } from './deckTC.ts'
 import { deckTS } from './deckTS.ts'
@@ -15,6 +12,7 @@ import { promotionLH } from './promotionLH.ts'
 import { deckPB } from './deckPB.ts'
 import { promotionPB } from './promotionPB.ts'
 import { xungPhong } from './xungPhong.ts'
+import { lienTranForms } from './lienTranForms.ts'
 
 // Registration order never affects the order of available actions.
 export function registerRules(tables: readonly SkillTable[]) {
@@ -30,10 +28,7 @@ export function registerRules(tables: readonly SkillTable[]) {
   return Object.freeze(rules)
 }
 const tables = [
-  promotionXP,
-  promotionLT,
   promotionTC,
-  deckXP,
   deckLT,
   deckTC,
   packHB1,
@@ -46,6 +41,7 @@ const tables = [
   deckPB,
   promotionPB,
   xungPhong,
+  lienTranForms,
 ] as const
 type CodeOf<T> = T extends SkillTable ? keyof T : never
 export type SkillCode = CodeOf<(typeof tables)[number]>

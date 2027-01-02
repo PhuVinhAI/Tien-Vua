@@ -1,4 +1,4 @@
-/** Public game contracts. Names in State and Action also belong to the v24 save format. */
+/** Public contracts for the current game rules. */
 export type Side = 0 | 1
 export const opposite = (side: Side): Side => (side === 0 ? 1 : 0)
 export const sideOf = (index: number): Side => (index < 4 ? 0 : 1)
@@ -21,6 +21,8 @@ export type Unit = {
   name: string
   king: boolean
   role: string
+  secondaryRole?: string
+  traits?: string[]
   skills: Skill[]
   skillKey?: string
 }
@@ -64,7 +66,7 @@ export interface CastAction {
   b: number
   code: string
   a: number[]
-  /** Retreat choice for Dệt lối is -1. Its forward option keeps the existing key. */
+  /** Dệt lối uses -1 for a retreat. */
   distance?: -1 | 1 | 2
   hits: number[]
   n?: never
@@ -105,6 +107,7 @@ export type Action =
       ))
 import type { Repetition } from './repetition.ts'
 export interface State extends Repetition {
+  rulesRevision: number
   teams: string[][]
   men: Man[]
   turn: number
@@ -113,8 +116,6 @@ export interface State extends Repetition {
   phase: 'open' | 'pre' | 'move' | 'post'
   ask: '' | 'gift' | 'block' | 'fork'
   pending: CastAction | null
-  /** Rule revision at declaration. Older saves omit this field. */
-  pendingRevision?: number
   reward: Side | -1
   backTo?: Side
   pass: boolean
@@ -128,16 +129,18 @@ export interface State extends Repetition {
   recentCasts?: string[]
   orders: boolean[]
   ult: boolean[]
-  xpRules?: true
   /** Lanes that met the public Thiên Đế formation at this turn's start. */
   mandateReady?: number
+  /** Liên Trận's last Cú chính on the bridge, until its destination changes. */
+  ltMain?: Readonly<{ to: number; paired?: true }>
+  /** The public rear row and front bridge for Khép Trận at the current turn's start. */
+  ltMandate?: number
+  winReason?: 'closeFormation'
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */
   weather?: WeatherId
   storm?: Readonly<Storm>
-  /** One bit per side that has called a storm. Revision 92 also uses this as the call limit. */
-  stormCalls?: number
   /** The first turn on which either side may summon again. */
   stormReadyTurn?: number
   stormDraw?: true

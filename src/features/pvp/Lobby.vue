@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { stoppedRulesText } from '../../core/skills/types'
 import AdvisorToggle from '../duel/AdvisorToggle.vue'
 import MainNav from '../../ui/MainNav.vue'
 import Relic from '../../ui/Relic.vue'
@@ -194,6 +195,7 @@ watch(colorStage, () => scrollStage())
 </script>
 <template>
   <div class="wharf" :class="{ paired: !!room }">
+    <p v-if="room?.rulesStopped" class="hint" role="status">{{ stoppedRulesText }}</p>
     <header class="quay-nav">
       <button
         class="quay-brand brand"

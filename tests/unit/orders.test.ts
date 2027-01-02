@@ -1,17 +1,13 @@
 // @vitest-environment happy-dom
-import { expect, it, beforeEach } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { expect, it } from 'vitest'
 import { engine as E, initial, scenario } from '../../studio/scenarios'
 import type { State } from '../../src/core/engine.ts'
 import { CHOOSE_P, CHOOSE_Q, canPush, resolveCommand } from '../../src/core/orders.ts'
 import { createStrategists } from '../../src/core/ai.ts'
 import { profiles } from '../../src/core/strategies.ts'
-import { desk, restore } from '../legacy/desk'
-import { store } from '../../src/domain/storage'
-import { restoreMatch } from '../../src/features/duel/useMatch'
+
 import { caption } from '../../src/features/duel/match'
-import { manual, newGame, lanes } from '../legacy/manual/manual'
-import RecordBoard from '../legacy/manual/RecordBoard.vue'
+
 const pass = (s: State) => E.step(s, { kind: 'pass' })
 const close = (s: State) => pass(pass(s))
 const moves = (s: State) => [
@@ -21,14 +17,7 @@ const moves = (s: State) => [
       .map((a) => a.i),
   ),
 ]
-const board = () => {
-  newGame()
-  return desk.G!
-}
-beforeEach(() => {
-  localStorage.clear()
-  Object.assign(desk, restore({}))
-})
+const lanes = [...E.indices[0], ...E.indices[1]]
 
 it('32 cú rơi theo phe quân, không phụ thuộc chủ lượt, màu, 1 hay 2 bước', () => {
   for (const who of [0, 1] as const)
@@ -74,13 +63,13 @@ it('QN sau khi rơi do cú chính không tạo ô đáp mới', () => {
   expect(back.men[1].p).toBe(0)
   expect(moves(close(close(back)))).toEqual([4, 5, 6, 7])
 })
-it('Xé hàng làm quân rơi chỉ ảnh hưởng đến khả năng đẩy, không đổi lệnh', () => {
+it('Đồng án làm quân rơi chỉ ảnh hưởng đến khả năng đẩy, không đổi lệnh', () => {
   for (const cmd of [1, 5, CHOOSE_Q]) {
-    const s = E.step(initial(), { kind: 'open', i: 1 })
-    delete s.xpRules
+    const s = E.step(initial('LT', 'XP'), { kind: 'open', i: 1 })
     s.cmd = cmd
-    s.men[5].p = 4
-    const spell = E.legal(s).find((a) => a.code === 'XP-V:0' && a.a?.[0] === 5)!
+    for (const i of [1, 2, 5, 6]) s.men[i].p = 3
+    s.men[3].n = 2
+    const spell = E.legal(s).find((a) => a.code === 'LT-P:2' && a.a?.join() === '5,6')!
     const after = E.step(E.step(s, spell), { kind: 'allow' })
     expect(after.men[5].p).toBe(5)
     expect(after.cmd).toBe(cmd)
@@ -111,66 +100,3 @@ it.each(profiles)(
       }
   },
 )
-it('Bàn ghi chỉ hiện nút phe đối diện, tự trả lại màu khi QN và hoàn tác được', async () => {
-  const g = board(),
-    m = manual(g)
-  m.order(1)
-  m.flip(1, 2, 0, false, 5)
-  const div = document.createElement('div'),
-    app = createApp(RecordBoard, { game: g })
-  app.mount(div)
-  try {
-    const counts = () =>
-      Array.from(div.querySelectorAll('.game .side')).map(
-        (side) => side.querySelectorAll('.mainact').length,
-      )
-    expect(counts()).toEqual([0, 4])
-    expect(div.textContent).toContain('Chọn màu phe Q')
-    m.mainMove(0, 1)
-    expect(g.after).toBe(false)
-    expect(m.quyNguyen(1)).toBe(true)
-    await nextTick()
-    expect(counts()).toEqual([1, 0])
-    expect(div.textContent).toContain('Đẩy chính · P · Xanh nhạt')
-    m.undo()
-    expect(lanes.filter(manual(desk.G!).canMain)).toEqual([4, 5, 6, 7])
-  } finally {
-    app.unmount()
-  }
-})
-it('Bàn ghi xét lại lệnh trước khi lật số, giữ phe sau Hộ Giá và khôi phục ván cũ', () => {
-  const g = board(),
-    m = manual(g)
-  m.order(0)
-  g.p[0] = 4
-  g.hp[0] = 1
-  m.mainMove(0, 1)
-  expect(m.dialog.value?.main).toBe(true)
-  g.q = 1
-  m.flip(0, 1, 1, true, 5)
-  expect(g.show[0]).toBe(0)
-  g.q = 0
-  m.flip(0, 1, 1, true, 5)
-  expect([g.hp[0], g.p[0], g.q]).toEqual([0, 0, CHOOSE_Q])
-  const legacy = JSON.stringify({ ...g, q: 8 })
-  m.next()
-  expect(lanes.filter(m.canMain)).toEqual([4, 5, 6, 7])
-  const saved = restore({ G: { ...g, q: 8 }, past: [legacy] })
-  expect(saved.G?.q).toBe(CHOOSE_Q)
-  const unknown = restore({ G: { ...g, q: 8 }, past: [] }).G!
-  expect(lanes.filter(manual(unknown).canMain)).toEqual([])
-  manual(unknown).resumeFall(1)
-  expect(unknown.q).toBe(CHOOSE_P)
-})
-it('Đấu máy v26 dùng cú chính gần nhất, không suy đoán qua quân đã về gốc', () => {
-  const s = E.step(scenario('seal'), { kind: 'move', i: 4, n: 1 })
-  s.cmd = -1
-  const m = { bot: 'LT', me: 0, s, history: [] }
-  store('duel.v1', m)
-  expect(restoreMatch()?.s.cmd).toBe(CHOOSE_P)
-  delete s.recent
-  store('duel.v1', { ...m, history: [{ turn: 1, t: 0, text: 'P đẩy chính Q Vàng 1 bước' }] })
-  expect(restoreMatch()?.s.cmd).toBe(CHOOSE_P)
-  store('duel.v1', m)
-  expect(restoreMatch()?.s.cmd).toBe(-1)
-})

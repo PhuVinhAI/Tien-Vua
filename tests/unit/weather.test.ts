@@ -42,7 +42,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('Ván cũ đọc Trời Quang và giữ quyền, trạng thái cùng loại sân của hai phe', () => {
+it('Ván hiện hành đọc Trời Quang mặc định và giữ quyền, trạng thái cùng loại sân của hai phe', () => {
   const old = floodScenario()
   const clear = { ...old, weather: defaultWeather }
   const order = E.legal(old).find((action) => action.code === 'LH-V:0')!
@@ -106,8 +106,8 @@ it('Hai chiêu gọi bão hồi theo lượt kể cả khi thời tiết khác �
   expect(weatherOf(s)).toBe(weather)
   expect(stormCallWait(s)).toBe(0)
   expect(s.men[0].n).toBe(1)
-  expect(canCallStorm(s, 0)).toBe(false)
-  expect(canCallStorm({ ...s, weather: defaultWeather }, 0)).toBe(true)
+  expect(canCallStorm(s)).toBe(false)
+  expect(canCallStorm({ ...s, weather: defaultWeather })).toBe(true)
 })
 
 it('Chiêu đổi thời tiết khi giải quyết và chiêu khác dùng trạng thái đó để chọn đích', () => {
@@ -151,11 +151,12 @@ it('Chiêu đổi thời tiết khi giải quyết và chiêu khác dùng trạn
   expect(terrainOf(clear, 0)).toBe('water')
 })
 
-it('Replay giữ thời tiết theo nhịp và đọc bản cũ với Trời Quang', () => {
+it('Replay giữ thời tiết theo nhịp và dùng Trời Quang mặc định', () => {
   const weather = testWeather()
   const s = floodScenario()
   const replay: ReplayArchive = {
     id: 'c'.repeat(32),
+    rulesRevision: s.rulesRevision,
     mode: 'bot',
     names: ['P', 'Q'],
     endedAt: null,

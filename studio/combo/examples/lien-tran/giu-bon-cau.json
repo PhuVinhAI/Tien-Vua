@@ -1,0 +1,309 @@
+{
+  "title": "Liên Trận · Giữ đủ bốn cầu qua lượt địch",
+  "teams": ["Liên Trận", "Hồi Triều"],
+  "pieces": {
+    "P1": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 3,
+      "force": 3,
+      "revealed": true,
+      "form": "Định Trận Vương"
+    },
+    "P2": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "P3": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 4,
+      "force": 1,
+      "revealed": true
+    },
+    "P4": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 3,
+      "force": 2,
+      "revealed": true,
+      "form": "Chấp Án"
+    },
+    "Q1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 3
+    },
+    "Q2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 4
+    },
+    "Q4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 3
+    }
+  },
+  "seals": [2, 3],
+  "viewFrom": "Q",
+  "royalPassives": [
+    {
+      "forms": ["Minh Kính Vương", "Định Trận Vương"],
+      "card": {
+        "name": "Dư âm",
+        "kind": "Bị động",
+        "rank": "Thánh Tính",
+        "theme": "passive",
+        "source": "P1",
+        "when": "Sau Cú chính đúng 1 bước tạo cặp ngang mới cho một Tướng nhà.",
+        "text": "Tướng vừa đi Cú chính nhận 1 Lực. Có hiệu lực khi Minh Kính Vương hoặc Định Trận Vương còn trên cầu.",
+        "seconds": 4.5
+      }
+    }
+  ],
+  "laws": [
+    {
+      "form": "Định Trận Vương",
+      "card": {
+        "name": "Bước gương",
+        "kind": "Toàn sân",
+        "rank": "Thần Luật",
+        "theme": "law",
+        "source": "P1",
+        "when": "Quân nhận Cú chính đang thuộc cặp ngang ở ô 1–3.",
+        "text": "Chỉ được đẩy Cú chính 1 bước. Áp dụng cả hai phe và xét sau khi đợt trước đã khép.",
+        "seconds": 4.5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt 12 · Q tới lượt",
+      "caption": "P có Định Trận Vương và Chấp Án trong hàng 3. Cặp Xanh dương nằm ở hàng 4.",
+      "turn": 12,
+      "phase": "pre",
+      "side": "Q",
+      "order": "Q2",
+      "seconds": 3.2,
+      "clock": 235
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q giữ lệnh Cú chính ở cầu Xanh nhạt.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 238
+    },
+    {
+      "title": "P nhường · Mở Cú chính",
+      "caption": "P nhường tiếp. Q vào pha Cú chính.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 1,
+      "clock": 239
+    },
+    {
+      "title": "Thần Luật · Bước gương",
+      "caption": "Cầu Xanh nhạt đang ghép ở hàng 3. Q chỉ có thể đi +1.",
+      "phase": "move",
+      "actor": "Q",
+      "law": "P1",
+      "effects": [
+        {
+          "kind": "law",
+          "source": "P1",
+          "targets": ["Q2"]
+        }
+      ],
+      "seconds": 1.25,
+      "clock": 240
+    },
+    {
+      "title": "Cú chính · Q Xanh nhạt +1",
+      "caption": "Q Xanh nhạt tới ô 4 và làm mất một cặp. Màu lệnh sang lượt vẫn là Q Xanh nhạt.",
+      "actor": "Q",
+      "changes": {
+        "Q2": {
+          "position": 4
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["Q2"]
+        }
+      ],
+      "seconds": 1.4,
+      "clock": 241
+    },
+    {
+      "title": "Đợt sau · Cặp vừa lệch",
+      "caption": "Nếu bàn giữ nguyên đến đầu lượt P, chưa thể lên Tứ Kiều Đế.",
+      "phase": "post",
+      "actor": "Q",
+      "order": "Q2",
+      "seconds": 1.5,
+      "clock": 242
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường ở đợt sau, quyền sang P.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 244
+    },
+    {
+      "title": "Chêm trụ · Trả đầu cặp về hàng 3",
+      "caption": "P chọn đúng quân địch vừa đi Cú chính.",
+      "card": {
+        "name": "Chêm trụ",
+        "kind": "Ứng",
+        "rank": "L1",
+        "source": "P2",
+        "targets": ["Q2"],
+        "need": 1,
+        "fee": "1 Lực",
+        "when": "Quân vừa đi Cú chính +1 còn ở ô đáp, đầu đối diện vẫn ở ô cũ của cặp.",
+        "text": "Đặt quân vừa đi về ô cũ. Giữ lệnh Cú chính đã tính.",
+        "cooldown": "Hồi khi đèn L1 tắt rồi sáng lại, hoặc sang lượt.",
+        "seconds": 4.5
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Khai Chêm trụ",
+          "caption": "Người vẽ cầu nhắm Q Xanh nhạt.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["Q2"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 250
+        },
+        {
+          "title": "Trả 1 Lực",
+          "caption": "Người vẽ cầu còn 0 Lực.",
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P2"
+            }
+          ],
+          "changes": {
+            "P2": {
+              "force": 0
+            }
+          },
+          "seconds": 0.8,
+          "clock": 251
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q có thể dùng Kháng Chỉ. Trong thế minh họa, Q cho qua.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 251
+        },
+        {
+          "title": "Q Xanh nhạt về ô 3",
+          "caption": "Đủ bốn cặp. Lệnh Q Xanh nhạt vẫn giữ nguyên.",
+          "actor": "Q",
+          "changes": {
+            "Q2": {
+              "position": 3
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "source": "P2",
+              "targets": ["Q2"]
+            }
+          ],
+          "seconds": 1.5,
+          "clock": 252
+        }
+      ],
+      "clock": 245
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường sau khi Chêm trụ giải quyết.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 254
+    },
+    {
+      "title": "P nhường",
+      "caption": "P nhường để giữ nguyên thế sang lượt mới.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 255
+    },
+    {
+      "title": "Đầu lượt 13 · Đến P",
+      "caption": "Ba cặp ở hàng 3, một cặp ở 4. Vua Gương đủ 3 Lực.",
+      "turn": 13,
+      "phase": "pre",
+      "side": "P",
+      "actor": "P",
+      "order": "Q2",
+      "effects": [
+        {
+          "kind": "order"
+        }
+      ],
+      "seconds": 2.5,
+      "clock": 256
+    }
+  ]
+}

@@ -50,7 +50,10 @@
   width: max-content;
   max-width: 94%;
   text-align: center;
-  color: #ffe5a3;
+  color: var(--form-name-ink, #ffe5a3);
+  text-shadow:
+    0 2px 9px #000,
+    0 0 0.65em var(--form-name-glow, transparent);
   font: 700 clamp(21px, 3.1vw, 43px) / 1.25 var(--serif);
   background: linear-gradient(100deg, transparent, #1d1832ed 17% 83%, transparent);
 }
@@ -59,7 +62,14 @@
   content: '';
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #f0bb70, #fff3bd, #f0bb70, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--form-name-glow, #f0bb70),
+    var(--form-name-ink, #fff3bd),
+    var(--form-name-glow, #f0bb70),
+    transparent
+  );
   margin-block: 5px;
 }
 @media (prefers-reduced-motion: reduce) {

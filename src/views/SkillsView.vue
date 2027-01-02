@@ -152,14 +152,14 @@ const { sheet, total, visible, turn, swipe } = useFolio(
     >
       <summary>
         <span>
-          <span class="chip" :class="rankColor(b, r)">{{ bname(b, r, u.name) }}</span>
+          <span class="chip" :class="rankColor(b, r)">{{ bname(b, r, u.id) }}</span>
           <b>{{ r.name }}</b>
         </span>
         <span class="record-owner">
           <Insignia :id="formById(u.id)?.base ?? u.id" :king="u.king" />
           {{ u.name }} {{ formById(u.id)?.tag }}
         </span>
-        <span>{{ (r.type === 'B' ? uyName(u.name) : undefined) ?? types[r.type][0] }}</span>
+        <span>{{ (r.type === 'B' ? uyName(u.id) : undefined) ?? types[r.type][0] }}</span>
         <span>
           <Pips :value="skillForce(r, b)" />
           Cần {{ skillForce(r, b) }} Lực
@@ -167,7 +167,7 @@ const { sheet, total, visible, turn, swipe } = useFolio(
         <span>Phí · {{ costText(r) }}</span>
       </summary>
       <template v-if="opened.has(u.id + b + r.type)">
-        <Ability single :r="r" :b="b" :form="u.name" />
+        <Ability single :r="r" :b="b" :form-id="u.id" />
         <button class="textbtn" @click="show('card', u.id, b)">
           Xem {{ u.name }}
           <Icon name="next" :size="14" />

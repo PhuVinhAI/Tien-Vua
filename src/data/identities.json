@@ -58,11 +58,11 @@
     "bio": "Nữ vương nhìn thấy chiến trường qua hàng nghìn mặt gương.",
     "mark": "M16 2 27 11 23 24l-7 6-7-6-4-13zM16 8l5 6-5 9-5-9zm0-5v5m0 15v6",
     "needs": [
-      "Cần cặp nhà ngoài gốc và 2 địch",
-      "Địch ngang Vua",
-      "Địch ngang Vua và 1 địch khác",
-      "Cặp nhà ngoài gốc và 2 địch",
-      "2 địch ngang Vua ngoài gốc"
+      "Cần hai địch cùng hàng 1–3 và ít nhất một quân nhà đối diện chưa ghép.",
+      "Cần quân nhà khác ô với địch đối diện ở ô 1–3.",
+      "Cần đổi ô hai quân nhà để tạo ít nhất một cặp ngang.",
+      "Cần hàng mốc 1–3 và hai quân khác hàng, trong đó có một quân đối diện địch ở hàng mốc.",
+      "Cần hai cặp ngang cùng hàng 1–3, trong đó có một Tướng nhà."
     ]
   },
   "LT-C": {
@@ -72,12 +72,12 @@
     "mark": "M4 24V11m24 13V11M4 14q12-13 24 0M4 21q12-13 24 0M10 10v6m12-6v6M3 27q6-4 13-1t13-1",
     "emblem": "M10 68Q48 6 86 68M10 77Q48 19 86 77M25 49v10M71 49v10M48 36v8M7 68h11M78 68h11M25 75q8-6 16 0t16 0 16 0M48 9l7 10-7 10-7-10Z",
     "needs": [
-      "Cần quân nhà ngoài ô 2",
-      "Hai phe cùng có ô 2",
-      "Cần bạn để đặt hoặc cấp Lực",
-      "Cần địch ngoài ô 2"
+      "Cần quân nhà khác ô với địch đối diện ở ô 1–3.",
+      "Cần Cú chính 1 bước vừa rời một cặp, hai đầu còn ở ô đáp và ô xuất phát.",
+      "Cần cặp ngang ở ô 2–4.",
+      "Cần Tướng nhà vừa rơi trong đợt, còn ở Vực và chưa được kéo."
     ],
-    "revealNeed": "Địch ngoài ô 2"
+    "revealNeed": "Cần một địch khác ô với quân nhà đối diện ở ô 1–3."
   },
   "LT-H": {
     "realName": "Rosalia",
@@ -86,10 +86,10 @@
     "mark": "M9 19 23 3l5 4-14 16Zm0 0q-4 1-6 9 10 0 11-5m4-12 5 5M18 28h10",
     "emblem": "M39 55 74 12Q88 6 84 21L48 63ZM39 55Q24 53 22 69 21 80 10 82 49 92 48 63M47 46l10 9M20 33Q22 9 46 16M25 44Q33 32 39 44",
     "needs": [
-      "Cần bạn khác hàng",
-      "Ngoài gốc, cạnh bạn đối địch ẩn",
-      "Cần bạn khác hàng",
-      "Cặp nhà thiếu Lực"
+      "Cần đồng minh thuộc cặp ngang và chưa đủ 3 Lực.",
+      "Cần đồng minh ở ô đáp Cú chính, có cặp ngang và chưa đủ 3 Lực.",
+      "Cần Họa sư và một đồng minh chưa đầy Lực thuộc hai cặp cùng hàng.",
+      "Cần hai cặp ngang cùng hàng và ít nhất một quân nhà chưa đủ 3 Lực."
     ]
   },
   "LT-P": {
@@ -99,10 +99,10 @@
     "mark": "M16 3v24M9 28h14M4 8h24M7 9l-5 11h10zm18 0-5 11h10zM3 20q4 6 8 0m10 0q4 6 8 0",
     "emblem": "M48 11V77M33 78H63M25 85H71M13 30 48 20 83 30M22 28 9 58H35ZM74 28 61 58H87ZM9 58Q22 79 35 58M61 58Q74 79 87 58M43 16l5-7 5 7",
     "needs": [
-      "Cần cặp địch để xử án",
-      "Cặp địch có Lực",
-      "Cần cặp địch",
-      "Cần cặp địch"
+      "Cần địch còn ẩn trong một cặp ngang.",
+      "Cần địch thuộc một cặp ngang.",
+      "Cần hai địch thuộc hai cặp ngang cùng hàng.",
+      "Cần địch đã lộ thuộc cặp ngang ở ô 2–4."
     ]
   },
   "TC-V": {
@@ -208,50 +208,6 @@
       "Ngoài gốc, bạn cùng màu thiếu Lực",
       "Địch cùng màu ô có Lực",
       "Cần 3 quân nhà cùng màu và đủ đối diện"
-    ]
-  },
-  "XP-A": {
-    "formName": "Aurelius Venator",
-    "emblem": "M15 72 70 17 82 14 79 27 24 82 28 68ZM23 26Q87 10 73 73M20 26 73 77M25 36 22 23 35 24M60 73 74 76 74 62M43 44 24 40M53 54l4 19",
-    "needs": [
-      "Một địch dẫn đầu ở trước",
-      "Địch lộ vừa bị đẩy",
-      "Địch đầu đàn lộ, sau có Lực",
-      "Địch lộ sắp lùi",
-      "Vua địch lộ dẫn trước 1 ô"
-    ]
-  },
-  "XP-B": {
-    "formName": "Aurelius Tonans",
-    "emblem": "M59 9 21 53H43L33 87 77 39 54 42ZM12 20 25 31 29 20 35 32M8 64 20 65 14 78 26 74M65 68 77 60 78 73 88 70",
-    "needs": [
-      "Cặp địch ngang ngoài gốc",
-      "Địch vừa bị đẩy có bạn ngang",
-      "Địch cách nhau 1 ô",
-      "Địch vừa rơi và còn cặp",
-      "Vua ở mép, địch đủ ô 1–3"
-    ]
-  },
-  "LT-A": {
-    "formName": "Lunaria Gemina",
-    "emblem": "M47 23 28 12 8 48 28 84 47 73ZM49 23 68 12 88 48 68 84 49 73ZM29 30 19 48 29 66 39 48ZM67 30 57 48 67 66 77 48ZM48 9V87",
-    "needs": [
-      "Cặp ngang trước mép",
-      "Đổi tạo cặp ngang",
-      "Cặp ngang bị nhắm",
-      "2 cặp ngang ngoài gốc",
-      "3 cặp ngang ngoài gốc"
-    ]
-  },
-  "LT-B": {
-    "formName": "Lunaria Inversa",
-    "emblem": "M48 10A38 38 0 1 0 48 86 38 38 0 1 0 48 10ZM48 10C22 20 25 48 48 48S74 76 48 86M24 36 36 49 21 54M72 60 60 47 75 42M50 26l5 5-5 5-5-5ZM46 60l5 5-5 5-5-5Z",
-    "needs": [
-      "Chờ địch đi lệch tổng 4",
-      "Cặp tổng 4 ngoài gốc",
-      "Địch ở ô 0–1",
-      "Cần cặp tổng 4",
-      "3 hàng có cặp tổng 4"
     ]
   },
   "TC-A": {
@@ -581,9 +537,9 @@
     "formName": "Cassian Invictus",
     "needs": [
       "Cho một quân nhà tiến 1 · Mở đường cho Vua thì +1 Lực",
-      "Kỵ binh đứng ngay trước một quân nhà và địch đối diện còn trên cầu.",
+      "Thiết Kỵ đứng ngay trước một quân nhà và địch đối diện còn trên cầu.",
       "Cho một đồng minh cùng hàng tiến 1",
-      "Ép lộ và đẩy 1 · Có thể cho Kỵ binh tiến 1",
+      "Ép lộ và đẩy 1 · Có thể cho Thiết Kỵ tiến 1",
       "Dựng mũi thứ hai · Đẩy hai địch 1 bước"
     ]
   },
@@ -600,8 +556,8 @@
   "XP-GVS": {
     "formName": "Valeria Invicta",
     "needs": [
-      "Về gần Vua · Giáo úy +1 Lực",
-      "Giáo úy đứng ngang hoặc ngay sau đồng minh đó.",
+      "Về gần Vua · Hộ Trận +1 Lực",
+      "Hộ Trận đứng ngang hoặc ngay sau đồng minh đó.",
       "Chặn đòn đẩy đơn · Có thể cho quân được bảo vệ lùi 1",
       "Đổi ô với đồng minh đứng trước 1–2 hàng",
       "Chặn đòn đẩy nhiều quân · Có thể đổi ô cứu đồng minh"
@@ -630,7 +586,63 @@
   "XP-DE": {
     "formName": "Aurelius Imperator",
     "needs": [
-      "Khai ngay sau khi hóa Thiên Đế."
+      "Khai ngay sau khi hóa Lôi Đình Đế."
+    ]
+  },
+  "LT-V-SV": {
+    "formName": "Lunaria Sacra",
+    "needs": [
+      "Cần quân nhà khác ô với địch đối diện ở ô 1–3.",
+      "Cần địch còn ẩn trong hàng có ít nhất hai cặp ngang.",
+      "Cần hai quân khác hàng và Tướng chọn trước tạo được cặp ngang sau đổi.",
+      "Cần chiêu đang chờ đáp làm dịch chuyển quân nhà trong hàng gương.",
+      "Cần ít nhất hai cặp ngang cùng hàng 1–3, trong đó có một Tướng nhà."
+    ]
+  },
+  "LT-V-TV": {
+    "formName": "Lunaria Divina",
+    "needs": [
+      "Cần quân nhà chưa đứng ở ô bằng 4 trừ ô địch đối diện trong khoảng 1–3.",
+      "Cần cặp đối diện ở ô 1 và 3.",
+      "Cần hai quân khác hàng và Tướng chọn trước tạo cặp ngang hoặc cặp nghịch sau đổi.",
+      "Cần một cặp ở ô 2–3 làm mốc và một cặp khác hàng.",
+      "Cần tám quân trên cầu, một cặp ở ô 2–3 làm mốc và ít nhất một ô thay đổi."
+    ]
+  },
+  "LT-V-TD": {
+    "formName": "Lunaria Celestis",
+    "needs": [
+      "Tự khai khi đủ điều kiện lên Tứ Kiều Đế."
+    ]
+  },
+  "LT-C-VS": {
+    "formName": "Caelius Incomparabilis",
+    "needs": [
+      "Cần quân nhà khác ô với địch đối diện ở ô 1–4.",
+      "Cần Cú chính vừa rời cặp, hai đầu còn ở ô đáp và ô xuất phát.",
+      "Cần ít nhất một cặp ngang ở ô 2–4.",
+      "Cần Tướng nhà vừa rơi trong đợt, còn ở Vực và chưa được kéo.",
+      "Cần một cặp mốc ở ô 2–3 và hai đầu cầu khác đang trên cầu, ít nhất một đầu khác hàng mốc."
+    ]
+  },
+  "LT-H-VS": {
+    "formName": "Rosalia Incomparabilis",
+    "needs": [
+      "Cần đồng minh thuộc cặp ngang và chưa đủ 3 Lực.",
+      "Cần đồng minh chưa đủ 3 Lực vừa bị đẩy tiến, đang thuộc cặp ngang.",
+      "Cần Bút Son và đồng minh chưa đầy Lực thuộc các cặp cùng hàng.",
+      "Cần hai cặp ngang cùng hàng và ít nhất một quân nhà chưa đủ 3 Lực.",
+      "Cần ít nhất hai đồng minh chưa đầy Lực thuộc những cặp cùng hàng."
+    ]
+  },
+  "LT-P-VS": {
+    "formName": "Severus Incomparabilis",
+    "needs": [
+      "Cần Chấp Án thuộc một cặp ngang.",
+      "Cần địch thuộc một cặp ngang.",
+      "Cần hai cặp cùng hàng hoặc hai cặp có cặp của Chấp Án.",
+      "Cần địch đã lộ thuộc cặp ngang ở ô 2–4.",
+      "Cần Chấp Án và ít nhất một đồng minh có cặp ngang cùng hàng 2–4."
     ]
   }
 }

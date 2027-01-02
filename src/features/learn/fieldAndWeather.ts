@@ -6,7 +6,7 @@ const tide: Example = {
   start: 'move',
   cmd: 3,
   pos: [0, 2, 1, 0, 2, 2, 0, 0],
-  force: { 1: 1, 4: 2 },
+  force: { 1: 1, 7: 1 },
   lead: [push(3, 1)],
 }
 const storm: Example = {
@@ -20,6 +20,7 @@ const storm: Example = {
 
 export const fieldAndWeather: Lesson = {
   id: 'san-va-thoi-tiet',
+  version: 2,
   name: 'Loại sân, thời tiết và bị động',
   objective: 'Đọc loại sân từng phe, tập Bơi né và xem bị động Trụ Bão qua một nhịp gió.',
   overview: [
@@ -41,10 +42,10 @@ export const fieldAndWeather: Lesson = {
     },
     {
       title: 'Bơi né trong đợt nước',
-      example: { lead: [push(3, 1), callWater, allow, pass, pass, use('LT-V:1', 1)] },
+      example: { lead: [push(3, 1), callWater, allow, pass, pass, use('LT-P:1', 1)] },
       ...step(
         action('swim', 1),
-        'Soi bóng nhắm Phao Tiêu. Bấm Bơi né · Xanh nhạt ở Vực.',
+        'Án phí nhắm Phao Tiêu trong cặp ngang. Bấm Bơi né · Xanh nhạt ở Vực.',
         'Phao Tiêu giữ ô 2, 1 Lực và trạng thái ẩn. Quân đã dùng quyền bơi của đợt nước này.',
       ),
     },

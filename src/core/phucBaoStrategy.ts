@@ -31,13 +31,13 @@ export function phucBaoValue(s: State, side: Side, home: number[]) {
     const enemy = s.men[i ^ 4].p
     switch (unit.id) {
       case 'PB-V':
-        if (!unit.f && canCallStorm(s, side)) {
+        if (!unit.f && canCallStorm(s)) {
           value += line.length * 5
           if (line.length >= 2 && line.some((j) => s.men[j].p >= 2)) value += 12
         }
         break
       case 'PB-T1':
-        if (unit.n >= 2 && canCallStorm(s, side) && unit.p >= 1 && unit.p <= 3) {
+        if (unit.n >= 2 && canCallStorm(s) && unit.p >= 1 && unit.p <= 3) {
           if (line.some((j) => i !== j && s.men[j].p === unit.p)) value += 12
         }
         break

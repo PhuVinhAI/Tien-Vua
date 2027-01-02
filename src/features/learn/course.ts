@@ -2,8 +2,6 @@ import { castStepText, type Action, type Side, type State } from '../../core/mod
 import { E, list, recognised, skillOf, type Frame, type Match } from '../duel/match'
 import { by, label } from '../../domain/catalog'
 import { formById } from '../../core/promotion'
-import { replayArena } from '../../core/replay'
-import { STORM_RECALL_REVISION } from '../../core/skills/types'
 
 export interface Cue {
   lanes: number[]
@@ -21,6 +19,10 @@ export const use =
   (code: string, ...targets: number[]): Intent =>
   (a) =>
     a.kind === 'cast' && a.code === code && (!targets.length || a.a.join() === targets.join())
+export const retreat =
+  (lane: number): Intent =>
+  (a) =>
+    a.kind === 'cast' && a.code === 'TC-V:0' && a.a[0] === lane && a.distance === 1
 export const push =
   (i: number, n: number): Intent =>
   (a) =>
@@ -50,6 +52,7 @@ export interface Setup {
   shown?: number[]
   forms?: Record<number, string>
   seals?: [number, number]
+  spentUy?: Side
   lead?: Intent[]
 }
 export interface Instruction {
@@ -113,7 +116,7 @@ export function initial(setup: Setup) {
   // A lesson fixes the private mapping for repeatable demonstrations.
   // The public roster always starts with the king, even if he is on a different lane.
   const roster = teams.map((t) => t.slice().sort((a, b) => Number(by(b).king) - Number(by(a).king)))
-  const s = replayArena(E, STORM_RECALL_REVISION).init(roster, teams.flat())
+  const s = E.init(roster, teams.flat())
   if (setup.start !== 'open') {
     s.phase = setup.start ?? 'pre'
     s.at = s.who = setup.who ?? 0
@@ -121,6 +124,7 @@ export function initial(setup: Setup) {
     s.cmd = setup.cmd ?? 1
   }
   if (setup.seals) s.seals = setup.seals.slice()
+  if (setup.spentUy !== undefined) s.ult[setup.spentUy] = true
   s.men.forEach((m, i) => {
     m.p = setup.pos?.[i] ?? 0
     m.n = setup.force?.[i] ?? 0

@@ -1,58 +1,63 @@
-import { doStep as step, pass, promote, push, use, type Lesson } from './course'
-import { spentKingAtEdge } from './resetOrDemote'
+import { doStep as step, pass, promote, push, use, type Example, type Lesson } from './course'
+import { chargedKingAtEdge } from './promotionLesson'
+
+const fewAllies: Example = {
+  ...chargedKingAtEdge,
+  pos: [4, 5, 6, 1, 1, 1, 1, 0],
+  start: 'move',
+  spentUy: 0,
+}
 
 export const switchBranch: Lesson = {
   id: 'doi-nhanh',
-  version: 2,
+  version: 3,
   name: 'Thoái Vị rồi đổi nhánh',
-  objective: 'Dùng Lực giữ lại sau Hộ Giá để chuyển giữa Liệp Vương và Chấn Vương.',
+  objective: 'Dùng Lực giữ lại sau Hộ Giá để đổi giữa Trấn Vương và Cô Vương của Thủ Thành.',
   overview: [
-    'Hộ Giá tiêu đúng 1 Ấn, đưa Vua TV1 về TV0 ở gốc. Vua vẫn lộ, giữ Lực và giữ dấu Vương Uy của nhánh vừa rời.',
-    'Khi đến quyền trong lượt mình, mở Cây Thăng Vị và kiểm tra ngưỡng Lực cùng thế của nhánh muốn lên. Chấn Vương cần 3 Lực, hai địch cùng hàng ngoài gốc và một địch ở hàng khác. Liệp Vương cần 2 Lực. Quân địch vừa đi cú chính 2 bước phải là quân dẫn đầu duy nhất của phe địch.',
-    'Xác nhận nhánh mới tiêu hết Lực, giữ nguyên ô và số Ấn, cấp bộ chiêu cùng một quyền Vương Uy của nhánh. Đối thủ đi tiếp trước. Khi đến quyền, có thể dùng L0 mới ở 0 Lực nếu đúng thế.',
+    'Hộ Giá tiêu đúng 1 Ấn, đưa Vua TV1 về TV0 ở gốc. Vua vẫn lộ, giữ Lực và dấu Uy.',
+    'Nhân Vương lên Trấn Vương khi có hai đồng minh đứng trước, trong đó có ít nhất một quân ở mép. Khi mất hai cầu nhà và còn tối đa 1 Ấn, Nhân Vương có thể lên Cô Vương.',
+    'Nhánh mới tiêu hết Lực và giữ nguyên ô cùng số Ấn. Nhánh cấp một quyền Vương Uy. Đối thủ đi tiếp trước.',
   ],
-  setup: {},
+  setup: fewAllies,
   steps: [
     {
-      title: 'Liệp Vương về TV0',
-      example: { ...spentKingAtEdge, lead: [...spentKingAtEdge.lead, pass] },
+      title: 'Trấn Vương về TV0',
       ...step(
         push(0, 1),
-        'Liệp Vương đã dùng Vương Uy nhánh, còn 3 Lực và 1 Ấn. Chọn +1 Rơi.',
-        'Bá Vương về gốc, vẫn lộ và giữ 3 Lực. Hộ Giá dùng Ấn cuối. Vạn mã vẫn khóa.',
+        'Trấn Vương đã dùng Uy. Đẩy Vua vượt mép khi còn 1 Ấn và 3 Lực.',
+        'Nhân Vương về gốc và giữ 3 Lực. Hai cầu nhà đang trống.',
       ),
     },
     {
-      title: 'Lên nhánh Chấn Vương',
+      title: 'Lên Cô Vương',
       ...step(
-        promote('XP-B'),
-        'Q có ba quân ở ô 4 và Vua ở gốc. Mở Cây Thăng Vị, chọn Chấn Vương (TV1-B) rồi xác nhận.',
-        'Chấn Vương ở gốc với 0 Lực và 0 Ấn. Quyền Vương Uy của nhánh mới đã mở, Q nhận quyền đi tiếp.',
+        promote('TC-B'),
+        'Chọn Cô Vương vì hai Tướng đang ở Vực hoặc bị trục xuất.',
+        'Nhánh mới cấp quyền Vương Uy. Cô Vương có 0 Lực và giữ ô gốc.',
       ),
     },
     {
-      title: 'Dùng L0 của Chấn Vương',
+      title: 'Dùng L0 của Cô Vương',
       ...step(
-        use('XP-B:0', 5, 6),
-        'Khi Q nhường, dùng Tách trận. Chọn Q · Xanh nhạt lùi rồi Q · Xanh dương tiến.',
-        'Q · Xanh nhạt lùi về ô 3, Q · Xanh dương rơi vào Vực. Chấn Vương nhận 2 Lực nhờ đẩy một quân vượt mép.',
+        use('TC-B:0'),
+        'Đến quyền, dùng Độc hành để Cô Vương tiến ra cầu.',
+        'Cô Vương tiến hai ô. Có thể dùng Độc hành với 0 Lực khi hai cầu nhà trống.',
       ),
     },
     {
-      title: 'Thoái Vị trong lượt Q',
+      title: 'Cô Vương về TV0 trong lượt Q',
       example: {
+        ...chargedKingAtEdge,
+        start: 'pre',
+        forms: { 0: 'TC-B' },
         who: 1,
-        cmd: 0,
-        forms: { 0: 'XP-B' },
-        pos: [4, 0, 0, 0, 1, 0, 1, 1],
-        force: { 0: 2 },
-        seals: [1, 3],
+        pos: [4, 4, 2, 0, 1, 1, 1, 0],
         lead: [pass],
       },
       ...step(
         pass,
-        'Thử chiều ngược lại. Trong lượt Q, chạm Đẩy chính để xem Q đẩy Chấn Vương qua mép.',
-        'Bá Vương về gốc với 2 Lực. Q đã nhường sau cú chính. P cần chờ lượt mình để Thăng Vị.',
+        'Khép đợt trước. Xem Q đẩy Cô Vương vượt mép bằng Cú chính.',
+        'Nhân Vương giữ 3 Lực. Hãy chờ lượt P để lên dạng.',
         push(0, 1),
         pass,
       ),
@@ -61,41 +66,16 @@ export const switchBranch: Lesson = {
       title: 'Chờ đến lượt P',
       ...step(
         pass,
-        'Chạm bảng tên Bá Vương để xem vì sao nhánh đang khóa, rồi chọn Sang lượt.',
-        'Đến lượt P. Bá Vương còn 2 Lực, vừa đủ ngưỡng Liệp Vương. Cần tạo một quân Q dẫn đầu bằng cú chính +2.',
+        'Chọn Sang lượt. Kiểm tra hai Tướng còn tiến xa hơn Nhân Vương.',
+        'P đến lượt. Lính gác đã ở mép, Cung thủ ở ô 2, Nhân Vương đủ thế lên Trấn Vương.',
       ),
     },
     {
-      title: 'Giữ Lực cho nhánh A',
+      title: 'Lên Trấn Vương',
       ...step(
-        pass,
-        'Nhường đợt trước cú chính. Lệnh hiện tại cho P chọn một cầu của Q.',
-        'Q · Xanh nhạt đang ở gốc. Đẩy +2 sẽ đưa quân đó vượt ba quân Q đang ở ô 1.',
-        pass,
-      ),
-    },
-    {
-      title: 'Tạo quân Q dẫn đầu',
-      ...step(
-        push(5, 2),
-        'Đẩy Q · Xanh nhạt +2 từ gốc lên ô 2.',
-        'Quân vừa đi +2 đứng xa gốc nhất phe Q. Bá Vương đã đủ thế và Lực để lên Liệp Vương.',
-      ),
-    },
-    {
-      title: 'Lên nhánh Liệp Vương',
-      ...step(
-        promote('XP-A'),
-        'Mở Cây Thăng Vị, chọn Liệp Vương (TV1-A) rồi xác nhận.',
-        'Vua giữ ô gốc và 0 Ấn, tiêu cả 2 Lực để nhận chiêu và quyền Vương Uy của Liệp Vương.',
-      ),
-    },
-    {
-      title: 'Dùng L0 của Liệp Vương',
-      ...step(
-        use('XP-A:0', 5),
-        'Khi Q nhường, dùng Truy dấu lên Q · Xanh nhạt đang dẫn đầu.',
-        'Truy dấu làm quân dẫn đầu lộ và lên ô 3. Liệp Vương bám đến ô 3, có 1 Lực.',
+        promote('TC-A'),
+        'Mở Cây Thăng Vị, chọn Trấn Vương rồi xác nhận.',
+        'Vua giữ ô gốc và 0 Ấn, tiêu hết Lực và nhận quyền Vương Uy của Trấn Vương.',
       ),
     },
   ],

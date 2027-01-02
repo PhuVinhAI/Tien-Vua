@@ -5,9 +5,7 @@ import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
 import { castSkill, castStepText, type CastAction, type EffectDetail } from '../../core/model.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
-import { formById, formsOf } from '../../core/promotion'
-import { legacyXpUnit } from '../../core/xungPhong'
-import { STORM_RECALL_REVISION } from '../../core/skills/types'
+import { formById } from '../../core/promotion'
 import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
 import { terrainOf } from '../../core/fieldEffects.ts'
 import { sideOf } from '../../core/model.ts'
@@ -72,7 +70,6 @@ export interface Match extends Pilot {
   history: { turn: number; t: number; text: string; beat?: number }[]
   recording?: TurnRecord[]
   playing?: Action
-  playingRevision?: number
 }
 export interface Frame {
   state: State
@@ -105,10 +102,7 @@ export function known(s: State, me: number, i: number) {
   if (!s.men[i]?.id) return false
   return me === ALL_PIECES || s.won >= 0 || i >> 2 === me || s.men[i].known
 }
-export const activeUnit = (s: State, i: number) =>
-  formById(s.men[i].form) ?? (!s.xpRules ? legacyXpUnit(s.men[i].id) : undefined) ?? by(s.men[i].id)
-export const matchForms = (s: State, id: string) =>
-  formsOf(id, s.xpRules ? undefined : STORM_RECALL_REVISION)
+export const activeUnit = (s: State, i: number) => formById(s.men[i].form) ?? by(s.men[i].id)
 export const identity = (s: State, me: number, i: number) =>
   known(s, me, i) ? (presentPiece(s, i)?.name ?? activeUnit(s, i).name) : 'Quân ẩn'
 export function botTitle(m: Pilot) {
@@ -158,7 +152,7 @@ export const helps: Record<string, string> = {
   pick: 'Chọn một trong hai quân làm đích chịu đẩy của Ly gián. Sau khi xác nhận, bạn vẫn được chọn cách đáp chiêu.',
   gift: 'Trao 1 Lực thưởng cho một quân cùng phe chưa bị trục xuất và chưa đủ 3 Lực.',
   reset:
-    'Trả 1 Ấn. Quân về gốc, ẩn, mất hết Lực và được đặt lại kỹ năng. Giữ lệnh đẩy chính. QN Vua đưa về TV0, hồi Vương Lệnh và Vương Uy ngay.',
+    'Trả 1 Ấn. Quân về gốc, ẩn, mất hết Lực và được đặt lại kỹ năng. Giữ lệnh đẩy chính. QN Vua đưa về dạng gốc, hồi Vương Lệnh và Vương Uy ngay.',
   banish: 'Trục xuất tướng trong Vực. Chọn quân còn lại để nhận 1 Lực.',
   decree: 'Trả 1 Ấn để chặn toàn bộ chiêu vừa khai. Đối phương vẫn mất phí và được đi tiếp.',
 }
@@ -183,6 +177,19 @@ export function specificCaption(s: State, a: CastAction) {
   const [x, y] = a.a
   const mark = label
   const tags = (list: number[]) => list.map(label).join(' + ')
+  const p = (lane: number) => s.men[lane].p
+  const mirror = (lane: number, row: number) => tags([lane, lane ^ 4]) + ' → ô ' + row
+  const hit = (lane: number, steps: number) => {
+    const unit = s.men[lane]
+    const guard = unit.f && E.cards[unit.id]?.king && unit.p + steps > 4
+    return (
+      'Đẩy ' +
+      steps +
+      ' → ' +
+      mark(lane) +
+      (guard ? (s.seals[lane >> 2] ? ' · Hộ Giá −1 Ấn' : ' · Vua hết Ấn') : '')
+    )
+  }
   switch (a.code) {
     case 'PB-V:0':
       return 'Bão Biển · 3 nhịp từ đầu lượt sau'
@@ -276,20 +283,6 @@ export function specificCaption(s: State, a: CastAction) {
       return 'Vua về gốc · Đẩy ' + tags(a.hits)
     case 'TS-B:0':
       return 'Đếm màu ô phe nhà'
-    case 'XP-B:0':
-      return 'Lùi ' + mark(x) + ' · Đẩy ' + mark(y)
-    case 'XP-A:2':
-      return 'Cướp từ ' + mark(y) + ' → Đẩy ' + mark(x)
-    case 'XP-B:1':
-      return 'Theo ' + mark(x) + ' → Đẩy ' + mark(y)
-    case 'XP-B:2':
-      return mark(x) + ' +1 · ' + mark(y) + ' +2'
-    case 'LT-A:3':
-      return mark(x ^ 4) + ' +' + s.men[y].p + ' · ' + mark(y ^ 4) + ' +' + s.men[x].p
-    case 'LT-B:1':
-      return 'Lùi ' + mark(x) + ' ' + a.distance + ' bước · Tiến ' + mark(x ^ 4)
-    case 'LT-B:3':
-      return 'Cặp ' + mark(x) + ' · Đẩy ' + mark(x ^ 4)
     case 'TC-A:2':
       return 'Theo ' + mark(x) + ' · Đẩy ' + mark(y)
     case 'TC-A:3':
@@ -305,11 +298,65 @@ export function specificCaption(s: State, a: CastAction) {
     case 'TC-V:1':
       return mark(x) + ' · +1 Lực'
     case 'LT-P:0':
-      return 'Soi ' + mark(x) + (a.a.length === 2 ? ' · Tiến ' + mark(y) : ' · Phán quan +1 Lực')
+      return 'Soi ' + mark(x) + ' · Phán quan +1 Lực'
+    case 'LT-V:0':
+      return tags(a.a) + ' → ô ' + p(x ^ 4)
+    case 'LT-V:1':
+    case 'LT-C:0':
+    case 'LT-C:0L':
+      return mark(x) + ' → ô ' + p(x ^ 4)
     case 'LT-V:2':
-      return mark(x) + ' ×2 · ' + mark(y) + ' ×1'
-    case 'XP-T:3':
-      return 'Đặt ' + mark(x) + ' · Cùng nhận Lực với ' + mark(y)
+      return mark(x) + ' → ô ' + p(y) + ' · ' + mark(y) + ' → ô ' + p(x)
+    case 'LT-V:3':
+      return tags(a.a.slice(1)) + ' → ô ' + p(x)
+    case 'LT-V:4':
+      return a.a.map((i) => mirror(i, p(i) + 1)).join(' · ') + ' · ' + mark(x) + ' +1 Lực'
+    case 'LT-V-SV:4':
+      return a.a.map((i) => mirror(i, p(i) + 1)).join(' · ') + ' · ' + mark(x) + ' +1 Lực'
+    case 'LT-V-SV:0':
+    case 'LT-C-VS:0':
+      return mark(x) + ' → ô ' + p(x ^ 4)
+    case 'LT-V-TV:0':
+      return mark(x) + ' → ô ' + (4 - p(x ^ 4))
+    case 'LT-V-TV:1':
+      return mirror(x, 2)
+    case 'LT-V-SV:2':
+    case 'LT-V-TV:2':
+      return mark(x) + ' → ô ' + p(y) + ' · +1 Lực · ' + mark(y) + ' → ô ' + p(x)
+    case 'LT-V-TV:3':
+      return mirror(y, p(x))
+    case 'LT-V-TV:4':
+      return 'Ba cặp ở ô ' + p(x) + ' · Cặp ' + mark(y) + ' → ô ' + (p(x) + 1)
+    case 'LT-C:1':
+      return mark(x) + ' → ô ' + (p(x) - s.steps) + ' · Giữ lệnh'
+    case 'LT-C-VS:1':
+      return mark(x) + ' → ô ' + (p(x) - s.steps) + ' · Giữ lệnh'
+    case 'LT-C:2':
+      return mirror(x, p(x) - 1)
+    case 'LT-C-VS:2':
+      return a.a.map((i) => mirror(i, p(i) - 1)).join(' · ')
+    case 'LT-C:3':
+      return 'Kéo ' + mark(x) + ' → ô 2'
+    case 'LT-C-VS:3':
+      return 'Kéo ' + mark(x) + ' → ô 2' + ([1, 3].includes(p(x ^ 4)) ? ' · ' + mirror(x, 2) : '')
+    case 'LT-C-VS:4':
+      return mirror(y, p(x)) + ' · ' + mark(y) + ' +1 Lực'
+    case 'LT-P:1':
+      return hit(x, 1)
+    case 'LT-P:2':
+      return hit(x, 2) + ' · ' + hit(y, 1)
+    case 'LT-P:3':
+      return mark(x ^ 4) + ' về gốc · ' + hit(x, 3)
+    case 'LT-P-VS:0':
+      return hit(x, 1)
+    case 'LT-P-VS:1':
+      return hit(x, p(x) === p(a.i) ? 2 : 1)
+    case 'LT-P-VS:2':
+      return hit(x, 2) + ' · ' + hit(y, 1)
+    case 'LT-P-VS:3':
+      return mark(x ^ 4) + ' lùi 1 · ' + hit(x, 5 - p(x))
+    case 'LT-P-VS:4':
+      return a.a.map((lane) => hit(lane, 3)).join(' · ')
     case 'HB1-QS:2':
       return 'Kéo ' + mark(y) + ' đến hàng ' + mark(x)
     case 'HB1-HV:3':

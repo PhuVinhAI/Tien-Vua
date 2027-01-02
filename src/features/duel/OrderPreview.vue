@@ -88,7 +88,7 @@ const card = computed(() => {
         icon: 'qn',
         subtitle: lastSeal.value ? 'Dùng Ấn cuối' : 'Tốn 1 Ấn',
         effect: king
-          ? 'Về gốc · Ẩn · 0 Lực · TV0 · Hồi lệnh và VU'
+          ? 'Về dạng gốc · Ẩn · 0 Lực · Hồi lệnh và VU'
           : 'Về gốc · Ẩn · 0 Lực · Hồi chiêu',
       }
     }
@@ -97,8 +97,8 @@ const card = computed(() => {
       return {
         title,
         icon: 'tree',
-        subtitle: form.tag,
-        effect: 'Thành ' + form.name + ' · Mất ' + p.s.men[a.i].n + ' Lực',
+        subtitle: form.name,
+        effect: 'Dùng hết ' + p.s.men[a.i].n + ' Lực',
       }
     }
     // These two orders normally execute immediately and do not open the dock.

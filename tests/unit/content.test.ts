@@ -8,10 +8,10 @@ import {
   type Content,
   type Draft,
 } from '../../tools/contentData'
-import { historyText } from '../../src/core/historyNames'
+
 import books from '../../src/data/catalog.json'
 import { identities } from '../../src/domain/identities'
-import { allBranches as forms, branches } from '../../src/core/promotion'
+import { branches } from '../../src/core/promotion'
 import { slotsOf } from '../../src/core/skills/slots'
 import { profiles } from '../../src/core/strategies'
 import { matchesOrigin, profileOf } from '../../src/domain/origins'
@@ -21,7 +21,7 @@ import { E, built, decks, recognised } from '../../src/features/duel/match'
 import { rules, create, apply } from '../../server/game'
 import { scenario, presets, type Preset } from '../../studio/scenarios'
 
-const current: Content = { books, forms, identities }
+const current: Content = { books, forms: branches, identities }
 function sample(kind = 'deck'): Draft {
   const draft = template(kind, 'ZX', 2)
   Object.assign(draft.book, { name: 'Thử nghiệm', tagline: 'Nội dung thử' })
@@ -59,7 +59,7 @@ it('Gộp một lần, giữ nguyên dữ liệu cũ, chặn ghi đè mã và h�
   const d = sample()
   const merged = combine(current, d, 'ZX')
   expect(merged.books.length).toBe(books.length + 1)
-  expect(merged.forms.length).toBe(forms.length + 2)
+  expect(merged.forms.length).toBe(branches.length + 2)
   expect(identities['ZX-V']).toBeUndefined()
   expect(() => combine(merged, d, 'ZX')).toThrow('Trùng mã bộ')
   d.identities['XP-V'] = d.identities['ZX-V']
@@ -130,7 +130,7 @@ it('Có đủ chiêu trong chỉ mục và đường Thăng Vị có thể thự
       .map(({ u, r, b }) => (u.skillKey ?? u.id) + ':' + b + (u.skills[b].reveal === r ? 'L' : ''))
       .sort(),
   ).toEqual(expected.sort())
-  for (const f of forms) {
+  for (const f of branches) {
     expect(profileOf(f.id)).toBe(profileOf(f.base))
     expect(
       presets.map((x) => x.id),
@@ -145,22 +145,13 @@ it('Có đủ chiêu trong chỉ mục và đường Thăng Vị có thể thự
 })
 
 it('Tách tên thật và tên dạng khỏi biệt danh trên bàn, thẻ và nhật ký', () => {
-  const visibleText = JSON.stringify([books, forms])
+  const visibleText = JSON.stringify([books, branches])
   for (const [id, info] of Object.entries(identities)) {
     const name = info.formName ?? info.realName!
-    const piece = [...books.flatMap((c) => c.members), ...forms].find((u) => u.id === id)!
+    const piece = [...books.flatMap((c) => c.members), ...branches].find((u) => u.id === id)!
     expect(visibleText).not.toContain(name)
-    // Only the pre-v84 cast had Latin names written to game logs.
-    if (/^(XP-[VKTGAB]$|TC-|LT-|HB1-)/.test(id))
-      expect(historyText(name + ' khai chiêu')).toBe(piece.name + ' khai chiêu')
-    else if (!id.startsWith('XP-'))
-      expect(historyText(name + ' khai chiêu')).toBe(name + ' khai chiêu')
-    expect(historyText(piece.name)).toBe(piece.name)
+    expect(piece.name).toBeTruthy()
   }
-  expect(historyText('Aurelius Venator → Aurelius Tonans → Aurelius')).toBe(
-    'Liệp Vương → Chấn Vương → Bá Vương',
-  )
-  expect(historyText('IrisTeam')).toBe('IrisTeam')
   const d = sample()
   delete d.identities['ZX-V'].realName
   expect(() => combine(current, d, 'ZX')).toThrow('tên thật')

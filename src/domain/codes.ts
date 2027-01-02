@@ -27,7 +27,7 @@ const longTeamCode = (t: number, ids: string[]) => ['TV1-' + sides[t], ...ids].j
 // With Chưởng kỳ, encode its slot among the officers, then two old officer IDs.
 // This leaves all 31,680 first-edition strings and their side bits intact.
 const flag = 'HB1-CK'
-const legacyCount = 15840
+const shortBlockSize = 15840
 const flagCount = 3 * 4 * 3 * 12 * 11
 export function teamCode(t: number, ids: string[]) {
   if (![0, 1].includes(t) || !valid(ids)) throw Error('Đội cần đúng một Vua và ba tướng khác nhau.')
@@ -48,7 +48,7 @@ export function teamCode(t: number, ids: string[]) {
     n = n * pool.length + j
     pool.splice(j, 1)
   }
-  const prefix = slot < 0 ? n : legacyCount + (n >> 5)
+  const prefix = slot < 0 ? n : shortBlockSize + (n >> 5)
   return (
     codeLetters[16 * t + (prefix >> 10)] +
     codeLetters[(prefix >> 5) & 31] +
@@ -64,11 +64,11 @@ function readShortTeam(str: string) {
   if (!/^[2-9a-hj-np-z]{3,4}$/i.test(str))
     throw Error('Mã cần 3 hoặc 4 ký tự. Không dùng 0, 1, I hoặc O.')
   let { t, n } = shortPrefix(str)
-  const extended = n >= legacyCount
+  const extended = n >= shortBlockSize
   if (extended !== (str.length === 4))
     throw Error(extended ? 'Mã này cần ký tự thứ tư.' : 'Mã đội này chỉ có 3 ký tự.')
   if (extended) {
-    n = (n - legacyCount) * 32 + codeLetters.indexOf(str[3].toUpperCase())
+    n = (n - shortBlockSize) * 32 + codeLetters.indexOf(str[3].toUpperCase())
     if (n >= flagCount) throw Error('Mã này chưa được dùng. Hãy kiểm tra lại mã đội.')
   }
   const indexes = []
@@ -90,7 +90,7 @@ export function parseTeamCodes(raw: string, r: number) {
   const text = raw.trim().replace(/\s*\/\s*/g, '/')
   const parts = text.split(/\s+/)
   if (r === HOST && /^[a-z0-9]{6,8}$/i.test(text)) {
-    const split = shortPrefix(text).n >= legacyCount ? 4 : 3
+    const split = shortPrefix(text).n >= shortBlockSize ? 4 : 3
     parts.splice(0, 1, text.slice(0, split), text.slice(split))
   }
   if (parts.length > (r === HOST ? 2 : 1))

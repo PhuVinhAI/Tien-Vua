@@ -1,8 +1,10 @@
 import { paintAccent, tint } from './accents'
 import { commandSide } from '../../core/orders'
 import { royalEffect, type Effect } from '../../core/model'
+import { formById, promotionRank } from '../../core/promotion'
 import { ceremonyFor, performCeremony } from './ceremony'
 import { activeUnit, E } from './match'
+import { presentPiece } from './presentation'
 import type { Frame } from './match'
 export const beats: Record<string, number> = {
   note: 950,
@@ -225,6 +227,21 @@ export function effects() {
         'ease-out',
       )
       if (mandate && !light) {
+        if (f.state.men[f.from]?.form === 'LT-V-TD') {
+          for (const lane of f.targets) {
+            const piece = target(lane)
+            anim(
+              piece ?? null,
+              [
+                { filter: 'brightness(1)' },
+                { filter: 'brightness(1.55) drop-shadow(0 0 10px #ffdf91)', offset: 0.4 },
+                { filter: 'brightness(1)' },
+              ],
+              0.9,
+              'ease-in-out',
+            )
+          }
+        }
         anim(
           notice?.querySelector('.royal-dawn') ?? null,
           [
@@ -425,7 +442,14 @@ export function effects() {
       flare.className =
         'dv-impact coronation' + (f.fx === 'end' || f.fx === 'block' ? ' sever' : '')
       flare.setAttribute('aria-hidden', 'true')
+      const promoted = f.fx === 'promote' ? presentPiece(f.state, f.from) : undefined
+      const form =
+        f.fx === 'promote' ? formById(promoted?.formId ?? f.state.men[f.from]?.form) : undefined
+      const rank = promotionRank(form)
+      if (rank) flare.dataset.formRank = rank.tone
       flare.textContent =
+        promoted?.name ??
+        form?.name ??
         f.title ??
         (f.fx === 'promote'
           ? activeUnit(f.state, f.from).name
@@ -435,9 +459,11 @@ export function effects() {
               ? f.action?.kind === 'decree'
                 ? 'Kháng Chỉ'
                 : 'Chặn'
-              : f.state.stormDraw
-                ? 'Hai phe hòa'
-                : 'Hạ Vua')
+              : f.state.winReason === 'closeFormation'
+                ? 'Khép Trận'
+                : f.state.stormDraw
+                  ? 'Hai phe hòa'
+                  : 'Hạ Vua')
       attach(field, flare)
       anim(
         flare,

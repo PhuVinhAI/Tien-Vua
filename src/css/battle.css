@@ -64,7 +64,7 @@ body.in-match main {
   box-shadow: inset 0 0 0 1px #dca96666;
 }
 .dv-arena .dv-field .dv-bridge.dd-source .dv-unit strong {
-  color: #ffdb85;
+  color: var(--form-name-ink, #ffdb85);
 }
 .dv-arena .dv-field .dv-bridge.field-hit .dv-here {
   outline: 2px solid #ff8e70;
@@ -1211,10 +1211,10 @@ body.in-match main {
   text-underline-offset: 4px;
 }
 .dv-arena .dv-field .dv-bridge.dd-valid .dv-unit strong {
-  color: #9affc8;
+  color: var(--form-name-ink, #9affc8);
 }
 .dv-arena .dv-field .dv-bridge.field-locked .dv-unit strong {
-  color: #ffdb85;
+  color: var(--form-name-ink, #ffdb85);
 }
 
 html.in-match {

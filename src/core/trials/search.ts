@@ -81,7 +81,7 @@ export function* searchTrial(
   function actionScore(state: State, a: Action) {
     const next = score(resolved(step(state, a)))
     if (Math.abs(next) >= 10000) return next
-    // Cầu nối and Chuyền khiên can legally restore the same charges in one
+    // Chuyền Lực and Chuyền khiên can legally restore the same charges in one
     // window. Prefer a new target or pass when the repeated cast gains little.
     const castCount = a.kind === 'cast' ? (casts.get(engine.actionKey(a)) ?? 0) : 0
     const cycle = castCount ? castCount * (next - score(state) < 25 ? 34 : 9) : 0
@@ -105,9 +105,7 @@ export function* searchTrial(
           a.kind === 'allow' ||
           a.kind === 'gift' ||
           a.kind === 'pick' ||
-          (plan.lesson === 'command' &&
-            a.kind === 'cast' &&
-            (a.code === 'XP-V:0' || a.code === 'XP-V94:0')),
+          (plan.lesson === 'command' && a.kind === 'cast' && a.code === 'XP-V94:0'),
       )
     : legal
   if (!moves.length) throw Error('Thử thách không còn nước hợp lệ.')

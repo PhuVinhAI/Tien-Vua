@@ -1,8 +1,7 @@
-import { replayArena } from '../src/core/replay.ts'
-import { RULES_REVISION } from '../src/core/skills/types.ts'
-import { historyText } from '../src/core/historyNames.ts'
+import { currentRules, stoppedRulesText } from '../src/core/skills/types.ts'
 import { decisivePush } from '../src/core/farewell.ts'
 import { stormDrawText, stormOf } from '../src/core/weather.ts'
+import { closeFormationText } from '../src/core/lienTran.ts'
 import { createArena } from '../src/core/engine.ts'
 import {
   resolvingCast,
@@ -49,10 +48,30 @@ export type Room = {
   timing?: MatchTime
   history: Battle['history']
   seq: number
-  tape: { id: number; before: State; action: Action; revision?: number }[]
+  tape: { id: number; before: State; action: Action }[]
   replay?: { id: string; beats: ReplayBeat[]; bytes: number; partial?: true }
   offered?: Side
   outcome?: string
+  rulesStopped?: true
+}
+function clearRound(r: Room) {
+  r.round++
+  r.seats = r.seats.map(({ name }) => ({ name }))
+  r.history = []
+  r.tape = []
+  r.seq = 0
+  delete r.first
+  delete r.game
+  delete r.replay
+  delete r.timing
+  delete r.offered
+  delete r.outcome
+}
+export function stopOutdatedRound(r: Room) {
+  if (!r.game || currentRules(r.game)) return false
+  clearRound(r)
+  r.rulesStopped = true
+  return true
 }
 export function nick(name: unknown) {
   if (typeof name !== 'string') throw new Notice('Hãy nhập tên người chơi.')
@@ -107,10 +126,8 @@ function archiveStart(r: Room) {
     ...(start.phase !== 'open' || (r.tape[0]?.id ?? 1) !== 1 ? { partial: true as const } : {}),
   })
   archiveBeat(replay, captureBeat(start, 'Thế cờ trước nước đầu tiên.'))
-  // A room created by an earlier build still has its most recent actions.
   for (const item of r.tape) {
-    const engine = replayArena(rules, item.revision)
-    const next = engine.step(
+    const next = rules.step(
       item.before,
       item.action,
       undefined,
@@ -146,7 +163,7 @@ function move(r: Room, initial: Action, now: number) {
   for (;;) {
     const s = r.game!,
       notes: string[] = []
-    r.tape.push({ id: ++r.seq, before: slim(s), action: a, revision: RULES_REVISION })
+    r.tape.push({ id: ++r.seq, before: slim(s), action: a })
     if (r.tape.length > 32) r.tape.shift()
     const next: State = rules.step(s, a, notes, archiveAction(replay, s, a))
     r.game = next
@@ -154,6 +171,7 @@ function move(r: Room, initial: Action, now: number) {
     if (a.kind !== 'pass' || (next.turn !== s.turn && stormOf(s)))
       record(r, s.turn, a.kind === 'allow' ? 1 - s.at : s.at, notes.join(' · '), r.seq)
     if (next.stormDraw) r.outcome = stormDrawText
+    if (next.winReason === 'closeFormation') r.outcome = closeFormationText
     if (next.won >= 0) r.timing = finishTime(r.timing, now)
     if (next.won >= 0 || next.drawWindow) return
     const list = rules.legal(next)
@@ -171,6 +189,7 @@ function finish(r: Room, side: Side, won: Side | 2, text: string, now: number) {
   record(r, s.turn, side, text)
 }
 export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
+  if (stopOutdatedRound(r)) throw new Notice(stoppedRulesText)
   const p = r.seats[seat]
   const reject = () => {
     throw new Notice('Thao tác đã hết hiệu lực. Bàn đã được đồng bộ lại.')
@@ -203,6 +222,7 @@ export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
         pair.flatMap((x) => [0, 1, 2, 3].map((color) => x.ids![x.hues!.indexOf(color)])),
       )
       r.timing = { startedAt: now }
+      delete r.rulesStopped
       archiveStart(r)
     }
     return
@@ -212,19 +232,7 @@ export function apply(r: Room, seat: Side, c: Command, now = Date.now()) {
   if (s.won !== -1) {
     if (c.op !== 'rematch') return reject()
     p.again = true
-    if (r.seats.every((x) => x.again)) {
-      r.round++
-      r.seats = r.seats.map(({ name }) => ({ name }))
-      r.history = []
-      r.tape = []
-      delete r.replay
-      r.seq = 0
-      delete r.first
-      delete r.game
-      delete r.timing
-      delete r.offered
-      delete r.outcome
-    }
+    if (r.seats.every((x) => x.again)) clearRound(r)
     return
   }
   const who = 'Phe ' + (side ? 'Q' : 'P')
@@ -277,13 +285,16 @@ function finishedReplay(r: Room, s: State): Battle['replay'] {
   if (!replay || r.first == null || s.won === -1) return
   const text =
     r.outcome ??
-    (s.stormDraw
-      ? stormDrawText
-      : s.won === 2
-        ? 'Hai phe hòa.'
-        : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
+    (s.winReason === 'closeFormation'
+      ? closeFormationText
+      : s.stormDraw
+        ? stormDrawText
+        : s.won === 2
+          ? 'Hai phe hòa.'
+          : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
   return {
     id: replay.id,
+    rulesRevision: s.rulesRevision,
     mode: 'pvp',
     names: [r.seats[r.first].name, r.seats[1 - r.first].name],
     endedAt: r.timing?.finishedAt ?? null,
@@ -318,9 +329,8 @@ function project(s: State, side: Viewer): State {
 function playback(item: Room['tape'][number], side: Viewer) {
   const { before, action: a } = item
   const frames: Frame[] = []
-  const engine = replayArena(rules, item.revision)
-  const farewell = a.kind === 'move' && hasFarewell(before, engine.legal(before))
-  engine.step(
+  const farewell = a.kind === 'move' && hasFarewell(before, rules.legal(before))
+  rules.step(
     before,
     a,
     undefined,
@@ -352,9 +362,11 @@ export function present(
   since: number,
   now = Date.now(),
 ): RoomView {
+  stopOutdatedRound(r)
   const p = r.seats[seat]
   const out: RoomView = {
     closed: r.closed,
+    rulesStopped: r.rulesStopped,
     code,
     rev,
     seat,
@@ -376,10 +388,7 @@ export function present(
       choices,
       farewell: hasFarewell(s, choices),
       events: r.tape.filter((item) => item.id > since).map((item) => playback(item, side)),
-      history: r.history.map((h) => {
-        const text = historyText(h.text)
-        return { ...h, text: seat === -1 ? publicText(text) : text }
-      }),
+      history: seat === -1 ? r.history.map((h) => ({ ...h, text: publicText(h.text) })) : r.history,
       ...(r.timing ? { elapsedMs: elapsedTime(r.timing, now) } : {}),
       ...(seat !== -1 && s.won >= 0 ? { replay: finishedReplay(r, s) } : {}),
       outcome: r.outcome,

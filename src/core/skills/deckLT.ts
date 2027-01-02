@@ -1,184 +1,207 @@
-import { COMBO_REVISION, type SkillTable, type SkillRule } from './types.ts'
-import { other, pairs, pushAllTwo, revealTarget, showSupportLaw } from './shared.ts'
-import { supportSame } from '../xungPhong.ts'
-const allyOnOtherRow: SkillRule['targets'] = ({ caster, allies, same, one }) => {
-  one(allies.filter((x) => !same(caster, x)))
+import { isMirror, mirrorAt, mirrorRow, onRow } from '../lienTran.ts'
+import { canRescue } from '../model.ts'
+import { giveOneForce, other, pairs } from './shared.ts'
+import type { EffectContext, SkillTable, TargetContext } from './types.ts'
+
+export const byColour = (lanes: number[]) => lanes.slice().sort((a, b) => (a % 4) - (b % 4))
+export const mirrorLanes = ({ men }: TargetContext, lanes: number[]) =>
+  lanes.filter((i) => mirrorAt(men, i))
+
+export function matchAcross({ friendly, pos, one }: TargetContext, last = 3) {
+  one(friendly.filter((i) => pos(i) !== pos(other(i)) && onRow(pos(other(i)), 1, last)))
+}
+export const placeAcross = ({ x, pos, move }: EffectContext) => {
+  move(x, pos(other(x)))
+}
+export function placePair({ move }: EffectContext, lane: number, row: number) {
+  move(lane, row)
+  move(other(lane), row)
 }
 
+export function returnMain({ state, pos, one }: TargetContext, max: number) {
+  const main = state.ltMain
+  if (!main?.paired || state.main < 0 || state.steps > max) return
+  const lane = state.main
+  const from = main.to - state.steps
+  if (onRow(from, 1, 3) && pos(lane) === main.to && pos(other(lane)) === from) one([lane])
+}
+export const restoreMain = ({ x, state, move }: EffectContext) => {
+  if (state.ltMain) move(x, state.ltMain.to - state.steps)
+}
+
+export const rescueTargets = ({ home, men, cards, one }: TargetContext) =>
+  one(home.filter((i) => canRescue(men[i]) && !cards[men[i].id].king))
+
+export const chargePair = (c: TargetContext) => c.one(mirrorLanes(c, c.allies).filter(c.low))
+export function paintTargets(c: TargetContext, split: boolean) {
+  if (!mirrorRow(c.men, c.caster)) return
+  const allies = mirrorLanes(c, c.beside).filter(c.low)
+  c.one(allies)
+  if (split) pairs(allies, (x, y) => c.add([x, y]))
+}
+export function paintCharge({ caster, list, pos, move, force }: EffectContext) {
+  move(caster, pos(caster) - 1)
+  for (const lane of list) force(lane, list.length === 1 ? 2 : 1)
+}
+export const fallCharge = (c: TargetContext) => {
+  c.rows(mirrorLanes(c, c.friendly), (row) =>
+    pairs(row, (x, y) => {
+      if (c.low(x) || c.low(y)) c.add([x, y])
+    }),
+  )
+}
+
+export function raiseRow(c: TargetContext, third: boolean) {
+  const { cards, men, pos, same, add } = c
+  const options = mirrorLanes(c, c.friendly).filter((i) => pos(i) < 4)
+  for (const x of options) {
+    if (cards[men[x].id].king) continue
+    const row = options.filter((i) => i !== x && same(i, x))
+    for (const y of row) add([x, y])
+    if (third) pairs(row, (y, z) => add([x, y, z]))
+  }
+}
+export function liftPairs(c: EffectContext) {
+  for (const lane of byColour(c.list)) placePair(c, lane, c.pos(lane) + 1)
+  c.force(c.x, 1)
+}
+
+export function pairedJudgment(c: TargetContext, across = false) {
+  const options = mirrorLanes(c, c.enemies)
+  for (const x of options)
+    for (const y of options)
+      if (x !== y && (c.same(x, y) || (across && [x, y].includes(c.across)))) c.add([x, y], [x, y])
+}
+export const pushJudgment = ({ x, multi }: EffectContext) => multi((i) => (i === x ? 2 : 1))
+export const exposedVerdict = (c: TargetContext) =>
+  c.push(mirrorLanes(c, c.enemies).filter((i) => c.pos(i) >= 2 && !c.hidden(i)))
+
 export const deckLT = {
-  // Vua Gương
   'LT-V:0': {
-    targets({ friendly, enemies, out, paired, add }) {
-      if (friendly.some((j) => out(j) && paired(j, friendly)))
-        pairs(enemies, (x, y) => add([x, y], [x, y]))
+    targets({ friendly, pos, add }) {
+      pairs(friendly, (x, y) => {
+        const row = pos(other(x))
+        if (row === pos(other(y)) && onRow(row, 1, 3) && (pos(x) !== row || pos(y) !== row))
+          add([x, y])
+      })
     },
-    resolve({ multi }) {
-      multi(1)
-    },
-  },
-  'LT-V:1': {
-    targets({ caster, enemies, same, push }) {
-      push(enemies.filter((j) => same(j, caster)))
-    },
-    resolve({ x, expose, push }) {
-      expose(x)
-      push(x, 1)
+    resolve({ list, move, pos }) {
+      for (const lane of list) move(lane, pos(other(lane)))
     },
   },
+  'LT-V:1': { targets: (c) => matchAcross(c), resolve: placeAcross },
   'LT-V:2': {
-    targets({ caster, enemies, same, add }) {
-      for (const x of enemies)
-        if (same(x, caster)) for (const y of enemies) if (x !== y) add([x, y], [x, y])
+    targets({ friendly, pos, add }) {
+      pairs(friendly, (x, y) => {
+        if (
+          pos(x) !== pos(y) &&
+          (isMirror(pos(y), pos(other(x))) || isMirror(pos(x), pos(other(y))))
+        )
+          add([x, y])
+      })
     },
-    resolve({ x, multi }) {
-      multi((k) => (k === x ? 2 : 1))
+    resolve({ x, y, swap }) {
+      swap(x, y)
     },
   },
   'LT-V:3': {
-    targets({ actor, enemies, beside, add }) {
-      if (actor.p && beside.length) pairs(enemies, (x, y) => add([x, y], [x, y]))
+    targets({ friendly, pos, add }) {
+      for (const anchor of friendly) {
+        const row = pos(anchor)
+        if (!onRow(row, 1, 3)) continue
+        pairs(
+          friendly.filter((i) => pos(i) !== row),
+          (x, y) => {
+            if (pos(other(x)) === row || pos(other(y)) === row) add([anchor, x, y])
+          },
+        )
+      }
     },
-    resolve: pushAllTwo,
+    resolve({ x, list, pos, move }) {
+      for (const lane of list.slice(1)) move(lane, pos(x))
+    },
   },
-  'LT-V:4': {
-    targets({ caster, advanced, same, add }) {
-      const row = advanced.filter((j) => same(caster, j))
-      if (row.length >= 2) add(row, row)
-    },
-    resolve({ row, expose, move, multi }) {
-      const allies = row()
-      multi(3, (k) => expose(k))
-      for (const k of allies) move(k, 0)
-    },
-  },
-
-  // Người vẽ cầu
+  'LT-V:4': { targets: (c) => raiseRow(c, false), resolve: liftPairs },
   'LT-C:0': {
-    targets({ friendly, pos, one }) {
-      one(friendly.filter((x) => pos(x) !== 2))
-    },
-    resolve({ caster, x, move, force }) {
-      move(x, 2)
-      force(caster, 1)
+    targets: (c) => matchAcross(c),
+    resolve(c) {
+      placeAcross(c)
+      c.force(c.caster, 1)
     },
   },
   'LT-C:0L': {
     targets({ enemies, pos, one }) {
-      one(enemies.filter((x) => pos(x) !== 2))
+      one(enemies.filter((i) => pos(i) !== pos(other(i)) && onRow(pos(other(i)), 1, 3)))
     },
-    resolve({ x, move }) {
-      move(x, 2)
-    },
+    resolve: placeAcross,
   },
-  'LT-C:1': {
-    targets({ friendly, enemies, pos, push }) {
-      if (friendly.some((j) => pos(j) === 2)) push(enemies.filter((x) => pos(x) === 2))
-    },
-    resolve({ x, push }) {
-      push(x, 1)
-    },
-  },
+  'LT-C:1': { targets: (c) => returnMain(c, 1), resolve: restoreMain },
   'LT-C:2': {
-    targets({ allies, pos, low, one }) {
-      one(allies.filter((x) => pos(x) !== 2 || low(x)))
+    targets(c) {
+      c.one(mirrorLanes(c, c.friendly).filter((i) => c.pos(i) >= 2))
     },
-    resolve({ x, move, force }) {
-      move(x, 2)
-      force(x, 1)
+    resolve(c) {
+      placePair(c, c.x, c.pos(c.x) - 1)
     },
   },
   'LT-C:3': {
-    targets({ enemies, pos, add, one }) {
-      const moved = enemies.filter((x) => pos(x) !== 2)
-      one(moved)
-      pairs(moved, (x, y) => add([x, y]))
-    },
-    resolve({ list, expose, move }) {
-      for (const k of list) {
-        move(k, 2)
-        expose(k)
-      }
+    targets: rescueTargets,
+    resolve({ x, rescue }) {
+      rescue(x)
     },
   },
-
-  // Họa sư
   'LT-H:0': {
-    targets: allyOnOtherRow,
-    resolve({ caster, x, pos, move, force }) {
-      move(x, pos(caster))
-      force(x, 1)
+    targets: chargePair,
+    resolve(c) {
+      giveOneForce(c)
+      if (c.pos(c.x) === c.pos(c.caster) && mirrorAt(c.men, c.caster)) c.force(c.caster, 1)
     },
   },
   'LT-H:1': {
-    targets({ actor, beside, on, hidden, one }) {
-      if (actor.p) one(beside.map(other).filter((j) => on(j) && hidden(j)))
+    targets(c) {
+      const { main, ltMain } = c.state
+      if (
+        ltMain &&
+        c.allies.includes(main) &&
+        c.pos(main) === ltMain.to &&
+        mirrorAt(c.men, main) &&
+        c.low(main)
+      )
+        c.one([main])
     },
-    resolve: revealTarget,
+    resolve: giveOneForce,
   },
-  'LT-H:2': {
-    targets: allyOnOtherRow,
-    resolve({ caster, x, pos, move, force }) {
-      move(caster, pos(x))
-      force(x, 2)
-    },
-  },
+  'LT-H:2': { targets: (c) => paintTargets(c, false), resolve: paintCharge },
   'LT-H:3': {
-    targets({ state, friendly, low, add }) {
-      pairs(friendly, (x, y) => {
-        if (supportSame(state, x, y) && (low(x) || low(y))) add([x, y])
-      })
-    },
-    resolve(c) {
-      const { state, x, y, force } = c
-      if (!supportSame(state, x, y)) return
-      showSupportLaw(c, x, y)
-      force(x, 2)
-      force(y, 2)
+    targets: fallCharge,
+    resolve({ list, force }) {
+      for (const lane of list) force(lane, 1)
     },
   },
-
-  // Phán quan
   'LT-P:0': {
-    targets({ revision, caster, enemies, pos, low, hidden, same, paired, one, add }) {
-      if (revision >= COMBO_REVISION) {
-        one(enemies.filter((x) => paired(x, enemies) && (hidden(x) || low(caster))))
-        return
-      }
-      for (const x of enemies)
-        for (const y of enemies)
-          if (x !== y && same(x, y) && (hidden(x) || pos(y) < 4 || low(caster))) add([x, y])
+    targets(c) {
+      c.one(mirrorLanes(c, c.enemies).filter(c.hidden))
     },
-    resolve({ revision, caster, x, y, pos, expose, move, force }) {
+    resolve({ caster, x, expose, force }) {
       expose(x)
-      if (revision < COMBO_REVISION) move(y, Math.min(4, pos(y) + 1))
       force(caster, 1)
     },
   },
   'LT-P:1': {
-    targets({ men, enemies, add, rows }) {
-      rows(enemies, (row) => {
-        if (row.some((x) => men[x].n)) add(row)
-      })
+    targets(c) {
+      c.push(mirrorLanes(c, c.enemies))
     },
-    resolve({ list, force }) {
-      for (const k of list) force(k, -1)
-    },
-  },
-  'LT-P:2': {
-    targets({ enemies, same, add }) {
-      pairs(enemies, (x, y) => {
-        if (same(x, y)) add([x, y], [x, y])
-      })
-    },
-    resolve({ list, pos, expose, multi }) {
-      multi(1)
-      for (const k of list) if (pos(k) < 5) expose(k)
+    resolve({ x, force, push }) {
+      force(x, -1)
+      push(x, 1)
     },
   },
+  'LT-P:2': { targets: (c) => pairedJudgment(c), resolve: pushJudgment },
   'LT-P:3': {
-    targets({ enemies, add, rows }) {
-      rows(enemies, (row) => add(row, row))
+    targets: exposedVerdict,
+    resolve({ x, move, push }) {
+      move(other(x), 0)
+      push(x, 3)
     },
-    resolve: pushAllTwo,
   },
 } satisfies SkillTable

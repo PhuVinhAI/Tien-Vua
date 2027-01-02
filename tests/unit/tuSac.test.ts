@@ -6,11 +6,10 @@ import { apply, create, present, rules } from '../../server/game'
 import { createStrategists } from '../../src/core/ai'
 import { type State, type Action, type Side } from '../../src/core/model'
 import { qualifies } from '../../src/core/promotion'
-import { replayArena } from '../../src/core/replay'
+
 import { RULES_REVISION } from '../../src/core/skills/types'
 import { spreadColors, sameShade, palette } from '../../src/core/tileFormation'
-import { E, list, caption, type Match } from '../../src/features/duel/match'
-import { framesFrom, recordAction } from '../../src/features/duel/recording'
+import { E, list, caption } from '../../src/features/duel/match'
 import { lockHint } from '../../src/features/duel/prompts'
 import { aimOptions, landings } from '../../src/features/duel/targeting'
 import { profileOf } from '../../src/domain/origins'
@@ -75,15 +74,17 @@ const cases: [string, string, number[], string][] = [
   ['TS-X:3', '00000000', [6, 4], '00003020'],
   ['TS-H:0', '30000000', [0], '30000000'],
   ['TS-H:1', '00000000', [0], '00010000'],
-  ['TS-H:2', '00000000', [0], '00010000'],
+  ['TS-H:2', '10000000', [0], '10020000'],
   ['TS-H:3', '30000000', [0], '30003000'],
 ]
 it.each(cases)('%s · vị trí, nhận Lực và phản ứng trên cầu', (code, row, targets, result) => {
   let s = board(row)
   if (['TS-H:0', 'TS-H:2'].includes(code)) {
     s.who = s.at = 1
-    delete s.xpRules
-    s = E.step(s, pick(s, 'XP-V:0', [0]))
+
+    s.teams[1] = list('TC')
+    s.teams[1].forEach((id, i) => (s.men[i + 4].id = id))
+    s = E.step(s, pick(s, 'TC-C:2', [0]))
     expect(s.ask).toBe('block')
   }
   if (code === 'TS-X:0') {
@@ -364,42 +365,6 @@ it('hồi đèn L1 mở lại Điểm sắc khi dấu đẩy vẫn còn trong đ
   expect(recharged.men[2].d).toBe('pushed')
   expect(pick(recharged, 'TS-V:1', [7])).toBeDefined()
 })
-
-it('phát lại bản ghi qua mốc 85–86 giữa đợt, giữ lựa chọn và hiệu ứng cũ', () => {
-  const old = replayArena(E, 85)
-  const full = board('11111111')
-  expect(cells(old.step(full, pick(full, 'TS-V:4', [4, 5, 6, 7], old)))).toBe('11113333')
-  full.men[3].p = 6
-  expect(old.legal(full).some((a) => a.kind === 'promote' || a.code === 'TS-V:4')).toBe(false)
-  full.men[0].form = 'TS-B'
-  expect(old.legal(full).some((a) => a.code === 'TS-B:4')).toBe(false)
-
-  const [s, move] = enemyPush(0, '11061111', old)
-  const match: Match = { s, me: 0, bot: 'XP', difficulty: 'normal', history: [] }
-  recordAction(match, move)
-  match.s = old.step(match.s, move)
-  const pass = pick(match.s, 'pass', undefined, old)
-  recordAction(match, pass)
-  match.s = old.step(match.s, pass)
-  const record = match.recording![0]
-  record.revisions = [{ from: 0, revision: 85 }]
-  expect(old.legal(match.s)).toEqual([{ kind: 'pass' }])
-  expect(cells(framesFrom(match, s.turn).at(-1)!.state)).toBe('11161111')
-  for (const code of ['TS-V:1', 'allow']) {
-    const a = pick(match.s, code)
-    recordAction(match, a)
-    match.s = E.step(match.s, a)
-  }
-  expect(record.revisions).toEqual([
-    { from: 0, revision: 85 },
-    { from: 2, revision: RULES_REVISION },
-  ])
-  for (const offset of [0, 2, 3]) {
-    const last = framesFrom(match, s.turn, offset).at(-1)!.state
-    expect(cells(last)).toBe('11162111')
-    expect(last.men[4].known).toBe(true)
-  }
-})
 it('PvP phát lại Vương Uy ba màu và chỉ công khai quân đã lộ', () => {
   const r = create('P')
   r.seats.push({ name: 'Q' })
@@ -407,7 +372,7 @@ it('PvP phát lại Vương Uy ba màu và chỉ công khai quân đã lộ', ()
   r.game = board('11162222')
   const a = pick(r.game, 'TS-V:4', [4, 5, 7])
   apply(r, 0, { op: 'play', key: rules.actionKey(a) })
-  expect(r.tape.at(-1)?.revision).toBe(RULES_REVISION)
+  expect(r.tape.at(-1)?.before.rulesRevision).toBe(RULES_REVISION)
   for (const viewer of [-1, 0, 1] as const) {
     const event = present(r, viewer, 'ABC', 1, 0).battle!.events.at(-1)!
     for (const frame of event.frames) {

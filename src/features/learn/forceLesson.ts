@@ -1,12 +1,15 @@
 import { action, allow, block, doStep as step, pass, push, use, type Lesson } from './course'
 
-const freeL1 = { cmd: 5, pos: [0, 0, 0, 0, 1, 4], force: { 0: 1 } }
+const freeL1 = { p: 'LT', cmd: 5, pos: [0, 0, 0, 0, 1, 4], force: { 0: 1 } }
 const flag = { p: ['XP-V', 'HB1-CK', 'LT-H', 'XP-T'], pos: [0, 2, 2, 0, 0, 2, 1] }
-const painter = { p: ['LT-V', 'LT-C', 'LT-H', 'XP-T'], pos: [0, 0, 1] }
+const guard = { p: ['LT-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [2, 2, 3, 2, 0, 2, 1, 0] }
+const general = { p: ['TC-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [3, 3, 3, 5, 3, 3, 3, 0] }
+const supply = use('HB1-HV:1', 0)
+const routes = use('TC-V:3', 0, 1)
 
 export const forceLesson: Lesson = {
   id: 'mat-dich',
-  version: 2,
+  version: 3,
   name: 'Lực và hồi chiêu',
   objective: 'Đọc ba đèn Lực, khai L1–L3 và bật lại đúng đèn để hồi chiêu.',
   overview: [
@@ -20,49 +23,49 @@ export const forceLesson: Lesson = {
   steps: [
     {
       title: 'Đọc đèn Lực',
-      example: { pos: [0, 0, 1, 0, 0, 0, 1] },
+      example: guard,
       ...step(
-        use('XP-G:0', 6),
-        'Giáo úy có 0 Lực. Mở thẻ xem L1–L3 rồi khai So giáo.',
-        'So giáo cho Giáo úy 1 Lực. Đèn đầu sáng và Móc giáp đủ Lực để khai.',
+        use('LT-H:0', 1),
+        'Hộ vệ có 0 Lực. Dùng Chấm son lên Hộ vệ trong cặp ngang.',
+        'Đèn đầu của Hộ vệ sáng. Chuyền khiên đã đủ Lực để khai.',
       ),
     },
     {
       title: 'Khai L1',
       ...step(
-        use('XP-G:1', 6),
-        'Giáo úy có 1 Lực. Khai Móc giáp vào quân đối diện.',
-        'Móc giáp trả 1 Lực, đèn đầu tắt. L1 đã dùng trong lượt này.',
+        supply,
+        'Hộ vệ có 1 Lực. Dùng Chuyền khiên cho Vua Gương cùng hàng.',
+        'Hộ vệ trả 1 Lực, đèn đầu tắt. L1 đã dùng trong lượt này.',
       ),
     },
     {
       title: 'Hồi L1',
       ...step(
-        use('XP-T:0', 2),
-        'Dùng Dẫn quân của Thám mã để cho Giáo úy lại 1 Lực.',
-        'Đèn đầu của Giáo úy sáng lại. Móc giáp hồi ngay trong lượt.',
+        use('XP-T94:0', 1),
+        'Dùng Tiếp Sức của Thám mã cấp lại 1 Lực cho Hộ vệ đang ở ngay sau Họa sư.',
+        'Đèn đầu của Hộ vệ sáng lại. Chuyền khiên hồi ngay trong lượt.',
       ),
     },
     {
       title: 'Khai lại L1',
       ...step(
-        use('XP-G:1', 6),
-        'Khai lại Móc giáp trên cùng quân đối diện.',
-        'Giáo úy dùng Móc giáp lần hai trong cùng lượt và trả thêm 1 Lực.',
+        supply,
+        'Dùng Chuyền khiên lần hai cho Vua Gương.',
+        'Hộ vệ chuyển thêm 1 Lực và đèn đầu lại tắt.',
       ),
     },
     {
       title: 'L1 · Phí 0 Lực',
       example: freeL1,
       ...step(
-        use('XP-V:1', 4),
-        'Bá Vương đủ 1 Lực. Thử Chọc thủng miễn phí lên Q · Vàng.',
-        'Bá Vương giữ 1 Lực. Chọc thủng vẫn được tính là đã dùng L1.',
+        use('LT-V:1', 0),
+        'Vua Gương có 1 Lực. Dùng Canh gương để đặt Vua vào cặp Vàng.',
+        'Vua giữ 1 Lực. Canh gương vẫn được tính là đã dùng L1.',
       ),
     },
     {
       title: 'Bật đèn thứ hai',
-      example: { ...flag, pos: [0, 1, 2, 0, 0, 2, 1], force: { 1: 1, 5: 1, 6: 1 } },
+      example: { ...flag, force: { 1: 1, 5: 1, 6: 1 } },
       ...step(
         use('LT-H:0', 1),
         'Chưởng kỳ còn thiếu đèn thứ hai. Dùng Chấm son lên Chưởng kỳ.',
@@ -98,19 +101,19 @@ export const forceLesson: Lesson = {
     },
     {
       title: 'Bật đèn thứ ba',
-      example: { ...painter, pos: [0, 0, 1, 5], force: { 1: 2, 3: 1 } },
+      example: { ...general, force: { 0: 2, 3: 1 } },
       ...step(
-        use('LT-H:0', 1),
-        'Bắc nhịp còn thiếu 1 Lực. Dùng Chấm son lên Người vẽ cầu.',
-        'Người vẽ cầu đạt 3 Lực. Đèn thứ ba sáng và Bắc nhịp đủ Lực để khai.',
+        use('LT-H:0', 0),
+        'Chia đường còn thiếu 1 Lực. Dùng Chấm son lên Nhân Vương.',
+        'Nhân Vương đủ 3 Lực. Đèn thứ ba sáng và Chia đường có thể khai.',
       ),
     },
     {
       title: 'Khai L3',
       ...step(
-        use('LT-C:3', 5),
-        'Dùng Bắc nhịp lên riêng Q · Xanh nhạt rồi xác nhận.',
-        'Bắc nhịp cần 3 Lực, trả 1. Người vẽ cầu còn 2 Lực và đèn ba tắt.',
+        routes,
+        'Dùng Chia đường lên Nhân Vương và Hộ vệ rồi xác nhận.',
+        'Vua trả 2 Lực, lùi hai ô và nhận lại 1 Lực. Vua còn 2 Lực, đèn thứ ba tắt.',
       ),
     },
     {
@@ -124,33 +127,33 @@ export const forceLesson: Lesson = {
     {
       title: 'Trao Lực để hồi L3',
       ...step(
-        action('gift', 1),
-        'Trao 1 Lực thưởng cho Người vẽ cầu đang có 2 Lực.',
-        'Đèn thứ ba của Người vẽ cầu sáng lại. Bắc nhịp hồi ngay trong lượt.',
+        action('gift', 0),
+        'Trao 1 Lực thưởng cho Nhân Vương đang có 2 Lực.',
+        'Đèn thứ ba của Vua sáng lại. Chia đường hồi ngay trong lượt.',
       ),
     },
     {
       title: 'Khai lại L3',
       ...step(
-        use('LT-C:3', 6),
-        'Khai lại Bắc nhịp lên riêng Q · Xanh dương.',
-        'Bắc nhịp dùng được lần hai trong lượt và trả thêm 1 Lực.',
+        routes,
+        'Dùng lại Chia đường lên Nhân Vương và Hộ vệ ở ô 1.',
+        'Cả hai quân lùi về gốc. Nhân Vương còn 2 Lực và đèn thứ ba tắt.',
       ),
     },
     {
       title: 'Chiêu bị chặn',
-      example: { ...painter, force: { 1: 3 } },
+      example: { ...general, force: { 0: 3 } },
       ...step(
-        use('LT-C:3', 5),
-        'Thử Bắc nhịp lên Q · Xanh nhạt. Lần này Q sẽ Kháng Chỉ.',
-        'Đích giữ ô cũ. Người vẽ cầu vẫn mất 1 Lực và đã dùng L3.',
+        routes,
+        'Thử Chia đường lần nữa. Lần này Q sẽ Kháng Chỉ.',
+        'Cả hai quân giữ ô. Nhân Vương trả 2 Lực và đã dùng L3.',
         block,
       ),
     },
     {
       title: 'Trao Lực cho quân ở Vực',
       example: {
-        ...painter,
+        ...general,
         pos: [0, 0, 5, 5],
         force: { 0: 3, 1: 3, 2: 2, 3: 1 },
         lead: [action('banish', 3)],
@@ -163,11 +166,11 @@ export const forceLesson: Lesson = {
     },
     {
       title: 'Hồi khi sang lượt',
-      example: { ...freeL1, lead: [use('XP-V:1', 4), allow, pass, pass, push(5, 1), pass] },
+      example: { ...freeL1, lead: [use('LT-V:1', 0), allow, pass, pass, push(5, 1), pass] },
       ...step(
         pass,
-        'Bá Vương đã dùng L1 từ trước cú chính. Chọn Sang lượt ở Vực.',
-        'Lượt Q bắt đầu. Hai phe xóa dấu đã dùng, Bá Vương giữ 1 Lực.',
+        'Vua Gương đã dùng L1 trước cú chính. Chọn Sang lượt ở Vực.',
+        'Lượt Q bắt đầu. Hai phe xóa dấu đã dùng, Vua Gương giữ 1 Lực.',
       ),
     },
   ],

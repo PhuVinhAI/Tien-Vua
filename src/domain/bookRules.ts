@@ -1,12 +1,12 @@
-import { formById } from '../core/promotion.ts'
+import { formById, promotionRank } from '../core/promotion.ts'
 import type { Book, Piece, Skill } from './types.ts'
-export function uyName(form?: string | null) {
-  const title = form?.split(' · ').at(-1)
-  if (title === 'Thánh Vương') return 'Thánh Uy'
-  if (title === 'Thần Vương') return 'Thần Uy'
+export function uyName(formId?: string) {
+  const rank = promotionRank(formById(formId))
+  if (rank?.tone === 'holy') return 'Thánh Uy'
+  if (rank?.tone === 'divine') return 'Thần Uy'
 }
 
-export const bname = (b: number, skill?: Pick<Skill, 'type'>, form?: string | null) =>
+export const bname = (b: number, skill?: Pick<Skill, 'type'>, formId?: string) =>
   skill?.type === 'I'
     ? 'VL'
     : skill?.type === 'M'
@@ -14,7 +14,7 @@ export const bname = (b: number, skill?: Pick<Skill, 'type'>, form?: string | nu
       : skill?.type === 'T' || skill?.type === 'K'
         ? 'Tuyệt Kỹ'
         : b === 4
-          ? (uyName(form) ?? 'VU')
+          ? (uyName(formId) ?? 'VU')
           : 'L' + b
 export const modes = {
   rush: 'Song kiếm',

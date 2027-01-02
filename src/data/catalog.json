@@ -201,184 +201,205 @@
     "kind": "deck",
     "name": "Liên Trận",
     "style": "link",
-    "tagline": "Vua Gương · 3 tướng",
+    "tagline": "Vua dàn hàng · Tướng phá trận",
     "members": [
       {
         "id": "LT-V",
         "name": "Vua Gương",
         "king": true,
-        "role": "Đánh hai hướng",
+        "role": "Mở thế",
         "skills": [
           {
             "type": "I",
-            "name": "Song kích",
-            "brief": "Mỗi địch bị đẩy 1 bước",
-            "text": "Đẩy 2 quân địch khác nhau, mỗi quân 1 bước.",
+            "name": "Song chỉnh",
+            "brief": "Hai quân nhà vào cùng hàng địch",
+            "text": "Chọn hai quân nhà có địch đối diện cùng ở ô 1–3, ít nhất một quân nhà khác hàng. Đặt hai quân nhà vào hàng đó. Giữ kín cầu của Vua.",
             "cost": 0,
-            "when": "Có 2 quân nhà cùng hàng ngoài gốc."
+            "when": "Cần hai địch cùng hàng 1–3 và ít nhất một quân nhà đối diện chưa ghép."
           },
           {
             "type": "X",
-            "name": "Soi bóng",
-            "brief": "Ép lộ rồi đẩy 1 bước",
-            "text": "Ép lộ 1 quân địch cùng hàng với bản thân rồi đẩy nó 1 bước.",
+            "name": "Canh gương",
+            "brief": "Đặt quân nhà ngang địch đối diện",
+            "text": "Chọn một quân nhà khác ô với địch đối diện ở ô 1–3. Đặt quân nhà vào ô của địch đối diện.",
+            "cost": 0,
+            "when": "Cần quân nhà khác ô với địch đối diện ở ô 1–3."
+          },
+          {
+            "type": "X",
+            "name": "Đổi tuyến",
+            "brief": "Đổi ô hai quân nhà, tạo cặp mới",
+            "text": "Chọn hai quân nhà khác hàng. Đổi ô của hai quân nếu sau đổi có ít nhất một cặp ngang mới.",
             "cost": 1,
-            "when": ""
+            "when": "Cần đổi ô hai quân nhà để tạo ít nhất một cặp ngang."
           },
           {
             "type": "X",
-            "name": "Hai mặt",
-            "brief": "Đẩy quân cùng hàng 2 bước, quân kia 1",
-            "text": "Chọn 2 quân địch khác nhau. Đẩy 1 quân cùng hàng với bản thân 2 bước và quân kia 1 bước.",
+            "name": "Dời hàng",
+            "brief": "Đặt hai quân nhà vào hàng mốc",
+            "text": "Chọn một quân nhà ở ô 1–3 làm mốc, rồi chọn hai quân nhà khác chưa ở hàng mốc. Đặt cả hai vào hàng mốc. Ít nhất một cầu phải tạo cặp ngang mới.",
             "cost": 2,
-            "when": ""
-          },
-          {
-            "type": "X",
-            "name": "Sóng đôi",
-            "brief": "Mỗi địch bị đẩy 2 bước",
-            "text": "Đẩy 2 quân địch khác nhau, mỗi quân 2 bước.",
-            "cost": 3,
-            "when": "Có đồng minh cùng hàng với bản thân ngoài gốc."
+            "when": "Cần hàng mốc 1–3 và hai quân khác hàng, trong đó có một quân đối diện địch ở hàng mốc."
           },
           {
             "type": "B",
-            "name": "Thiên kính",
-            "brief": "Ép lộ và đẩy 3 · Quân nhà cùng hàng về gốc",
-            "text": "Ép lộ và đẩy mỗi quân địch ở hàng đó 3 bước. Đưa mọi quân nhà ở hàng đó về gốc.",
+            "name": "Nâng trận",
+            "brief": "Hai cặp cùng tiến 1 · Tướng +1 Lực",
+            "text": "Chọn một Tướng nhà thuộc cặp ngang, rồi một quân nhà ở cặp khác cùng hàng 1–3. Đặt hai đầu mỗi cặp lên một ô. Tướng đã chọn nhận 1 Lực.",
             "cost": 3,
-            "when": "Vua cùng hàng với ít nhất 2 quân địch ngoài gốc."
+            "when": "Cần hai cặp ngang cùng hàng 1–3, trong đó có một Tướng nhà."
           }
+        ],
+        "traits": [
+          "Đặt quân",
+          "Đổi hàng"
         ]
       },
       {
         "id": "LT-C",
         "name": "Người vẽ cầu",
         "king": false,
-        "role": "Đặt ô giữa",
+        "role": "Giữ thế",
         "skills": [
           {
             "type": "A",
             "name": "Kẻ vạch",
-            "brief": "Đặt vào ô 2 · Người vẽ cầu +1 Lực",
-            "text": "Chọn 1 quân nhà chưa ở ô 2 và đặt vào ô 2. Bản thân nhận 1 Lực.",
+            "brief": "Ghép một quân nhà · Bản thân +1 Lực",
+            "text": "Chọn một quân nhà khác ô với địch đối diện ở ô 1–3. Đặt quân nhà ngang với địch. Người vẽ cầu nhận 1 Lực.",
             "cost": 0,
-            "when": "",
+            "when": "Cần quân nhà khác ô với địch đối diện ở ô 1–3.",
             "reveal": {
               "type": "L",
               "name": "Tô nét",
-              "brief": "Đặt địch vào ô 2 · Không rơi",
-              "text": "Chọn 1 quân địch chưa ở ô 2 và đặt vào ô 2. Quân đó không rơi.",
+              "brief": "Đặt địch ngang quân nhà đối diện",
+              "text": "Chọn địch có quân nhà đối diện ở ô 1–3 và đứng khác ô. Đặt địch ngang với quân nhà đối diện.",
               "cost": 0,
-              "when": ""
+              "when": "Cần một địch khác ô với quân nhà đối diện ở ô 1–3."
             }
           },
           {
-            "type": "X",
-            "name": "Lệch nhịp",
-            "brief": "Đẩy địch ở ô 2 thêm 1 bước",
+            "type": "U",
+            "name": "Chêm trụ",
+            "brief": "Trả quân vừa đi Cú chính về cặp cũ",
+            "text": "Chọn quân vừa đi Cú chính 1 bước rời cặp ngang ở ô 1–3. Quân đó còn ở ô đáp và đầu đối diện còn ở ô cũ. Đặt quân vừa đi về ô cũ, giữ màu lệnh đã tính.",
             "cost": 1,
-            "text": "Nếu có quân nhà ở ô 2, đẩy 1 quân địch ở ô 2 thêm 1 bước.",
-            "when": ""
+            "when": "Cần Cú chính 1 bước vừa rời một cặp, hai đầu còn ở ô đáp và ô xuất phát."
           },
           {
             "type": "X",
-            "name": "Cầu nối",
-            "brief": "Đặt vào ô 2 · +1 Lực",
-            "text": "Đặt 1 đồng minh vào ô 2 rồi cho nó 1 Lực.",
+            "name": "Cầu lui",
+            "brief": "Cả cặp lùi 1",
+            "text": "Chọn một quân nhà trong cặp ngang ở ô 2–4. Đặt quân đó lùi 1 bước rồi đặt địch đối diện lùi 1 bước.",
             "cost": 1,
-            "when": ""
+            "when": "Cần cặp ngang ở ô 2–4."
           },
           {
             "type": "X",
             "name": "Bắc nhịp",
-            "brief": "Đặt vào ô 2 rồi ép lộ",
-            "text": "Đặt tối đa 2 quân địch vào ô 2. Ép lộ những quân vừa di chuyển.",
-            "cost": 1,
-            "when": ""
+            "brief": "Kéo Tướng vừa rơi lên ô 2",
+            "text": "Chọn một Tướng nhà vừa rơi đang trong Vực, chưa được kéo trong đợt này. Kéo Tướng lên ô 2, giữ Lực, dạng, thân phận và dấu kỹ năng.",
+            "cost": 2,
+            "when": "Cần Tướng nhà vừa rơi trong đợt, còn ở Vực và chưa được kéo."
           }
+        ],
+        "traits": [
+          "Nối lại cặp",
+          "Kéo khỏi Vực"
         ]
       },
       {
         "id": "LT-H",
         "name": "Họa sư",
         "king": false,
-        "role": "Ghép hàng",
+        "role": "Nối đòn",
         "skills": [
           {
             "type": "A",
             "name": "Chấm son",
-            "brief": "Cùng hàng với Họa sư · +1 Lực",
-            "text": "Chọn 1 đồng minh khác hàng. Đặt nó vào hàng của bản thân rồi cho nó 1 Lực.",
+            "brief": "Đồng minh ghép cặp +1 Lực",
+            "text": "Chọn một đồng minh trong cặp ngang còn chỗ nhận Lực. Đồng minh nhận 1 Lực. Nếu Họa sư đang trong một cặp khác cùng hàng, Họa sư cũng nhận 1 Lực.",
             "cost": 0,
-            "when": ""
+            "when": "Cần đồng minh thuộc cặp ngang và chưa đủ 3 Lực."
           },
           {
             "type": "U",
             "name": "Pha màu",
-            "brief": "Ép lộ địch đối diện đồng minh",
-            "text": "Ép lộ quân địch đối diện đồng minh đó.",
+            "brief": "Đồng minh vừa đi Cú chính ghép cặp +1 Lực",
+            "text": "Chọn đồng minh chưa đầy Lực vừa đi Cú chính, còn ở ô đáp và đang thuộc cặp ngang. Đồng minh nhận 1 Lực.",
             "cost": 0,
-            "when": "Có đồng minh cùng hàng với bản thân ngoài gốc."
+            "when": "Cần đồng minh ở ô đáp Cú chính, có cặp ngang và chưa đủ 3 Lực."
           },
           {
             "type": "X",
             "name": "Vẽ lại",
-            "brief": "Họa sư đến cùng hàng · Đồng minh +2 Lực",
-            "text": "Chọn 1 đồng minh khác hàng. Đặt bản thân vào hàng của đồng minh đó rồi cho đồng minh đó 2 Lực.",
-            "cost": 2,
-            "when": ""
+            "brief": "Họa sư lùi 1 · Đồng minh +2 Lực",
+            "text": "Họa sư thuộc hàng gương. Chọn đồng minh thuộc cặp khác cùng hàng, còn chỗ nhận Lực. Lùi Họa sư 1 bước, rồi cấp đồng minh 2 Lực.",
+            "cost": 1,
+            "when": "Cần Họa sư và một đồng minh chưa đầy Lực thuộc hai cặp cùng hàng."
           },
           {
             "type": "R",
             "name": "Tranh lưu",
-            "brief": "Mỗi quân nhà +2 Lực",
-            "text": "Cho 2 quân nhà cùng hàng mỗi quân 2 Lực.",
+            "brief": "Hai quân nhà cùng hàng gương mỗi quân +1 Lực",
+            "text": "Vừa rơi với 3 Lực và hiện còn đủ. Chọn hai quân nhà thuộc hai cặp cùng hàng, ít nhất một chưa đầy Lực. Mỗi quân nhận 1 Lực.",
             "cost": 0,
-            "when": ""
+            "when": "Cần hai cặp ngang cùng hàng và ít nhất một quân nhà chưa đủ 3 Lực."
           }
+        ],
+        "traits": [
+          "Cấp Lực"
         ]
       },
       {
         "id": "LT-P",
         "name": "Phán quan",
         "king": false,
-        "role": "Phạt tụ cụm",
+        "role": "Chốt đòn",
         "skills": [
           {
             "type": "L",
             "name": "Xử án",
-            "brief": "Soi 1 địch trong hàng · Phán quan +1 Lực",
-            "text": "Chọn một địch có đồng đội cùng hàng. Ép lộ địch đã chọn và cho Phán quan 1 Lực. Đích phải còn ẩn hoặc Phán quan chưa đủ 3 Lực.",
+            "brief": "Lộ một địch trong cặp · Bản thân +1 Lực",
+            "text": "Chọn một địch còn ẩn thuộc cặp ngang. Ép lộ địch đó. Phán quan nhận 1 Lực.",
             "cost": 0,
-            "when": ""
+            "when": "Cần địch còn ẩn trong một cặp ngang."
           },
           {
             "type": "X",
             "name": "Án phí",
-            "brief": "Rút 1 Lực mỗi địch trong hàng",
-            "text": "Chọn 1 hàng có ít nhất 2 quân địch. Rút 1 Lực của mỗi quân địch ở hàng đó.",
+            "brief": "Địch −1 Lực · Đẩy 1",
+            "text": "Chọn một địch thuộc cặp ngang. Rút 1 Lực của địch nếu có, rồi đẩy địch 1 bước.",
             "cost": 1,
-            "when": ""
+            "when": "Cần địch thuộc một cặp ngang."
           },
           {
             "type": "X",
             "name": "Đồng án",
-            "brief": "Đẩy mỗi địch 1 · Ép lộ nếu còn trên cầu",
-            "text": "Đẩy 2 quân địch cùng hàng, mỗi quân 1 bước. Ép lộ những quân trong số đó còn trên cầu.",
-            "cost": 2,
-            "when": ""
+            "brief": "Hai đích cùng hàng · Đẩy 2 rồi 1",
+            "text": "Chọn hai địch thuộc hai cặp ngang cùng hàng. Địch chọn trước bị đẩy 2 bước, địch chọn sau bị đẩy 1 bước. Giải quyết theo màu cầu.",
+            "cost": 1,
+            "when": "Cần hai địch thuộc hai cặp ngang cùng hàng."
           },
           {
-            "type": "V",
+            "type": "X",
             "name": "Đại án",
-            "brief": "Đẩy mỗi địch trong hàng 2 bước",
-            "text": "Chọn 1 hàng có ít nhất 2 quân địch. Đẩy mỗi quân địch ở hàng đó 2 bước.",
-            "cost": 0,
-            "when": ""
+            "brief": "Quân nhà về gốc · Đẩy địch 3",
+            "text": "Chọn địch đã lộ thuộc cặp ngang ở ô 2–4. Đưa quân nhà đối diện về gốc rồi đẩy địch 3 bước.",
+            "cost": 2,
+            "when": "Cần địch đã lộ thuộc cặp ngang ở ô 2–4."
           }
+        ],
+        "traits": [
+          "Ép Ấn",
+          "Đánh hai đích"
         ]
       }
+    ],
+    "plan": "Ghép các cặp đối diện để Chấm son tiếp Lực và Phán quan đánh. Khi lên Định Trận Vương, giữ bốn cặp qua lượt địch để mở Khép Trận.",
+    "plays": [
+      "Song chỉnh hoặc Kẻ vạch ghép cặp. Chấm son nạp Phán quan. Đồng án chọn địch bị đẩy xa hơn.",
+      "Nếu Kẻ vạch bị chặn, Người vẽ cầu đã lộ. Dùng Tô nét ghép từ đầu đối diện hoặc chờ Cú chính để Chêm trụ.",
+      "Tứ Kiều Đế cần ba cặp chung hàng và một cặp ngay trước. Giữ cùng thế từ đầu lượt đến lúc lên dạng."
     ]
   },
   {

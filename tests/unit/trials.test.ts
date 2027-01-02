@@ -57,6 +57,7 @@ test('the first pilot passes its skill window but still takes the compulsory mai
   s.at = s.who = 0
   s.cmd = 4
   s.men[1].p = s.men[2].p = 2
+  s.men[4].p = s.men[5].p = 2
   expect(E.legal(s).some((a) => a.kind === 'cast' && a.code === 'LT-V:0')).toBe(true)
   expect(thinkTrial(E, E.visible(s, 0), 'don-may').action).toEqual({ kind: 'pass' })
   s.phase = 'move'

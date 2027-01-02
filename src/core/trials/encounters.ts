@@ -81,12 +81,12 @@ export const trialEncounters = [
     id: 'song-kich',
     region: 'ben-may',
     kind: 'side',
-    title: 'Song kích',
+    title: 'Song chỉnh',
     opponent: 'Liên Trận',
     team: lienTran,
     after: 'giu-ben',
     difficulty: 'easy',
-    hint: 'Vua Gương tìm hai quân nhà đứng ngang hàng ngoài gốc để ra Song kích.',
+    hint: 'Vua Gương dàn hai cặp bằng Song chỉnh. Giữ hai quân ở hai hàng khác nhau để giảm cơ hội ghép.',
     lesson: 'ho-gia',
   },
   {
@@ -194,7 +194,7 @@ export const trialEncounters = [
     team: ['XP-V', 'XP-K', 'LT-C', 'HB1-QS'],
     after: 'nghenh-tien',
     difficulty: 'normal',
-    hint: 'Cầu nối cấp Lực cho Kỵ binh. Khi đủ 3 Lực, Kỵ binh có thể dùng Xung Kích để ép lộ và đẩy quân đối diện.',
+    hint: 'Kẻ vạch có thể ghép cặp cho Kỵ binh. Khi đủ 3 Lực, Kỵ binh có thể dùng Xung Kích để ép lộ và đẩy quân đối diện.',
     lesson: 'mat-dich',
   },
   {
@@ -218,7 +218,7 @@ export const trialEncounters = [
     team: ['LT-V', 'LT-C', 'HB1-HV', 'TC-C'],
     after: 'trieu-tien',
     difficulty: 'hard',
-    hint: 'Cầu nối và Chuyền khiên nạp Tên dài. Nếu hai quân của bạn tụ cùng hàng, Vua Gương có thể chuyển sang Thiên kính.',
+    hint: 'Chuyền khiên nạp Tên dài. Vua Gương dùng Song chỉnh và Nâng trận để xếp hàng cho Hộ vệ và Cung thủ.',
     lesson: 'hoi-chieu-vo-tan',
   },
   {

@@ -12,6 +12,8 @@ import {
   decodeReplays,
   displayBoard,
   encodeReplays,
+  outdatedReplay,
+  outdatedReplayText,
   replayFileLimit,
   type ReplayArchive,
 } from '../features/replay/format'
@@ -42,6 +44,7 @@ const filters = [
   ['bot', 'Đấu máy'],
   ['pvp', 'PvP'],
   ['imported', 'Đã nhập'],
+  ['outdated', 'Lỗi thời'],
 ] as const
 const filter = ref<(typeof filters)[number][0]>('all')
 const filtered = computed(() =>
@@ -49,7 +52,8 @@ const filtered = computed(() =>
     (r) =>
       filter.value === 'all' ||
       r.mode === filter.value ||
-      (filter.value === 'imported' && r.mine === undefined),
+      (filter.value === 'imported' && r.mine === undefined) ||
+      (filter.value === 'outdated' && outdatedReplay(r)),
   ),
 )
 const personal = computed(() => rows.value.filter((r) => r.mine !== undefined))
@@ -76,6 +80,7 @@ let refreshVersion = 0
 let stopWatching: (() => void) | undefined
 
 function result(r: ReplaySummary) {
+  if (outdatedReplay(r)) return { tone: 'outdated', text: 'Lỗi thời' }
   if (r.won === 2) return { tone: 'draw', text: 'Hòa' }
   if (r.mine === undefined)
     return { tone: r.won ? 'loss' : 'win', text: r.won ? 'Q thắng' : 'P thắng' }
@@ -156,8 +161,8 @@ async function importFiles(event: Event) {
   try {
     if (files.reduce((total, f) => total + f.size, 0) > replayFileLimit)
       throw Error('Hãy nhập tối đa 32 MB mỗi lần.')
-    const replays: ReplayArchive[] = []
-    for (const file of files) replays.push(...decodeReplays(await file.text()))
+    const replays: (ReplayArchive | ReplaySummary)[] = []
+    for (const file of files) replays.push(...decodeReplays(await file.text(), true))
     const imported = await addReplays(replays)
     say(
       imported.length
@@ -176,7 +181,10 @@ async function exportFiles(ids: string[]) {
   busy.value = true
   issue.value = ''
   try {
-    const replays = (await Promise.all(ids.map(getReplay))).filter((item) => item !== undefined)
+    const playable = new Set(rows.value.filter((row) => !outdatedReplay(row)).map((row) => row.id))
+    const replays = (await Promise.all(ids.filter((id) => playable.has(id)).map(getReplay))).filter(
+      (item) => item !== undefined,
+    )
     if (!replays.length) throw Error('Replay đã được xóa khỏi kho.')
     const json = encodeReplays(replays)
     if (new Blob([json]).size > replayFileLimit)
@@ -190,6 +198,10 @@ async function exportFiles(ids: string[]) {
   }
 }
 async function openReplay(row: ReplaySummary) {
+  if (outdatedReplay(row)) {
+    issue.value = outdatedReplayText
+    return
+  }
   if (busy.value) return
   busy.value = true
   issue.value = ''
@@ -308,7 +320,11 @@ function closeReplay() {
         <button type="button" :disabled="busy || !filtered.length" @click="selectFiltered">
           Chọn cả mục này
         </button>
-        <button type="button" :disabled="busy || !picked.size" @click="exportFiles([...picked])">
+        <button
+          type="button"
+          :disabled="busy || !rows.some((row) => picked.has(row.id) && !outdatedReplay(row))"
+          @click="exportFiles([...picked])"
+        >
           <Icon name="save" :size="17" />
           Xuất đã chọn
         </button>
@@ -385,7 +401,11 @@ function closeReplay() {
             </span>
           </div>
           <div class="archive-card-actions">
+            <span v-if="outdatedReplay(row)" class="archive-partial">
+              Dùng phiên bản luật khác · Không thể phát
+            </span>
             <button
+              v-else
               :id="'watch-' + row.id"
               type="button"
               class="archive-gold"
@@ -395,7 +415,12 @@ function closeReplay() {
               <Icon name="resume" :size="17" />
               Xem lại
             </button>
-            <button type="button" :disabled="busy" @click="exportFiles([row.id])">
+            <button
+              v-if="!outdatedReplay(row)"
+              type="button"
+              :disabled="busy"
+              @click="exportFiles([row.id])"
+            >
               <Icon name="save" :size="17" />
               Xuất
             </button>

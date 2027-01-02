@@ -1,52 +1,66 @@
-import { action, allow, block, doStep as step, pass, push, use, type Lesson } from './course'
+import {
+  action,
+  allow,
+  block,
+  doStep as step,
+  pass,
+  push,
+  retreat,
+  use,
+  type Example,
+  type Lesson,
+} from './course'
 
-const incomingOrder = {
+const order = use('XP-V94:0', 3)
+const incomingOrder: Example = {
   p: 'TC',
-  q: ['XP-T', 'XP-V', 'XP-G', 'XP-K'],
-  who: 1 as const,
-  pos: [3],
-  lead: [use('XP-V:0', 0)],
+  q: ['HT-N', 'HT-V', 'HT-L', 'HT-H'],
+  who: 1,
+  pos: [4, 0, 0, 0, 1],
+  shown: [4],
+  lead: [use('HT-V:0', 4)],
 }
-const twoPairs = {
-  p: ['XP-V', 'XP-T', 'LT-H', 'LT-C'],
+const raise = use('LT-V:4', 1, 0)
+const paint = use('LT-H:2', 0)
+const banish = action('banish', 3)
+const gift = action('gift', 0)
+const reset = action('reset', 0)
+const mirrors: Example = {
+  p: 'LT',
   q: 'TC',
-  pos: [1, 1, 2, 1, 1, 1, 2, 1],
-  force: { 0: 3, 2: 2, 3: 2 },
+  pos: [2, 2, 3, 5, 2, 2, 3, 0],
+  force: { 0: 3, 2: 2 },
 }
-const spentPower = [use('XP-V:4', 4, 6), pass]
-const resetKing = action('reset', 0)
-const addTwoForce = use('LT-H:2', 0)
-const addOneForce = use('LT-C:2', 0)
 
 export const kingLesson: Lesson = {
   id: 'ho-gia',
-  version: 2,
+  version: 3,
   name: 'Vương Lệnh và Vương Uy',
   objective: 'Tập ra lệnh khi Vua còn ẩn và khai Vương Uy khi đủ 3 Lực, đúng thế.',
   overview: [
     'Vương Lệnh (VL) của Vua gốc còn ẩn trên cầu dùng được khi đến quyền trong lượt mình. Trước và sau cú chính dùng chung một lần ra lệnh. Vương Lệnh miễn phí, công bố tên và đích, giữ kín màu Vua và giữ lệnh đẩy chính.',
     'Đối thủ có thể Kháng Chỉ hoặc dùng chiêu Chặn phù hợp với Vương Lệnh. Lượt ra lệnh vẫn tính đã dùng khi bị chặn. Quy Nguyên chính Vua mở lại Vương Lệnh ngay trong lượt.',
-    'Vương Uy (VU) cần Vua trên cầu, đủ 3 Lực và đúng thế ghi trên thẻ, khi đến quyền trong lượt mình. Khai VU làm Vua lộ và trả 3 Lực. VU thi triển ngay, kể cả khi đối thủ còn Ấn. Chỉ chiêu ghi rõ khắc chế VU mới chặn được.',
-    'Mỗi Vua có một quyền VU lúc bắt đầu ván. Sang lượt hoặc nạp lại Lực vẫn giữ dấu đã dùng VU. Quy Nguyên chính Vua tốn 1 Ấn, cấp lại quyền VU gốc và đưa Vua về 0 Lực. Thăng Vị cấp quyền VU của nhánh mới.',
+    'Vương Uy (VU) cần Vua trên cầu, đủ 3 Lực và đúng thế ghi trên thẻ. Khai làm Vua lộ và trả 3 Lực. Chỉ chiêu ghi rõ khắc chế Vương Uy mới chặn được.',
+    'Sang lượt hoặc nạp lại Lực vẫn giữ dấu đã dùng Vương Uy. Quy Nguyên chính Vua tốn 1 Ấn, cấp lại quyền Vương Uy gốc và đưa Vua về 0 Lực.',
   ],
   setup: {},
   steps: [
     {
       title: 'Ra Vương Lệnh',
-      example: { pos: [0, 0, 0, 0, 0, 0, 0, 1], seals: [0, 3] },
+      example: { seals: [0, 3] },
       ...step(
-        use('XP-V:0', 7),
-        'Bá Vương còn ẩn, có 0 Lực và 0 Ấn. Dùng Xé hàng lên Q · Hồng.',
-        'Xé hàng đẩy địch 1 ô. Bá Vương vẫn ẩn, lệnh đẩy chính giữ nguyên.',
+        order,
+        'Bá Vương chỉ huy khi còn ẩn. Dùng Điều Quân lên Thám mã ở P · Hồng.',
+        'Thám mã tiến tới ô 1. Bá Vương giữ kín màu cầu và lệnh đẩy chính giữ nguyên.',
       ),
     },
     {
       title: 'Vua tự nhận lệnh',
       example: { p: 'TC', pos: [1] },
       ...step(
-        use('TC-V:0', 0),
-        'Nhân Vương ở ô 1. Dùng Rút quân lên chính Vua để lùi về gốc.',
-        'Nhân Vương về gốc và vẫn ẩn. Đối thủ thấy lệnh và cầu được chọn.',
+        retreat(0),
+        'Dùng Rút quân để Nhân Vương lùi từ ô 1 về gốc.',
+        'Nhân Vương vẫn ẩn. Đối thủ thấy lệnh và cầu được chọn.',
       ),
     },
     {
@@ -54,8 +68,8 @@ export const kingLesson: Lesson = {
       example: incomingOrder,
       ...step(
         block,
-        'Q vừa dùng Xé hàng vào P · Vàng. Dùng Kháng Chỉ để chặn.',
-        'P trả 1 Ấn. Vua Q vẫn ẩn và lượt ra lệnh của Q đã được dùng.',
+        'Dẫn triều sắp đẩy P · Vàng khỏi mép. Dùng Kháng Chỉ để chặn.',
+        'P trả 1 Ấn. Triều Vương vẫn ẩn và Q đã dùng quyền ra lệnh.',
       ),
     },
     {
@@ -63,96 +77,98 @@ export const kingLesson: Lesson = {
       example: incomingOrder,
       ...step(
         use('TC-L:0', 0),
-        'Thử dùng Dựng khiên của Lính gác để chặn cùng Vương Lệnh.',
-        'Dựng khiên chặn Xé hàng. P giữ đủ 3 Ấn và Lính gác nhận 1 Lực.',
+        'Dùng Dựng khiên của Lính gác để chặn Dẫn triều.',
+        'P giữ đủ 3 Ấn. Lính gác lộ và nhận 1 Lực.',
       ),
     },
     {
       title: 'Qua cú chính',
-      example: { lead: [use('XP-V:0', 7), block, pass, pass, push(1, 1)] },
+      example: { lead: [order, block, pass, pass, push(1, 1)] },
       ...step(
         action('reset', 1),
-        'Xé hàng đã dùng trước cú chính. Thử Quy Nguyên Kỵ binh.',
+        'Điều Quân đã bị chặn trước cú chính. Bây giờ thử Quy Nguyên Kỵ binh.',
         'Kỵ binh về gốc. Dấu đã dùng Vương Lệnh của Bá Vương vẫn còn.',
       ),
     },
     {
       title: 'Quy Nguyên Vua',
-      ...step(
-        resetKing,
-        'Bây giờ Quy Nguyên chính Bá Vương.',
-        'Bá Vương về gốc, ẩn và còn 0 Lực. Vương Lệnh mở lại trong lượt.',
-      ),
+      ...step(reset, 'Quy Nguyên chính Bá Vương.', 'Vua về gốc, ẩn, còn 0 Lực. Điều Quân mở lại.'),
     },
     {
       title: 'Ra lệnh lần nữa',
       ...step(
-        use('XP-V:0', 7),
-        'Dùng lại Xé hàng lên Q · Hồng sau cú chính.',
-        'Xé hàng lần hai có hiệu lực. Bá Vương vẫn ẩn và lệnh đẩy giữ nguyên.',
+        order,
+        'Dùng lại Điều Quân lên Thám mã.',
+        'Thám mã tiến 1 ô. Lệnh đẩy chính giữ nguyên.',
       ),
     },
     {
       title: 'Vương Uy cần 3 Lực',
-      example: { ...twoPairs, pos: [1, 1, 0, 1, 1, 1, 0, 1], force: { 0: 2 } },
+      example: { ...mirrors, force: { 0: 2, 2: 2 } },
       ...step(
         use('LT-H:0', 0),
-        'Vạn mã còn thiếu 1 Lực. Dùng Chấm son lên Bá Vương.',
-        'Bá Vương đủ 3 Lực. Cặp Xanh nhạt và Hồng còn ngang hàng để khai Vạn mã.',
+        'Dùng Chấm son để cấp thêm 1 Lực cho Vua Gương trong cặp ngang.',
+        'Vua Gương đủ 3 Lực. Hai cặp Vàng và Xanh nhạt ở hàng 2 đủ thế dùng Nâng trận.',
       ),
     },
     {
       title: 'Vương Uy cần đúng thế',
-      example: { ...twoPairs, pos: [1, 0, 0, 0, 1, 1, 2, 0], force: { 0: 3 } },
+      example: { ...mirrors, pos: [2, 1, 3, 5, 2, 2, 3, 0] },
       ...step(
-        use('XP-T:0', 1),
-        'Bá Vương đủ 3 Lực. Dùng Dẫn quân đưa Thám mã ngang Q · Xanh nhạt.',
-        'Vạn mã mở khi có hai cặp đối diện ngang hàng ngoài gốc.',
+        use('LT-C:0', 1),
+        'Vua đủ 3 Lực. Dùng Kẻ vạch đưa Người vẽ cầu vào hàng gương.',
+        'Có hai cặp ở ô 2. Nâng trận có thể dùng lên hai cầu đó.',
       ),
     },
     {
       title: 'Khai Vương Uy',
       ...step(
-        use('XP-V:4', 4, 5),
-        'Dùng Vạn mã lên Q · Vàng và Q · Xanh nhạt.',
-        'Bá Vương lộ và trả 3 Lực. Hai đích bị đẩy ngay dù Q còn Ấn.',
+        raise,
+        'Dùng Nâng trận. Chọn Người vẽ cầu trước và Vua Gương sau.',
+        'Hai cặp tiến lên ô 3 và Người vẽ cầu nhận thêm 1 Lực. Vua lộ và trả 3 Lực.',
       ),
     },
     {
       title: 'Lấy lại quyền Vương Uy',
-      example: {
-        ...twoPairs,
-        lead: [...spentPower, addTwoForce, allow, pass, addOneForce, allow, pass],
-      },
+      example: { ...mirrors, lead: [raise, pass, paint, allow, pass, banish, gift, pass] },
       ...step(
-        resetKing,
-        'Đã nạp lại 3 Lực nhưng Vạn mã vẫn khóa. Quy Nguyên Bá Vương.',
-        'Bá Vương lấy lại quyền Vương Uy gốc. Vua về gốc với 0 Lực.',
+        reset,
+        'Vua đã nạp đủ 3 Lực nhưng Nâng trận vẫn khóa. Chọn Quy Nguyên Vua.',
+        'Vua về gốc với 0 Lực và được cấp lại quyền Vương Uy.',
       ),
     },
     {
       title: 'Tích lại 2 Lực',
-      example: { ...twoPairs, lead: [...spentPower, resetKing, pass] },
+      example: { ...mirrors, lead: [raise, pass, reset, pass, use('LT-C:0', 0), allow, pass] },
       ...step(
-        addTwoForce,
-        'Sau Quy Nguyên, dùng Vẽ lại của Họa sư để cho Bá Vương 2 Lực.',
-        'Bá Vương có lại 2 Lực. Vạn mã cần thêm đèn thứ ba.',
+        paint,
+        'Kẻ vạch đã đưa Vua trở lại hàng 3. Dùng Vẽ lại để nạp 2 Lực.',
+        'Vua có lại 2 Lực. Nâng trận cần thêm đèn thứ ba.',
       ),
     },
     {
       title: 'Bật đèn thứ ba',
       ...step(
-        addOneForce,
-        'Dùng Cầu nối của Người vẽ cầu cho Bá Vương thêm 1 Lực.',
-        'Bá Vương đủ 3 Lực. Hai cặp Xanh nhạt và Hồng còn đúng thế khai.',
+        banish,
+        'Tiễn Phán quan ở Vực để nhận 1 Lực thưởng.',
+        'Đến quyền chọn quân nhận Lực thưởng.',
+      ),
+    },
+    {
+      title: 'Trao Lực thưởng để khai lại',
+      ...step(
+        gift,
+        'Trao Lực thưởng cho Vua Gương.',
+        'Vua đủ 3 Lực và hai cặp còn ở hàng 3. Nâng trận đã mở lại.',
+        pass,
       ),
     },
     {
       title: 'Khai lại Vương Uy',
       ...step(
-        use('XP-V:4', 5, 7),
-        'Khai lại Vạn mã vào Q · Xanh nhạt và Q · Hồng.',
-        'Quy Nguyên đã cấp lại quyền. Vạn mã lần hai đẩy cả hai đích lên mép.',
+        raise,
+        'Dùng Nâng trận lần hai với cặp Xanh nhạt và Vàng ở hàng 3.',
+        'Hai cặp tiến đến mép 4. Vua Gương lộ và dùng 3 Lực, Người vẽ cầu nhận thêm 1 Lực.',
       ),
     },
   ],

@@ -406,6 +406,7 @@ body dialog.sky-window .sky-map .sky-node[aria-pressed='true'] .sky-tag {
     inset 0 0 0 4px #e1ba6459;
 }
 .sky-map .sky-tag b {
+  color: var(--form-name-ink, inherit);
   font: 700 clamp(16px, 2.65cqw, 28px) / 1.25 var(--serif);
 }
 @container (max-width: 540px) {
@@ -495,7 +496,7 @@ body dialog.sky-window .sky-map .sky-tag small {
   gap: 5px;
 }
 body dialog.sky-window .sky-book .codex-title h2 {
-  color: #ffe1a9;
+  color: var(--form-name-ink, #ffe1a9);
   line-height: 1.2;
   margin: 0;
   font-size: clamp(24px, 2.2vw, 36px);
@@ -515,6 +516,9 @@ body dialog.sky-window .sky-book .codex-title span {
 body dialog.sky-window .sky-book .codex-title small span {
   color: inherit;
   font: inherit;
+}
+.codex-title .profile-code {
+  white-space: nowrap;
 }
 .sky-heading .codex-fuel {
   display: grid;
@@ -891,7 +895,8 @@ body dialog.sky-window .mp .sky-commit button.study-glow {
     padding: 5px 8px;
     font-size: 14px;
   }
-  body dialog.sky-window .sky-heading .codex-title small {
+  body dialog.sky-window .sky-heading .codex-title small:not(.profile-rank),
+  body dialog.sky-window .sky-heading .codex-title .profile-code {
     display: none;
   }
   .sky-scroll {
@@ -1667,7 +1672,7 @@ body dialog.sky-window .live-cast .skill-choices .rune-row {
     padding-block: 6px;
   }
   body dialog.sky-window .live-cast .sky-heading .codex-title > span,
-  body dialog.sky-window .live-cast .sky-heading .codex-title > small {
+  body dialog.sky-window .live-cast .sky-heading .codex-title > small:not(.profile-rank) {
     display: none;
   }
   body dialog.sky-window .live-cast .skill-choices {
@@ -2163,6 +2168,9 @@ body#tv-game dialog.sky-window[open] .codex-compare button.form-link[aria-curren
   background: var(--vh-gold);
   color: #38200a;
   text-shadow: none;
+}
+body#tv-game dialog.sky-window[open] .codex-compare button.form-link:not(:has(> span)) {
+  grid-template-columns: minmax(0, 1fr) 16px;
 }
 .codex-compare .form-link span {
   font:

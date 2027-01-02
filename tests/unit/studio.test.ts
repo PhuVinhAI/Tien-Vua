@@ -33,12 +33,12 @@ it('Xử lý Hộ Giá, xem diễn biến và hoàn tác', async () => {
 })
 it('Tra mã chiêu và đổi góc nhìn', async () => {
   const field = document.querySelector('input')!
-  field.value = 'XP-V:4'
+  field.value = 'XP-V94:4'
   field.dispatchEvent(new Event('input'))
   await nextTick()
   expect(
     Array.from(document.querySelectorAll('article')).some((card) =>
-      card.textContent?.includes('Vạn mã'),
+      card.textContent?.includes('Phá Quan'),
     ),
   ).toBe(true)
   field.value = 'XP-V94:4'
@@ -58,8 +58,8 @@ it('Thế chặn và VU lấy hành động từ engine', async () => {
   await click('Kháng Chỉ')
   expect(document.querySelector('.actions')?.textContent).toContain('Kháng Chỉ')
   await click('Vương Uy')
-  await click('Vạn mã')
-  expect(document.querySelector('ol')?.textContent).toContain('Vạn mã')
+  await click('Phá Quan ·', '.actions button')
+  expect(document.querySelector('ol')?.textContent).toContain('Phá Quan')
   expect(document.querySelector('.actions')?.textContent).not.toContain('Kháng Chỉ')
 })
 it('Thế Tứ Sắc thiếu tướng cho khai Vương Uy ba màu hoặc lên Tán Kỳ', async () => {
@@ -120,9 +120,9 @@ it('Triều Dâng chỉ vẽ nước phía P, hiện phạm vi trong bảng và 
   await nextTick()
   await click('Nhường')
   await click('Nhường')
-  await click('Soi bóng · Q Vàng → P Xanh dương')
+  await click('Án phí · Q Hồng → P Xanh dương')
   await click('Bơi né · P Xanh dương')
-  expect(document.querySelector('ol')?.textContent).toContain('P Xanh dương bơi né Soi bóng')
+  expect(document.querySelector('ol')?.textContent).toContain('P Xanh dương bơi né Án phí')
   expect(document.querySelector('[data-side="P"] .swim-wake')).not.toBeNull()
   const swimmer = document.querySelectorAll('[data-side="P"] .studio-lane')[2]
   expect(swimmer.querySelector('.swim-mark[title="Vừa Bơi né"]')).not.toBeNull()

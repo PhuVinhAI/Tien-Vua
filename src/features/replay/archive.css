@@ -222,6 +222,7 @@
 }
 .archive-result[data-result='loss'] { color: #ffddd0; background: #542d3e; border-color: #bb8076; }
 .archive-result[data-result='draw'] { color: #ffe6ac; background: #483d39; border-color: #a78e65; }
+.archive-result[data-result='outdated'] { color: #ece4d5; background: #393735; border-color: #988a78; }
 .archive-pick {
   display: grid;
   place-items: center;

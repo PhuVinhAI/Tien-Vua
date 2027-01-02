@@ -8,6 +8,7 @@ import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
 import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
 import { tileColor } from './orders.ts'
 import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
+import { lienTranPlan, lienTranShape } from './lienTranStrategy.ts'
 import type { Strategy } from './strategies.ts'
 
 export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
@@ -20,14 +21,16 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         return true
       return a.kind === 'cast' && !a.hits.length && !s.ask
     },
-    plan(s, a) {
+    plan(s, a, t) {
       if (a.kind === 'gift') return s.men[a.i].n === 2 ? 5 : 0
-      const xp = s.xpRules ? xungPhongPlan(s, a, cards) : 0
-      if (a.kind !== 'cast') return xp
+      const xp = xungPhongPlan(s, a, cards)
+      const lt = lienTranPlan(s, a, t)
+      if (a.kind !== 'cast') return xp + lt
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
         xp +
+        lt +
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
@@ -66,7 +69,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
           p = u.p,
           op = m[i ^ 4]
         // Promoted rulers already receive their own positional score in throne().
-        if (p > 4 || u.form || (s.xpRules && u.id.startsWith('XP-'))) continue
+        if (p > 4 || u.form || u.id.startsWith('XP-') || u.id.startsWith('LT-')) continue
         const ready = (b: number) => u.n >= b && !(u.used & (1 << b))
         const order = !u.f && !s.orders[t]
         const ult = u.n === 3 && !s.ult[t]
@@ -78,43 +81,9 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
           case 'TS-H':
             v += signalValue(s, i, home, away)
             break
-          case 'XP-V':
-            if (ready(2)) v += pressure * 4
-            if (ult && lined >= 2) v += 62
-            break
-          case 'LT-V':
-            if (paired && order) v += 19
-            if (ready(1) && theirs[p]) v += 9
-            if (p && ours[p] > 1 && ready(3)) v += 19
-            if (ult && p && theirs[p] >= 2) v += 68
-            break
           case 'TC-V':
             if (order && ours[3] + ours[4]) v += 12
             if (ult && !p && ours[4] >= 2) v += 68
-            break
-          case 'XP-K':
-            if (last && !u.f) v += 11
-            if (last && s.steps === 2 && ready(2)) v += 15
-            break
-          case 'XP-G':
-            if (op.p < 5 && (!u.f || ready(1) || ready(2) || ready(3)))
-              v += op.p * 3 + (op.known && cards[op.id].king ? 15 : 0)
-            break
-          case 'XP-T':
-            if (
-              u.l &&
-              home.some((j) => i !== j && m[j].p < 5 && m[j].n < 3 && m[j].p === m[j ^ 4].p)
-            )
-              v += 12
-            break
-          case 'LT-C':
-            if (ready(1) && ours[2] && theirs[2]) v += 12
-            break
-          case 'LT-H':
-            if (p && ours[p] > 1 && ready(1)) v += 6
-            break
-          case 'LT-P':
-            if (ready(2) || u.l) v += pressure * 4
             break
           case 'TC-L':
             if (!u.f || ready(2)) v += ours[3] + ours[4] ? 23 : 14
@@ -151,8 +120,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
-      if (s.xpRules && s.teams[t].some((id) => id.startsWith('XP-')))
-        v += xungPhongShape(s, t, cards)
+      if (s.teams[t].some((id) => id.startsWith('XP-'))) v += xungPhongShape(s, t, cards)
+      v += lienTranShape(s, t)
       return v
     },
   }

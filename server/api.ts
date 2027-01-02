@@ -1,5 +1,6 @@
 import { socialChannel } from './social.ts'
-import { apply, create, nick, Notice, present, type Room } from './game.ts'
+import { apply, create, nick, Notice, present, stopOutdatedRound, type Room } from './game.ts'
+import { RULES_REVISION, stoppedRulesText } from '../src/core/skills/types.ts'
 import {
   alphabet,
   codePattern,
@@ -163,8 +164,11 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
         ? c.rev
         : -1
     const row = await query(
-      'SELECT owner,guest,rev,seen0,seen1,CASE WHEN rev = ? THEN NULL ELSE data END AS data FROM tv_rooms WHERE code=? AND expires>?',
+      `SELECT owner,guest,rev,seen0,seen1,CASE WHEN rev=? AND
+        (COALESCE(json_type(data,'$.game'),'null')='null' OR json_extract(data,'$.game.rulesRevision')=?)
+        THEN NULL ELSE data END AS data FROM tv_rooms WHERE code=? AND expires>?`,
       invitation ? -1 : rev,
+      RULES_REVISION,
       code,
       now,
     ).first<Row>()
@@ -180,6 +184,31 @@ async function dispatch(db: Database, c: Packet, token: string): Promise<Reply> 
     const seat = row.owner === token ? 0 : 1
     const entering = seat === 1 && row.guest !== token
     const channel = socialChannel(db, code, row.owner, token, now, c.faceCount)
+    if (state && (!entering || c.op === 'watch') && stopOutdatedRound(state)) {
+      const result = await query(
+        'UPDATE tv_rooms SET data=?,rev=rev+1 WHERE code=? AND rev=? AND owner=?',
+        JSON.stringify(state),
+        code,
+        row.rev,
+        row.owner,
+      ).run()
+      if (!result.meta.changes) continue
+      if (c.op === 'watch' && entering) await channel.watch()
+      if (c.op === 'unwatch') return { present: false, gone: true }
+      return {
+        present:
+          now -
+            (c.op === 'watch'
+              ? Math.min(row.seen0, row.seen1)
+              : seat === 0
+                ? row.seen1
+                : row.seen0) <
+          35000,
+        room: present(state, c.op === 'watch' ? -1 : seat, code, row.rev + 1, 0),
+        ...(c.op === 'read' || c.op === 'watch' ? {} : { error: stoppedRulesText }),
+        social: await channel.snapshot(),
+      }
+    }
     if (c.op === 'watch' || c.op === 'unwatch') {
       if (c.op === 'unwatch') {
         if (entering) await channel.leave()

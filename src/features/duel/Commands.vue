@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { tileColor } from '../../core/orders'
-import { castStepText, sideOf } from '../../core/model'
-import { aftershockSteps } from '../../core/skills/promotionXP'
+import { casterId, castStepText, sideOf } from '../../core/model'
 import { colorVolleySteps } from '../../core/skills/deckTS'
 import type { CastAction, State } from '../../core/model'
-import { bname, colors, costText, label, sides } from '../../domain/catalog'
+import { bname, colors, costText, sides } from '../../domain/catalog'
 import { E, skillOf, specificCaption, identity } from './match'
 import CommandCard from './CommandCard.vue'
 const p = defineProps<{
@@ -30,8 +29,6 @@ const effect = computed(() => {
     return p.draft!.path.length ? p.draft!.hint : spell.value.brief || spell.value.text
   if (p.outcome) return p.outcome
   const a = p.action
-  if (a.code === 'XP-B:3' && (p.draft || p.s.pending?.code === a.code))
-    return a.hits.length + ' địch · Đẩy mỗi quân ' + aftershockSteps(a.hits.length) + ' bước'
   if (p.draft && (a.code === 'TS-V:4' || a.code === 'TS-B:4')) {
     const steps = colorVolleySteps(a.code, (i) => p.s.men[i].p, E.indices[sideOf(a.i)])
     return a.hits.length + ' địch · Đẩy mỗi quân ' + steps + ' bước'
@@ -72,8 +69,6 @@ const targets = computed(() => {
     case 'TS-B:0':
     case 'TC-B:0':
       return { lanes: [a.i] }
-    case 'LT-A:0':
-      return { lanes: [a.a[0], a.a[0] ^ 4] }
     case 'TC-V:0':
     case 'TS-D:2':
     case 'TC-L:0':
@@ -91,12 +86,6 @@ const targets = computed(() => {
       return { lanes: a.hits }
     case 'HB1-QS:3':
       if (a.hits.length) return { lanes: a.hits }
-      break
-    case 'XP-A:4':
-      return { summary: 'Vua · ' + label(a.a[0]) + (a.hits.length > 1 ? ' và các địch khác' : '') }
-    case 'XP-A:3':
-      if (a.hits.length > 1)
-        return { summary: label(a.hits[0]) + ' +3 · ' + label(a.hits[1]) + ' +2' }
       break
   }
   const summary = specificCaption(p.s, a)
@@ -118,7 +107,7 @@ const targets = computed(() => {
     read-label="Xem chiêu"
     @details="$emit('details')"
   >
-    <template #badge>{{ bname(action.b, spell, source) }}</template>
+    <template #badge>{{ bname(action.b, spell, casterId(action)) }}</template>
     <span v-if="draft" class="spell-price">{{ costText(spell) }} ·</span>
     {{ effect }}
   </CommandCard>

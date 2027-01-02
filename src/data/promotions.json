@@ -1,195 +1,333 @@
 [
   {
-    "id": "XP-A",
-    "base": "XP-V",
-    "set": "XP",
-    "tag": "TV1-A",
-    "name": "Liệp Vương",
-    "king": true,
-    "role": "Săn đuổi",
-    "min": 2,
-    "condition": "Địch vừa đi cú chính 2 bước, còn trên cầu và là quân duy nhất xa gốc nhất phe địch (quân dẫn đầu).",
-    "skills": [
-      {
-        "name": "Truy dấu",
-        "brief": "Địch ẩn bị ép lộ và đẩy 1 · Đã lộ thì đẩy 2",
-        "type": "X",
-        "cost": 0,
-        "text": "Chọn quân dẫn đầu ở trước Vua. Nếu đang ẩn, ép lộ rồi đẩy 1 bước. Nếu đã lộ, đẩy 2 bước. Vua nhận 1 Lực. Nếu đích không vượt mép, đặt Vua vào hàng mới của nó."
-      },
-      {
-        "name": "Kề gót",
-        "brief": "Vua bám sau địch · Cướp tối đa 1 Lực",
-        "type": "U",
-        "cost": 0,
-        "text": "Khi một địch đã lộ vừa bị đẩy, còn trên cầu và chưa dịch chuyển thêm, đặt Vua ngay sau nó rồi cướp 1 Lực nếu có thể. Vua phải đổi ô."
-      },
-      {
-        "name": "Cắt viện",
-        "brief": "Đẩy bằng số Lực cướp được, tối đa 2",
-        "type": "X",
-        "cost": 1,
-        "text": "Chọn quân dẫn đầu đã lộ và một địch có Lực đứng sau nó. Sau khi trả phí, cướp tối đa 2 Lực từ quân sau cho Vua, không vượt 3 Lực. Đẩy quân dẫn đầu số bước bằng lượng thực nhận."
-      },
-      {
-        "name": "Tuyệt lộ",
-        "brief": "Chặn lùi · Đẩy 3 và có thể đẩy nguồn 2",
-        "type": "C",
-        "cost": 2,
-        "text": "Chặn chiêu có một đoạn làm địch đã lộ lùi, kể cả sau đòn có thể kết thúc ván. Đẩy quân định lùi 3 bước. Nếu nguồn là quân khác đã lộ trên cầu, đẩy nguồn 2 bước. Không đẩy nguồn Vương Lệnh."
-      },
-      {
-        "name": "Thiên lý truy sát",
-        "brief": "Đẩy Vua địch vượt mép và đẩy các địch khác",
-        "type": "B",
-        "cost": 3,
-        "text": "Khi Vua địch đã lộ, dẫn đầu và đứng ngay trước Vua nhà, đẩy Vua địch vừa đủ vượt mép. Đẩy mỗi địch khác số bước bằng ô cũ của Vua địch."
-      }
-    ],
-    "untilRevision": 94
-  },
-  {
-    "id": "XP-B",
-    "base": "XP-V",
-    "set": "XP",
-    "tag": "TV1-B",
-    "name": "Chấn Vương",
-    "king": true,
-    "role": "Đẩy dây chuyền",
-    "min": 3,
-    "condition": "Có hai địch cùng hàng ngoài gốc và một địch khác ở hàng khác.",
-    "skills": [
-      {
-        "name": "Tách trận",
-        "brief": "Lùi 1, đẩy 1 · Vua nhận 1 hoặc 2 Lực",
-        "type": "X",
-        "cost": 0,
-        "text": "Chọn hai địch cùng hàng ngoài gốc. Cho một quân lùi 1 bước, đẩy quân kia 1 bước. Vua nhận 1 Lực, hoặc 2 nếu quân bị đẩy vượt mép hay đến hàng có địch khác."
-      },
-      {
-        "name": "Dẫn chấn",
-        "brief": "Đẩy địch cùng hàng 2 bước · Vua +1 Lực",
-        "type": "U",
-        "cost": 0,
-        "text": "Chọn một địch vừa bị đẩy trong đợt này và chưa di chuyển thêm. Đẩy một địch khác hiện cùng hàng với nó 2 bước, kể cả quân mới nhập hàng. Vua nhận 1 Lực."
-      },
-      {
-        "name": "Xung chấn",
-        "brief": "Đẩy 1 và 2 · Vượt mép thì Vua hồi 1 Lực",
-        "type": "X",
-        "cost": 1,
-        "text": "Chọn hai địch cách nhau đúng 1 hàng. Đẩy quân sau 1 bước và quân trước 2 bước. Nếu có quân vượt mép vì chiêu này, Vua nhận lại 1 Lực."
-      },
-      {
-        "name": "Dư chấn",
-        "brief": "Mỗi địch bị đẩy số bước bằng số địch trong hàng",
-        "type": "U",
-        "cost": 2,
-        "text": "Khi tướng địch vừa rơi và còn trong Vực, chọn một hàng có ít nhất hai địch. Đẩy mỗi địch ở hàng đó số bước bằng số địch trong hàng lúc khai."
-      },
-      {
-        "name": "Thiên băng địa liệt",
-        "brief": "Vua về gốc · Đẩy địch ở ô 1–3 vượt mép",
-        "type": "B",
-        "cost": 3,
-        "text": "Khi Vua ở ô 4 và có địch ở đủ các ô 1, 2, 3, đưa Vua về gốc. Đẩy mọi địch ở ba hàng đó vừa đủ vượt mép."
-      }
-    ],
-    "untilRevision": 94
-  },
-  {
-    "id": "LT-A",
+    "id": "LT-V-SV",
     "base": "LT-V",
     "set": "LT",
-    "tag": "TV1-A",
-    "name": "Đồng Kính Vương",
+    "tag": "TV1",
+    "name": "Minh Kính Vương",
     "king": true,
-    "role": "Phản chiếu",
     "min": 2,
-    "condition": "Có ít nhất hai cặp ngang ngoài gốc. Hai quân đối diện cùng ô tạo một cặp ngang.",
+    "condition": "Vua có một cặp ngang trong hàng gương ở ô 1–3.",
+    "royalSkills": {
+      "passive": {
+        "name": "Dư âm",
+        "when": "Sau Cú chính đúng 1 bước tạo cặp ngang mới cho một Tướng nhà.",
+        "text": "Tướng vừa đi nhận 1 Lực, dù đến lượt phe nào. Có hiệu lực khi Minh Kính Vương hoặc Định Trận Vương còn trên cầu."
+      }
+    },
+    "role": "Mở thế",
+    "traits": [
+      "Đặt quân",
+      "Chặn"
+    ],
+    "secondaryRole": "Giữ thế",
     "skills": [
       {
-        "name": "Song hành",
-        "brief": "Cả cặp tiến 1 · Vua và đồng minh +1 Lực",
         "type": "X",
+        "name": "Dựng gương",
+        "brief": "Đặt quân nhà ngang địch đối diện",
+        "text": "Chọn một quân nhà khác ô với địch đối diện ở ô 1–3. Đặt quân nhà vào ô của địch đối diện.",
         "cost": 0,
-        "text": "Chọn một cặp ngang ở ô 0–3. Cho cả hai tiến 1 bước. Vua nhận 1 Lực. Nếu quân nhà trong cặp là đồng minh, nó cũng nhận 1 Lực."
+        "when": "Cần quân nhà khác ô với địch đối diện ở ô 1–3."
       },
       {
-        "name": "Hoán kính",
-        "brief": "Đổi chỗ · Cặp mới ép lộ địch và cấp Lực",
-        "type": "X",
+        "type": "U",
+        "name": "Soi gương",
+        "brief": "Ép lộ một địch trong hàng gương",
+        "text": "Chọn một địch còn ẩn thuộc một cặp ngang trong hàng gương. Ép lộ địch đó.",
         "cost": 0,
-        "text": "Đổi chỗ hai quân nhà khác hàng để tạo ít nhất một cặp ngang mới. Với mỗi cặp mới, ép lộ địch và cho quân nhà trong cặp 1 Lực."
+        "when": "Cần địch còn ẩn trong hàng có ít nhất hai cặp ngang."
       },
       {
-        "name": "Kính phản",
-        "brief": "Chặn chiêu · Đẩy trả địch đối diện 2 bước",
-        "type": "C",
+        "type": "X",
+        "name": "Đổi hàng",
+        "brief": "Đổi ô · Tướng tạo cặp và +1 Lực",
+        "text": "Chọn trước một Tướng nhà, rồi một quân nhà khác hàng. Đổi ô để Tướng đã chọn tạo cặp ngang mới. Tướng đó nhận 1 Lực.",
         "cost": 1,
-        "text": "Chặn toàn bộ chiêu đẩy nhắm ít nhất một quân nhà thuộc cặp ngang. Với mỗi đích nhà thuộc cặp ngang, đẩy địch đối diện nó 2 bước."
+        "when": "Cần hai quân khác hàng và Tướng chọn trước tạo được cặp ngang sau đổi."
       },
       {
-        "name": "Phân ảnh",
-        "brief": "Quân nhà về gốc · Đẩy theo quãng lùi cặp kia",
-        "type": "X",
-        "cost": 2,
-        "text": "Chọn hai cặp ngang ngoài gốc. Đưa hai quân nhà về gốc. Đẩy mỗi địch số bước bằng quãng lùi của quân nhà ở cặp kia."
+        "type": "C",
+        "name": "Trả hàng",
+        "brief": "Giữ ô · Tướng được giữ +1 Lực",
+        "text": "Chọn một quân nhà thuộc hàng gương sẽ bị dịch chuyển bởi chiêu thường đối phương đang khai. Chặn toàn bộ chiêu. Nếu quân được giữ là Tướng, Tướng đó nhận 1 Lực.",
+        "cost": 1,
+        "when": "Cần chiêu đang chờ đáp làm dịch chuyển quân nhà trong hàng gương."
       },
       {
-        "name": "Vạn kính quy nhất",
-        "brief": "Quân nhà về gốc · Đẩy theo ô cao nhất cộng 1",
         "type": "B",
+        "name": "Nâng hàng",
+        "brief": "Tối đa ba cặp cùng tiến 1 · Tướng +1 Lực",
+        "text": "Chọn một Tướng nhà thuộc cặp ngang, rồi một hoặc hai quân nhà ở các cặp khác cùng hàng 1–3. Đặt hai đầu mỗi cặp lên một ô. Tướng đã chọn nhận 1 Lực.",
         "cost": 3,
-        "text": "Chọn ba cặp ngang ngoài gốc. Đưa ba quân nhà về gốc. Đẩy mỗi địch tương ứng số bước bằng ô cao nhất trong ba cặp lúc khai cộng 1."
+        "when": "Cần ít nhất hai cặp ngang cùng hàng 1–3, trong đó có một Tướng nhà."
       }
     ]
   },
   {
-    "id": "LT-B",
+    "id": "LT-V-TV",
     "base": "LT-V",
     "set": "LT",
-    "tag": "TV1-B",
-    "name": "Nghịch Kính Vương",
+    "tag": "TV2",
+    "name": "Định Trận Vương",
     "king": true,
-    "role": "Đảo thế",
     "min": 3,
-    "condition": "Có hai cặp nghịch với hai quân nhà khác hàng. Hai quân đối diện có tổng ô bằng 4 tạo một cặp nghịch.",
+    "condition": "Vua thuộc cặp ngang ở ô 2 hoặc 3. Có một cặp ngang khác cùng hàng và một cặp ngang ở hàng khác.",
+    "parent": "LT-V-SV",
+    "royalSkills": {
+      "passive": {
+        "name": "Dư âm",
+        "when": "Sau Cú chính đúng 1 bước tạo cặp ngang mới cho một Tướng nhà.",
+        "text": "Tướng vừa đi nhận 1 Lực, dù đến lượt phe nào. Có hiệu lực khi Minh Kính Vương hoặc Định Trận Vương còn trên cầu."
+      },
+      "law": {
+        "name": "Bước gương",
+        "when": "Khi Định Trận Vương còn trên cầu và quân nhận Cú chính thuộc cặp ngang ở ô 1–3.",
+        "text": "Cú chính chỉ được đi 1 bước. Áp dụng cả hai phe, sau khi mọi chiêu đang chờ đáp đã giải quyết."
+      }
+    },
+    "role": "Mở thế",
+    "traits": [
+      "Dàn bốn cầu",
+      "Điều tiết Cú chính"
+    ],
+    "secondaryRole": "Giữ thế",
     "skills": [
       {
-        "name": "Sinh ảnh",
-        "brief": "Tạo cặp nghịch · Vua nhận 1 hoặc 2 Lực",
-        "type": "U",
+        "type": "X",
+        "name": "Gương bù",
+        "brief": "Đặt quân nhà theo ô bù của địch",
+        "text": "Chọn một quân nhà có địch đối diện ở ô 1–3. Đặt quân nhà vào ô bằng 4 trừ ô của địch đối diện, nếu khác ô hiện tại.",
         "cost": 0,
-        "text": "Khi một địch vừa tiến và chưa thuộc cặp nghịch, đặt quân nhà đối diện vào ô tạo cặp nghịch. Vua nhận 1 Lực, hoặc 2 nếu quân nhà lùi ít nhất 2 bước."
+        "when": "Cần quân nhà chưa đứng ở ô bằng 4 trừ ô địch đối diện trong khoảng 1–3."
       },
       {
-        "name": "Bù trừ",
-        "brief": "Quân nhà lùi bao nhiêu, địch tiến bấy nhiêu",
         "type": "X",
-        "cost": 0,
-        "text": "Chọn một cặp nghịch. Lùi quân nhà 1 hoặc 2 bước trong giới hạn cầu. Cho địch tiến đúng số bước đó. Nếu quân nhà về gốc, cướp 1 Lực từ địch cho Vua nếu có thể."
-      },
-      {
-        "name": "Lật gương",
-        "brief": "Ép lộ · Đặt từ ô 0 sang 4 hoặc từ ô 1 sang 3",
-        "type": "X",
+        "name": "Khép cặp",
+        "brief": "Hai đầu cặp nghịch về ô 2",
+        "text": "Chọn một quân nhà thuộc cặp nghịch có hai đầu đứng ở ô 1 và 3. Đặt quân nhà vào ô 2, rồi đặt địch đối diện vào ô 2.",
         "cost": 1,
-        "text": "Ép lộ một địch ở ô 0 hoặc 1 rồi đặt vào ô 4 hoặc 3 tương ứng. Nếu tạo cặp nghịch, Vua nhận lại 1 Lực."
+        "when": "Cần cặp đối diện ở ô 1 và 3."
       },
       {
-        "name": "Nghịch sát",
-        "brief": "Rút sạch Lực, đẩy vượt mép · Quân nhà về gốc",
         "type": "X",
-        "cost": 2,
-        "text": "Chọn một cặp nghịch. Rút sạch Lực của địch rồi đẩy nó vừa đủ vượt mép. Đưa quân nhà trong cặp về gốc."
+        "name": "Đổi trận",
+        "brief": "Đổi ô · Tướng tạo cặp và +1 Lực",
+        "text": "Chọn trước một Tướng nhà, rồi một quân nhà khác hàng. Đổi ô để Tướng đã chọn tạo cặp ngang hoặc cặp nghịch mới. Tướng đó nhận 1 Lực.",
+        "cost": 1,
+        "when": "Cần hai quân khác hàng và Tướng chọn trước tạo cặp ngang hoặc cặp nghịch sau đổi."
       },
       {
-        "name": "Thiên địa đảo nghịch",
-        "brief": "Đảo ô mọi địch rồi đẩy mỗi quân 2 bước",
+        "type": "X",
+        "name": "Chẻ hàng",
+        "brief": "Chuyển cả cặp sang hàng mốc",
+        "text": "Chọn một quân nhà thuộc cặp ngang ở hàng 2 hoặc 3 làm mốc, rồi chọn một quân nhà thuộc cặp ngang khác hàng. Đặt cả hai đầu của cặp thứ hai vào hàng mốc.",
+        "cost": 2,
+        "when": "Cần một cặp ở ô 2–3 làm mốc và một cặp khác hàng."
+      },
+      {
         "type": "B",
+        "name": "Xếp bốn cầu",
+        "brief": "Xếp ba cặp cùng hàng và một cặp phía trước",
+        "text": "Cả tám quân còn trên cầu. Chọn quân nhà thuộc cặp ngang ở ô 2 hoặc 3 làm mốc, rồi chọn một quân nhà ở cầu khác. Đặt hai đầu cầu chọn sau tiến tới hàng ngay phía Vực so với hàng mốc. Đặt hai đầu của hai cầu còn lại vào hàng mốc. Ít nhất một quân phải đổi ô.",
         "cost": 3,
-        "text": "Khi có ba cặp nghịch với ba quân nhà khác hàng, đặt từng địch trên cầu vào ô 4 trừ ô cũ của nó. Đặt xong toàn bộ mới đẩy mỗi địch 2 bước."
+        "when": "Cần tám quân trên cầu, một cặp ở ô 2–3 làm mốc và ít nhất một ô thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "LT-V-TD",
+    "base": "LT-V",
+    "set": "LT",
+    "tag": "TV3",
+    "name": "Tứ Kiều Đế",
+    "king": true,
+    "min": 3,
+    "condition": "Cả bốn cầu có cặp ngang. Ba cặp ở cùng hàng 2 hoặc 3, gồm cặp của Định Trận Vương và ít nhất một Tướng nhà Vô Song. Cặp thứ tư ở ngay hàng kế về phía Vực. Giữ đúng hàng và màu cầu thứ tư từ đầu lượt mình tới lúc lên.",
+    "parent": "LT-V-TV",
+    "role": "Mở thế",
+    "traits": [
+      "Thắng bằng thế trận"
+    ],
+    "skills": [
+      {
+        "type": "M",
+        "name": "Khép Trận",
+        "brief": "Thắng ngay khi khép đủ bốn cặp",
+        "text": "Tự khai ngay khi lên Tứ Kiều Đế. Phe sở hữu thắng tức thì vì đã khép đủ bốn cầu. Cả tám quân giữ ô và vùng hiện tại, hai phe giữ nguyên Ấn.",
+        "cost": 0,
+        "when": "Tự khai khi đủ điều kiện lên Tứ Kiều Đế."
+      }
+    ]
+  },
+  {
+    "id": "LT-C-VS",
+    "base": "LT-C",
+    "set": "LT",
+    "tag": "TV1",
+    "name": "Kiến Kiều",
+    "king": false,
+    "min": 3,
+    "condition": "Người vẽ cầu thuộc một cặp ngang trong hàng gương ở ô 1–3.",
+    "role": "Giữ thế",
+    "traits": [
+      "Nối lại cặp",
+      "Kéo khỏi Vực"
+    ],
+    "secondaryRole": "Mở thế",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Kẻ đôi",
+        "brief": "Đặt quân nhà ngang địch đối diện ở ô 1–4",
+        "text": "Chọn một quân nhà khác ô với địch đối diện ở ô 1–4. Đặt quân nhà ngang với địch.",
+        "cost": 0,
+        "when": "Cần quân nhà khác ô với địch đối diện ở ô 1–4."
+      },
+      {
+        "type": "U",
+        "name": "Hãm chấn",
+        "brief": "Trả quân vừa đi Cú chính về cặp cũ",
+        "text": "Chọn quân vừa đi Cú chính 1 hoặc 2 bước rời cặp ngang. Quân đó còn ở ô đáp và đầu đối diện còn ở ô cũ. Đặt quân vừa đi về ô cũ, giữ màu lệnh đã tính.",
+        "cost": 0,
+        "when": "Cần Cú chính vừa rời cặp, hai đầu còn ở ô đáp và ô xuất phát."
+      },
+      {
+        "type": "X",
+        "name": "Lùi hai trụ",
+        "brief": "Một hoặc hai cặp cùng lùi 1",
+        "text": "Chọn một hoặc hai quân nhà thuộc các cặp ngang ở ô 2–4. Đặt cả hai đầu mỗi cặp lùi 1 bước, quân nhà trước.",
+        "cost": 1,
+        "when": "Cần ít nhất một cặp ngang ở ô 2–4."
+      },
+      {
+        "type": "U",
+        "name": "Bắc hai nhịp",
+        "brief": "Kéo Tướng, có thể ghép cặp ô 2",
+        "text": "Kéo một Tướng nhà vừa rơi trong Vực về ô 2 theo luật kéo Tướng. Nếu địch đối diện Tướng đó ở ô 1 hoặc 3, đặt địch vào ô 2.",
+        "cost": 2,
+        "when": "Cần Tướng nhà vừa rơi trong đợt, còn ở Vực và chưa được kéo."
+      },
+      {
+        "type": "T",
+        "name": "Liền cầu",
+        "brief": "Đặt một cặp vào hàng mốc · Quân nhà +1 Lực",
+        "text": "Chọn một quân nhà thuộc cặp ngang ở ô 2 hoặc 3 làm mốc, rồi một quân nhà ở cầu khác có địch đối diện trên cầu. Đặt quân nhà chọn sau và địch đối diện vào hàng mốc nếu ít nhất một đầu khác hàng. Quân nhà vừa chọn nhận 1 Lực.",
+        "cost": 3,
+        "when": "Cần một cặp mốc ở ô 2–3 và hai đầu cầu khác đang trên cầu, ít nhất một đầu khác hàng mốc."
+      }
+    ]
+  },
+  {
+    "id": "LT-H-VS",
+    "base": "LT-H",
+    "set": "LT",
+    "tag": "TV1",
+    "name": "Bút Son",
+    "king": false,
+    "min": 3,
+    "condition": "Họa sư thuộc cặp ngang và có một đồng minh chưa đầy Lực thuộc cặp khác cùng hàng.",
+    "role": "Nối đòn",
+    "traits": [
+      "Cấp Lực"
+    ],
+    "skills": [
+      {
+        "type": "X",
+        "name": "Chấm gương",
+        "brief": "Đồng minh trong cặp +1 Lực",
+        "text": "Chọn đồng minh thuộc cặp ngang chưa đầy Lực. Đồng minh nhận 1 Lực.",
+        "cost": 0,
+        "when": "Cần đồng minh thuộc cặp ngang và chưa đủ 3 Lực."
+      },
+      {
+        "type": "U",
+        "name": "Giữ sắc",
+        "brief": "Đồng minh vừa bị đẩy vào cặp +1 Lực",
+        "text": "Chọn đồng minh chưa đầy Lực vừa bị đẩy tiến và hiện thuộc cặp ngang. Đồng minh nhận 1 Lực. Tính cả Cú chính và chiêu đẩy.",
+        "cost": 0,
+        "when": "Cần đồng minh chưa đủ 3 Lực vừa bị đẩy tiến, đang thuộc cặp ngang."
+      },
+      {
+        "type": "X",
+        "name": "Vẽ vòng",
+        "brief": "Lùi 1 · Chọn cấp 2 Lực hoặc chia cho hai quân",
+        "text": "Chọn một hoặc hai đồng minh chưa đầy Lực thuộc các cặp khác cùng hàng gương với Bút Son. Lùi Bút Son 1 bước. Một đích nhận 2 Lực hoặc hai đích nhận mỗi quân 1 Lực.",
+        "cost": 1,
+        "when": "Cần Bút Son và đồng minh chưa đầy Lực thuộc các cặp cùng hàng."
+      },
+      {
+        "type": "R",
+        "name": "Lưu sắc",
+        "brief": "Hai quân nhà cùng hàng gương mỗi quân +2 Lực",
+        "text": "Vừa rơi với 3 Lực và hiện còn đủ. Chọn hai quân nhà thuộc hai cặp cùng hàng, ít nhất một chưa đầy Lực. Mỗi quân nhận 2 Lực.",
+        "cost": 0,
+        "when": "Cần hai cặp ngang cùng hàng và ít nhất một quân nhà chưa đủ 3 Lực."
+      },
+      {
+        "type": "T",
+        "name": "Hòa sắc",
+        "brief": "Hai hoặc ba đồng minh mỗi quân +2 Lực",
+        "text": "Chọn hai hoặc ba đồng minh chưa đầy Lực thuộc các cặp trong cùng một hàng gương. Mỗi đích nhận 2 Lực.",
+        "cost": 3,
+        "when": "Cần ít nhất hai đồng minh chưa đầy Lực thuộc những cặp cùng hàng."
+      }
+    ]
+  },
+  {
+    "id": "LT-P-VS",
+    "base": "LT-P",
+    "set": "LT",
+    "tag": "TV1",
+    "name": "Chấp Án",
+    "king": false,
+    "min": 3,
+    "condition": "Phán quan thuộc cặp ngang trong hàng gương ở ô 2 hoặc 3 và ít nhất một địch trong hàng gương đó đã lộ.",
+    "role": "Chốt đòn",
+    "traits": [
+      "Ép Ấn",
+      "Đánh nhiều đích"
+    ],
+    "skills": [
+      {
+        "type": "X",
+        "name": "Dấu án",
+        "brief": "Ép lộ và đẩy địch đối diện 1",
+        "text": "Chọn địch đối diện đang tạo cặp ngang với Chấp Án. Ép lộ và đẩy địch đó 1 bước.",
+        "cost": 0,
+        "when": "Cần Chấp Án thuộc một cặp ngang."
+      },
+      {
+        "type": "X",
+        "name": "Thu án",
+        "brief": "Địch −1 Lực · Đẩy 1 hoặc 2",
+        "text": "Chọn địch thuộc cặp ngang. Rút 1 Lực nếu có, rồi đẩy 2 bước nếu địch cùng hàng với Chấp Án lúc giải quyết. Nếu khác hàng, đẩy 1 bước.",
+        "cost": 1,
+        "when": "Cần địch thuộc một cặp ngang."
+      },
+      {
+        "type": "X",
+        "name": "Kép án",
+        "brief": "Đẩy 2 và 1 · Có thể đánh khác hàng",
+        "text": "Chọn hai địch thuộc hai cặp ngang cùng hàng, hoặc khác hàng nếu một cặp là của Chấp Án. Địch chọn trước bị đẩy 2, địch chọn sau bị đẩy 1. Giải quyết theo màu cầu.",
+        "cost": 1,
+        "when": "Cần hai cặp cùng hàng hoặc hai cặp có cặp của Chấp Án."
+      },
+      {
+        "type": "X",
+        "name": "Phá án",
+        "brief": "Quân nhà lùi 1 · Địch vừa đủ vượt mép",
+        "text": "Chọn địch đã lộ thuộc cặp ngang ở ô 2–4. Lùi quân nhà đối diện 1 bước rồi đẩy địch vừa đủ vượt mép.",
+        "cost": 2,
+        "when": "Cần địch đã lộ thuộc cặp ngang ở ô 2–4."
+      },
+      {
+        "type": "T",
+        "name": "Liên án",
+        "brief": "Quân nhà lùi 1 · Đẩy hai hoặc ba địch 3",
+        "text": "Chọn hai hoặc ba địch thuộc các cặp cùng hàng 2–4, gồm địch đối diện Chấp Án. Lùi quân nhà của các cặp đã chọn 1 bước, rồi đẩy từng địch 3 bước.",
+        "cost": 3,
+        "when": "Cần Chấp Án và ít nhất một đồng minh có cặp ngang cùng hàng 2–4."
       }
     ]
   },
@@ -678,11 +816,10 @@
     "base": "XP-K",
     "set": "XP",
     "tag": "TV1",
-    "name": "Kỵ binh · Vô Song",
+    "name": "Thiết Kỵ",
     "king": false,
     "role": "Mở thế",
     "min": 3,
-    "sinceRevision": 94,
     "condition": "Có 3 Lực, đứng ngay trước Vua và có địch đối diện ngoài gốc.",
     "skills": [
       {
@@ -690,7 +827,7 @@
         "name": "Dựng Mũi",
         "cost": 0,
         "brief": "Cho một quân nhà tiến 1 · Mở đường cho Vua thì +1 Lực",
-        "text": "Chọn Kỵ binh hoặc một đồng minh ở ô 0–3 tiến 1. Nếu bước đó mở đường đánh cho Vua qua quân vừa tiến, Kỵ binh nhận 1 Lực.",
+        "text": "Chọn Thiết Kỵ hoặc một đồng minh ở ô 0–3 tiến 1. Nếu bước đó mở đường đánh cho Vua qua quân vừa tiến, Thiết Kỵ nhận 1 Lực.",
         "when": ""
       },
       {
@@ -698,8 +835,8 @@
         "name": "Đón Mũi",
         "cost": 0,
         "brief": "Đẩy địch ở gốc · Có đích ngoài gốc thì +1 Lực",
-        "text": "Nếu địch đối diện ở gốc, đẩy quân đó 1. Kỵ binh tự nhận 1 Lực khi địch đối diện ở ngoài gốc sau hiệu ứng.",
-        "when": "Kỵ binh đứng ngay trước một quân nhà và địch đối diện còn trên cầu."
+        "text": "Nếu địch đối diện ở gốc, đẩy quân đó 1. Thiết Kỵ tự nhận 1 Lực khi địch đối diện ở ngoài gốc sau hiệu ứng.",
+        "when": "Thiết Kỵ đứng ngay trước một quân nhà và địch đối diện còn trên cầu."
       },
       {
         "type": "X",
@@ -713,8 +850,8 @@
         "type": "X",
         "name": "Xung Kích",
         "cost": 2,
-        "brief": "Ép lộ và đẩy 1 · Có thể cho Kỵ binh tiến 1",
-        "text": "Ép lộ địch đối diện ở ô 0–3 rồi đẩy 1. Có thể cho Kỵ binh tiến 1 nếu còn ô.",
+        "brief": "Ép lộ và đẩy 1 · Có thể cho Thiết Kỵ tiến 1",
+        "text": "Ép lộ địch đối diện ở ô 0–3 rồi đẩy 1. Có thể cho Thiết Kỵ tiến 1 nếu còn ô.",
         "when": ""
       },
       {
@@ -732,11 +869,10 @@
     "base": "XP-T",
     "set": "XP",
     "tag": "TV1",
-    "name": "Thám mã · Vô Song",
+    "name": "Dẫn Kỳ",
     "king": false,
     "role": "Nối đòn",
     "min": 3,
-    "sinceRevision": 94,
     "condition": "Có 3 Lực, đứng cùng hàng Vua và Vua có một đường đánh.",
     "skills": [
       {
@@ -744,7 +880,7 @@
         "name": "Về Hàng",
         "cost": 0,
         "brief": "Về ngang đồng minh · Tự +1 Lực",
-        "text": "Thám mã tiến hoặc lùi 1 về ngang một đồng minh, hoặc đứng yên nếu đã cùng hàng, rồi tự nhận 1 Lực. Từ lượt mình kế tiếp sau khi lên Vô Song, cấp thêm 1 cho đồng minh đó nếu họ đứng trước hoặc sau một Tướng nhà đúng một hàng.",
+        "text": "Dẫn Kỳ tiến hoặc lùi 1 về ngang một đồng minh, hoặc đứng yên nếu đã cùng hàng, rồi tự nhận 1 Lực. Từ lượt mình kế tiếp sau khi lên Vô Song, cấp thêm 1 cho đồng minh đó nếu họ đứng trước hoặc sau một Tướng nhà đúng một hàng.",
         "when": ""
       },
       {
@@ -752,7 +888,7 @@
         "name": "Gom Lực",
         "cost": 0,
         "brief": "Có 1 Lực và đồng minh cùng hàng ngoài gốc thì tự +1",
-        "text": "Khi Thám mã có 1 Lực và đứng cùng hàng với một đồng minh ngoài gốc, Thám mã tự nhận 1 Lực.",
+        "text": "Khi Dẫn Kỳ có 1 Lực và đứng cùng hàng với một đồng minh ngoài gốc, Dẫn Kỳ tự nhận 1 Lực.",
         "when": "Sau Cú chính trong lượt mình. Một lần mỗi lượt.",
         "minForce": 1,
         "oncePerTurn": true
@@ -762,7 +898,7 @@
         "name": "Chuyền Lực",
         "cost": 1,
         "brief": "Cấp 1 Lực cho đồng minh cùng hàng",
-        "text": "Cấp 1 Lực cho một đồng minh cùng hàng với Thám mã.",
+        "text": "Cấp 1 Lực cho một đồng minh cùng hàng với Dẫn Kỳ.",
         "when": ""
       },
       {
@@ -788,19 +924,18 @@
     "base": "XP-G",
     "set": "XP",
     "tag": "TV1",
-    "name": "Giáo úy · Vô Song",
+    "name": "Hộ Trận",
     "king": false,
     "role": "Giữ thế",
     "min": 3,
-    "sinceRevision": 94,
     "condition": "Có 3 Lực, đứng ngang hoặc ngay sau Vua đang ở ngoài gốc.",
     "skills": [
       {
         "type": "X",
         "name": "Vào Gác",
         "cost": 0,
-        "brief": "Về gần Vua · Giáo úy +1 Lực",
-        "text": "Giáo úy tiến hoặc lùi 1 về ngang hoặc ngay sau Vua, rồi tự nhận 1 Lực. Giáo úy có thể lấy đà tại chỗ nếu đã đúng hàng.",
+        "brief": "Về gần Vua · Hộ Trận +1 Lực",
+        "text": "Hộ Trận tiến hoặc lùi 1 về ngang hoặc ngay sau Vua, rồi tự nhận 1 Lực. Hộ Trận có thể lấy đà tại chỗ nếu đã đúng hàng.",
         "when": ""
       },
       {
@@ -809,14 +944,14 @@
         "cost": 1,
         "brief": "Kéo một đồng minh vừa bị đẩy lùi 1",
         "text": "Cho một đồng minh vừa bị đẩy lên ô 2–4 lùi 1 bước.",
-        "when": "Giáo úy đứng ngang hoặc ngay sau đồng minh đó."
+        "when": "Hộ Trận đứng ngang hoặc ngay sau đồng minh đó."
       },
       {
         "type": "C",
         "name": "Chặn Hàng",
         "cost": 2,
         "brief": "Chặn đòn đẩy đơn · Có thể cho quân được bảo vệ lùi 1",
-        "text": "Chặn chiêu đẩy thường nhắm một đồng minh cùng hàng với Giáo úy. Có thể cho đồng minh đó lùi 1 bước.",
+        "text": "Chặn chiêu đẩy thường nhắm một đồng minh cùng hàng với Hộ Trận. Có thể cho đồng minh đó lùi 1 bước.",
         "when": ""
       },
       {
@@ -824,7 +959,7 @@
         "name": "Đổi Gác",
         "cost": 2,
         "brief": "Đổi ô với đồng minh đứng trước 1–2 hàng",
-        "text": "Đổi ô với một đồng minh đứng trước Giáo úy một hoặc hai hàng.",
+        "text": "Đổi ô với một đồng minh đứng trước Hộ Trận một hoặc hai hàng.",
         "when": ""
       },
       {
@@ -832,7 +967,7 @@
         "name": "Giữ Cầu",
         "cost": 3,
         "brief": "Chặn đòn đẩy nhiều quân · Có thể đổi ô cứu đồng minh",
-        "text": "Chặn chiêu đẩy thường nhắm ít nhất hai quân nhà. Sau khi chặn, có thể đổi ô với một quân được bảo vệ ở trước Giáo úy một hoặc hai hàng.",
+        "text": "Chặn chiêu đẩy thường nhắm ít nhất hai quân nhà. Sau khi chặn, có thể đổi ô với một quân được bảo vệ ở trước Hộ Trận một hoặc hai hàng.",
         "when": ""
       }
     ]
@@ -842,11 +977,10 @@
     "base": "XP-V",
     "set": "XP",
     "tag": "TV1",
-    "name": "Bá Vương · Thánh Vương",
+    "name": "Phá Quan Vương",
     "king": true,
     "role": "Chốt đòn",
     "min": 3,
-    "sinceRevision": 94,
     "condition": "Có 3 Lực và một Tướng Vô Song đứng ngay trước Vua, mở đường đánh vào địch ngoài gốc.",
     "royalSkills": {
       "passive": {
@@ -860,16 +994,16 @@
         "type": "X",
         "name": "Gom Thế",
         "cost": 0,
-        "brief": "Bá Vương +1 Lực",
-        "text": "Bá Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
+        "brief": "Phá Quan Vương +1 Lực",
+        "text": "Phá Quan Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
         "when": "Một lần mỗi lượt mình."
       },
       {
         "type": "X",
         "name": "Bắt Trớn",
         "cost": 0,
-        "brief": "Bá Vương +1 Lực",
-        "text": "Bá Vương tự nhận 1 Lực.",
+        "brief": "Phá Quan Vương +1 Lực",
+        "text": "Phá Quan Vương tự nhận 1 Lực.",
         "when": "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối."
       },
       {
@@ -885,7 +1019,7 @@
         "name": "Xuyên Cầu",
         "cost": 2,
         "brief": "Đẩy 2 bước · Tiến áp sát thì đẩy 3",
-        "text": "Đẩy địch đối diện Tướng 2 bước. Có thể chọn cho Bá Vương tiến 1 bước trước khi đẩy để đẩy 3 bước. Cầu đánh được chọn lúc khai.",
+        "text": "Đẩy địch đối diện Tướng 2 bước. Có thể chọn cho Phá Quan Vương tiến 1 bước trước khi đẩy để đẩy 3 bước. Cầu đánh được chọn lúc khai.",
         "when": "Chọn đường đánh qua Tướng nhà. Địch đối diện Tướng ở ngoài gốc."
       },
       {
@@ -893,7 +1027,7 @@
         "name": "Vượt Quan",
         "cost": 3,
         "brief": "Đẩy vượt mép · Có thể tiến 1",
-        "text": "Đẩy địch vừa đủ vượt mép. Bá Vương có thể tiến 1 bước sau đòn nếu ván còn tiếp.",
+        "text": "Đẩy địch vừa đủ vượt mép. Phá Quan Vương có thể tiến 1 bước sau đòn nếu ván còn tiếp.",
         "when": "Đích ở ô 2–4 trên một đường đánh hợp lệ."
       }
     ]
@@ -903,11 +1037,10 @@
     "base": "XP-V",
     "set": "XP",
     "tag": "TV2",
-    "name": "Bá Vương · Thần Vương",
+    "name": "Song Kích Vương",
     "king": true,
     "role": "Chốt đòn",
     "min": 3,
-    "sinceRevision": 94,
     "parent": "XP-THANH",
     "condition": "Có 3 Lực và hai Tướng đứng ngay trước Vua, mở đường vào hai địch ngoài gốc.",
     "royalSkills": {
@@ -918,7 +1051,7 @@
       },
       "law": {
         "name": "Lệch Hàng",
-        "when": "Áp dụng suốt khi Thần Vương còn trên cầu.",
+        "when": "Áp dụng suốt khi Song Kích Vương còn trên cầu.",
         "text": "Cùng hàng thường xét hai quân ở cùng số ô. Với chiêu cấp Lực hoặc chặn hộ phe mình có điều kiện cùng hàng, đích lệch đúng một hàng cũng hợp lệ."
       }
     },
@@ -927,16 +1060,16 @@
         "type": "X",
         "name": "Gom Thế",
         "cost": 0,
-        "brief": "Bá Vương +1 Lực",
-        "text": "Bá Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
+        "brief": "Song Kích Vương +1 Lực",
+        "text": "Song Kích Vương tự nhận 1 Lực khi có đường đánh cơ bản. Sau Cú chính, nếu đang ở 0 Lực, chỉ cần một Tướng nhà ngoài gốc.",
         "when": "Một lần mỗi lượt mình."
       },
       {
         "type": "X",
         "name": "Bắt Trớn",
         "cost": 0,
-        "brief": "Bá Vương +1 Lực",
-        "text": "Bá Vương tự nhận 1 Lực.",
+        "brief": "Song Kích Vương +1 Lực",
+        "text": "Song Kích Vương tự nhận 1 Lực.",
         "when": "Sau Cú chính, đang có đúng 1 Lực và có đường đánh, kể cả đường mở bằng Dẫn Lối."
       },
       {
@@ -952,7 +1085,7 @@
         "name": "Xuyên Cầu",
         "cost": 2,
         "brief": "Đẩy 2 · Áp sát đẩy 3 hoặc giữ ô để đánh cầu thứ hai",
-        "text": "Đẩy đích chính 2 bước. Bá Vương có thể tiến 1 để đẩy đích chính 3, hoặc giữ ô và đẩy thêm một địch ở ô 1–3 trên đường thứ hai 1 bước.",
+        "text": "Đẩy đích chính 2 bước. Song Kích Vương có thể tiến 1 để đẩy đích chính 3, hoặc giữ ô và đẩy thêm một địch ở ô 1–3 trên đường thứ hai 1 bước.",
         "when": "Chọn đường đánh hợp lệ."
       },
       {
@@ -970,11 +1103,10 @@
     "base": "XP-V",
     "set": "XP",
     "tag": "TV3",
-    "name": "Bá Vương · Thiên Đế",
+    "name": "Lôi Đình Đế",
     "king": true,
     "role": "Chốt đòn",
     "min": 3,
-    "sinceRevision": 94,
     "parent": "XP-THAN",
     "condition": "Có 3 Lực. Từ đầu lượt mình và lúc lên, Vua ở ô 3, hai Tướng Vô Song ở ô 4, Vua địch đã lộ ở ô 3–4 đối diện một trong hai Tướng.",
     "skills": [
@@ -983,8 +1115,8 @@
         "name": "Hợp Kích Tiễn Vua",
         "cost": 0,
         "brief": "Trục xuất Vua địch và thắng ngay",
-        "text": "Hai mũi Vô Song hợp kích. Thiên Đế trục xuất thẳng Vua địch và thắng ngay, kể cả khi đối thủ còn Ấn.",
-        "when": "Khai ngay sau khi hóa Thiên Đế."
+        "text": "Hai mũi Vô Song hợp kích. Lôi Đình Đế trục xuất thẳng Vua địch và thắng ngay, kể cả khi đối thủ còn Ấn.",
+        "when": "Khai ngay sau khi hóa Lôi Đình Đế."
       }
     ]
   }

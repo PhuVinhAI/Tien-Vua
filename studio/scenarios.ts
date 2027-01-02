@@ -1,5 +1,6 @@
-import { allBranches, formById } from '../src/core/promotion.ts'
+import { branches, formById } from '../src/core/promotion.ts'
 import { xpForms } from '../src/core/xungPhong.ts'
+import { closingFormation, ltForms } from '../src/core/lienTran.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
 import { castSkill, castStepText, opposite } from '../src/core/model.ts'
 import { raiseField } from '../src/core/fieldEffects.ts'
@@ -11,12 +12,14 @@ export const engine = createArena(sets)
 export const decks = sets.filter((c) => c.kind === 'deck')
 export const presets = [
   { id: 'open', name: 'Mở màn' },
-  ...allBranches.map(({ id, name, untilRevision }) => ({
+  ...branches.map(({ id, name }) => ({
     id,
-    name: 'TV · ' + name + (untilRevision ? ' · Luật 93' : ''),
+    name: 'TV · ' + name,
   })),
   { id: 'xp-bridge', name: 'Xung Phong · Mở Cầu và Lấy Đà' },
   { id: 'xp-reload', name: 'Xung Phong · Hồi Dồn Mép' },
+  { id: 'lt-judgment', name: 'Liên Trận · Dàn hàng cho Đồng án' },
+  { id: 'lt-hold', name: 'Liên Trận · Giữ bốn cầu' },
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
@@ -47,7 +50,8 @@ export function floodScenario(owner: Side = 0): State {
   Object.assign(s, { phase: 'post', at: owner, who: owner, cmd: friendly + 3 })
   s.men[friendly + 1].p = s.men[friendly + 2].p = 2
   Object.assign(s.men[opposing], { p: 2, n: 2 })
-  s.men[opposing + 1].p = 2
+  s.men[opposing + 1].p = s.men[opposing + 2].p = 2
+  s.men[opposing + 3].n = 2
   return s
 }
 export function stormScenario(owner: Side = 0): State {
@@ -72,7 +76,6 @@ export function stormRecallScenario(owner: Side = 0): State {
     turn: 6,
     weather: 'storm',
     storm: { owner, remaining: 1, pulled: 1 << owner },
-    stormCalls: 1 << owner,
   } satisfies Partial<State>)
   Object.assign(s.men[owner * 4], { form: 'PB-F1', f: true, known: true })
   for (const i of [1, 5]) Object.assign(s.men[i], { p: 2, n: 3 })
@@ -83,6 +86,33 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
   if (id === 'lh-flood') return floodScenario()
   if (id === 'pb-storm') return stormScenario()
   if (id === 'pb-recall') return stormRecallScenario()
+  if (id === 'lt-judgment' || id === 'lt-hold') {
+    const s = initial('LT', 'HT')
+    const defend = id === 'lt-hold'
+    const positions = defend ? [3, 3, 4, 3, 3, 3, 4, 3] : [1, 2, 3, 1, 3, 3, 3, 1]
+    const forces = defend ? [3, 1, 1, 2, 0, 1, 0, 0] : [2, 0, 0, 1, 1, 0, 0, 0]
+    const shown = defend ? [0, 1, 2, 3, 5] : [3, 4]
+    Object.assign(s, {
+      turn: defend ? 12 : 5,
+      phase: 'pre',
+      who: defend ? 1 : 0,
+      at: defend ? 1 : 0,
+      cmd: defend ? 5 : 1,
+    })
+    for (const [i, m] of s.men.entries())
+      Object.assign(m, {
+        p: positions[i],
+        n: forces[i],
+        f: shown.includes(i),
+        known: shown.includes(i),
+      })
+    if (defend) {
+      s.men[0].form = ltForms.divine
+      s.men[3].form = ltForms.judge
+      s.seals[0] = 2
+    }
+    return s
+  }
   if (id === 'pb-edge') {
     const original = initial('LT', 'XP')
     const teams = [[...original.teams[0].slice(0, 3), 'PB-T1'], original.teams[1]]
@@ -95,7 +125,6 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       seals: [0, 0],
       weather: 'storm',
       storm: { owner: 0, remaining: 1, pulled: 0 },
-      stormCalls: 1,
     } satisfies Partial<State>)
     for (const i of [0, 2, 3, 4]) s.men[i].p = 4
     return s
@@ -144,16 +173,18 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
   }
   if (f) {
     const setups: Record<string, number[]> = {
-      'XP-A': [1, 1, 0, 0, 3, 1, 2, 0],
-      'XP-B': [0, 1, 2, 3, 1, 1, 2, 3],
       [xpForms.horse]: [1, 2, 1, 1, 1, 2, 1, 1],
       [xpForms.scout]: [1, 2, 1, 1, 1, 2, 1, 1],
       [xpForms.guard]: [2, 2, 1, 1, 1, 2, 1, 1],
       [xpForms.holy]: [1, 2, 1, 1, 1, 2, 1, 1],
       [xpForms.divine]: [1, 2, 2, 1, 1, 2, 2, 1],
       [xpForms.emperor]: [3, 4, 4, 2, 1, 4, 1, 1],
-      'LT-A': [1, 2, 3, 1, 1, 2, 3, 2],
-      'LT-B': [1, 2, 3, 0, 3, 2, 1, 1],
+      [ltForms.holy]: [2, 2, 0, 0, 2, 2, 0, 0],
+      [ltForms.divine]: [3, 3, 2, 0, 3, 3, 2, 0],
+      [ltForms.emperor]: [3, 3, 4, 3, 3, 3, 4, 3],
+      [ltForms.builder]: [2, 2, 0, 0, 2, 2, 0, 0],
+      [ltForms.painter]: [2, 2, 2, 0, 2, 2, 2, 0],
+      [ltForms.judge]: [2, 0, 0, 2, 2, 0, 0, 2],
       'TC-A': [1, 2, 4, 0, 2, 3, 0, 0],
       'TC-B': [2, 5, 6, 0, 1, 2, 1, 0],
       'TS-A': [1, 0, 3, 0, 1, 1, 2, 3],
@@ -172,7 +203,6 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     })
     const promote = s.men.find((man) => man.id === f.base)!
     promote.n = f.min
-    if (f.untilRevision) delete s.xpRules
     if (f.parent) Object.assign(promote, { form: f.parent, f: true, known: true })
     if (id === xpForms.holy || id === xpForms.emperor)
       Object.assign(s.men[1], { form: xpForms.horse, f: true, known: true })
@@ -182,12 +212,10 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       Object.assign(s.men[5], { f: true, known: true })
       s.mandateReady = 1
     }
-    if (id === 'XP-A') {
-      s.phase = 'post'
-      s.steps = 2
-      s.main = 4
-      s.men[4].d = 'pushed'
-      s.cmd = 6
+    if (id === ltForms.judge) s.men[4].f = s.men[4].known = true
+    if (id === ltForms.emperor) {
+      Object.assign(s.men[3], { form: ltForms.judge, f: true, known: true })
+      s.ltMandate = closingFormation(s.men, 0)
     }
     if (id === 'TC-B') s.seals[0] = 1
     if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
@@ -195,7 +223,6 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     if (id === 'PB-F1') {
       s.weather = 'storm'
       s.storm = { owner: 0, remaining: 2, pulled: 0 }
-      s.stormCalls = 1
     }
     return s
   }
@@ -225,22 +252,24 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     s.cmd = 3
   } else if (id === 'ult') {
     const v = initial('XP', q)
-    delete v.xpRules
     v.at = 0
     v.cmd = 0
     v.phase = 'pre'
     v.men[0].n = 3
-    for (const i of [0, 1, 4, 5]) v.men[i].p = 3
+    v.men[0].p = 1
+    v.men[1].p = 2
+    v.men[5].p = 3
     return v
   } else if (id === 'block') {
     const v = initial('XP', 'TC')
-    delete v.xpRules
     v.cmd = 0
     v.phase = 'pre'
     v.at = 0
+    ;[v.men[0], v.men[1]] = [v.men[1], v.men[0]]
     v.men[4].p = 4
-    v.men[0].n = 3
-    const a = engine.legal(v).find((a) => a.code === 'XP-V:3' && a.a?.[0] === 4)!
+    v.men[0].p = 2
+    Object.assign(v.men[1], { p: 1, n: 3 })
+    const a = engine.legal(v).find((a) => a.code === 'XP-V94:3' && !a.distance)!
     return engine.step(v, a)
   }
   return s

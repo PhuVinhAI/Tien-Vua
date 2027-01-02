@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Action, CastAction, State } from '../../src/core/model'
 import { createStrategists } from '../../src/core/ai'
 import catalog from '../../src/data/catalog.json'
-import { replayArena } from '../../src/core/replay'
-import { STORM_RECALL_REVISION } from '../../src/core/skills/types'
+
 import { xpForms } from '../../src/core/xungPhong'
 import { E, list, skillOf, type Match } from '../../src/features/duel/match'
 import { createBotHandler } from '../../src/features/duel/bot'
@@ -206,6 +205,7 @@ describe('Thăng Vị Xung Phong', () => {
     s.men[3].n = 3
     expect(E.legal(s).some((a) => a.code === 'XP-TVS:4')).toBe(false)
     const view = displayBoard(captureBoard(s), {
+      rulesRevision: s.rulesRevision,
       teams: s.teams,
       lineup: s.men.map((m) => m.id),
     } as Parameters<typeof displayBoard>[1])
@@ -221,11 +221,12 @@ describe('Thăng Vị Xung Phong', () => {
 
   it('Giữ Cầu chặn đòn nhiều đích, đổi chỗ và tiêu đúng quyền của Giáo úy', () => {
     const state = scenario(xpForms.guard)
+
     Object.assign(state, { who: 1, at: 1 })
-    Object.assign(state.men[2], { form: xpForms.guard, f: true, known: true })
-    Object.assign(state.men[4], { p: 2, n: 3 })
-    state.men[5].p = 2
-    const attack = step(state, 'LT-V:3', (a) => a.a?.join() === '0,1')
+    Object.assign(state.men[2], { p: 1, form: xpForms.guard, f: true, known: true })
+    state.men[0].p = state.men[1].p = state.men[4].p = state.men[5].p = 2
+    state.men[7].n = 2
+    const attack = step(state, 'LT-P:2', (a) => a.a?.join() === '0,1')
     const fresh = step(attack, 'XP-GVS:4', (a) => a.a?.[0] === 0)
     expect(fresh.men[0].p).toBe(1)
     expect(fresh.men[1].p).toBe(2)
@@ -268,22 +269,5 @@ describe('Thăng Vị Xung Phong', () => {
       delete s.men[king].form
       expect(E.legal(s).some((a) => a.code === 'HB1-HV:1' && a.a[0] === king)).toBe(false)
     }
-  })
-
-  it('Bản ghi cũ và chiêu đang chờ giữ bộ luật Xung Phong trước đợt chỉnh', () => {
-    const old = replayArena(E, STORM_RECALL_REVISION)
-    let s = old.init(
-      make().teams,
-      make().men.map((m) => m.id),
-    )
-    s = old.step(s, old.legal(s)[0])
-    const oldOrder = E.legal(s).find(
-      (a): a is CastAction => a.kind === 'cast' && a.code === 'XP-V:0',
-    )!
-    expect(skillOf(oldOrder).name).toBe('Xé hàng')
-    const pending = old.step(s, oldOrder)
-    expect(E.step(pending, pick(pending, 'allow'))).toEqual(
-      old.step(pending, pick(pending, 'allow')),
-    )
   })
 })

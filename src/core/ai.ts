@@ -10,7 +10,10 @@ import { stormPressure } from './phucBaoStrategy.ts'
 import { stormOf } from './weather.ts'
 import { neighboringBridges } from './skills/deckPB.ts'
 import type { Difficulty } from './difficulty.ts'
-import { attackRoads, isVoSong, legacyXpUnit, mandateTarget, xpForms } from './xungPhong.ts'
+import { attackRoads, mandateTarget, xpForms } from './xungPhong.ts'
+import { isUnrivaled, ltForms, ltLawSource } from './lienTran.ts'
+import { lienTranThrone } from './lienTranStrategy.ts'
+import { formById } from './promotion.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
 export interface Decision {
@@ -41,7 +44,7 @@ export function createStrategists(E: Engine) {
     for (const i of E.pushTargets(s)) {
       const x = s.men[i],
         a = i >> 2,
-        near = x.p >= 3
+        near = x.p + (ltLawSource(s.men, i) !== undefined ? 1 : 2) >= 5
       const fall = near ? (isKing(x) ? (s.seals[a] ? 114 : 440) : 59) : x.p === 2 ? 25 : 11
       best = Math.max(best, (a === t ? -1 : 1) * fall)
     }
@@ -67,31 +70,9 @@ export function createStrategists(E: Engine) {
         )
       case xpForms.emperor:
         return 900
-      case 'XP-A': {
-        const prey = enemies.find((k) => enemies.every((j) => j === k || p(j) < p(k)))
-        return (
-          115 +
-          (prey === undefined
-            ? 0
-            : (men[prey].f ? 26 : 12) +
-              (charged && p(prey) === king.p + 1 && isKing(men[prey]) ? 88 : 0))
-        )
-      }
-      case 'XP-B':
-        return (
-          118 +
-          enemies.filter((k) => p(k) && enemies.some((j) => j !== k && p(k) === p(j))).length * 16
-        )
-      case 'LT-A': {
-        const pairs = home.filter((k) => p(k) === p(k ^ 4) && p(k) > 0)
-        return 108 + pairs.length * 21 + (pairs.length >= 3 && charged ? 72 : 0)
-      }
-      case 'LT-B':
-        return (
-          123 +
-          new Set(home.filter((k) => p(k) + p(k ^ 4) === 4).map(p)).size * 18 +
-          enemies.filter((k) => p(k) <= 1).length * (charged ? 13 : 3)
-        )
+      case ltForms.holy:
+      case ltForms.divine:
+        return lienTranThrone(s, i)
       case 'TS-A': {
         const gathered = home.filter((k) => sameShade(p, k, i))
         const pressure = enemies.filter((k) => sameShade(p, k, i)).length
@@ -170,7 +151,7 @@ export function createStrategists(E: Engine) {
     for (const i of indices[t]) {
       const x = m[i],
         king = isKing(x)
-      if (x.p < 5 && isVoSong(x.form)) v += x.usedUltimate ? 24 : 43
+      if (x.p < 5 && isUnrivaled(x.form)) v += x.usedUltimate ? 24 : 43
       if (king) {
         v -= progress[x.p] * (seals ? 1.48 : 3.7)
         v += x.n * 22 + (x.n === 3 ? 15 : 0) + (x.known ? 0 : 27) + (!x.f ? 24 : 0)
@@ -179,15 +160,17 @@ export function createStrategists(E: Engine) {
         if (x.form) v += throne(s, t, i)
         continue
       }
+      const unit = formById(x.form) ?? cards[x.id]
       if (x.p >= 5) {
         v -= x.p === 6 ? 91 : 77
-        if (x.p === 5 && x.n === 3 && cards[x.id].skills[3].type === 'V') v += 44
-        if (x.r === 3 && cards[x.id].skills[3].type === 'R') v += 25
+        const fall = unit.skills[3]
+        if (x.p === 5 && x.n === 3 && fall.type === 'V') v += 44
+        if (x.r === 3 && fall.type === 'R') v += 25
         continue
       }
       v -= progress[x.p] * 0.84
       v += x.n * 18 + (x.n >= 2 ? 8 : 0) + (x.f ? 0 : 12) + (x.known ? 0 : 5)
-      const first = (!s.xpRules ? (legacyXpUnit(x.id) ?? cards[x.id]) : cards[x.id]).skills[0]
+      const first = unit.skills[0]
       if (x.l && (first.reveal || first.type === 'L')) v += 12
     }
     return v

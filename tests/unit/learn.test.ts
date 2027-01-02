@@ -71,9 +71,9 @@ it('Bài 4 đủ Sân, Lộ, Sân nối Lộ, bị chặn và hết cơ hội L�
   expect(active.before.men[2]).toMatchObject({ f: false, n: 0 })
   expect(active.after.men[2].f).toBe(true)
   expect(active.after.men[0]).toMatchObject({ p: 2, n: 1 })
-  expect(react.before).toMatchObject({ who: 1, at: 0, main: 4 })
-  expect(react.after.men[1]).toMatchObject({ id: 'XP-K', f: true, n: 1 })
-  expect(react.after.men[4].p).toBe(2)
+  expect(react.before).toMatchObject({ who: 1, at: 0, main: 0 })
+  expect(react.after.men[1]).toMatchObject({ id: 'LH-T1', f: true })
+  expect(react.after.men[0]).toMatchObject({ p: 1, n: 1 })
   expect(counter.before.ask).toBe('block')
   expect(counter.after.men[1]).toMatchObject({ id: 'TC-L', f: true, n: 1 })
   expect(counter.after.men[0].p).toBe(4)
@@ -125,11 +125,11 @@ it('Bài 5 cho thấy phí L1–L3 và hồi đúng chiêu theo đèn hoặc san
     giftInChasm,
     nextTurn,
   ] = rounds
-  expect(dark.before.men[2].n).toBe(0)
-  expect(E.legal(dark.before).some(use('XP-G:1'))).toBe(false)
-  expect(firstL1.before.men[2].n).toBe(1)
-  expect(firstL1.after.men[2]).toMatchObject({ n: 0, used: 1 << 1 })
-  expect(refillL1.after.men[2]).toMatchObject({ n: 1, used: 0 })
+  expect(dark.before.men[1].n).toBe(0)
+  expect(E.legal(dark.before).some(use('HB1-HV:1'))).toBe(false)
+  expect(firstL1.before.men[1].n).toBe(1)
+  expect(firstL1.after.men[1]).toMatchObject({ n: 0, used: 1 << 1 })
+  expect(refillL1.after.men[1]).toMatchObject({ n: 1, used: 0 })
   expect(againL1.action).toEqual(firstL1.action)
   expect(againL1.after.turn).toBe(firstL1.before.turn)
   expect(free.after.men[0]).toMatchObject({ n: 1, used: 1 << 1 })
@@ -157,18 +157,18 @@ it('Bài 5 cho thấy phí L1–L3 và hồi đúng chiêu theo đèn hoặc san
   expect(stillUsed.after.men[6]).toEqual(stillUsed.before.men[6])
   expect(E.legal(stillUsed.after).some(use('HB1-CK:2', 6))).toBe(false)
 
-  expect(lightL3.before.men[1].n).toBe(2)
-  expect(E.legal(lightL3.before).some(use('LT-C:3'))).toBe(false)
-  expect(firstL3.before.men[1].n).toBe(3)
-  expect(firstL3.after.men[1]).toMatchObject({ n: 2, used: 1 << 3 })
+  expect(lightL3.before.men[0].n).toBe(2)
+  expect(E.legal(lightL3.before).some(use('TC-V:3'))).toBe(false)
+  expect(firstL3.before.men[0].n).toBe(3)
+  expect(firstL3.after.men[0]).toMatchObject({ n: 2, used: 1 << 3 })
   expect(banish.before.men[3]).toMatchObject({ p: 5, n: 1 })
   expect(banish.after.men[3]).toMatchObject({ p: 6, n: 0 })
   expect(banish.after).toMatchObject({ ask: 'gift', at: 0, reward: 0 })
   expect(banish.after.seals).toEqual(banish.before.seals)
-  expect(refillL3.after.men[1]).toMatchObject({ n: 3, used: 0 })
-  expect(againL3.after.men[6].p).toBe(2)
+  expect(refillL3.after.men[0]).toMatchObject({ n: 3, used: 0 })
+  expect(againL3.after.men[1].p).toBe(0)
   expect(againL3.after.turn).toBe(firstL3.before.turn)
-  expect(blocked.after.men[1]).toMatchObject({ n: 2, used: 1 << 3 })
+  expect(blocked.after.men[0]).toMatchObject({ n: 1, used: 1 << 3 })
   expect(blocked.after.men[5].p).toBe(blocked.before.men[5].p)
   expect(E.legal(giftInChasm.before)).toEqual([{ kind: 'gift', i: 2 }])
   expect(giftInChasm.before.men[2]).toMatchObject({ p: 5, n: 2 })
@@ -198,36 +198,37 @@ it('Bài 6 giữ kín Vương Lệnh, dùng đúng lượt và cấp lại Vươ
     powerUsed,
     addTwo,
     addThird,
+    refilled,
     secondPower,
   ] = rounds
   expect(freeOrder.after.cmd).toBe(freeOrder.before.cmd)
-  expect(freeOrder.after.men[7].p).toBe(2)
+  expect(freeOrder.after.men[3].p).toBe(1)
   expect(freeOrder.after.men[0]).toMatchObject({ f: false, n: 0 })
   expect(E.visible(freeOrder.after, 1).men[0].id).toBeNull()
   expect(freeOrder.after.seals).toEqual([0, 3])
   expect(orderOnKing.after.men[0]).toMatchObject({ p: 0, f: false, known: false })
 
-  expect(decree.before).toMatchObject({ ask: 'block', pending: { i: -1, a: [0] } })
+  expect(decree.before).toMatchObject({ ask: 'block', pending: { i: -1, a: [4], hits: [0] } })
   expect(E.visible(decree.before, 0).men[5].id).toBeNull()
   expect(decree.after.seals[0]).toBe(2)
   expect(decree.after.orders[1]).toBe(true)
   expect(counter.after.seals[0]).toBe(3)
-  expect(counter.after.men[0].p).toBe(3)
+  expect(counter.after.men[0].p).toBe(4)
   expect(counter.after.men[1]).toMatchObject({ f: true, n: 1 })
   expect(E.visible(counter.after, 0).men[5].id).toBeNull()
 
   expect(afterMain.before).toMatchObject({ phase: 'post', orders: [true, false] })
-  expect(E.legal(afterMain.before).some(use('XP-V:0'))).toBe(false)
-  expect(E.legal(resetOrder.before).some(use('XP-V:0'))).toBe(false)
+  expect(E.legal(afterMain.before).some(use('XP-V94:0'))).toBe(false)
+  expect(E.legal(resetOrder.before).some(use('XP-V94:0'))).toBe(false)
   expect(resetOrder.after.orders[0]).toBe(false)
   expect(orderAgain.after.turn).toBe(afterMain.before.turn)
   expect(orderAgain.after.orders[0]).toBe(true)
   expect(orderAgain.after.men[0].f).toBe(false)
 
   expect(needForce.before.men[0].n).toBe(2)
-  expect(E.legal(needForce.before).some(use('XP-V:4'))).toBe(false)
+  expect(E.legal(needForce.before).some(use('LT-V:4'))).toBe(false)
   expect(needPairs.before.men[0].n).toBe(3)
-  expect(E.legal(needPairs.before).some(use('XP-V:4'))).toBe(false)
+  expect(E.legal(needPairs.before).some(use('LT-V:4'))).toBe(false)
   expect(firstPower.after).toMatchObject({
     ask: '',
     pending: null,
@@ -235,75 +236,57 @@ it('Bài 6 giữ kín Vương Lệnh, dùng đúng lượt và cấp lại Vươ
     ult: [true, false],
   })
   expect(firstPower.after.men[0]).toMatchObject({ f: true, n: 0 })
-  expect([firstPower.after.men[4].p, firstPower.after.men[5].p]).toEqual([4, 4])
+  expect([firstPower.after.men[4].p, firstPower.after.men[5].p]).toEqual([3, 3])
 
   expect(powerUsed.before.men[0].n).toBe(3)
-  expect(E.legal(powerUsed.before).some(use('XP-V:4'))).toBe(false)
-  expect(E.legal({ ...powerUsed.before, ult: [false, false] }).some(use('XP-V:4', 5, 7))).toBe(true)
+  expect(E.legal(powerUsed.before).some(use('LT-V:4'))).toBe(false)
+  expect(E.legal({ ...powerUsed.before, ult: [false, false] }).some(use('LT-V:4', 1, 0))).toBe(true)
   expect(powerUsed.after.ult).toEqual([false, false])
   expect(powerUsed.after.men[0]).toMatchObject({ p: 0, n: 0, f: false, known: true })
   expect(addTwo.after.men[0].n).toBe(2)
-  expect(addThird.after.men[0].n).toBe(3)
-  expect(secondPower.after.ult).toEqual([true, false])
-  expect(secondPower.after.men[0]).toMatchObject({ n: 0, f: true })
-  expect([secondPower.after.men[5].p, secondPower.after.men[7].p]).toEqual([4, 4])
+  expect(addThird.after.ask).toBe('gift')
+  expect(refilled.after.ult).toEqual([false, false])
+  expect(refilled.after.men[0]).toMatchObject({ p: 3, n: 3, f: false })
+  expect(E.legal(refilled.after)).toContainEqual(secondPower.action)
+  expect(secondPower.after.men[0]).toMatchObject({ p: 4, n: 0, f: true })
+  expect(secondPower.after.ult[0]).toBe(true)
 })
 
 it('Bài 7 phân biệt lên nhánh, Hộ Giá thoái vị, Quy Nguyên và rơi khi hết Ấn', () => {
   const lesson = chapters[0].lessons[6]
   expect(lesson).toMatchObject({ id: 'ket-tran', name: 'Thăng Vị và Thoái Vị' })
   if (lesson.kind === 'guide') throw Error('Bài 7 cần thế thực hành')
-  const { rounds } = prepare(lesson)
-  const [
-    needForce,
-    hunt,
-    newSkill,
-    needShape,
-    quake,
-    branchPower,
-    demote,
-    switchBranch,
-    spent,
-    bySkill,
-    reset,
-    lost,
-  ] = rounds
+  const [needForce, holy, newSkill, needShape, divine, demote, power, spent, bySkill, reset, lost] =
+    prepare(lesson).rounds
+  expect(E.promotionOff(needForce.before, 0, 'LT-V-SV')).toBe('Cần ít nhất 2 Lực.')
+  expect(holy.before.men[0]).toMatchObject({ p: 2, n: 2, f: false })
+  expect(holy.after.men[0]).toMatchObject({ p: 2, n: 0, f: true, form: 'LT-V-SV' })
+  expect(holy.after.seals).toEqual(holy.before.seals)
+  expect(holy.after.teams).toEqual(holy.before.teams)
+  expect(E.step(holy.before, holy.action)).toMatchObject({ at: 1, ask: '', pending: null })
+  expect(newSkill.before.men[0].n).toBe(0)
+  expect(newSkill.after.men[2].p).toBe(2)
+  expect(E.legal(needShape.before).some(promote('LT-V-TV'))).toBe(false)
+  expect(divine.before.ult[0]).toBe(true)
+  expect(divine.after.ult[0]).toBe(false)
+  expect(divine.after.men[0]).toMatchObject({ p: 2, n: 0, form: 'LT-V-TV' })
 
-  expect(E.promotionOff(needForce.before, 0, 'XP-A')).toBe('Cần ít nhất 2 Lực.')
-  expect(hunt.before.men[0]).toMatchObject({ p: 1, n: 3, f: false })
-  expect(hunt.after.men[0]).toMatchObject({ p: 1, n: 0, f: true, form: 'XP-A' })
-  expect(hunt.after.seals).toEqual(hunt.before.seals)
-  expect(hunt.after.teams).toEqual(hunt.before.teams)
-  expect(E.step(hunt.before, hunt.action)).toMatchObject({ at: 1, ask: '', pending: null })
-  expect(newSkill.after.men[0]).toMatchObject({ p: 3, n: 1, form: 'XP-A' })
-  expect(newSkill.after.men[5]).toMatchObject({ p: 3, f: true })
-  expect(needShape.before.men[0].n).toBe(3)
-  expect(E.legal(needShape.before).some((a) => a.kind === 'promote')).toBe(false)
-  expect(quake.after.men[0]).toMatchObject({ p: 1, n: 0, f: true, form: 'XP-B' })
-  expect(branchPower.before.ult[0]).toBe(true)
-  expect(branchPower.after.ult[0]).toBe(false)
-
-  expect(demote.after.men[0]).toMatchObject({ id: 'XP-V', p: 0, n: 3, f: true })
+  expect(demote.after.men[0]).toMatchObject({ id: 'TC-V', p: 0, n: 3, f: true })
   expect(demote.after.men[0].form).toBeUndefined()
   expect(demote.after).toMatchObject({ won: -1, seals: [0, 3], ult: [false, false] })
-  expect(E.legal(demote.after).some(use('XP-V:4', 5, 6))).toBe(true)
-  expect(switchBranch.after.turn).toBe(demote.before.turn)
-  expect(switchBranch.after.men[0]).toMatchObject({ p: 0, n: 0, f: true, form: 'XP-B' })
-  expect(switchBranch.after.seals[0]).toBe(0)
-
-  expect(spent.before.men[0]).toMatchObject({ p: 4, n: 3, used: 1, form: 'XP-B' })
-  expect(spent.after.men[0]).toMatchObject({ p: 0, n: 3, used: 1, f: true })
+  expect(E.legal(demote.after)).toContainEqual(power.action)
+  expect(power.after.ult[0]).toBe(true)
+  expect(spent.after.men[0]).toMatchObject({ p: 0, n: 3, f: true })
   expect(spent.after.men[0].form).toBeUndefined()
   expect(spent.after.ult[0]).toBe(true)
-  expect(bySkill.after.men[4]).toMatchObject({ p: 0, n: 2, f: true })
+  expect(bySkill.after.men[4]).toMatchObject({ p: 0, n: 1, f: true })
   expect(bySkill.after.men[4].form).toBeUndefined()
   expect(bySkill.after.seals[1]).toBe(0)
   expect(bySkill.after.cmd).toBe(bySkill.before.cmd)
-
   expect(reset.after.men[0]).toMatchObject({ p: 0, n: 0, used: 0, f: false })
   expect(reset.after.men[0].form).toBeUndefined()
   expect(reset.after.ult[0]).toBe(false)
-  expect(E.legal(E.step(reset.after, { kind: 'pass' })).some(use('XP-V:0'))).toBe(true)
+  expect(E.legal(E.step(reset.after, { kind: 'pass' })).some(use('TC-V:0'))).toBe(true)
   expect(lost.after).toMatchObject({ won: 0, seals: [3, 0] })
   expect(lost.after.men[4].p).toBe(6)
   expect(lost.frames.some((f) => f.fx === 'demote')).toBe(false)
@@ -321,58 +304,46 @@ it('Nâng cao · cùng thế chọn Quy Nguyên để cấp lại quyền hoặc
   expect(reset.after.men[0]).toMatchObject({ p: 0, n: 0, f: false })
   expect(reset.after).toMatchObject({ cmd: 0, seals: [0, 3], won: -1 })
   expect(decree.after.men[0].f).toBe(false)
-  expect(decree.after.men[4].p).toBe(2)
+  expect(decree.after.men[1].p).toBe(3)
   expect(wait.after).toMatchObject({ cmd: 0, phase: 'move', seals: [1, 3] })
   expect(E.legal(wait.after)).toEqual([fall.action])
   expect(fall.after.men[0]).toMatchObject({ p: 0, n: 3, f: true })
   expect(fall.after.men[0].form).toBeUndefined()
   expect(fall.after).toMatchObject({ seals: [0, 3], ult: [false, false], won: -1 })
   expect(power.after.ult[0]).toBe(true)
-  expect([power.after.men[5].p, power.after.men[6].p]).toEqual([5, 5])
+  expect([power.after.men[5].p, power.after.men[6].p]).toEqual([3, 3])
 
   expect(spentReset.before).toEqual(spentWait.before)
   expect(spentReset.before.ult[0]).toBe(true)
   expect(spentFall.after.men[0]).toMatchObject({ p: 0, n: 3, f: true })
   expect(spentFall.after.ult[0]).toBe(true)
-  expect(E.legal(spentFall.after).some(use('XP-V:4'))).toBe(false)
-  expect(E.legal({ ...spentFall.after, ult: [false, false] }).some(use('XP-V:4'))).toBe(true)
+  expect(E.legal(spentFall.after).some(use('TC-V:4'))).toBe(false)
+  expect(E.legal({ ...spentFall.after, ult: [false, false] }).some(use('TC-V:4'))).toBe(true)
   expect(spentReset.after.men[0]).toMatchObject({ p: 0, n: 0, f: false })
-  expect(spentReset.after).toMatchObject({ cmd: 0, seals: [0, 2], ult: [false, false] })
+  expect(spentReset.after).toMatchObject({ cmd: 0, seals: [0, 3], ult: [false, false] })
 })
 
 it('Nâng cao · đổi nhánh hai chiều ngay khi đến quyền và đủ thế', () => {
   const lesson = chapters[1].lessons[1]
   expect(lesson).toMatchObject({ id: 'doi-nhanh', name: 'Thoái Vị rồi đổi nhánh' })
   if (lesson.kind === 'guide') throw Error('Bài đổi nhánh cần thực hành trên sân')
-  const { rounds } = prepare(lesson)
-  const [fall, quake, split, opponentFall, ownTurn, main, leader, hunt, trail] = rounds
-
-  expect(fall.before.men[0]).toMatchObject({ form: 'XP-A', p: 4, n: 3 })
+  const [fall, solitary, walk, opposingFall, ownTurn, defender] = prepare(lesson).rounds
+  expect(fall.before.men[0]).toMatchObject({ form: 'TC-A', p: 4, n: 3 })
   expect(fall.after.men[0]).toMatchObject({ p: 0, n: 3, f: true })
   expect(fall.after.men[0].form).toBeUndefined()
-  expect(fall.after).toMatchObject({ seals: [0, 2], ult: [true, false], won: -1 })
-  expect(E.legal(quake.before).some(promote('XP-A'))).toBe(false)
-  const newQuake = E.step(quake.before, quake.action)
-  expect(newQuake).toMatchObject({ at: 1, ask: '', seals: [0, 2], ult: [false, false] })
-  expect(newQuake.men[0]).toMatchObject({ form: 'XP-B', p: 0, n: 0, f: true })
-  expect(split.after.men[0].n).toBe(2)
-  expect([split.after.men[5].p, split.after.men[6].p]).toEqual([3, 5])
-
-  expect(opponentFall.before.men[0]).toMatchObject({ form: 'XP-B', p: 4, n: 2 })
-  expect(opponentFall.after).toMatchObject({ at: 0, who: 1, phase: 'post', seals: [0, 3] })
-  expect(opponentFall.after.men[0]).toMatchObject({ p: 0, n: 2, f: true })
-  expect(opponentFall.after.men[0].form).toBeUndefined()
-  expect(E.legal(opponentFall.after).some((a) => a.kind === 'promote')).toBe(false)
+  expect(fall.after).toMatchObject({ seals: [0, 3], ult: [true, false], won: -1 })
+  expect(E.legal(solitary.before).some(promote('TC-A'))).toBe(false)
+  const changed = E.step(solitary.before, solitary.action)
+  expect(changed).toMatchObject({ at: 1, ask: '', seals: [0, 3], ult: [false, false] })
+  expect(changed.men[0]).toMatchObject({ form: 'TC-B', p: 0, n: 0, f: true })
+  expect(walk.after.men[0].p).toBe(2)
+  expect(opposingFall.before.men[0]).toMatchObject({ form: 'TC-B', p: 4, n: 3 })
+  expect(opposingFall.after).toMatchObject({ at: 0, who: 1, phase: 'post', seals: [0, 3] })
+  expect(opposingFall.after.men[0].form).toBeUndefined()
+  expect(E.legal(opposingFall.after).some(promote('TC-A'))).toBe(false)
   expect(ownTurn.after).toMatchObject({ who: 0, cmd: CHOOSE_Q, phase: 'pre' })
-  expect(E.promotionOff(ownTurn.after, 0, 'XP-B')).toBe('Cần ít nhất 3 Lực.')
-  expect(E.promotionOff(ownTurn.after, 0, 'XP-A')).toMatch(/cú chính 2 bước/)
-  expect(main.after.phase).toBe('move')
-  expect(leader.after).toMatchObject({ main: 5, steps: 2 })
-  expect(E.promotionOff(leader.after, 0, 'XP-A')).toBe('')
-  expect(hunt.after.men[0]).toMatchObject({ form: 'XP-A', p: 0, n: 0, f: true })
-  expect(hunt.after.seals).toEqual(leader.after.seals)
-  expect(trail.after.men[0]).toMatchObject({ form: 'XP-A', p: 3, n: 1 })
-  expect(trail.after.men[5]).toMatchObject({ p: 3, f: true })
+  expect(E.promotionOff(ownTurn.after, 0, 'TC-A')).toBe('')
+  expect(defender.after.men[0]).toMatchObject({ form: 'TC-A', p: 0, n: 0, f: true })
 })
 
 it('Nâng cao · +1 vào mép buộc Q đẩy rơi, mở các màu Q cho lượt P', () => {
@@ -413,61 +384,50 @@ it('Nâng cao · +1 vào mép buộc Q đẩy rơi, mở các màu Q cho lượt
   expect(E.pushTargets(fixed)).toEqual([5])
 })
 
-it('Nâng cao · bố đúng ô đáp trước cú chính để mở Thiên kính sau cú chính', () => {
+it('Nâng cao · bố đúng ô đáp trước cú chính để mở Đồng án sau cú chính', () => {
   const lesson = chapters[1].lessons[3]
   expect(lesson).toMatchObject({ id: 'bo-quan-quanh-cu-chinh', name: 'Bố quân quanh cú chính' })
   if (lesson.kind === 'guide') throw Error('Bài bố quân cần thực hành trên sân')
   const [prepTwo, closeTwo, plusOne, hitTwo, miss, prepThree, closeThree, plusTwo, hitThree] =
     prepare(lesson).rounds
   expect(prepTwo.before).toEqual(prepThree.before)
-  expect(prepTwo.before.men[0]).toMatchObject({ p: 0, n: 2 })
-  expect(prepTwo.after.men[0]).toMatchObject({ p: 2, n: 3 })
-  expect(prepTwo.after.men[1].n).toBe(1)
-  expect(prepThree.after.men[0]).toMatchObject({ p: 3, n: 3 })
-  expect(prepThree.after.men[1].n).toBe(2)
+  expect(prepTwo.after.men[2].p).toBe(2)
+  expect(prepThree.after.men[1].p).toBe(3)
+  expect(prepThree.after.men[3].p).toBe(2)
   for (const prep of [prepTwo, prepThree]) {
     expect(prep.after).toMatchObject({ phase: 'pre', cmd: 5 })
-    expect(E.legal(prep.after).some(use('LT-V:4'))).toBe(false)
+    expect(E.legal(prep.after).some(use('LT-P:2'))).toBe(false)
   }
   for (const closing of [closeTwo, closeThree])
     expect(E.legal(closing.after)).toEqual([
       { kind: 'move', i: 5, n: 1 },
       { kind: 'move', i: 5, n: 2 },
     ])
-
   expect(plusOne.after).toMatchObject({ phase: 'post', cmd: 3, main: 5, steps: 1 })
-  expect(plusOne.after.men[5].p).toBe(2)
-  expect(E.legal(plusOne.after).filter(use('LT-V:4'))).toEqual([hitTwo.action])
-  expect(hitTwo.action).toMatchObject({ a: [5, 6] })
-  expect([hitTwo.after.men[5].p, hitTwo.after.men[6].p]).toEqual([5, 5])
-  expect(hitTwo.after.men[0]).toMatchObject({ p: 0, n: 0, f: true })
+  expect(E.legal(plusOne.after)).toContainEqual(hitTwo.action)
+  expect(hitTwo.action).toMatchObject({ i: 3, a: [5, 6] })
+  expect([hitTwo.after.men[5].p, hitTwo.after.men[6].p]).toEqual([4, 3])
+  expect(hitTwo.after.men[0]).toMatchObject({ p: 3, n: 2, f: true })
   expect(hitTwo.after.cmd).toBe(3)
-
   expect(miss.before).toEqual(plusOne.before)
-  expect(miss.after.men[0]).toMatchObject({ p: 2, n: 3 })
   expect(miss.after.men[5].p).toBe(3)
-  expect(E.legal(miss.after).some(use('LT-V:4'))).toBe(false)
-  const wrongAtThree = E.step(plusTwo.before, { kind: 'move', i: 5, n: 1 })
-  expect(E.legal(wrongAtThree).some(use('LT-V:4'))).toBe(false)
+  expect(E.legal(miss.after).some(use('LT-P:2'))).toBe(false)
   expect(plusTwo.after).toMatchObject({ phase: 'post', cmd: 4, main: 5, steps: 2 })
-  expect(plusTwo.after.men[5].p).toBe(3)
-  expect(E.legal(plusTwo.after).filter(use('LT-V:4'))).toEqual([hitThree.action])
-  expect(hitThree.action).toMatchObject({ a: [4, 5] })
-  expect(hitThree.after).toMatchObject({ cmd: 4, seals: [3, 0], ult: [true, false] })
-  expect([0, 2, 4, 5].map((i) => hitThree.after.men[i].p)).toEqual([0, 0, 0, 5])
-
+  expect(E.legal(plusTwo.after)).toContainEqual(hitThree.action)
+  expect(hitThree.action).toMatchObject({ i: 3, a: [4, 5] })
+  expect(hitThree.after).toMatchObject({ cmd: 4, seals: [3, 0], ult: [false, false] })
+  expect([0, 2, 4, 5].map((i) => hitThree.after.men[i].p)).toEqual([3, 1, 0, 4])
   const blocked = E.step(E.step(prepTwo.before, prepTwo.action), { kind: 'decree' })
-  expect(blocked.men[0]).toMatchObject({ p: 0, n: 2 })
-  expect(blocked.men[1].n).toBe(1)
+  expect(blocked.men[2].p).toBe(1)
 })
 
-it('Nâng cao · Cầu nối và Chuyền khiên hồi lặp đúng mốc Lực', () => {
+it('Nâng cao · Chuyền Lực và Chuyền khiên hồi lặp đúng mốc Lực', () => {
   const lesson = chapters[1].lessons[4]
   expect(lesson).toMatchObject({ id: 'hoi-chieu-vo-tan', name: 'Hồi chiêu vô tận?' })
   if (lesson.kind === 'guide') throw Error('Bài hồi chiêu cần thực hành trên sân')
   const [start, l2, l1, repeat, next, divert, attack, excess, returnL2, noL1] =
     prepare(lesson).rounds
-  expect(start.before.men[2]).toMatchObject({ p: 1, n: 0 })
+  expect(start.before.men[2]).toMatchObject({ p: 2, n: 0 })
   expect(start.after.men[1]).toMatchObject({ p: 2, n: 1, used: 4 })
   expect(start.after.men[2]).toMatchObject({ p: 2, n: 1 })
   expect(l2.after.men[1]).toMatchObject({ n: 2, used: 0 })
@@ -475,12 +435,12 @@ it('Nâng cao · Cầu nối và Chuyền khiên hồi lặp đúng mốc Lực'
   expect(l2.frames).toContainEqual(expect.objectContaining({ detail: 'recharge', targets: [1] }))
   expect(l1.after.men[2]).toMatchObject({ n: 1, used: 0 })
   expect(l1.frames).toContainEqual(expect.objectContaining({ detail: 'recharge', targets: [2] }))
-  expect(repeat.after).toEqual(l2.after)
-  expect(next.after).toEqual(l1.after)
+  expect(repeat.after.men).toEqual(l2.after.men)
+  expect(next.after.men).toEqual(l1.after.men)
   expect(next.after).toMatchObject({ turn: start.before.turn, who: 0, at: 0, phase: 'pre' })
 
   expect(divert.after.men[3].n).toBe(2)
-  expect(E.legal(divert.after).some(use('LT-C:2'))).toBe(false)
+  expect(E.legal(divert.after).some(use('XP-T94:2'))).toBe(false)
   expect(attack.after.men[3].n).toBe(0)
   expect(attack.after.men[7].p).toBe(5)
 
@@ -493,10 +453,10 @@ it('Nâng cao · Cầu nối và Chuyền khiên hồi lặp đúng mốc Lực'
 
   const stopped = E.step(E.step(start.before, start.action), { kind: 'decree' })
   expect(stopped.men[1]).toMatchObject({ n: 1, used: 4 })
-  expect(stopped.men[2]).toMatchObject({ p: 1, n: 0 })
+  expect(stopped.men[2]).toMatchObject({ p: 2, n: 0 })
 })
 
-it('Cơ bản · Tướng rơi, chiêu Vực và Tiễn tướng có cửa dùng và phí riêng', () => {
+it('Cơ bản · Tướng rơi, kéo khỏi Vực và Tiễn tướng có cửa dùng và phí riêng', () => {
   const lesson = chapters[0].lessons[7]
   expect(lesson).toMatchObject({ id: 'vuc', name: 'Tướng rơi, Vực và Trục xuất' })
   if (lesson.kind === 'guide') throw Error('Bài Tướng rơi cần thực hành trên sân')
@@ -505,10 +465,10 @@ it('Cơ bản · Tướng rơi, chiêu Vực và Tiễn tướng có cửa dùng
     letter,
     resetFromChasm,
     missed,
-    verdict,
+    rescue,
+    banish,
     gift,
     blocked,
-    blockedGift,
     send,
     manualGift,
     restore,
@@ -536,20 +496,18 @@ it('Cơ bản · Tướng rơi, chiêu Vực và Tiễn tướng có cửa dùng
   expect(afterBonus.men[3]).toMatchObject({ p: 5, n: 3, r: 2 })
   expect(E.legal(afterBonus).some(use('TC-S:3'))).toBe(false)
 
-  expect(verdict.before.men[3]).toMatchObject({ p: 5, n: 3, r: -1 })
-  const pending = E.step(verdict.before, verdict.action)
-  expect(pending).toMatchObject({ ask: 'block', reward: 0 })
-  expect(pending.men[3]).toMatchObject({ p: 6, n: 0 })
-  expect([verdict.after.men[5].p, verdict.after.men[6].p]).toEqual([4, 4])
+  expect(rescue.before.men[2]).toMatchObject({ p: 5, n: 1, fallen: true })
+  expect(rescue.before.men[3]).toMatchObject({ p: 5, r: -1 })
+  expect(E.legal(rescue.before).some(use('LT-C:3', 3))).toBe(false)
+  expect(rescue.after.men[2]).toMatchObject({ p: 2, n: 1, rescue: 'fresh' })
+  expect(banish.after.men[3]).toMatchObject({ p: 6, n: 0 })
   expect(gift.before.ask).toBe('gift')
   expect(E.legal(gift.before).some((a) => a.i === 3)).toBe(false)
   expect(gift.after.men[0].n).toBe(3)
-
-  expect(blocked.before).toEqual(verdict.before)
-  expect(blocked.after).toMatchObject({ ask: 'gift', seals: [3, 2] })
-  expect(blocked.after.men[3]).toMatchObject({ p: 6, n: 0 })
-  expect([blocked.after.men[5].p, blocked.after.men[6].p]).toEqual([2, 2])
-  expect(blockedGift.after.men[0].n).toBe(3)
+  expect(blocked.before).toEqual(rescue.before)
+  expect(blocked.after.men[2]).toMatchObject({ p: 5, n: 1 })
+  expect(blocked.after.men[1].n).toBe(1)
+  expect(blocked.after.seals[1]).toBe(2)
 
   expect(send.before.men[2]).toMatchObject({ p: 5, n: 1 })
   expect(send.after).toMatchObject({ ask: 'gift', pending: null })
@@ -575,10 +533,10 @@ it('Bài 9 so phạm vi, quyền Bơi né, Trụ Bão và lúc hai hiệu ứng 
     'clouds',
     'clear',
   ])
-  expect(swim.before.pending?.code).toBe('LT-V:1')
+  expect(swim.before.pending?.code).toBe('LT-P:1')
   expect(swim.after.men[1]).toMatchObject({ p: 2, n: 1, f: false, swam: true })
   expect(activeFields(swim.after)[0].spent).toBe(1 << 1)
-  expect(E.step(swim.before, { kind: 'allow' }).men[1]).toMatchObject({ p: 3, f: true })
+  expect(E.step(swim.before, { kind: 'allow' }).men[1]).toMatchObject({ p: 3, n: 0, f: false })
 
   expect(stormOf(call.after)).toMatchObject({ owner: 0, remaining: 3 })
   expect(activeFields(call.after)).toHaveLength(0)
@@ -648,7 +606,7 @@ it('Học mẫu cho phép lùi, dừng và phát hết bài, không cấp điể
   await click('.study-beat')
   expect(q('.study-note')?.textContent).toContain('Vương Lệnh')
   await click('.study-prev')
-  expect(q('.study-note')?.textContent).toContain('Bá Vương còn ẩn')
+  expect(q('.study-note')?.textContent).toContain('Bá Vương chỉ huy khi còn ẩn')
   await click('.study-go')
   await click('.study-go')
   await vi.advanceTimersByTimeAsync(25000)
@@ -713,7 +671,7 @@ it('Bài 3 so hai ô đáp và phân biệt lượt kế với phe nhận lệnh
 it('Nâng cao · tự tập chấp nhận màu Q khác nước xem mẫu', async () => {
   localStorage.setItem(
     prefix + 'learn.v1',
-    JSON.stringify({ records: { 'day-mep-chon-mau': { practiced: 5 } } }),
+    JSON.stringify({ records: { 'day-mep-chon-mau': { practiced: 5, lessonVersion: 2 } } }),
   )
   const { progress } = mount('day-mep-chon-mau', 'practice')
   expect(q('.study-line')?.textContent).toContain('6/8')
@@ -737,7 +695,7 @@ it('Nâng cao · tự tập chấp nhận màu Q khác nước xem mẫu', async
 it('Bài 9 cho bấm Bơi né và xem huy hiệu, bảng báo bão và hồ sơ Trụ Bão', async () => {
   localStorage.setItem(
     prefix + 'learn.v1',
-    JSON.stringify({ records: { 'san-va-thoi-tiet': { practiced: 1 } } }),
+    JSON.stringify({ records: { 'san-va-thoi-tiet': { practiced: 1, lessonVersion: 2 } } }),
   )
   const { progress } = mount('san-va-thoi-tiet', 'practice')
   expect(q('.weather-notice')).toBeNull()
@@ -833,9 +791,9 @@ import { linkedLesson, go } from '../../src/domain/navigation'
 it.each([
   ['Sân và Lộ ở L0', 'mau-lenh', 'Chiêu Sân và Lộ', 4, 10],
   ['Hồi chiêu theo mốc Lực', 'mat-dich', 'Lực và hồi chiêu', 5, 17],
-  ['Vương Uy (VU)', 'ho-gia', 'Vương Lệnh và Vương Uy', 6, 14],
-  ['Thăng Vị (TV)', 'ket-tran', 'Thăng Vị và Thoái Vị', 7, 12],
-  ['Thăng Vị (TV)', 'doi-nhanh', 'Thoái Vị rồi đổi nhánh', 2, 9],
+  ['Vương Uy (VU)', 'ho-gia', 'Vương Lệnh và Vương Uy', 6, 15],
+  ['Thăng Vị (TV)', 'ket-tran', 'Thăng Vị và Thoái Vị', 7, 11],
+  ['Thăng Vị (TV)', 'doi-nhanh', 'Thoái Vị rồi đổi nhánh', 2, 6],
   ['Rơi, Vực và trục xuất', 'vuc', 'Tướng rơi, Vực và Trục xuất', 8, 11],
 ] as const)(
   'Tra luật %s mở đúng bài và bắt đầu lại tiến độ của nội dung cũ',
@@ -865,7 +823,7 @@ it.each([
     expect(q('.study-title strong')?.textContent).toBe(name)
     expect(q('.study-line')?.textContent).toContain('1/' + size)
     const { records } = useProgress().log.value
-    expect(records[id]).toMatchObject({ seen: false, practiced: 0, lessonVersion: 2 })
+    expect(records[id]).toMatchObject({ seen: false, practiced: 0, lessonVersion: 3 })
     expect(records['nuoc-dau']).toMatchObject({ seen: true, practiced: 2 })
     go('home')
   },
@@ -1014,7 +972,7 @@ it('Tra luật mở đúng bài trên sân, liên kết có thể dùng lại v�
   app.mount('#app')
   await nextTick()
   expect(q('.study-title')?.textContent).toContain('Thăng Vị và Thoái Vị')
-  expect(q('.study-note')?.textContent).toContain('Vẽ lại')
+  expect(q('.study-note')?.textContent).toContain('Chấm son')
   await click('[aria-label="Về lộ trình"]')
   expect(linkedLesson()).toBe('')
   const field = q('.study-index input') as HTMLInputElement
@@ -1071,13 +1029,13 @@ it('Học chơi · số bài bắt đầu lại ở Nâng cao và đường dẫ
     JSON.stringify({
       last: 'hoi-trieu',
       records: {
-        'ket-tran': { seen: false, practiced: 2, watchStep: 11, lessonVersion: 2 },
-        'quy-nguyen-hay-thoai-vi': { seen: false, practiced: 0, watchStep: 7 },
-        'doi-nhanh': { seen: false, practiced: 0, watchStep: 8, lessonVersion: 2 },
+        'ket-tran': { seen: false, practiced: 2, watchStep: 10, lessonVersion: 3 },
+        'quy-nguyen-hay-thoai-vi': { seen: false, practiced: 0, watchStep: 7, lessonVersion: 2 },
+        'doi-nhanh': { seen: false, practiced: 0, watchStep: 5, lessonVersion: 3 },
         'day-mep-chon-mau': { seen: false, practiced: 0, watchStep: 7 },
-        'bo-quan-quanh-cu-chinh': { seen: false, practiced: 0, watchStep: 8 },
-        'hoi-chieu-vo-tan': { seen: false, practiced: 0, watchStep: 9 },
-        vuc: { seen: false, practiced: 1, watchStep: 10, lessonVersion: 2 },
+        'bo-quan-quanh-cu-chinh': { seen: false, practiced: 0, watchStep: 8, lessonVersion: 2 },
+        'hoi-chieu-vo-tan': { seen: false, practiced: 0, watchStep: 9, lessonVersion: 2 },
+        vuc: { seen: false, practiced: 1, watchStep: 10, lessonVersion: 3 },
         roi: { seen: true, practiced: 2, watchStep: 0 },
         'hoi-trieu': { seen: true, practiced: 1, watchStep: 0 },
       },

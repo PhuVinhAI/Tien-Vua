@@ -187,7 +187,17 @@ it('Bộ quân, hồ sơ, so sánh, thẻ chiêu, bộ chọn và danh sách chi
   await at('dialog .unitline')
   expect(all('dialog .ability').length).toBeGreaterThanOrEqual(4)
   await at('dialog .branch-tabs button', 2)
-  expect(all('dialog .codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
+  expect(all('dialog .codex-title h2')[0].textContent).toBe('Song Kích Vương')
+  expect(all('dialog .codex-title small')[0].textContent).toContain('Thần Vương')
+  expect(all('dialog .sky-map .sky-tag b').map((el) => el.textContent)).toEqual([
+    'Bá Vương',
+    'Phá Quan Vương',
+    'Song Kích Vương',
+    'Lôi Đình Đế',
+  ])
+  expect(document.querySelector('dialog .sky-map')?.textContent).not.toMatch(
+    /Thánh Vương|Thần Vương|Thiên Đế|TV[0-3]/,
+  )
   await at('dialog .rune-row button', 4)
   await click('Đối chiếu', 'dialog button')
   const forms = all('dialog .codex-compare article')
@@ -453,7 +463,7 @@ it('Tìm theo Thần Uy mở đúng chiêu và đội dùng ID gốc', async () 
   expect(all('.draft-piece')).toHaveLength(1)
   expect(all('.draft-piece')[0].textContent).toContain('Phá Hai Cầu')
   await at('.draft-info')
-  expect(all('.codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
+  expect(all('.codex-title h2')[0].textContent).toBe('Song Kích Vương')
   expect(all('.rune-row button[aria-pressed=true]')[0].textContent).toContain('Phá Hai Cầu')
   await at('dialog .mp button.primary')
   await at('.draft-apply')
@@ -740,15 +750,40 @@ it('Thiên Mệnh trong Tra luật ghi đúng thời điểm kết thúc ván', 
     row.querySelector('h2')?.textContent?.includes('Thiên Đế và Thiên Mệnh'),
   )
   expect(rule?.textContent).toContain('chiêu duy nhất của Thiên Đế')
-  expect(rule?.textContent).toContain('Hợp Kích Tiễn Vua')
+  expect(rule?.textContent).toContain('Lôi Đình Đế giữ quyền để khai Hợp Kích Tiễn Vua')
+  expect(rule?.textContent).toContain('Khép Trận của Tứ Kiều Đế tự khai')
   expect(rule?.textContent).toContain('trước khi chuyển quyền')
   expect(rule?.textContent).toContain('giải quyết tức thì')
   expect(rule?.textContent).toContain('thắng ngay khi hiệu ứng có hiệu lực')
-  await click('Ý tưởng mở rộng')
-  const idea = all('dialog details').find((row) =>
-    row.querySelector('summary')?.textContent?.includes('Thiên Mệnh (TM)'),
+})
+
+it('Luật chơi bỏ ba mục về mùa, meta và Banlist khỏi mục lục, lật trang và tìm kiếm', async () => {
+  await navigate('Luật chơi')
+  await vi.waitFor(() => expect(all('.law-index button span').length).toBeGreaterThan(0))
+  for (const title of ['Định hướng phát triển theo mùa', 'Cân bằng và theo dõi meta', 'Banlist']) {
+    expect(all('.law-index button span').some((el) => el.textContent?.includes(title))).toBe(false)
+  }
+  await at('.folio button[aria-label="Trang trước"]')
+  expect(all('#rulelist h2')[0].textContent).toContain('Loại chiêu và cách đọc thẻ')
+  await at('.folio button[aria-label="Trang trước"]')
+  expect(all('#rulelist h2')[0].textContent).toContain('Kéo Tướng từ Vực')
+  const field = all('input[aria-label="Tìm trong luật"]')[0] as HTMLInputElement
+  field.value = 'banlist'
+  field.dispatchEvent(new Event('input'))
+  await nextTick()
+  expect(all('#rulelist article')).toHaveLength(0)
+  expect(document.querySelector('main .empty')?.textContent).toContain(
+    'Không tìm thấy mục phù hợp.',
   )
-  expect(idea?.textContent).toContain('cách phá từ các lượt trước')
+  expect(document.querySelector('.law-bar')?.parentElement?.textContent).not.toContain(
+    'Ý tưởng mở rộng',
+  )
+  await navigate('Thư viện')
+  expect(document.querySelector('main')?.textContent).not.toContain('Ý tưởng mở rộng')
+  await click('Thêm bộ hoặc pack', '.footerline button')
+  const settings = document.querySelector('dialog[open]')
+  expect(settings?.textContent).toContain('Quản lý dữ liệu')
+  expect(settings?.textContent).not.toContain('Sổ ý tưởng mở rộng')
 })
 
 it('Mở bìa bộ quân vẫn giữ riêng từng hình trên bến Vân Hải', async () => {
@@ -947,12 +982,20 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     Aestuaria: ['Triều Vương', 'Mỏ neo', 'Thợ lặn', 'Hoa tiêu'],
   }
   expect(branches.filter((f) => f.set === 'XP').map((f) => f.name)).toEqual([
-    'Kỵ binh · Vô Song',
-    'Thám mã · Vô Song',
-    'Giáo úy · Vô Song',
-    'Bá Vương · Thánh Vương',
-    'Bá Vương · Thần Vương',
-    'Bá Vương · Thiên Đế',
+    'Thiết Kỵ',
+    'Dẫn Kỳ',
+    'Hộ Trận',
+    'Phá Quan Vương',
+    'Song Kích Vương',
+    'Lôi Đình Đế',
+  ])
+  expect(branches.filter((f) => f.set === 'LT').map((f) => f.name)).toEqual([
+    'Minh Kính Vương',
+    'Định Trận Vương',
+    'Tứ Kiều Đế',
+    'Kiến Kiều',
+    'Bút Son',
+    'Chấp Án',
   ])
   for (const branch of branches) expect(profileOf(branch.id)).toBe(profileOf(branch.base))
   for (const land of realms.flatMap((w) => [w.name, ...w.regions.map((r) => r.name)])) {
@@ -969,7 +1012,7 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     roster.origin = search.origin = land
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
     expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(
-      land === 'Fulminia' ? 26 : 10,
+      land === 'Fulminia' || land === 'Vitrea' ? 26 : 10,
     )
   }
   for (const region of realms.flatMap((w) => w.regions))
@@ -1007,7 +1050,11 @@ it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ
   expect(document.body.textContent).not.toContain('Lunaria')
   await at('[aria-label="Hồ sơ Vua Gương"]')
   await at('.branch-tabs button', 1)
-  expect(all('.codex-title h2')[0].textContent).toBe('Đồng Kính Vương')
+  expect(all('.codex-title h2')[0].textContent).toBe('Minh Kính Vương')
+  expect(all('.codex-title small')[0].textContent).toContain('Thánh Vương')
+  expect(all('.sky-map [data-form="LT-V-SV"] [data-form-rank="holy"]')[0].textContent).toBe(
+    'Minh Kính Vương',
+  )
   expect(all('.unit-origin')).toHaveLength(0)
   expect(all('.profile-tabs [aria-selected=true]')[0].textContent?.trim()).toBe('Kỹ năng')
   await at('.rune-row button', 2)
@@ -1015,13 +1062,13 @@ it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ
   expect(all('.rune-row')).toHaveLength(0)
   const plate = all('.unit-origin')[0]
   expect(all('.origin-real strong')[0].textContent).toBe('Lunaria')
-  expect(all('.origin-form')[0].textContent).toContain('Lunaria Gemina')
+  expect(all('.origin-form')[0].textContent).toContain('Lunaria Sacra')
   for (const text of [bio, 'Aetheria', 'Valdoria', 'Vitrea'])
     expect(plate.textContent).toContain(text)
   await click('Kỹ năng', '.profile-tabs button')
   expect(document.body.textContent).not.toContain('Lunaria')
   expect(all('.rune-row button')[2].getAttribute('aria-pressed')).toBe('true')
-  expect(all('.codex-title h2')[0].textContent).toBe('Đồng Kính Vương')
+  expect(all('.codex-title h2')[0].textContent).toBe('Minh Kính Vương')
   expect(all('.unit-origin')).toHaveLength(0)
   await click('Mô tả', '.profile-tabs button')
   await at('.branch-tabs button', 0)
@@ -1185,7 +1232,7 @@ it('Ẩn cây khi đối chiếu vẫn giữ bậc, hiển thị điều kiện,
   )
   expect(rows[1].classList.contains('form-selected')).toBe(true)
   await at('.form-link', 2)
-  expect(all('.codex-title h2')[0].textContent).toBe('Bá Vương · Thần Vương')
+  expect(all('.codex-title h2')[0].textContent).toBe('Song Kích Vương')
   expect(all('.rune-row button')[4].getAttribute('aria-pressed')).toBe('true')
   await at('.sky-toggle')
   expect(all('.sky-map [data-form="XP-THAN"]')[0].getAttribute('aria-pressed')).toBe('true')
@@ -1203,13 +1250,13 @@ it('Hồ sơ Bá Vương đọc Thánh Tính và Thần Luật của dạng đan
   await click('Thánh Tính', '.profile-tabs button')
   expect(card().dataset.royal).toBe('passive')
   expect(card().textContent).toContain('Dẫn Lối')
-  expect(card().textContent).toContain('Bá Vương · Thánh Vương')
+  expect(card().textContent).toContain('Phá Quan Vương')
 
   await at('.sky-map [data-form="XP-THAN"]')
   expect(tabs()).toEqual(['Kỹ năng', 'Thánh Tính', 'Thần Luật', 'Đối chiếu', 'Mô tả'])
   await click('Thánh Tính', '.profile-tabs button')
   expect(card().textContent).toContain('Dẫn Lối')
-  expect(card().textContent).toContain('Bá Vương · Thần Vương')
+  expect(card().textContent).toContain('Song Kích Vương')
   all('.profile-tabs [aria-selected="true"]')[0].dispatchEvent(
     new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
   )
@@ -1217,7 +1264,7 @@ it('Hồ sơ Bá Vương đọc Thánh Tính và Thần Luật của dạng đan
   expect(document.activeElement?.textContent?.trim()).toBe('Thần Luật')
   expect(card().dataset.royal).toBe('law')
   expect(card().textContent).toContain('Lệch Hàng')
-  expect(card().textContent).toContain('Áp dụng suốt khi Thần Vương còn trên cầu.')
+  expect(card().textContent).toContain('Áp dụng suốt khi Song Kích Vương còn trên cầu.')
   expect(all('.codex-live, .sky-commit')).toHaveLength(0)
   expect(all('.sky-panel .form-art')).toHaveLength(0)
   const artFromTree = all('[data-form="XP-THAN"] .form-art')[0]?.getAttribute('href')

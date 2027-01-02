@@ -3,14 +3,14 @@ import type { Cue } from '../learn/course'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { castStepText, type State, type Action, type CastAction } from '../../core/model'
 import { by, inks, bname, costText, types } from '../../domain/catalog'
-import { formById } from '../../core/promotion'
+import { formById, formsOf } from '../../core/promotion'
 import { forecastMove, lockHint } from './prompts'
 import { glyph } from '../../ui/skillGlyph'
 import Icon from '../../ui/Icon.vue'
 import Commands from './Commands.vue'
 import OrderPreview from './OrderPreview.vue'
 import { quickSkills } from './quickSkills'
-import { activeUnit, caption, matchForms, titles } from './match'
+import { activeUnit, caption, titles } from './match'
 import { castChoiceLabel, choiceDistance } from './targeting'
 const p = defineProps<{
   s: State
@@ -42,7 +42,7 @@ defineEmits<{
 }>()
 const unit = computed(() => activeUnit(p.s, p.source))
 const m = computed(() => p.s.men[p.source])
-const hasForms = computed(() => m.value.p < 5 && matchForms(p.s, m.value.id).length > 0)
+const hasForms = computed(() => m.value.p < 5 && formsOf(m.value.id).length > 0)
 const quick = computed(() =>
   quickSkills(p.s, p.source, p.choices).map(({ r, b, a }) => ({
     r,
@@ -61,7 +61,7 @@ const commit = computed(() => {
   if (a.kind === 'cast') {
     const skill = unit.value.skills[a.b]
     return a.b === 4 || skill.type === 'M'
-      ? 'Khai ' + bname(a.b, skill, unit.value.name)
+      ? 'Khai ' + bname(a.b, skill, unit.value.id)
       : 'Thi triển'
   }
   if (a.kind === 'promote') return 'Thăng Vị'
@@ -114,7 +114,7 @@ const preview = computed(() => {
   if (x.kind === 'reset')
     return (
       (p.s.seals[p.me] === 1 ? 'Ấn cuối · ' : '') +
-      (by(p.s.men[x.i].id).king ? 'TV0 · Ẩn, 0 Lực · Hồi lệnh và VU' : 'Về gốc, ẩn, 0 Lực')
+      (by(p.s.men[x.i].id).king ? 'Về dạng gốc · Ẩn, 0 Lực · Hồi lệnh và VU' : 'Về gốc, ẩn, 0 Lực')
     )
   if (x.kind === 'pick') return caption(p.s, p.me, x) + ' chịu đẩy'
   if (x.kind === 'cast' && p.fixed && x.a.length === 1) return 'Đã chọn · ' + caption(p.s, p.me, x)
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
             'study-glow': a && guide?.code === a.code,
           }"
           :aria-label="
-            bname(b, r, unit.name) +
+            bname(b, r, unit.id) +
             ' · ' +
             r.name +
             (a ? ' · Xem chi tiết' : ' · ' + off + ' · Xem chi tiết')
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
         >
           <span class="rune-symbol">
             <Icon :name="a ? glyph(r, b) : 'lock'" :size="19" />
-            <b>{{ bname(b, r, unit.name) }}</b>
+            <b>{{ bname(b, r, unit.id) }}</b>
           </span>
           <span>{{ r.name }}</span>
           <small :class="a ? 'rune-cost' : 'rune-lock'">{{ off || costText(r) }}</small>

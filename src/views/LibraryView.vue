@@ -123,6 +123,5 @@ const { sheet, total, visible, turn, swipe } = useFolio(found, (w) =>
       <Icon name="plus" />
       Thêm bộ hoặc pack
     </button>
-    <button class="textbtn" @click="show('ideas')">Ý tưởng mở rộng</button>
   </div>
 </template>

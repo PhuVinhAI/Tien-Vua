@@ -1,0 +1,490 @@
+{
+  "title": "Liên Trận · Vua dàn hàng, Phán quan đánh",
+  "teams": ["Liên Trận", "Hồi Triều"],
+  "pieces": {
+    "P1": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 1,
+      "force": 2
+    },
+    "P2": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 2
+    },
+    "P3": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 3
+    },
+    "P4": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 3
+    },
+    "Q3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 3
+    },
+    "Q4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 1
+    }
+  },
+  "seals": [3, 3],
+  "viewFrom": "P",
+  "steps": [
+    {
+      "title": "Đầu lượt 5 · Cửa đánh hàng 3",
+      "caption": "P Xanh dương đã có cặp ở ô 3. Phán quan có 1 Lực ở cặp Hồng. Lệnh Cú chính là P Xanh nhạt.",
+      "turn": 5,
+      "phase": "pre",
+      "side": "P",
+      "order": "P2",
+      "seconds": 3,
+      "clock": 96
+    },
+    {
+      "title": "Song chỉnh · Dàn hàng",
+      "caption": "P dùng Vương Lệnh, chọn Vàng và Xanh nhạt.",
+      "card": {
+        "name": "Song chỉnh",
+        "kind": "Vương Lệnh",
+        "rank": "VL",
+        "source": "P1",
+        "targets": ["P1", "P2"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Hai địch đối diện cùng ở một hàng 1–3, ít nhất một quân nhà khác hàng.",
+        "text": "Đặt hai quân nhà vào hàng đó. Giữ kín cầu của Vua.",
+        "cooldown": "Một lần mỗi lượt khi Vua còn ẩn.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "P ra Vương Lệnh",
+          "caption": "Nguồn không lộ. Cú chính vẫn chỉ P Xanh nhạt.",
+          "effects": [
+            {
+              "kind": "cast",
+              "targets": ["P1", "P2"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 103
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q dành Ấn cho cửa đáp sau.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 104
+        },
+        {
+          "title": "Hai quân vào hàng 3",
+          "caption": "P Vàng và P Xanh nhạt ghép với hai quân đối diện. Hàng 3 có ba cặp.",
+          "actor": "Q",
+          "changes": {
+            "P1": {
+              "position": 3
+            },
+            "P2": {
+              "position": 3
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": ["P1", "P2"]
+            }
+          ],
+          "seconds": 1.3,
+          "clock": 105
+        }
+      ],
+      "clock": 99
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường lại quyền cho P.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 106
+    },
+    {
+      "title": "Chấm son · Nạp Lực",
+      "caption": "Chọn đồng minh đang thuộc cặp ngang.",
+      "card": {
+        "name": "Chấm son",
+        "kind": "Sân",
+        "rank": "L0",
+        "source": "P3",
+        "targets": ["P4"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Họa sư còn ẩn và đồng minh trong cặp ngang chưa đầy Lực.",
+        "text": "Đồng minh nhận 1 Lực. Nếu Họa sư thuộc cặp khác cùng hàng, Họa sư cũng nhận 1 Lực.",
+        "cooldown": "Dùng khi còn ẩn.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Họa sư lộ",
+          "caption": "P Xanh dương lộ thân phận khi khai Sân.",
+          "changes": {
+            "P3": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P3"
+            }
+          ],
+          "seconds": 0.8,
+          "clock": 112
+        },
+        {
+          "title": "Khai Chấm son",
+          "caption": "Họa sư chỉ quân nhận Lực.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P3",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 113
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Hồi Triều để chiêu giải quyết.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 114
+        },
+        {
+          "title": "Chấm son có hiệu lực",
+          "caption": "Cặp ngang của quân đích vẫn còn.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P3",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 0.8,
+          "clock": 114
+        },
+        {
+          "title": "Đồng minh +1 Lực",
+          "caption": "Phán quan có đủ 2 Lực để dùng Đồng án.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P3",
+              "targets": ["P4"]
+            }
+          ],
+          "changes": {
+            "P4": {
+              "force": 2
+            }
+          },
+          "seconds": 1.25,
+          "clock": 115
+        }
+      ],
+      "clock": 107
+    },
+    {
+      "title": "Q nhường",
+      "caption": "P có quyền khai Đồng án.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 116
+    },
+    {
+      "title": "Đồng án · Hai cầu, hai độ đẩy",
+      "caption": "Phán quan chọn Q Vàng trước, Q Xanh nhạt sau.",
+      "card": {
+        "name": "Đồng án",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P4",
+        "targets": ["Q1", "Q2"],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Hai địch thuộc hai cặp cùng hàng.",
+        "text": "Đẩy địch chọn trước 2 bước và địch chọn sau 1 bước.",
+        "cooldown": "Hồi khi đèn L2 tắt rồi sáng lại, hoặc sang lượt.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Khai Đồng án",
+          "caption": "Phán quan nêu thứ tự hai đích.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P4",
+              "targets": ["Q1", "Q2"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 122
+        },
+        {
+          "title": "Trả 1 Lực",
+          "caption": "Phán quan giảm từ 2 xuống 1 Lực.",
+          "changes": {
+            "P4": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P4"
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 123
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q chọn giữ Ấn cho Hộ Giá.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 124
+        },
+        {
+          "title": "Đích đầu vượt mép",
+          "caption": "Cầu Vàng nhận đòn 2 bước từ ô 3.",
+          "actor": "Q",
+          "changes": {
+            "Q1": {
+              "position": 5
+            }
+          },
+          "effects": [
+            {
+              "kind": "fall",
+              "source": "P4",
+              "targets": ["Q1"]
+            }
+          ],
+          "seconds": 1.1,
+          "clock": 125
+        },
+        {
+          "title": "Hộ Giá · Trừ 1 Ấn",
+          "caption": "Triều Vương dùng 1 Ấn để về gốc.",
+          "actor": "Q",
+          "seals": [3, 2],
+          "effects": [
+            {
+              "kind": "seal",
+              "targets": ["Q1"]
+            }
+          ],
+          "seconds": 0.95,
+          "clock": 126
+        },
+        {
+          "title": "Triều Vương về ô 0",
+          "caption": "Vua giữ 1 Lực và thân phận đã lộ.",
+          "actor": "Q",
+          "changes": {
+            "Q1": {
+              "position": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "return",
+              "targets": ["Q1"]
+            }
+          ],
+          "seconds": 1,
+          "clock": 127
+        },
+        {
+          "title": "Đích thứ hai tiến 1",
+          "caption": "Q Xanh nhạt ở ô 4. Hai cặp vừa dùng để đánh đã tan.",
+          "actor": "Q",
+          "changes": {
+            "Q2": {
+              "position": 4
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "source": "P4",
+              "targets": ["Q2"]
+            }
+          ],
+          "seconds": 1.25,
+          "clock": 128
+        }
+      ],
+      "clock": 117
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường trong đợt trước.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 129
+    },
+    {
+      "title": "P nhường · Mở Cú chính",
+      "caption": "Hai bên đã nhường liên tiếp, tới Cú chính.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 1,
+      "clock": 130
+    },
+    {
+      "title": "Cú chính · P Xanh nhạt +1",
+      "caption": "Người vẽ cầu từ ô 3 đến ô 4 theo đúng lệnh.",
+      "phase": "move",
+      "actor": "P",
+      "changes": {
+        "P2": {
+          "position": 4
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["P2"]
+        }
+      ],
+      "seconds": 1.4,
+      "clock": 131
+    },
+    {
+      "title": "Lệnh sau · P Xanh nhạt",
+      "caption": "P Xanh nhạt tái lập cặp ở ô 4. Q còn 2 Ấn sau đòn của Phán quan.",
+      "phase": "post",
+      "actor": "P",
+      "order": "P2",
+      "effects": [
+        {
+          "kind": "order"
+        }
+      ],
+      "seconds": 1.4,
+      "clock": 132
+    },
+    {
+      "title": "P nhường",
+      "caption": "Liên Trận nhường ở đợt sau.",
+      "actor": "P",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 134
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Hồi Triều nhường tiếp để giao lượt.",
+      "actor": "Q",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 134
+    },
+    {
+      "title": "Đầu lượt 6 · Đến Q",
+      "caption": "Q sẽ đi Cú chính vào P Xanh nhạt ở mép.",
+      "turn": 6,
+      "phase": "pre",
+      "side": "Q",
+      "actor": "Q",
+      "order": "P2",
+      "effects": [
+        {
+          "kind": "order"
+        }
+      ],
+      "seconds": 2.5,
+      "clock": 135
+    }
+  ]
+}

@@ -7,8 +7,8 @@ export const neighboringBridges = (i: number, j: number) => Math.abs((i % 4) - (
 
 export const deckPB = {
   'PB-V:0': {
-    targets({ state, team, friendly, pos, add, revision }) {
-      if (!canCallStorm(state, team, revision)) return
+    targets({ state, friendly, pos, add }) {
+      if (!canCallStorm(state)) return
       const line = friendly.filter((i) => pos(i) >= 1 && pos(i) <= 3)
       if (line.length >= 2 && line.some((i) => pos(i) >= 2)) add()
     },
@@ -82,9 +82,8 @@ export const deckPB = {
     },
   },
   'PB-T1:3': {
-    targets({ state, team, actor, beside, add, revision }) {
-      if (canCallStorm(state, team, revision) && (actor.p === 2 || actor.p === 3) && beside.length)
-        add()
+    targets({ state, actor, beside, add }) {
+      if (canCallStorm(state) && (actor.p === 2 || actor.p === 3) && beside.length) add()
     },
     resolve({ callStorm }) {
       callStorm(2)

@@ -1,19 +1,17 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it } from 'vitest'
 import { initial, scenario, engine as E, type Preset } from '../../studio/scenarios'
-import { allBranches, availableForm, formById } from '../../src/core/promotion'
-import { STORM_RECALL_REVISION } from '../../src/core/skills/types'
+import { branches, formById } from '../../src/core/promotion'
+
 import type { State, Action } from '../../src/core/model'
 import type { Profile } from '../../src/core/strategies'
-import { desk, restore } from '../legacy/desk'
-import { newGame, manual } from '../legacy/manual/manual'
+
 import { restoreMatch } from '../../src/features/duel/useMatch'
 import { store } from '../../src/domain/storage'
 import { aimOptions, landings, route } from '../../src/features/duel/targeting'
 import { caption, skillOf } from '../../src/features/duel/match'
 beforeEach(() => {
   localStorage.clear()
-  Object.assign(desk, restore({}))
 })
 function choice(s: State, code: string, i?: number) {
   const a = E.legal(s).find(
@@ -25,8 +23,8 @@ function choice(s: State, code: string, i?: number) {
   return a
 }
 const play = (s: State, code: string, i?: number) => E.step(s, choice(s, code, i))
-const branches = allBranches.filter((form) => availableForm(form, STORM_RECALL_REVISION))
-it.each(branches)('$id · chuyển dạng, hồi VU, giữ màu, lưu, QN và trở về TV0', (f) => {
+const kings = branches.filter((form) => form.king && form.skills[0].type !== 'M')
+it.each(kings)('$id · chuyển dạng, hồi VU, giữ màu, lưu, QN và trở về TV0', (f) => {
   const s = scenario(f.id as Preset)
   const m = s.men[0]
   m.n = f.min - 1
@@ -73,15 +71,15 @@ it.each(branches)('$id · chuyển dạng, hồi VU, giữ màu, lưu, QN và tr
   expect(f.skills.every((k) => !'ASNLIRV'.includes(k.type) && !k.reveal)).toBe(true)
   expect(f.skills[4].type).toBe('B')
 })
-it.each(branches)('$id · Thoái Vị bằng Ấn cuối bảo toàn Lực, giữ dấu chiêu và VU', (f) => {
+it.each(kings)('$id · Thoái Vị bằng Ấn cuối bảo toàn Lực, giữ dấu chiêu và VU', (f) => {
   const s = play(scenario(f.id as Preset), f.id)
   s.phase = 'move'
   s.at = s.who = 0
   s.cmd = 0
-  Object.assign(s.men[0], { p: 3, n: 2, used: 2 })
+  Object.assign(s.men[0], { p: 4, n: 2, used: 2 })
   s.seals[0] = 1
   s.ult[0] = true
-  const action = E.legal(s).find((a) => a.kind === 'move' && a.i === 0 && a.n === 2)!
+  const action = E.legal(s).find((a) => a.kind === 'move' && a.i === 0 && a.n === 1)!
   const history: string[] = [],
     fx: string[] = []
   const t = E.step(s, action, history, (frame, _, event) => {
@@ -123,13 +121,13 @@ it.each(branches)('$id · Thoái Vị bằng Ấn cuối bảo toàn Lực, gi�
   expect(restoreMatch()?.s).toEqual(t)
 })
 it('Chiêu đẩy Vua Q xuống Vực cũng gây thoái vị. Kháng Chỉ chỉ tiêu Ấn', () => {
-  const s = scenario('seal')
-  delete s.xpRules
+  const s = scenario('seal', 'TC', 'LT')
   s.phase = 'pre'
-  Object.assign(s.men[4], { form: 'LT-A', f: true, known: true, n: 3 })
-  const pending = play(s, 'XP-V:0')
+  s.men[2].n = 2
+  Object.assign(s.men[4], { form: 'LT-V-SV', f: true, known: true, n: 3 })
+  const pending = play(s, 'TC-C:2')
   const blocked = play(pending, 'decree')
-  expect(blocked.men[4]).toMatchObject({ form: 'LT-A', n: 3 })
+  expect(blocked.men[4]).toMatchObject({ form: 'LT-V-SV', n: 3 })
   expect(blocked.seals[1]).toBe(0)
   const t = play(pending, 'allow')
   expect(t.men[4].form).toBeUndefined()
@@ -146,72 +144,15 @@ it('Hết Ấn trước khi rơi thì thua ngay, TV0 được cứu không phát
   const t = E.step(s, act, [], (_, __, event) => fx.push(event))
   expect(t.men[4]).toMatchObject({ p: 0, n: 3, f: true })
   expect(fx).toContain('return')
-  Object.assign(s.men[4], { form: 'LT-B', f: true, known: true })
+  Object.assign(s.men[4], { form: 'LT-V-TV', f: true, known: true })
   s.seals[1] = 0
   const lost = E.step(s, act, [], (_, __, event) => fx.push(event))
   expect(lost.won).toBe(0)
   expect(lost.men[4].p).toBe(6)
   expect(fx).not.toContain('demote')
 })
-it('Bàn ghi trả về đúng Vua gốc, giữ dấu chiêu và hoàn tác được Hộ Giá', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  g.ids[0] = initial().teams[0]
-  m.order(0)
-  g.p = [4, 1, 2, 3, 1, 1, 2, 3]
-  g.lv[0] = 3
-  expect(m.promote(0, 'XP-B')).toBe(true)
-  g.lv[0] = 2
-  g.hp[0] = 1
-  g.used[0][1] = true
-  g.ult[0] = true
-  m.selectPosition(0, 5)
-  expect(m.shown(0)?.id).toBe('XP-V')
-  expect([g.hp[0], g.p[0], g.lv[0], g.used[0][1], g.ult[0]]).toEqual([0, 0, 2, true, true])
-  expect(g.note).toContain('thoái vị về TV0')
-  expect(g.note).toContain('giữ 2 Lực')
-  expect(m.tvOff(0, 'XP-B')).toContain('Lực')
-  expect(m.command(0)).toBe(false)
-  m.undo()
-  expect(manual(desk.G!).shown(0)?.id).toBe('XP-B')
-  expect(desk.G!.hp[0]).toBe(1)
-  expect(desk.G!.lv[0]).toBe(2)
-})
-it('Còn thế Chấn Vương và 3 Lực sau Thoái Vị được lên lại nhánh ngay', () => {
-  const s = play(scenario('XP-B'), 'XP-B')
-  Object.assign(s, { phase: 'move', at: 0, who: 0, cmd: 0 })
-  Object.assign(s.men[0], { p: 4, n: 3 })
-  s.ult[0] = true
-  const next = play(s, 'move', 0)
-  expect(next.seals[0]).toBe(2)
-  expect(E.legal(next).some((a) => a.kind === 'promote')).toBe(true)
-  expect(next.ult[0]).toBe(true)
-  expect(next.men[0].n).toBe(3)
-  const again = play(next, 'XP-B')
-  expect(again.men[0]).toMatchObject({ n: 0, form: 'XP-B' })
-  expect(again.ult[0]).toBe(false)
-})
-it('Bàn ghi giữ Lực khi cú chính gây Thoái Vị, Hộ Giá lần sau ở TV0 vẫn giữ Lực', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  g.ids[0] = initial().teams[0]
-  m.order(0)
-  g.p = [3, 1, 2, 3, 1, 1, 2, 3]
-  g.lv[0] = 3
-  expect(m.promote(0, 'XP-B')).toBe(true)
-  m.adjust('lv', 0, 3)
-  m.mainMove(0, 2)
-  expect([g.hp[0], g.p[0], g.lv[0]]).toEqual([2, 0, 3])
-  expect(m.tvOff(0, 'XP-B')).toBe('')
-  m.adjust('lv', 0, 2)
-  m.selectPosition(0, 5)
-  expect([g.hp[0], g.p[0], g.lv[0]]).toEqual([1, 0, 2])
-  expect(g.note).not.toContain('thoái vị')
-})
 it('Thoái vị giữ VU đã dùng, QN Tướng không hồi lệnh, QN Vua hồi VU và lệnh', () => {
-  let s = play(scenario('XP-B'), 'XP-B')
+  let s = play(scenario('XP-THANH'), 'XP-THANH')
   s.phase = 'move'
   s.at = s.who = 0
   s.cmd = 0
@@ -224,33 +165,32 @@ it('Thoái vị giữ VU đã dùng, QN Tướng không hồi lệnh, QN Vua h�
   expect(s.ult[0]).toBe(true)
   s = play(play(s, 'reset', 0), 'pass')
   expect(s.ult[0]).toBe(false)
-  s = play(play(s, 'XP-V:0'), 'decree')
+  s = play(play(s, 'XP-V94:0'), 'decree')
   s = play(play(s, 'reset', 1), 'pass')
   expect(s.orders[0]).toBe(true)
   expect(s.seals[0]).toBe(0)
-  s.men[0].n = 2
-  s.main = 4
-  s.steps = 2
-  s.men[4].p = 4
-  s = play(s, 'XP-A')
-  expect(s.men[0].form).toBe('XP-A')
+  Object.assign(s.men[0], { p: 1, n: 3 })
+  Object.assign(s.men[1], { p: 2, form: 'XP-KVS', f: true, known: true })
+  s = play(s, 'XP-THANH')
+  expect(s.men[0].form).toBe('XP-THANH')
   expect(s.seals[0]).toBe(0)
 })
 it('Phe Q, màu khác ID, đối phương có quyền đáp trước khi dùng L0, đổi Lực không hồi L0', () => {
   const s = initial('LT', 'XP')
-  delete s.xpRules
+
   ;[s.men[4], s.men[7]] = [s.men[7], s.men[4]]
-  s.men[7].n = 3
+  Object.assign(s.men[7], { p: 1, n: 3 })
+  Object.assign(s.men[5], { p: 2, form: 'XP-KVS', f: true, known: true })
   s.phase = 'pre'
   s.at = s.who = 1
   s.cmd = 0
   s.men[0].p = s.men[1].p = s.men[2].p = 1
-  const v = play(s, 'XP-B', 7)
+  const v = play(s, 'XP-THANH', 7)
   expect(v.at).toBe(0)
-  let t = play(play(play(v, 'pass'), 'XP-B:0'), 'decree')
+  let t = play(play(play(v, 'pass'), 'XP-THANH:0'), 'decree')
   expect(t.men[7].used & 1).toBe(1)
   t.men[7].n = 3
-  expect(E.legal(t).some((a) => a.code === 'XP-B:0')).toBe(false)
+  expect(E.legal(t).some((a) => a.code === 'XP-THANH:0')).toBe(false)
   t = play(play(t, 'pass'), 'pass')
   t = play(t, 'move')
   expect(t.men[7].used & 1).toBe(1)
@@ -276,29 +216,9 @@ const cases = [
   ['TS-A:4', '10300000', '00303330'],
   ['TS-B:0', '11110000', '11110000'],
   ['TS-B:1', '01000000', '00000000'],
-  ['TS-B:2', '00000000', '00000000'],
+  ['TS-B:2', '11000000', '11000000'],
   ['TS-B:3', '00000000', '00002220'],
   ['TS-B:4', '11110000', '11113333'],
-  ['XP-A:0', '00002000', '40004000'],
-  ['XP-A:1', '00003000', '20003000'],
-  ['XP-A:2', '00002100', '00003100'],
-  ['XP-A:3', '00000300', '00000500'],
-  ['XP-A:4', '10002110', '10000332'],
-  ['XP-B:0', '00001120', '00000220'],
-  ['XP-B:1', '00001120', '00001320'],
-  ['XP-B:2', '00001200', '00002400'],
-  ['XP-B:3', '00001105', '00003305'],
-  ['XP-B:4', '40001230', '00000550'],
-  ['LT-A:0', '10001000', '20002000'],
-  ['LT-A:1', '12002100', '21002100'],
-  ['LT-A:2', '12001200', '12001400'],
-  ['LT-A:3', '12001200', '00003300'],
-  ['LT-A:4', '12301230', '00000550'],
-  ['LT-B:0', '40002000', '20002000'],
-  ['LT-B:1', '20002000', '10003000'],
-  ['LT-B:2', '00001000', '00003000'],
-  ['LT-B:3', '20002000', '00000000'],
-  ['LT-B:4', '12303210', '12303455'],
   ['TC-A:0', '02000000', '10000000'],
   ['TC-A:1', '02000000', '20000000'],
   ['TC-A:2', '31000000', '11002000'],
@@ -313,7 +233,7 @@ const cases = [
 it('Mỗi chiêu của các nhánh trước Lam Hải có một thế kiểm tra riêng', () => {
   expect(cases.map(([code]) => code).sort()).toEqual(
     branches
-      .filter((f) => f.set !== 'LH' && f.set !== 'PB')
+      .filter((f) => ['HT', 'TC', 'TS'].includes(f.set))
       .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
       .sort(),
   )
@@ -323,8 +243,8 @@ it.each(cases)(
   (code, before, after) => {
     const [id, b] = code.split(':'),
       f = formById(id)!
-    let s = initial(f.set as Profile, code === 'XP-A:3' ? 'TC' : 'XP')
-    delete s.xpRules
+    let s = initial(f.set as Profile, 'TC')
+
     s.phase = 'pre'
     s.at = s.who = 0
     s.cmd = 0
@@ -336,18 +256,15 @@ it.each(cases)(
     s.men[0].form = id
     s.men[0].n = code === 'TC-B:0' ? 0 : 3
     if (code === 'TC-B:4') s.seals[0] = 0
-    if (['XP-A:1', 'XP-B:1', 'LT-B:0'].includes(code)) s.men[4].d = 'pushed'
     if (code === 'TC-B:1') s.men[5].d = 'up'
     if (code === 'TC-A:2') s.men[1].d = 'back'
-    if (code === 'XP-B:3') s.men[7].fallen = true
     if (['HT-A:0', 'HT-A:1', 'HT-A:4', 'HT-B:3'].includes(code)) s.men[2].fallen = true
     if (['HT-A:2', 'HT-B:1', 'HT-B:4'].includes(code)) s.men[2].rescue = 'fresh'
     if (f.skills[+b].type === 'C') {
       s.who = s.at = 1
-      s.men[4].f = s.men[4].known = false
-      const act = E.legal(s).find(
-        (a) => a.kind === 'cast' && a.i === -1 && a.a[0] === (code === 'XP-A:3' ? 5 : 1),
-      )!
+      s.men[6].n = 2
+      const target = code === 'TS-B:2' ? 0 : 1
+      const act = E.legal(s).find((a) => a.code === 'TC-C:2' && a.a?.[0] === target)!
       s = E.step(s, act)
     }
     const action = choice(s, code)
@@ -387,79 +304,20 @@ it.each(cases)(
     if (code === 'TC-B:2') expect(s.ask).toBe('gift')
   },
 )
-it('Bàn ghi chọn nhánh và QN Vua, hoàn tác giữ nguyên dạng trước QN', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  g.ids[0] = initial().teams[0]
-  m.order(0)
-  g.p = [0, 1, 2, 3, 1, 1, 2, 3]
-  g.lv[0] = 3
-  expect(m.promote(0, 'LT-B')).toBe(false)
-  expect(m.promote(0, 'XP-B')).toBe(true)
-  expect(m.shown(0)?.id).toBe('XP-B')
-  expect(g.lv[0]).toBe(0)
-  expect(m.cast(0, 0)).toBe(true)
-  expect(m.cast(0, 0)).toBe(false)
-  expect(m.quyNguyen(0)).toBe(true)
-  expect(m.shown(0)).toBeNull()
-  expect(m.command(0)).toBe(true)
-  m.undo()
-  manual(desk.G!).undo()
-  expect(manual(desk.G!).shown(0)?.id).toBe('XP-B')
-})
-it('Bàn ghi QN theo bảng kín, chiêu bị chặn vẫn tiêu lệnh cũ', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  g.ids[0] = initial().teams[0]
-  g.seat = 0
-  g.marks[0] = [3, 1, 2, 0]
-  m.order(0)
-  expect(m.command(0)).toBe(true)
-  expect(m.quyNguyen(1)).toBe(true)
-  expect(m.command(0)).toBe(false)
-  expect(m.quyNguyen(3)).toBe(true)
-  expect(m.command(0)).toBe(true)
-  expect(g.show[3]).toBe(0)
-})
-
-it('Cô Vương trên Bàn ghi hồi 1 Ấn khi hoàn tất VU nếu địch đã rơi', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  g.ids[0] = initial('TC').teams[0]
-  m.order(0)
-  g.p = [1, 6, 6, 5, 1, 2, 0, 0]
-  g.show = [1, 2, 3, 4, 1, 2, 0, 0]
-  g.hp[0] = 0
-  g.lv[0] = 1
-  expect(m.promote(0, 'TC-B')).toBe(true)
-  g.lv[0] = 3
-  expect(m.cast(0, 4)).toBe(true)
-  expect(g.hp[0]).toBe(0)
-  m.startBPResolution()
-  m.selectPosition(5, 5)
-  expect(g.hp[0]).toBe(0)
-  m.finishBP()
-  m.finishBP()
-  expect(g.hp[0]).toBe(1)
-  expect(g.ult[0]).toBe(true)
-})
 it('Khi QN chỉ dùng Ấn cuối, Vua vẫn được ra lại lệnh sau khi đối phương nhường', () => {
-  let s = scenario('XP-B')
+  let s = scenario('XP-THANH')
   s.seals[0] = 1
-  s = play(play(s, 'XP-V:0'), 'decree')
+  s = play(play(s, 'XP-V94:0'), 'decree')
   s = play(s, 'reset', 0)
   expect(s.at).toBe(1)
   expect(s.seals[0]).toBe(0)
   s = play(s, 'pass')
-  expect(choice(s, 'XP-V:0').i).toBe(-1)
+  expect(choice(s, 'XP-V94:0').i).toBe(-1)
 })
 it('Mất thế ngay trước lúc khai thì không thể dùng lựa chọn TV cũ', () => {
-  const s = scenario('XP-B')
-  const a = choice(s, 'XP-B')
-  s.men[4].p = 4
+  const s = scenario('XP-THANH')
+  const a = choice(s, 'XP-THANH')
+  s.men[5].p = 0
   expect(E.legal(s).some((x) => x.kind === 'promote')).toBe(false)
   expect(() => E.step(s, a)).toThrow()
   expect(s.men[0].n).toBe(3)

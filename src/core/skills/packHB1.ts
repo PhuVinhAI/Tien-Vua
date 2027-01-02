@@ -1,4 +1,4 @@
-import { COMBO_REVISION, type SkillTable } from './types.ts'
+import type { SkillTable } from './types.ts'
 import {
   other,
   pairs,
@@ -111,9 +111,9 @@ export const packHB1 = {
     targets({ state, allies, last, out, one }) {
       if (last >= 0 && state.steps === 2) one(allies.filter(out))
     },
-    resolve({ revision, caster, x, pos, move, force }) {
+    resolve({ caster, x, pos, move, force }) {
       move(x, pos(x) - 1)
-      if (revision >= COMBO_REVISION && pos(x) === 0) force(caster, 1)
+      if (pos(x) === 0) force(caster, 1)
     },
   },
   'HB1-DK:1': {

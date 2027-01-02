@@ -366,10 +366,7 @@ body.palace-active {
 }
 .highcourt .dv-field .dv-unit strong {
   font: 700 clamp(15px, min(1.32vw, 2.4dvh), 25px) / 1.19 var(--serif);
-  color: #fff2d7;
-}
-.highcourt .dv-field .dv-unit strong:has(.dv-form-suffix) {
-  font-size: clamp(12px, min(1.12vw, 2.1dvh), 20px);
+  color: var(--form-name-ink, #fff2d7);
 }
 .highcourt .dv-bridge .dv-color,
 .highcourt .dv-bridge .dv-mini,
@@ -534,7 +531,7 @@ body.palace-active {
   border-color: #f5d58b;
 }
 .highcourt .dv-field .dv-bridge.fixed-command .dv-unit strong {
-  color: #ffdf98;
+  color: var(--form-name-ink, #ffdf98);
 }
 .highcourt .dv-field .dv-bridge.dv-lit .dv-road {
   outline: 3px solid var(--lit);

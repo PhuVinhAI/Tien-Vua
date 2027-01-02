@@ -1,15 +1,10 @@
 import { canRescue } from '../model.ts'
 import { giveOneForce, other, pushTwo } from './shared.ts'
-import {
-  DAN_TRIEU_REVISION,
-  HOI_TRIEU_BALANCE_REVISION,
-  type SkillRule,
-  type SkillTable,
-} from './types.ts'
+import type { SkillRule, SkillTable } from './types.ts'
 
 const edgeRescue: SkillRule = {
-  targets({ revision, tier, actor, home, men, one }) {
-    const first = tier === 1 && revision >= HOI_TRIEU_BALANCE_REVISION ? 2 : 3
+  targets({ tier, actor, home, men, one }) {
+    const first = tier === 1 ? 2 : 3
     if (actor.p >= first && actor.p <= 3) one(home.filter((x) => canRescue(men[x])))
   },
   resolve({ caster, x, men, move, rescue }) {
@@ -28,30 +23,23 @@ export const rescuedOpposite: SkillRule['targets'] = ({ allies, men, pos, on, ad
 
 export const deckHT = {
   'HT-V:0': {
-    targets({ revision, friendly, men, cards, pos, on, add }) {
-      const limit = revision >= HOI_TRIEU_BALANCE_REVISION ? 4 : 2
+    targets({ friendly, men, cards, pos, on, add }) {
       for (const x of friendly) {
         const start = pos(x)
-        if (start < 1 || start > limit) continue
+        if (start < 1 || start > 4) continue
         const unit = men[x]
         const enemy = other(x)
         // The extra push depends on a general whose identity is already public.
-        const pushes =
-          revision >= DAN_TRIEU_REVISION &&
-          start <= 2 &&
-          unit.f &&
-          unit.known &&
-          !cards[unit.id].king &&
-          on(enemy)
+        const pushes = start <= 2 && unit.f && unit.known && !cards[unit.id].king && on(enemy)
         add([x], pushes ? [enemy] : [])
       }
     },
-    resolve({ revision, x, pos, move, force, hits, push }) {
+    resolve({ x, pos, move, force, hits, push }) {
       const start = pos(x)
-      move(x, revision >= HOI_TRIEU_BALANCE_REVISION && start >= 3 ? 0 : start + 1)
+      move(x, start >= 3 ? 0 : start + 1)
       force(x, 1)
       const [enemy] = hits
-      if (revision >= DAN_TRIEU_REVISION && enemy !== undefined) push(enemy, 2)
+      if (enemy !== undefined) push(enemy, 2)
     },
   },
   'HT-V:1': {

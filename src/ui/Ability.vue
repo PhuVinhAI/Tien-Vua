@@ -12,7 +12,7 @@ const props = defineProps<{
   single?: boolean
   display?: SkillDisplay
   owner?: string
-  form?: string
+  formId?: string
 }>()
 const view = computed<SkillDisplay | undefined>(
   () =>
@@ -20,7 +20,9 @@ const view = computed<SkillDisplay | undefined>(
     (props.r.type === 'M' ? { theme: 'mandate', rank: 'Thiên Mệnh', counter: null } : undefined),
 )
 const need = computed(() => view.value?.need ?? skillForce(props.r, props.b))
-const uy = computed(() => (props.b === 4 && props.r.type === 'B' ? uyName(props.form) : undefined))
+const uy = computed(() =>
+  props.b === 4 && props.r.type === 'B' ? uyName(props.formId) : undefined,
+)
 const counter = computed(() => {
   if (view.value?.counter !== undefined) return view.value.counter
   if (props.r.type === 'B')
@@ -45,7 +47,7 @@ const counter = computed(() => {
     </div>
     <div v-else class="between">
       <div class="row tight">
-        <span class="chip" :class="rankColor(b, r)">{{ view?.rank ?? bname(b, r, form) }}</span>
+        <span class="chip" :class="rankColor(b, r)">{{ view?.rank ?? bname(b, r, formId) }}</span>
         <h4>{{ r.name }}</h4>
       </div>
       <span class="chip">{{ view?.type ?? uy ?? types[r.type][0] }}</span>

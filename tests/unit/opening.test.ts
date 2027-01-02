@@ -4,22 +4,19 @@ import { engine as E, initial } from '../../studio/scenarios'
 import { type Action, type State } from '../../src/core/engine.ts'
 import { profiles, type Profile } from '../../src/core/strategies.ts'
 import { castSkill } from '../../src/core/model.ts'
-import { desk, restore } from '../legacy/desk'
-import { manual, newGame } from '../legacy/manual/manual'
+
 import { checkSet } from '../../src/domain/catalog'
 import sets from '../../src/data/catalog.json'
 import { caption } from '../../src/features/duel/match'
-import { restoreMatch } from '../../src/features/duel/useMatch'
-import { store } from '../../src/domain/storage'
 import { createApp } from 'vue'
 import Commands from '../../src/features/duel/Commands.vue'
 
-const start = (p: Profile = 'XP', q: Profile = 'TC', historical = false) => {
+const start = (p: Profile = 'XP', q: Profile = 'TC') => {
   const s = initial(p, q)
-  if (historical) delete s.xpRules
+
   return E.step(s, { kind: 'open', i: 0 })
 }
-const startOldXp = (q: Profile = 'TC') => start('XP', q, true)
+
 function choose(s: State, code: string, where: (a: Action) => boolean = () => true) {
   const a = E.legal(s).find((x) => (x.kind === code || x.code === code) && where(x))
   if (!a) throw Error('Thiếu ' + code)
@@ -30,7 +27,6 @@ const use = (s: State, code: string, where?: (a: Action) => boolean) =>
 const has = (s: State, code: string) => E.legal(s).some((x) => x.code === code || x.kind === code)
 beforeEach(() => {
   localStorage.clear()
-  Object.assign(desk, restore({}))
 })
 
 it('32 quân, 135 ô, 3 L0 kép và không còn Tự Lộ', () => {
@@ -58,6 +54,7 @@ it.each(profiles)('%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, ph�
     const s = start(p)
     s.seals[0] = 0
     s.men[1].p = s.men[2].p = 2
+    if (p === 'LT') s.men[4].p = s.men[5].p = 2
     const ids = s.men.map((x) => x.id)
     s.men[0].id = ids[other]
     s.men[other].id = ids[0]
@@ -86,51 +83,40 @@ it.each(profiles)('%s · Đổi màu Vua cho cùng hoạt ảnh, nhật ký, ph�
   }
   for (const i of [1, 2, 3]) expect(project(i)).toEqual(project(0))
 })
-it('Xé hàng không nhân đôi và Đẩy trả chỉ chặn khi nguồn ẩn', () => {
-  const s = startOldXp()
-  s.men[4].p = s.men[5].p = 2
-  s.men[5].n = 3
-  const x = use(s, 'XP-V:0')
-  expect(use(x, 'allow').men[4].p).toBe(3)
-  const y = use(x, 'TC-L:3')
-  expect(y.men[0]).toEqual(s.men[0])
-  expect(y.men[4].p).toBe(2)
-  expect(y.men[5].n).toBe(1)
-  expect(y.orders[0]).toBe(true)
-})
 it('Kháng Chỉ vẫn tính đã ra lệnh. QN Vua hồi ngay, cú chính không hồi lần nữa', () => {
-  let s = use(use(startOldXp(), 'XP-V:0'), 'decree')
+  let s = use(use(start(), 'XP-V94:0'), 'decree')
   expect(s.seals).toEqual([3, 2])
-  expect(has(s, 'XP-V:0')).toBe(false)
+  expect(has(s, 'XP-V94:0')).toBe(false)
   s = use(
     use(s, 'reset', (a) => a.i === 0),
     'pass',
   )
-  expect(has(s, 'XP-V:0')).toBe(true)
-  s = use(use(s, 'XP-V:0'), 'decree')
+  expect(has(s, 'XP-V94:0')).toBe(true)
+  s = use(use(s, 'XP-V94:0'), 'decree')
   expect(s.seals).toEqual([2, 1])
   s = use(use(use(s, 'pass'), 'pass'), 'move')
-  expect(has(s, 'XP-V:0')).toBe(false)
+  expect(has(s, 'XP-V94:0')).toBe(false)
   s = use(use(s, 'pass'), 'pass')
   expect(s.orders).toEqual([false, false])
-  expect(has(use(s, 'pass'), 'XP-V:0')).toBe(false)
+  expect(has(use(s, 'pass'), 'XP-V94:0')).toBe(false)
   s = use(use(use(use(use(s, 'pass'), 'pass'), 'move'), 'pass'), 'pass')
   expect(s.who).toBe(0)
-  expect(has(s, 'XP-V:0')).toBe(true)
+  expect(has(s, 'XP-V94:0')).toBe(true)
 })
 it('L1 lộ Vua. QN bằng Ấn cuối cho phép dùng lệnh còn nguyên và giữ ký ức', () => {
-  let s = startOldXp()
+  let s = start()
   s.seals[0] = 1
-  s.men[0].n = 1
-  s.men[4].p = 1
-  s = use(use(s, 'XP-V:1'), 'decree')
-  expect(has(s, 'XP-V:0')).toBe(false)
+  s.phase = 'post'
+  Object.assign(s.men[0], { p: 1, n: 1 })
+  s.men[1].p = s.men[5].p = 2
+  s = use(use(s, 'XP-V94:1'), 'decree')
+  expect(has(s, 'XP-V94:0')).toBe(false)
   s = use(
     use(s, 'reset', (a) => a.i === 0),
     'pass',
   )
   expect(s.men[0]).toMatchObject({ known: true, f: false, l: false, n: 0 })
-  expect(has(s, 'XP-V:0')).toBe(true)
+  expect(has(s, 'XP-V94:0')).toBe(true)
 })
 it('Rút quân chọn đúng khoảng lùi, mở Tên đáp mà không tặng Lực', () => {
   const s = start('TC', 'XP')
@@ -146,7 +132,10 @@ it('Rút quân chọn đúng khoảng lùi, mở Tên đáp mà không tặng L�
   }
 })
 it('Chặn Sân vẫn mở Lộ ngay với 0 Lực, sau khi khai bị chặn không thể hồi bằng đèn', () => {
-  let s = use(use(start('LT'), 'LT-C:0'), 'decree')
+  const initial = start('LT')
+  initial.men[4].p = 2
+  initial.men[2].p = 1
+  let s = use(use(initial, 'LT-C:0'), 'decree')
   expect(s.men[1]).toMatchObject({ n: 0, l: true })
   expect(has(s, 'LT-C:0')).toBe(false)
   expect(has(s, 'LT-C:1')).toBe(false)
@@ -165,9 +154,23 @@ it('Chặn Sân vẫn mở Lộ ngay với 0 Lực, sau khi khai bị chặn kh�
   expect(has(s, 'LT-C:0')).toBe(true)
 })
 it('Ép lộ trên cầu có thể mở Lộ. Hết đợt hoặc rơi thì mất cơ hội', () => {
-  let s = startOldXp('LT')
+  let s = start('TC', 'LT')
   ;[s.men[5], s.men[6]] = [s.men[6], s.men[5]]
-  s = use(use(s, 'XP-G:0'), 'allow')
+  s.men[2].p = 1
+  s.men[3].p = 2
+  s.men[6].p = 2
+  s = use(
+    use(
+      use(s, 'TC-V:0', (a) => a.a?.[0] === 2),
+      'allow',
+    ),
+    'pass',
+  )
+  s.men[2].n = 1
+  s = use(
+    use(s, 'TC-C:1', (a) => a.a?.[0] === 6),
+    'allow',
+  )
   expect(has(s, 'LT-C:0L')).toBe(true)
   expect(has(s, 'LT-C:0')).toBe(false)
   s = use(use(s, 'pass'), 'pass')
@@ -182,34 +185,13 @@ it('Ép lộ trên cầu có thể mở Lộ. Hết đợt hoặc rơi thì mấ
 it('Phán quan chỉ có Lộ. Khai Án phí để mở Xử án, kiểm lại cặp khi đến quyền', () => {
   let s = start('LT')
   expect(has(s, 'LT-P:0')).toBe(false)
+  s.men[0].p = s.men[4].p = 3
+  s.men[1].p = s.men[5].p = 2
   s.men[3].n = s.men[4].n = 1
   s = use(use(use(s, 'LT-P:1'), 'allow'), 'pass')
   expect(has(s, 'LT-P:0')).toBe(true)
   for (let i = 4; i < 8; i++) s.men[i].p = i - 4
   expect(has(s, 'LT-P:0')).toBe(false)
-})
-it('Thám mã nối Tiếp cờ rồi Rút cờ', () => {
-  let s = startOldXp()
-  s.men[3].n = 1
-  s.men[4].p = 2
-  s = use(
-    use(
-      use(s, 'XP-T:0', (a) => a.a?.[0] === 0),
-      'allow',
-    ),
-    'pass',
-  )
-  s = use(
-    use(
-      use(s, 'XP-T:0L', (a) => a.a?.[0] === 0),
-      'allow',
-    ),
-    'pass',
-  )
-  expect(s.men[0].n).toBe(2)
-  s = use(use(s, 'XP-T:1'), 'allow')
-  expect(s.men[0].p).toBe(1)
-  expect(s.men[3].n).toBe(0)
 })
 it('Quân sư nối Dụ binh, Điểm mặt, Chia rẽ theo ba lần đến quyền', () => {
   let s = start()
@@ -229,81 +211,16 @@ it('Quân sư nối Dụ binh, Điểm mặt, Chia rẽ theo ba lần đến quy
   expect(s.men[4]).toMatchObject({ p: 2, n: 1, f: true })
   expect(s.men[3].n).toBe(0)
 })
-it('Bàn ghi ẩn nguồn, cho hoàn tác và ghi Lộ của L0 kép một lần', () => {
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  m.order(0)
-  g.hp[0] = 0
-  expect(m.command(0)).toBe(true)
-  expect(m.command(0)).toBe(false)
-  expect(g.note).toContain('Vương Lệnh')
-  expect(g.show.every((n) => !n)).toBe(true)
-  m.undo()
-  const board = desk.G!,
-    n = manual(board)
-  expect(board.orders[0]).toBe(false)
-  n.flip(3, 4)
-  expect(n.cast(3, 0)).toBe(true)
-  expect(n.cast(3, 0)).toBe(false)
-})
-it('Ván đang chờ Lộ ở v25 tiếp tục đúng nhánh L0, giữ phí đã trả', () => {
-  const s = start('LT')
-  const a = use(use(s, 'LT-C:0'), 'decree')
-  const next = use(a, 'LT-C:0L')
-  next.pending!.b = 1
-  next.pending!.code = 'LT-C:1'
-  const { orders, ...legacy } = next
-  store('duel.v1', { me: 0, bot: 'TC', s: legacy, history: [] })
-  const restored = restoreMatch()!.s
-  expect(restored.pending?.code).toBe('LT-C:0L')
-  expect(restored.seals[1]).toBe(2)
-  expect(use(restored, 'allow').men[4].p).toBe(2)
-})
-
-it('Ván cũ không cho Phán quan khai Xử án lần nữa từ cùng lần lật', () => {
-  const s = start('LT')
-  const judge = s.men[3]
-  judge.f = judge.known = judge.l = true
-  const { orders, ...old } = s
-  const history = [
-    { turn: 1, t: 0, text: 'P Hồng lộ Phán quan · Phán quan khai Xử án · Q Vàng + Q Hồng' },
-  ]
-  store('duel.v1', { me: 0, bot: 'TC', s: old, history })
-  expect(has(restoreMatch()!.s, 'LT-P:0')).toBe(false)
-  history.push({ turn: 1, t: 1, text: 'Thi triển So giáo · P Hồng lộ Phán quan' })
-  store('duel.v1', { me: 0, bot: 'TC', s: old, history })
-  expect(has(restoreMatch()!.s, 'LT-P:0')).toBe(true)
-})
 it('Vương Lệnh không mất khi qua cú chính nếu chưa dùng, điều kiện cặp kiểm tra lúc ra lệnh', () => {
   const s = start('LT')
   expect(has(s, 'LT-V:0')).toBe(false)
-  s.men[1].p = 1
+  s.men[1].p = s.men[5].p = 1
+  s.cmd = 4
   let x = use(use(use(s, 'pass'), 'pass'), 'move', (a) => a.n === 1)
   expect(has(x, 'LT-V:0')).toBe(true)
   x = use(use(x, 'LT-V:0'), 'allow')
-  expect(x.men.slice(4).map((m) => m.p)).toEqual([1, 1, 0, 0])
+  expect(x.men.slice(0, 4).map((m) => m.p)).toEqual([1, 1, 0, 0])
   expect(x.men[0].f).toBe(false)
-})
-it('Bàn ghi kiểm lại đích của Lệch nhịp và xóa dấu lệnh khi QN Vua', () => {
-  newGame()
-  const g = desk.G!
-  g.ids[0] = initial('LT').teams[0]
-  const m = manual(g)
-  m.order(0)
-  expect(m.command(0)).toBe(false)
-  g.p[0] = g.p[2] = 2
-  expect(m.command(0)).toBe(true)
-  expect(m.quyNguyen(0, true)).toBe(true)
-  g.p[0] = 2
-  expect(m.command(0)).toBe(true)
-  m.flip(1, 2)
-  g.lv[1] = 1
-  expect(m.cast(1, 1)).toBe(false)
-  g.p[4] = 2
-  expect(m.cast(1, 1)).toBe(true)
-  expect(g.lv[1]).toBe(0)
-  expect(m.cast(1, 0)).toBe(true)
 })
 
 function flagBoard(t: 0 | 1 = 0) {
@@ -399,25 +316,4 @@ it('Tam kỳ cần ba ô cùng màu, đủ ba đích và Hộ vệ có thể ch�
   s.men[6].p = 0
   s.men[2].p = 5
   expect(has(s, 'HB1-CK:3')).toBe(false)
-})
-it('Bàn ghi dùng đúng màu lót và kiểm lại các đích Chưởng kỳ', () => {
-  desk.slots[0] = ['XP-V', 'HB1-CK', 'XP-G', 'HB1-HV']
-  newGame()
-  const g = desk.G!,
-    m = manual(g)
-  m.order(0)
-  m.flip(1, 2, 0, false, -1, true)
-  expect(g.note).toContain('Dựng cờ')
-  g.p = [3, 2, 1, 2, 1, 2, 1, 0]
-  g.lv[1] = 3
-  expect(m.reasonOff(1, 1)).toBe('')
-  expect(m.reasonOff(1, 2)).not.toBe('')
-  g.lv[5] = 1
-  expect(m.reasonOff(1, 2)).toBe('')
-  expect(m.reasonOff(1, 3)).toBe('')
-  g.p[6] = 5
-  expect(m.reasonOff(1, 3)).not.toBe('')
-  g.p[6] = 1
-  expect(m.cast(1, 3)).toBe(true)
-  expect(g.lv[1]).toBe(0)
 })

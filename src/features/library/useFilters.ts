@@ -1,6 +1,6 @@
 import { identityOf } from '../../domain/identities'
 import { matchesOrigin, profileOf } from '../../domain/origins'
-import { formById, formsOf } from '../../core/promotion'
+import { formById, formsOf, promotionRank } from '../../core/promotion'
 import { isPeerUltimate } from '../../core/xungPhong'
 import { computed, reactive, watch } from 'vue'
 import { books, types, searchable, group, by, units, skills, recall } from '../../domain/catalog'
@@ -42,9 +42,12 @@ function description(u: Unit, r: Skill[]) {
     profileOf(u.id)?.path.join(' '),
     form && by(form.base)?.name,
     form?.tag,
+    promotionRank(form)?.label,
     form?.condition,
     form ? 'Thăng Vị' : 'TV0',
     u.role,
+    u.secondaryRole,
+    u.traits?.join(' '),
     u.description,
     group(u.set).name,
     ...r.flatMap((s) => [s.type === 'I' ? 'VL' : '', s.name, s.text, s.when, types[s.type][0]]),

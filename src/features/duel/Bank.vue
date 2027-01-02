@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fixedBridge, tileColor } from '../../core/orders.ts'
 import type { Cue } from '../learn/course'
-import { formById } from '../../core/promotion'
+import { formById, promotionRank } from '../../core/promotion'
 import { levelNames } from '../../core/difficulty'
 import { computed } from 'vue'
 import type { Action, State } from '../../core/engine.ts'
@@ -24,6 +24,7 @@ import SwimBadge from './fields/SwimBadge.vue'
 import SwimWake from './fields/SwimWake.vue'
 import { activeFields, coversSide, terrainOf } from '../../core/fieldEffects'
 import type { Side } from '../../core/model'
+import '../../ui/promotionName.css'
 const p = defineProps<{
   t: Side
   art?: CourtKit
@@ -88,11 +89,7 @@ const marker = (i: number) => (p.s.phase === 'post' ? 'Kế' : 'Lệnh') + ' · 
 
 function loc(i: number) {
   const m = p.s.men[i]
-  const piece = seen(i) ? presentPiece(p.s, i) : undefined
-  const form = piece?.formInName ? undefined : piece?.form
-  return m.p > 4
-    ? zones[m.p]
-    : (form ?? (m.form ? formById(m.form)?.tag : m.f ? 'Lộ' : m.known ? 'Ẩn lại' : 'Ẩn'))
+  return m.f ? 'Lộ' : m.known ? 'Ẩn lại' : 'Ẩn'
 }
 const bot = computed(() => pilotAt(p.match, p.t))
 const shortTurn = computed(() => {
@@ -102,21 +99,18 @@ const shortTurn = computed(() => {
 })
 const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
 const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
-const fieldNames = computed(() =>
-  p.s.men.map((man, i) => {
-    const full = name(i)
-    const split = man.form || presentPiece(p.s, i)?.formInName ? full.lastIndexOf(' · ') : -1
-    return split < 0
-      ? { nickname: full }
-      : { nickname: full.slice(0, split), form: full.slice(split + 3) }
-  }),
-)
+const formTone = (i: number) =>
+  seen(i)
+    ? promotionRank(formById(presentPiece(p.s, i)?.formId ?? p.s.men[i].form))?.tone
+    : undefined
 const effectsAt = (i: number) => (seen(i) ? p.pieceEffects?.[i] : undefined)
 const effectLabels = (i: number) =>
   effectsAt(i)
     ?.map(({ label }) => label)
     .join(' · ')
-const showForce = (i: number) => !seen(i) || presentPiece(p.s, i)?.showForce !== false
+const showForce = (i: number) =>
+  !seen(i) ||
+  (presentPiece(p.s, i)?.showForce !== false && formById(p.s.men[i].form)?.skills[0]?.type !== 'M')
 const fields = computed(() => activeFields(p.s).filter((field) => coversSide(field, p.t)))
 const water = computed(() => terrainOf(p.s, p.t) === 'water')
 const swimDuration = computed(() => Math.max(340, 650 / (p.swimSpeed ?? 1)) + 'ms')
@@ -257,15 +251,9 @@ const infoLabel = (i: number) =>
             <Icon :name="pinned(i) ? 'target' : 'eye'" :size="14" />
             {{ pinned(i) ? sides[t] + ' · ' + colors[i % 4] : colors[i % 4] }}
           </span>
-          <strong>
-            {{ fieldNames[i].nickname }}
-            <span v-if="fieldNames[i].form" class="dv-form-suffix">· {{ fieldNames[i].form }}</span>
-          </strong>
+          <strong :key="name(i)" :data-form-rank="formTone(i)">{{ name(i) }}</strong>
           <span class="dv-mini">
             <Pips v-if="showForce(i)" :value="s.men[i].n" />
-            <span v-if="fieldNames[i].form && s.men[i].p < 5" class="dv-form-status">
-              {{ fieldNames[i].form }}
-            </span>
             <span class="dv-piece-status">
               {{ s.men[i].p >= 5 ? s.men[i].n + ' Lực' : loc(i) }}
             </span>
@@ -386,6 +374,10 @@ const infoLabel = (i: number) =>
 </template>
 
 <style scoped>
+.dv-bridge .dv-unit strong[data-form-rank] {
+  white-space: normal;
+  text-wrap: balance;
+}
 .dv-piece-meta {
   display: flex;
   align-items: center;
@@ -400,48 +392,6 @@ const infoLabel = (i: number) =>
   }
   .dv-bridge .dv-unit:has(.van-hai-role) .dv-color {
     display: none;
-  }
-}
-.dv-form-suffix {
-  font-size: 0.8em;
-  color: #ffe2aa;
-}
-.dv-form-status {
-  display: none;
-}
-@media (max-width: 980px), (max-height: 559px) {
-  .dv-form-suffix,
-  .dv-form-status + .dv-piece-status {
-    display: none;
-  }
-  .dv-form-status {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: #ffe2aa;
-    font-size: 0.93em;
-  }
-  .dv-mini:has(.dv-form-status) {
-    max-width: 100%;
-    gap: 3px;
-  }
-  .dv-mini:has(.dv-form-status) :deep(.pips) {
-    flex: none;
-  }
-}
-@media (max-width: 360px) {
-  .dv-unit .dv-mini:has(.dv-form-status),
-  .dv-mini:has(.dv-form-status) :deep(.pips) {
-    gap: 1px;
-  }
-  .dv-mini:has(.dv-form-status) :deep(.pips i) {
-    width: 4px;
-    height: 7px;
-  }
-  .dv-form-status {
-    font-size: 0.9em;
   }
 }
 .dv-roads {

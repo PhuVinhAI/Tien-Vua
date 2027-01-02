@@ -14,6 +14,7 @@ import { raiseField, spendSwim } from '../src/core/fieldEffects.ts'
 import { slotsOf } from '../src/core/skills/slots.ts'
 import { branches, formsOf } from '../src/core/promotion.ts'
 import { xpForms } from '../src/core/xungPhong.ts'
+import { isMirror, ltForms } from '../src/core/lienTran.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -43,8 +44,8 @@ const coverage: Record<string, number> = {},
   all = Object.values(cards)
     .flatMap(slotsOf)
     .map((slot) => slot.code),
-  promotedXp = branches
-    .filter((f) => f.set === 'XP' && f.id !== xpForms.emperor)
+  promoted = branches
+    .filter((f) => (f.set === 'XP' || f.set === 'LT') && f.skills[0].type !== 'M')
     .flatMap(slotsOf)
     .map((slot) => slot.code)
 let tests = 0
@@ -102,11 +103,15 @@ for (let r = 0; r < 21000; r++) {
     if (r % 5 === 0) {
       s.weather = 'storm'
       s.storm = { owner: 0, remaining: 3, pulled: 0 }
-      s.stormCalls = 1
     }
   }
   if (s.men[s.main].p === 5) s.main = -1
-  if (phucBao && s.xpRules && r % 2 === 0) {
+  if (s.main >= 0) {
+    const to = s.men[s.main].p
+    const from = to - s.steps
+    if (from >= 0) s.ltMain = isMirror(from, s.men[s.main ^ 4].p) ? { to, paired: true } : { to }
+  }
+  if (phucBao && r % 2 === 0) {
     for (const m of s.men) {
       if (m.p >= 5 || !m.id.startsWith('XP-')) continue
       const variants = formsOf(m.id).filter((f) => f.id !== xpForms.emperor)
@@ -116,9 +121,22 @@ for (let r = 0; r < 21000; r++) {
       m.promotedTurn = s.turn - 1
     }
   }
+  if (phucBao && r % 2 === 0) {
+    for (const m of s.men) {
+      if (!m.id.startsWith('LT-') || m.p === 6) continue
+      const variants = formsOf(m.id).filter((f) => f.id !== ltForms.emperor)
+      m.form = variants[(r >> 1) % variants.length].id
+      m.f = m.known = true
+      m.l = false
+      m.promotedTurn = s.turn - 1
+    }
+  }
+  exercise(s, r > 1000)
+}
+function exercise(s: State, cap = false) {
   for (const a of legal(s)) {
     if (a.kind !== 'cast') continue
-    if ((coverage[a.code] || 0) > 50 && r > 1000) continue
+    if (cap && (coverage[a.code] || 0) > 50) continue
     const log: string[] = [],
       trace: Parameters<Recorder>[] = []
     let x = step(s, a, log, (...args) => trace.push(args))
@@ -138,12 +156,32 @@ for (let r = 0; r < 21000; r++) {
     coverage[a.code] = (coverage[a.code] || 0) + 1
   }
 }
+// Keep rare Rơi, multi-target Tuyệt Kỹ and rescue counter windows deterministic.
+const lt = stock[profiles.indexOf('LT')],
+  ht = stock[profiles.indexOf('HT')]
+const mirrored = () => {
+  const s = init([lt, ht], [...lt, ...ht])
+  Object.assign(s, { phase: 'pre', at: 0, cmd: 0 })
+  for (const i of [0, 1, 3, 4, 5, 7]) s.men[i].p = 2
+  return s
+}
+const fallenArtist = mirrored()
+Object.assign(fallenArtist.men[2], { p: 5, n: 3, r: 3, fallen: true, f: true, known: true })
+exercise(fallenArtist)
+const promotedArtist = mirrored()
+Object.assign(promotedArtist.men[2], { form: ltForms.painter, n: 3, f: true, known: true })
+exercise(promotedArtist)
+const savedAlly = mirrored()
+savedAlly.men[3].n = 1
+Object.assign(savedAlly.men[5], { p: 4, n: 2 })
+Object.assign(savedAlly.men[7], { rescue: 'fresh', f: true, known: true })
+exercise(savedAlly)
 console.log(
   tests,
   'transitions,',
   Object.keys(coverage).length,
   'tested; missing',
-  [...all, ...promotedXp].filter((x) => !coverage[x]),
+  [...all, ...promoted].filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
 // Retain the original 70 and require every newly registered skill as well.
@@ -152,7 +190,7 @@ assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('PB-')).length, 17)
-assert.deepEqual(Object.keys(coverage).sort(), [...all, ...promotedXp].sort())
+assert.deepEqual(Object.keys(coverage).sort(), [...all, ...promoted].sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],
     s = init(a, a.flat())
@@ -181,40 +219,6 @@ s.men[4].p = 4
 s.cmd = 4
 s = act(s, 'move')
 assert.equal(s.won, 0)
-s = base()
-delete s.xpRules
-s.men[0].n = 3
-s.men[0].p = s.men[1].p = s.men[4].p = s.men[5].p = 3
-s = act(s, 'XP-V:4')
-assert.equal(s.ask, '')
-assert.equal(s.ult[0], true)
-assert.equal(s.men[4].p, 0)
-assert.equal(s.men[5].p, 5)
-s = act(s, 'pass')
-s = act(s, 'reset', (a) => a.i === 0)
-assert(!s.ult[0] && !s.men[0].f && s.men[0].known)
-s = base(0, 2)
-delete s.xpRules
-s.men[4].p = 4
-s.men[0].n = 3
-s = act(s, 'XP-V:3')
-s = act(s, 'TC-L:0')
-assert.equal(s.at, 0)
-assert.equal(s.men[4].p, 4)
-assert.equal(s.men[0].n, 0)
-assert(s.men[0].f && s.men[5].f && s.men[5].n === 1)
-s = base(1, 2)
-s.men[3].n = 3
-s.men[3].p = 5
-s.men[3].f = s.men[3].known = true
-s = act(s, 'LT-P:3')
-s = act(s, 'decree')
-assert.equal(s.ask, 'gift')
-assert.equal(s.men[3].p, 6)
-assert.equal(s.men[3].n, 0)
-s = act(s, 'gift')
-assert.equal(s.at, 0)
-assert.equal(s.men[0].n, 1)
 s = base(2, 0)
 s.men[5].p = 2
 s.men[1].d = 'back'
@@ -232,6 +236,8 @@ s = act(s, 'allow')
 assert.equal(s.men[0].used, 0)
 s = base(1, 2)
 s.men[1].n = 0
+s.men[6].p = 2
+s.men[0].p = 1
 s = act(s, 'LT-C:0', (a) => a.a?.[0] === 2)
 s = act(s, 'allow')
 s = act(s, 'pass')

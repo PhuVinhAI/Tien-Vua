@@ -124,6 +124,7 @@ export interface RoomView {
   teams?: string[][]
   battle?: Battle
   closed?: boolean
+  rulesStopped?: true
 }
 export interface Reply {
   social?: Social

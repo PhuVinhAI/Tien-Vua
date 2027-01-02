@@ -14,8 +14,7 @@ import {
 import { CHOOSE_Q } from '../../src/core/orders.ts'
 import { passiveOf } from '../../src/core/passives.ts'
 import { formsOf } from '../../src/core/promotion.ts'
-import { replayArena } from '../../src/core/replay.ts'
-import { LAM_HAI_REVISION, PHUC_BAO_REVISION } from '../../src/core/skills/types.ts'
+
 import {
   canCallStorm,
   stormCallWait,
@@ -132,7 +131,6 @@ function cast(s: State, code: string, indices?: number[]) {
 function weather(s: State, owner: Side, remaining: number) {
   s.weather = 'storm'
   s.storm = { owner, remaining, pulled: 0 }
-  s.stormCalls = 1 << owner
 }
 function nextTurn(s: State) {
   const closeWindow = (state: State) => play(state.pass ? state : play(state, pass), pass)
@@ -232,7 +230,6 @@ it.each(cases)('$code khớp đích, phí, cửa đáp và kết quả ở P và
       const denied = play(declared, { kind: 'decree' })
       expect(positions(denied)).toBe(spec.before)
       expect(denied.storm).toEqual(s.storm)
-      expect(denied.stormCalls).toBe(s.stormCalls)
       expect(denied.fields).toEqual(s.fields)
       expect(denied.men[source].n).toBe(s.men[source].n - cost)
       expect(denied.seals[opposite(owner)]).toBe(2)
@@ -264,14 +261,11 @@ it.each([0, 1] as const)(
     const command = cast(s, 'PB-V:0')
     const announced = play(s, command)
     const blocked = play(announced, { kind: 'decree' })
-    expect(canCallStorm(blocked, owner)).toBe(true)
+    expect(canCallStorm(blocked)).toBe(true)
     expect(blocked.orders[owner]).toBe(true)
     const raised = play(JSON.parse(JSON.stringify(announced)), allow)
     expect(raised.men.map((m) => m.p)).toEqual(s.men.map((m) => m.p))
     expect(weatherKey(raised)).toBe('weather:storm:' + owner + ':3:0')
-    expect(weatherKey(raised, PHUC_BAO_REVISION)).toBe(
-      'weather:storm:' + owner + ':3:0:' + (1 << owner),
-    )
     let next = nextTurn(raised)
     expect(next).toMatchObject({ turn: 5, phase: 'pre', at: opposite(owner), main: -1, steps: 0 })
     expect(next.men.slice(away, away + 4).map((m) => m.p)).toEqual([1, 1, 4, 5])
@@ -284,8 +278,8 @@ it.each([0, 1] as const)(
     }
     expect(next.men.slice(owner * 4, owner * 4 + 4).map((m) => m.p)).toEqual([0, 1, 2, 0])
     expect(weatherOf(next)).toBe('clear')
-    expect(canCallStorm(next, owner)).toBe(false)
-    expect(canCallStorm(next, opposite(owner))).toBe(false)
+    expect(canCallStorm(next)).toBe(false)
+    expect(canCallStorm(next)).toBe(false)
     expect(next.stormReadyTurn).toBe(9)
     expect(weatherKey(next)).toBe('weather:clear:wait:2')
   },
@@ -297,7 +291,7 @@ it.each([0, 1] as const)(
     const start = stormRecallScenario(owner)
     const home = owner * 4
     const calming = nextTurn(start)
-    expect(calming).toMatchObject({ turn: 7, stormReadyTurn: 9, stormCalls: 1 << owner })
+    expect(calming).toMatchObject({ turn: 7, stormReadyTurn: 9 })
     expect(weatherOf(calming)).toBe('clear')
     expect(stormCallWait(calming)).toBe(2)
     expect(lockHint(calming, home + 1, 3, true)).toBe('Còn 2 lượt hồi')
@@ -318,7 +312,7 @@ it.each([0, 1] as const)(
     const refused = play(pending, { kind: 'decree' })
     expect(weatherOf(refused)).toBe('clear')
     expect(refused.stormReadyTurn).toBeUndefined()
-    expect(canCallStorm(refused, owner)).toBe(true)
+    expect(canCallStorm(refused)).toBe(true)
     expect(refused.men[home + 1].n).toBe(0)
     const again = play(pending, allow)
     expect(stormOf(again)).toEqual({ owner, remaining: 2, pulled: 0 })
@@ -346,6 +340,7 @@ it.each([0, 1] as const)(
       mode: 'bot',
       names: ['P', 'Q'],
       endedAt: null,
+      rulesRevision: again.rulesRevision,
       ...replayLineup(again),
       beats: [start, calming, quiet, ready, { ...again, won: owner }].map((state) =>
         captureBeat(state, ''),
@@ -360,23 +355,6 @@ it.each([0, 1] as const)(
     expect(() => decodeReplays(JSON.stringify(invalidReplay))).toThrow()
   },
 )
-
-it('Phát lại luật 92 giữ giới hạn cũ và ván đang chơi chuyển tiếp sang luật 93', () => {
-  const old = replayArena(E, PHUC_BAO_REVISION)
-  const s = stormRecallScenario()
-  const end = old.step(old.step(s, pass), pass)
-  expect(weatherOf(end)).toBe('clear')
-  expect(end.stormReadyTurn).toBeUndefined()
-  expect(weatherKey(end, PHUC_BAO_REVISION)).toBe('weather:clear:1')
-  expect(old.legal(end).some((a) => a.code === 'PB-T1:3')).toBe(false)
-  expect(E.legal(JSON.parse(JSON.stringify(end))).some((a) => a.code === 'PB-T1:3')).toBe(true)
-  expect(nextTurn(s).stormReadyTurn).toBe(9)
-
-  const source = stormScenario()
-  const pending = old.step(source, cast(source, 'PB-V:0'))
-  expect(pending.pendingRevision).toBe(PHUC_BAO_REVISION)
-  expect(E.step(JSON.parse(JSON.stringify(pending)), allow)).toEqual(old.step(pending, allow))
-})
 
 it('Kéo Bão giữ hạn nước, dấu bơi và quyền mỗi phe qua tải lại', () => {
   const s = initial('PB', 'PB')
@@ -405,7 +383,7 @@ it('Trụ Bão theo quân gốc ghép đội, Hộ Giá và hòa xét hai Vua tr
   expect(passiveOf(s.men[3].id)).toBe('stormproof')
   const withSeal = structuredClone(s)
   withSeal.seals = [2, 1]
-  Object.assign(withSeal.men[0], { n: 2, form: 'LT-B', f: true, known: true })
+  Object.assign(withSeal.men[0], { n: 2, form: 'LT-V-TV', f: true, known: true })
   withSeal.ult = [true, false]
   const safe = nextTurn(withSeal)
   expect(safe).toMatchObject({ won: -1, seals: [1, 0], ult: [true, false] })
@@ -439,6 +417,7 @@ it('Trụ Bão theo quân gốc ghép đội, Hộ Giá và hòa xét hai Vua tr
     mode: 'bot',
     names: ['P', 'Q'],
     endedAt: 0,
+    rulesRevision: after.rulesRevision,
     ...replayLineup(after),
     beats: frames.map(({ state, text, fx, actor, targets, from, detail }) =>
       captureBeat(state, text, fx as Effect, actor, targets, from, detail),
@@ -449,7 +428,6 @@ it('Trụ Bão theo quân gốc ghép đội, Hộ Giá và hòa xét hai Vua tr
   expect(displayBoard(imported.beats.at(-1)!.board, imported)).toMatchObject({
     won: 2,
     stormDraw: true,
-    stormCalls: 1,
   })
   const saved = JSON.parse(encodeReplays([archive]))
   saved.replays[0].beats.find((beat: { fx: string }) => beat.fx === 'storm').board.storm.remaining =
@@ -463,11 +441,6 @@ it.each(['PB-F1', 'PB-F2'] as const)(
     const s = scenario(form)
     const branch = E.legal(s).find((a) => a.kind === 'promote' && a.form === form)!
     expect(branch).toBeDefined()
-    expect(
-      replayArena(E, LAM_HAI_REVISION)
-        .legal(s)
-        .some((a) => a.kind === 'promote'),
-    ).toBe(false)
     const promoted = play(s, branch)
     expect(promoted.men[0]).toMatchObject({ p: s.men[0].p, n: 0, form, f: true, id: 'PB-V' })
     expect(promoted.seals).toEqual(s.seals)
@@ -479,7 +452,6 @@ it.each(['PB-F1', 'PB-F2'] as const)(
     expect(reset.men[0]).toMatchObject({ id: 'PB-V', p: 0, n: 0, f: false })
     expect(reset.men[0].form).toBeUndefined()
     expect(reset.storm).toEqual(post.storm)
-    expect(reset.stormCalls).toBe(1)
     expect(nextTurn(reset).men[0].p).toBe(0)
   },
 )

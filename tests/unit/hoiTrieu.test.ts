@@ -5,20 +5,14 @@ import { createStrategists } from '../../src/core/ai'
 import { canRescue, opposite, type CastAction, type Side, type State } from '../../src/core/model'
 import { afterFall } from '../../src/core/orders'
 import { formsOf } from '../../src/core/promotion'
-import { replayArena } from '../../src/core/replay'
-import {
-  COMBO_REVISION,
-  HOI_TRIEU_BALANCE_REVISION,
-  HOI_TRIEU_REVISION,
-  RULES_REVISION,
-} from '../../src/core/skills/types'
+
+import { RULES_REVISION } from '../../src/core/skills/types'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
 import { store } from '../../src/domain/storage'
 import { caption, list, skillOf, type Match } from '../../src/features/duel/match'
 import { aimOptions, landings } from '../../src/features/duel/targeting'
 import { framesFrom, recordAction } from '../../src/features/duel/recording'
 import { restoreMatch } from '../../src/features/duel/useMatch'
-import { apply, create, present } from '../../server/game'
 
 const skill = (s: State, code: string, targets?: number[]) => {
   const a = E.legal(s).find(
@@ -63,8 +57,8 @@ const cases = [
 it.each(cases)(
   '%s · thẻ, chọn đích, phí, chặn và kết quả trên bàn',
   (code, before, after, force) => {
-    let s = initial('HT', 'XP')
-    if (code === 'HT-N:2') delete s.xpRules
+    let s = initial('HT', 'TC')
+
     s.phase = 'pre'
     s.at = s.who = 0
     s.cmd = 0
@@ -84,7 +78,8 @@ it.each(cases)(
     }
     if (code === 'HT-N:2') {
       s.who = s.at = 1
-      s = cast(s, 'XP-V:0', [2])
+      s.men[6].n = 2
+      s = cast(s, 'TC-C:2', [2])
     }
     const a = skill(s, code)
     const text = skillOf(a)
@@ -181,13 +176,13 @@ it.each([0, 1] as const)('Phe %i · rơi, cứu, giữ Lực, đối thủ chen 
 })
 
 it('Thợ lặn giữ đòn Rơi đã dùng và không được cứu hai lần trong cùng đợt', () => {
-  let s = initial('HT', 'XP')
-  delete s.xpRules
+  let s = initial('HT', 'TC')
+
   Object.assign(s, { phase: 'move', who: 1, at: 1, cmd: 2 })
   Object.assign(s.men[0], { p: 3, n: 3 })
   Object.assign(s.men[1], { p: 3, n: 1 })
   Object.assign(s.men[2], { p: 4, n: 3 })
-  s.men[4].n = 3
+  s.men[6].n = 2
   s.men[6].p = 2
   s = act(s, 'move')
   s = act(cast(s, 'HT-L:3', [6]), 'allow')
@@ -196,7 +191,12 @@ it('Thợ lặn giữ đòn Rơi đã dùng và không được cứu hai lần 
   s = act(s, 'pass')
   s = act(cast(s, 'HT-N:1', [2]), 'allow')
   expect(s.men[2]).toMatchObject({ p: 2, n: 2, used: 8, rescue: 'fresh' })
-  const counter = act(cast(s, 'XP-V:3', [2]), 'allow')
+  s.men[6].p = 0
+  const firstPush = act(cast(s, 'TC-C:2', [2]), 'allow')
+  const attack = act(firstPush, 'pass')
+  attack.men[6].n = 2
+  attack.men[6].used = 0
+  const counter = act(cast(attack, 'TC-C:2', [2]), 'allow')
   expect(counter.men[2]).toMatchObject({ p: 5, n: 2, rescue: 'spent', fallen: true })
   expect(has(counter, 'HT-V:3')).toBe(false)
   expect(canRescue(counter.men[2])).toBe(false)
@@ -338,21 +338,14 @@ it.each([3, 4])('Dẫn triều rút quân ở ô %i, giữ kín Vua và cho đ�
   expect(allowed.seals).toEqual(s.seals)
   expect(allowed.cmd).toBe(s.cmd)
   expect(E.visible(allowed, 1).men[0].id).toBeNull()
-  expect(
-    replayArena(E, HOI_TRIEU_REVISION)
-      .legal(s)
-      .some((a) => a.code === 'HT-V:0'),
-  ).toBe(false)
 })
 
 it('Ở ô 2 chỉ mở Kéo dây, giữ cơ hội chặn và giới hạn một lần cứu mỗi đợt', () => {
   const s = act(rescueBoard(0), 'move')
-  const old = replayArena(E, HOI_TRIEU_REVISION)
   s.men[1].p = 2
   s.men[1].n = 3
   s.men[0].p = 2
   s.men[0].n = 3
-  expect(old.legal(s).some((a) => a.code === 'HT-N:1')).toBe(false)
   expect(has(s, 'HT-N:3')).toBe(false)
   expect(has(s, 'HT-V:3')).toBe(false)
   const pending = cast(s, 'HT-N:1', [2])
@@ -367,34 +360,26 @@ it('Ở ô 2 chỉ mở Kéo dây, giữ cơ hội chặn và giới hạn một
   expect(has(s, 'HT-N:1')).toBe(false)
 })
 
-it.each([
-  [HOI_TRIEU_REVISION, 0],
-  [HOI_TRIEU_BALANCE_REVISION, 0],
-  [RULES_REVISION, 2],
-] as const)('Tải lại Dẫn triều đang chờ đáp đã khai theo luật %i', (revision, enemyPosition) => {
+it('Tải lại Dẫn triều luật hiện hành đang chờ đáp', () => {
   localStorage.clear()
   const s = scenario('ht-order')
   s.men[1].p = 2
-  const arena = replayArena(E, revision)
-  const order = arena.legal(s).find((a) => a.code === 'HT-V:0' && a.a[0] === 1)!
+  const order = E.legal(s).find((a) => a.code === 'HT-V:0' && a.a[0] === 1)!
   const m: Match = { s, me: 0, bot: 'TC', history: [], difficulty: 'normal' }
-  recordAction(m, order, revision)
-  m.s = arena.step(s, order)
+  recordAction(m, order)
+  m.s = E.step(s, order)
   store('duel.v1', m)
   const saved = restoreMatch()!
   expect(saved.s).toEqual(m.s)
-  expect(saved.s.pendingRevision).toBe(revision)
+  expect(saved.s.rulesRevision).toBe(RULES_REVISION)
   const allow = E.legal(saved.s).find((a) => a.kind === 'allow')!
   recordAction(saved, allow)
   saved.s = E.step(saved.s, allow)
   expect(saved.s.men[1]).toMatchObject({ p: 3, n: 2, d: 'up' })
-  expect(saved.s.men[5].p).toBe(enemyPosition)
-  const revisions = [{ from: 0, revision }]
-  if (revision !== RULES_REVISION) revisions.push({ from: 1, revision: RULES_REVISION })
-  expect(saved.recording?.[0].revisions).toEqual(revisions)
+  expect(saved.s.men[5].p).toBe(2)
   const frame = framesFrom(saved, s.turn).at(-1)
   expect(frame?.state.men[1]).toMatchObject({ p: 3, n: 2 })
-  expect(frame?.state.men[5].p).toBe(enemyPosition)
+  expect(frame?.state.men[5].p).toBe(2)
   localStorage.clear()
 })
 
@@ -414,44 +399,4 @@ it('Chỉ Triều Vương có hai TV1 và máy tìm được nước kéo ở c�
     king.known = king.f = true
     expect(ai.think(E.visible(s, side), 'HT', 0.35, 'normal').action.code).toBe('HT-N:1')
   }
-})
-
-it('Lưu giữa nhịp kéo và phát lại qua các mốc luật, trọng tài giữ góc nhìn riêng', () => {
-  localStorage.clear()
-  const start = rescueBoard(0),
-    m: Match = { s: start, me: 0, bot: 'TC', history: [], difficulty: 'normal' }
-  const main = E.legal(m.s).find((a) => a.kind === 'move')!
-  recordAction(m, main, COMBO_REVISION)
-  m.s = E.step(m.s, main)
-  const rescue = skill(m.s, 'HT-N:1')
-  recordAction(m, rescue)
-  m.s = E.step(m.s, rescue)
-  store('duel.v1', m)
-  const saved = restoreMatch()!
-  expect(saved.s).toEqual(m.s)
-  expect(saved.s.pendingRevision).toBe(RULES_REVISION)
-  const allow = E.legal(saved.s).find((a) => a.kind === 'allow')!
-  recordAction(saved, allow)
-  saved.s = E.step(saved.s, allow)
-  const frame = framesFrom(saved, saved.s.turn).find((f) => f.fx === 'rescue')!
-  expect(frame.state.men[2]).toMatchObject({ p: 2, n: 2, rescue: 'fresh' })
-  expect(saved.recording?.[0].revisions).toEqual([
-    { from: 0, revision: COMBO_REVISION },
-    { from: 1, revision: RULES_REVISION },
-  ])
-
-  const room = create('P')
-  room.seats.push({ name: 'Q' })
-  room.game = start
-  room.first = 0
-  for (const a of [main, rescue, allow])
-    apply(room, room.game.at, { op: 'play', key: E.actionKey(a) })
-  for (const viewer of [-1, 0, 1] as const) {
-    const battle = present(room, viewer, 'ABC', 1, 0).battle!
-    const f = battle.events.flatMap((e) => e.frames).find(({ fx }) => fx === 'rescue')!
-    expect(f.state.men[2]).toMatchObject({ id: 'HT-L', p: 2, rescue: 'fresh' })
-    if (viewer !== 0) expect(f.state.men[0].id).toBe('')
-    if (viewer !== 1) expect(f.state.men[6].id).toBe('')
-  }
-  localStorage.clear()
 })

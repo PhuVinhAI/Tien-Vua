@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formById } from '../core/promotion'
+import { formById, promotionRank } from '../core/promotion'
 import { skillForce } from '../core/model'
 import { types, costText, whenText, bname, uyName } from '../domain/catalog'
 import type { Unit } from '../domain/types'
 import { glyph } from './skillGlyph'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ units: Unit[]; tier: number; selected: string }>()
+const props = defineProps<{ units: Unit[]; tier: number; selected: string; profile?: boolean }>()
 defineEmits<{ choose: [id: string] }>()
 // Keep the rules text intact, picking out distances and costs without rendering HTML.
 const rows = computed(() =>
   props.units.map((unit) => {
     const skill = unit.skills[props.tier]
+    const form = formById(unit.id)
     return {
       unit,
-      tag: formById(unit.id)?.tag ?? 'TV0',
+      rank: form ? (promotionRank(form)?.label ?? form.tag) : 'TV0',
       skill,
-      uy: skill?.type === 'B' ? uyName(unit.name) : undefined,
+      uy: skill?.type === 'B' ? uyName(unit.id) : undefined,
       need: skill && skillForce(skill, props.tier),
       timing: skill && whenText(skill),
       effect: skill?.text.split(/(\d+(?:[–-]\d+)? (?:bước|Lực|ô|hàng|Ấn)|ô \d+(?:[–-]\d+)?)/gu),
@@ -54,7 +55,7 @@ const commonNeed = computed(() => {
         :aria-label="'Xem kỹ năng ' + row.unit.name"
         @click="$emit('choose', row.unit.id)"
       >
-        <span>{{ row.tag }}</span>
+        <span v-if="profile">{{ row.rank }}</span>
         <strong>{{ row.unit.name }}</strong>
         <Icon name="more" :size="16" />
       </button>

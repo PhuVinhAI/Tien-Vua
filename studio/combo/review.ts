@@ -53,16 +53,8 @@ const effect: Record<Effect['kind'], ArenaEffect> = {
 
 const laneIndex = (lane: Lane) => lanes.indexOf(lane)
 
-function formName(piece: Board['pieces'][number], form: string) {
-  if (form.startsWith(`${piece.name} · `)) return form
-  const title = form.startsWith(`${piece.name} `) ? form.slice(piece.name.length + 1) : form
-  return `${piece.name} · ${title}`
-}
-
-function catalogFormId(piece: Board['pieces'][number], form: string) {
-  const title = formName(piece, form).slice(piece.name.length + 3)
-  const officialName = `${by(piece.id).name} · ${title}`
-  return formsOf(piece.id).find((entry) => entry.name === officialName)?.id
+function catalogFormId(piece: Board['pieces'][number], form: string | null = piece.form) {
+  if (form) return formsOf(piece.id).find((entry) => entry.name === form)?.id
 }
 
 function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State {
@@ -109,9 +101,8 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
       board.pieces.map((piece, i) => [
         i,
         {
-          name: piece.form ? formName(piece, piece.form) : piece.name,
-          form: piece.form,
-          formInName: !!piece.form,
+          name: piece.form ?? piece.name,
+          formId: catalogFormId(piece),
           showForce: piece.showForce,
           royalSkills: skills.get(i),
         },
@@ -124,8 +115,12 @@ function displayCard(card: Card, board: Board): PresentedCard {
   const ordinary = /^L([0-3])$/.exec(card.rank)
   const from = laneIndex(card.source)
   const isUy = ['VU', 'Vương Uy', 'Thánh Uy', 'Thần Uy'].includes(card.rank)
-  const piece = board.pieces[from]
-  const uy = isUy ? (uyName(piece.form && formName(piece, piece.form)) ?? 'Vương Uy') : undefined
+  const uy =
+    card.rank === 'VU'
+      ? (uyName(catalogFormId(board.pieces[from])) ?? 'Vương Uy')
+      : isUy
+        ? card.rank
+        : undefined
   const royal = isUy || card.theme === 'mandate' || ['Tuyệt Kỹ', 'Thiên Mệnh'].includes(card.rank)
   return {
     skill: {
@@ -165,7 +160,7 @@ function displayPromotion(promotion: Promotion, board: Board): PresentedPromotio
     artId: catalogFormId(piece, name),
     base: base.id,
     parent: i ? formId(i - 1) : undefined,
-    name: formName(piece, name),
+    name,
     tag: `TV${i + 1}`,
     min: need,
     condition: when,

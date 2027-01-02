@@ -1,10 +1,5 @@
 import type { Side, State } from './model.ts'
-import {
-  PHUC_BAO_REVISION,
-  RULES_REVISION,
-  STORM_RECALL_REVISION,
-  type EffectContext,
-} from './skills/types.ts'
+import type { EffectContext } from './skills/types.ts'
 
 export interface Storm {
   owner: Side
@@ -12,7 +7,7 @@ export interface Storm {
   pulled: number
 }
 
-type WeatherTurn = Pick<EffectContext, 'revision' | 'force' | 'expose'> & {
+type WeatherTurn = Pick<EffectContext, 'force' | 'expose'> & {
   state: Readonly<State>
   gust: () => void
 }
@@ -33,8 +28,8 @@ const definitions = {
       {
         description:
           'Đầu mỗi lượt, xô quân đang trên cầu ở cả hai phe 1 bước về phía Vực. Quân có Trụ Bão giữ nguyên ô.',
-        onTurnStart({ revision, gust }) {
-          if (revision >= PHUC_BAO_REVISION) gust()
+        onTurnStart({ gust }) {
+          gust()
         },
       },
     ],
@@ -42,10 +37,7 @@ const definitions = {
 } satisfies Record<string, WeatherDefinition>
 
 export type WeatherId = keyof typeof definitions
-export type WeatherState = Pick<
-  State,
-  'weather' | 'storm' | 'stormCalls' | 'stormReadyTurn' | 'turn'
->
+export type WeatherState = Pick<State, 'weather' | 'storm' | 'stormReadyTurn' | 'turn'>
 export const weatherTypes: Readonly<Record<WeatherId, WeatherDefinition>> = definitions
 export const defaultWeather: WeatherId = 'clear'
 export const stormCooldownTurns = 2
@@ -68,11 +60,8 @@ export function stormCallWait({ turn, stormReadyTurn }: WeatherState) {
   return Math.max(0, (stormReadyTurn ?? turn) - turn)
 }
 
-export function canCallStorm(state: WeatherState, side: Side, revision = RULES_REVISION) {
-  if (weatherOf(state) !== defaultWeather) return false
-  return revision < STORM_RECALL_REVISION
-    ? !((state.stormCalls ?? 0) & (1 << side))
-    : stormCallWait(state) === 0
+export function canCallStorm(state: WeatherState) {
+  return weatherOf(state) === defaultWeather && stormCallWait(state) === 0
 }
 
 export function canPullStorm(state: WeatherState, side: Side) {
@@ -82,16 +71,12 @@ export function canPullStorm(state: WeatherState, side: Side) {
 
 export const stormDrawText = 'Hai Vua cùng bị Bão Biển cuốn qua mép khi hết Ấn. Hai phe hòa.'
 
-export function weatherKey(state: WeatherState, revision = RULES_REVISION) {
+export function weatherKey(state: WeatherState) {
   const weather = weatherOf(state)
   const storm = stormOf(state)
   const key: (string | number)[] = ['weather:' + weather]
   if (storm) key.push(storm.owner, storm.remaining, storm.pulled)
-  if (revision < STORM_RECALL_REVISION) {
-    if (storm || state.stormCalls) key.push(state.stormCalls ?? 0)
-  } else {
-    const wait = stormCallWait(state)
-    if (wait) key.push('wait', wait)
-  }
+  const wait = stormCallWait(state)
+  if (wait) key.push('wait', wait)
   return weather === defaultWeather && key.length === 1 ? '' : key.join(':')
 }

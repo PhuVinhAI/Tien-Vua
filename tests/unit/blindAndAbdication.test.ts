@@ -1,19 +1,13 @@
 // @vitest-environment happy-dom
 import { beforeEach, afterEach, vi, expect, it } from 'vitest'
 import { createApp, nextTick, type App } from 'vue'
-import { desk, restore, gameForSeat } from '../legacy/desk'
+
 import { desk as library } from '../../src/domain/desk'
-import { teamCode } from '../../src/domain/codes'
 import { E, sealedBot, start, list, type Setup } from '../../src/features/duel/match'
 import DuelSetup from '../../src/features/duel/DuelSetup.vue'
-import ManualView from '../legacy/views/ManualView.vue'
-import BlindBoard from '../legacy/manual/BlindBoard.vue'
-import { manual } from '../legacy/manual/manual'
-import { rulings } from '../../src/features/learn/rulings'
-import { prepare } from '../../src/features/learn/course'
-import { allBranches, availableForm } from '../../src/core/promotion'
-import { STORM_RECALL_REVISION } from '../../src/core/skills/types'
-import { prefix } from '../../src/domain/storage'
+
+import { branches } from '../../src/core/promotion'
+
 let app: App | undefined
 const all = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s))
 const tap = async (sel: string, idx = 0) => {
@@ -22,19 +16,10 @@ const tap = async (sel: string, idx = 0) => {
   b.click()
   await nextTick()
 }
-const aa = ['LT-V', 'HB1-CK', 'XP-T', 'TC-L'],
-  bb = ['TC-V', 'LT-C', 'XP-T', 'TC-L']
-const code = async (ids: string[]) => {
-  const field = document.querySelector<HTMLInputElement>('.sealed-input input')!
-  field.value = teamCode(0, ids)
-  field.dispatchEvent(new Event('input'))
-  await nextTick()
-  await tap('.seal-board')
-}
+const aa = ['LT-V', 'HB1-CK', 'XP-T', 'TC-L']
 beforeEach(() => {
   localStorage.clear()
   document.body.innerHTML = '<div id="app"></div>'
-  Object.assign(desk, restore({}))
 })
 afterEach(() => {
   app?.unmount()
@@ -111,61 +96,7 @@ it.each([0, 1])('Máy giấu đội đến khi chốt, bốc phe %s rồi mới 
       .every((m) => m.id === null),
   ).toBe(true)
 })
-it.each([0, 1])('Hai mã cùng ghi P, chỉ xác định phe khi bốc · A = %s', async (t) => {
-  const before = JSON.stringify(desk.slots)
-  app = createApp(BlindBoard)
-  app.mount('#app')
-  await nextTick()
-  await code(aa)
-  expect(document.body.textContent).not.toContain('Chưởng kỳ')
-  expect(all('.reveal-id, .private-id, .sealed-input')).toHaveLength(0)
-  await tap('.next-player')
-  expect(document.body.textContent).not.toContain('Chưởng kỳ')
-  expect(localStorage.getItem(prefix + 'desk') ?? '').not.toContain('HB1-CK')
-  expect(desk.G).toBeFalsy()
-  await code(bb)
-  expect(all('.reveal-id')).toHaveLength(8)
-  expect(all('.private-id,.seal-board,.lineup-launch')).toHaveLength(0)
-  vi.spyOn(Math, 'random').mockReturnValue(t ? 0.8 : 0.2)
-  await tap('.deal-sides')
-  expect(document.querySelector('.seat-result')?.textContent).toContain(
-    t ? 'Người B đi trước' : 'Người A đi trước',
-  )
-  await tap('.assign-bridges')
-  await tap('.open-colors')
-  await tap('.private-id button', 1)
-  await tap('.mask-colors')
-  expect(all('.private-id')).toHaveLength(0)
-  await tap('.open-colors')
-  await tap('.mask-colors')
-  expect(all('.private-id')).toHaveLength(0)
-  await tap('.start-record')
-  const g = desk.G!
-  expect(g.ids[t]).toEqual(aa)
-  expect(g.ids[1 - t]).toEqual(bb)
-  expect(g.hp).toEqual([3, 3])
-  expect(g.q).toBe(-1)
-  expect(g.show.every((x) => !x)).toBe(true)
-  expect(g.marks.every((row) => new Set(row).size === 4 && row.every((x) => x >= 0))).toBe(true)
-  expect(gameForSeat(g, 0).marks[1]).toEqual([-1, -1, -1, -1])
-  expect(JSON.stringify(desk.slots)).toBe(before)
-  expect(g.turn).toBe(1)
-})
-it('Có thể bỏ chọn kín giữa chừng mà vẫn còn ván trước', async () => {
-  const { newGame } = await import('../legacy/manual/manual')
-  newGame()
-  desk.G!.seat = -1
-  const saved = JSON.stringify(desk.G)
-  app = createApp(ManualView)
-  app.mount('#app')
-  await nextTick()
-  await tap('.new-blind')
-  await code(aa)
-  await tap('.modal-close')
-  expect(all('dialog')).toHaveLength(0)
-  expect(JSON.stringify(desk.G)).toBe(saved)
-})
-it.each(allBranches.filter((form) => availableForm(form, STORM_RECALL_REVISION)))(
+it.each(branches.filter((form) => form.king && form.skills[0].type !== 'M'))(
   'Dạng $id mất nhánh nhưng giữ cả bốn mức Lực và dấu VU ở cả hai phe',
   (f) => {
     for (const t of [0, 1] as const)
@@ -190,41 +121,3 @@ it.each(allBranches.filter((form) => availableForm(form, STORM_RECALL_REVISION))
         }
   },
 )
-it('Cùng thế có thể chuyển nhánh hoặc dùng VU, không cộng dồn 3 Lực', () => {
-  const exercises = rulings.lessons
-  const a = prepare(exercises.find((l) => l.id === 'doi-nhanh')!),
-    b = prepare(exercises.find((l) => l.id === 'giu-luc')!)
-  expect(a.rounds[0].after).toEqual(b.rounds[0].after)
-  const after = a.rounds[0].after
-  expect(after.men[0].n).toBe(3)
-  expect(after.seals[0]).toBe(0)
-  expect(a.rounds[1].after.men[0]).toMatchObject({ n: 0, form: 'XP-B' })
-  expect(b.rounds[1].after.ult[0]).toBe(true)
-  expect(b.rounds[1].after.men[0].n).toBe(0)
-  after.ult[0] = true
-  expect(E.legal(after).some((a) => a.b === 4)).toBe(false)
-  expect(E.legal(after).some((a) => a.kind === 'promote')).toBe(true)
-})
-it('Bàn ghi giữ Lực, VU và cho đổi nhánh hoặc dùng VU ngay sau cú chính', async () => {
-  const { newGame } = await import('../legacy/manual/manual')
-  for (const promote of [true, false]) {
-    desk.G = null
-    desk.slots[0] = list('XP')
-    newGame()
-    const g = desk.G!,
-      m = manual(g)
-    m.order(0)
-    g.forms![0] = 'XP-A'
-    g.show[0] = 1
-    g.p = [4, 2, 2, 0, 0, 2, 2, 3]
-    g.lv[0] = 3
-    g.hp[0] = 1
-    m.mainMove(0, 1)
-    expect(g.lv[0]).toBe(3)
-    expect(g.hp[0]).toBe(0)
-    expect(m.reasonOff(0, 4)).toBe('')
-    expect(m.tvOff(0, 'XP-B')).toBe('')
-    expect(promote ? m.promote(0, 'XP-B') : m.cast(0, 4)).toBe(true)
-    expect(g.lv[0]).toBe(0)
-  }
-})

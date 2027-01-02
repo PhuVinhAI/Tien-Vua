@@ -1,7 +1,7 @@
 import type { Action, Effect, State } from '../../core/model'
-import { replayArena } from '../../core/replay'
-import { TU_SAC_REVISION } from '../../core/skills/types'
 import { stormDrawText } from '../../core/weather'
+import { closeFormationText } from '../../core/lienTran'
+import { currentRules } from '../../core/skills/types'
 import { say } from '../../domain/navigation'
 import { store } from '../../domain/storage'
 import { botTitle, E, type Frame, type Match } from '../duel/match'
@@ -28,7 +28,7 @@ function fullFrame(f: Frame) {
 }
 
 export function localReplay(m: Match): ReplayArchive | undefined {
-  if (!m.replayId || m.s.won === -1 || m.nearBot || m.online) return
+  if (!m.replayId || m.s.won === -1 || m.nearBot || m.online || !currentRules(m.s)) return
   const first = m.recording?.[0]
   const initial = first ? recordedState(m, first) : m.s
   let partial = initial.phase !== 'open'
@@ -57,15 +57,19 @@ export function localReplay(m: Match): ReplayArchive | undefined {
     }
   }
   const winner = m.s.won === 2 ? 'Hai phe hòa.' : 'Phe ' + (m.s.won ? 'Q' : 'P') + ' thắng.'
-  const reason = m.s.stormDraw
-    ? stormDrawText
-    : m.s.won === 2
-      ? m.history.at(-1)?.text || winner
-      : winner
+  const reason =
+    m.s.winReason === 'closeFormation'
+      ? closeFormationText
+      : m.s.stormDraw
+        ? stormDrawText
+        : m.s.won === 2
+          ? m.history.at(-1)?.text || winner
+          : winner
   beats.push(captureBeat(m.s, reason, 'end'))
   const opponent = botTitle(m)
   return {
     id: m.replayId,
+    rulesRevision: m.s.rulesRevision,
     mode: 'bot',
     names: m.me === 0 ? ['Kỳ thủ', opponent] : [opponent, 'Kỳ thủ'],
     endedAt: m.timing?.finishedAt ?? null,
@@ -77,11 +81,8 @@ export function localReplay(m: Match): ReplayArchive | undefined {
   }
 }
 
-export async function archiveMatch(
-  m: Match,
-  ending?: { action: Action; revision: number; next: State },
-) {
-  if (m.online || m.nearBot || (ending?.next ?? m.s).won === -1) return
+export async function archiveMatch(m: Match, ending?: { action: Action; next: State }) {
+  if (m.online || m.nearBot || !currentRules(m.s) || (ending?.next ?? m.s).won === -1) return
   try {
     if (!m.replayId) {
       m.replayId = replayId()
@@ -96,10 +97,9 @@ export async function archiveMatch(
         records[records.length - 1] = {
           ...last,
           keys: last.keys.slice(),
-          revisions: last.revisions?.slice(),
         }
       m = { ...m, recording: records }
-      recordAction(m, ending.action, ending.revision)
+      recordAction(m, ending.action)
       m.s = ending.next
     }
     const replay = localReplay(m)
@@ -116,11 +116,9 @@ export async function recoverReplay(m: Match) {
   // A reload may have interrupted the archive write while the final clip was on screen.
   // Verify the saved action without resuming the live game or consuming any resources.
   try {
-    const revision = m.playingRevision ?? TU_SAC_REVISION
-    const engine = replayArena(E, revision)
-    const key = engine.actionKey(saved)
-    const action = engine.legal(m.s).find((a) => engine.actionKey(a) === key)
-    if (action) await archiveMatch(m, { action, revision, next: engine.step(m.s, action) })
+    const key = E.actionKey(saved)
+    const action = E.legal(m.s).find((a) => E.actionKey(a) === key)
+    if (action) await archiveMatch(m, { action, next: E.step(m.s, action) })
   } catch {
     say('Chưa đọc được nước cuối của replay đã lưu.')
   }

@@ -8,6 +8,7 @@ import { type Match } from '../features/duel/match'
 import Arena from '../features/duel/Arena.vue'
 import Lobby from '../features/pvp/Lobby.vue'
 import { addReplays } from '../features/replay/vault'
+import { currentRules, stoppedRulesText } from '../core/skills/types'
 import '../features/pvp/online.css'
 provideCourt()
 const net = useRoom()
@@ -16,6 +17,11 @@ let archived = ''
 watch(net.room, (r) => {
   if (!r?.battle) {
     match.value = undefined
+    return
+  }
+  if (!currentRules(r.battle.s)) {
+    match.value = undefined
+    if (!r.rulesStopped) say(stoppedRulesText)
     return
   }
   const replay = r.battle.replay

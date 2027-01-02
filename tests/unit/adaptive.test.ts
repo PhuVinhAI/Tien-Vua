@@ -9,7 +9,7 @@ const ai = createStrategists(E)
 function position(team: string[], positions: number[], force: number[], revealed: number[]) {
   const teams = [team, ['TC-V', 'TC-S', 'LT-C', 'XP-G']]
   const s = E.init(teams, teams.flat())
-  delete s.xpRules
+
   s.at = 0
   s.phase = 'pre'
   s.cmd = 2
@@ -39,24 +39,19 @@ const cases = [
     line: ['HB1-CK:0', 'HB1-CK:3'],
   },
   {
-    name: 'Dụ binh tạo cặp địch cho Đánh tạt',
-    s: position(['XP-V', 'HB1-QS', 'TC-L', 'XP-K'], [0, 0, 0, 0, 3, 2], [2], [0]),
-    line: ['HB1-QS:0', 'XP-V:2'],
-  },
-  {
     name: 'Nghênh cứu mở Tên đáp',
     s: position(['TC-V', 'HB1-HV', 'TC-C', 'XP-K'], [0, 0, 0, 2, 4], [], [0]),
     line: ['HB1-HV:0', 'TC-C:0'],
   },
   {
-    name: 'Dẫn quân trao đúng Lực cho Tên dài',
-    s: position(['TC-V', 'XP-T', 'TC-C', 'TC-L'], [0, 0, 2, 0, 3, 0, 1], [0, 0, 1], [0, 2]),
-    line: ['XP-T:0', 'TC-C:2'],
+    name: 'Tiếp Sức trao đúng Lực cho Tên dài',
+    s: position(['TC-V', 'XP-T', 'TC-C', 'TC-L'], [0, 0, 2, 3, 3, 0, 1, 1], [0, 0, 1], [0, 2]),
+    line: ['XP-T94:0', 'TC-C:2'],
   },
   {
-    name: 'Chấm son tạo hàng cho Vương Lệnh Song kích',
-    s: position(['LT-V', 'LT-H', 'TC-L', 'XP-K'], [0, 1, 0, 0, 4], [], []),
-    line: ['LT-H:0', 'LT-V:0'],
+    name: 'Chấm son cấp Lực để Phán quan dùng Đồng án',
+    s: position(['LT-V', 'LT-H', 'TC-L', 'LT-P'], [3, 0, 0, 3, 3, 0, 0, 3], [0, 0, 0, 1], [0]),
+    line: ['LT-H:0', 'LT-P:2'],
   },
   {
     name: 'Rút nhanh sau cú chính hai bước mở Tên đáp',

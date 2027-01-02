@@ -18,7 +18,7 @@ import {
 } from '../../domain/catalog'
 import { read } from '../../domain/storage'
 const legacy = read<Book[]>('additions-legacy', [])
-import { show, go, say } from '../../domain/navigation'
+import { go, say } from '../../domain/navigation'
 import Picker from '../../ui/Picker.vue'
 const editing = ref(false),
   upload = ref<HTMLInputElement>(),
@@ -182,7 +182,6 @@ async function readFile() {
         <button class="sm" @click="jsonFile([c], 'Tien-Vua-' + c.id + '.json')">JSON</button>
       </div>
     </div>
-    <button class="textbtn" @click="show('ideas')">Sổ ý tưởng mở rộng</button>
   </template>
   <template v-else-if="draft">
     <div class="row tight">

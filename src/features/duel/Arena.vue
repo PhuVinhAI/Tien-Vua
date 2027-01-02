@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formsOf } from '../../core/promotion'
 import {
   provide,
   useId,
@@ -35,7 +36,7 @@ import {
   responses,
 } from './prompts'
 import FieldTray from './FieldTray.vue'
-import { opposite, royalEffect } from '../../core/model'
+import { casterId, opposite, royalEffect } from '../../core/model'
 import {
   roleHint,
   aimOptions,
@@ -50,7 +51,6 @@ import {
   ALL_PIECES,
   PUBLIC_ONLY,
   activeUnit,
-  matchForms,
   skillOf,
   E,
   identity,
@@ -78,6 +78,7 @@ import Readout from './desktop/Readout.vue'
 import Bank from './Bank.vue'
 import Chasm from './Chasm.vue'
 import { stormDrawText, weatherOf } from '../../core/weather'
+import { closeFormationText } from '../../core/lienTran'
 import WeatherAnnouncement from './weather/WeatherAnnouncement.vue'
 import WorldInfo from './WorldInfo.vue'
 import StormGust from './weather/StormGust.vue'
@@ -286,7 +287,7 @@ const skillPreview = computed(() => {
     entry && {
       lane,
       ...entry,
-      form: name(lane),
+      formId: activeUnit(s.value, lane).id,
       blocked: entry.a ? '' : lockHint(s.value, lane, tier, canAct.value),
     }
   )
@@ -316,7 +317,7 @@ const readingPromotion = computed(() =>
 )
 const name = (i: number) => identity(s.value, viewer.value, i)
 const skill = (a?: Action | null) => (a?.kind === 'cast' ? skillOf(a) : null)
-const castForm = (a?: Action | null) => (a?.kind === 'cast' && a.i >= 0 ? name(a.i) : undefined)
+const castFormId = (a?: Action | null) => (a?.kind === 'cast' ? casterId(a) : undefined)
 const spell = computed(() => skill(selected.value)),
   playing = computed(() => skill(frame.value?.action))
 // Cast and resolution beats can carry a different spell from the one awaiting a reply.
@@ -496,12 +497,7 @@ function tree(branch?: string) {
   const i = source.value,
     m = s.value.men[i]
   const promo = choices.value.find((a) => a.kind === 'promote' && a.i === i)
-  info(
-    i,
-    0,
-    branch ??
-      (promo?.kind === 'promote' ? promo.form : (m.form ?? matchForms(s.value, m.id)[0]?.id)),
-  )
+  info(i, 0, branch ?? (promo?.kind === 'promote' ? promo.form : (m.form ?? formsOf(m.id)[0]?.id)))
 }
 function pickLane(i: number) {
   const chosen = selected.value
@@ -691,7 +687,8 @@ const headerLine = computed(() => {
   if (frame.value) {
     if (playing.value && ['cast', 'strike', 'spell', 'ult', 'spend'].includes(frame.value.fx))
       return playing.value.name
-    if (frame.value.fx === 'demote') return 'TV0 · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
+    if (frame.value.fx === 'demote')
+      return 'Về dạng gốc · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
     if (frame.value.fx === 'rescue')
       return 'Về ô 2 · Giữ ' + v.men[frame.value.targets[0]]?.n + ' Lực'
     if (frame.value.fx === 'seal' && frame.value.detail !== 'restore') return 'Hộ Giá · −1 Ấn'
@@ -720,6 +717,7 @@ const message = computed(() => {
   const v = s.value
   if (script) return script.caption
   if (v.won >= 0 && duel?.settled?.outcome) return duel.settled.outcome
+  if (v.winReason === 'closeFormation') return closeFormationText
   if (v.stormDraw) return stormDrawText
   if (v.won === 2) return 'Hai phe hòa do thế đầu lượt lặp lại.'
   if (v.won >= 0) return 'Vua phe ' + sides[1 - v.won] + ' rơi khi đã hết Ấn.'
@@ -1696,6 +1694,9 @@ function hold() {
           {{ duel.settled.outcome }}
         </span>
         <span v-else-if="script" class="opponent-name">{{ script.caption }}</span>
+        <span v-else-if="s.winReason === 'closeFormation'" class="opponent-name">
+          {{ closeFormationText }}
+        </span>
         <span v-else class="opponent-name">
           {{
             watching
@@ -1789,9 +1790,7 @@ function hold() {
     :title="
       shownEffects
         ? name(shownEffects.lane)
-        : dialog === 'Thông tin cầu' &&
-            known(s, viewer, index) &&
-            matchForms(s, s.men[index].id).length
+        : dialog === 'Thông tin cầu' && known(s, viewer, index) && formsOf(s.men[index].id).length
           ? 'Thăng Vị'
           : dialog
     "
@@ -1852,7 +1851,7 @@ function hold() {
       :b="readingCard.tier"
       :display="readingCard.display"
       :owner="name(readingCard.from)"
-      :form="skillPreview?.form"
+      :form-id="skillPreview?.formId"
     />
     <DuelOptions
       v-else-if="duel && dialog === 'Tùy chọn trận'"
@@ -1880,7 +1879,7 @@ function hold() {
         single
         :r="suggestion.skill"
         :b="advice.b"
-        :form="castForm(advice)"
+        :form-id="castFormId(advice)"
       />
       <p v-if="s.pending">Chiêu đang chờ · {{ skillOf(s.pending).name }}</p>
       <small>Quân sư chỉ xét nước trước mắt. Bạn có thể thử cách khác.</small>
@@ -1908,7 +1907,7 @@ function hold() {
         v-if="playing"
         :r="playing"
         :b="frame.action!.b!"
-        :form="castForm(frame.action)"
+        :form-id="castFormId(frame.action)"
       />
     </template>
     <Ability
@@ -1916,14 +1915,14 @@ function hold() {
       v-else-if="dialog === 'Chiêu đang chờ' && s.pending"
       :r="skillOf(s.pending)"
       :b="s.pending.b"
-      :form="castForm(s.pending)"
+      :form-id="castFormId(s.pending)"
     />
     <Ability
       single
       v-else-if="dialog === 'Chi tiết chiêu' && spell"
       :r="spell"
       :b="selected!.b!"
-      :form="castForm(selected)"
+      :form-id="castFormId(selected)"
     />
     <section
       v-else-if="dialog === 'Đội hình'"
@@ -2001,7 +2000,6 @@ function hold() {
         :start-form="readingPromotion?.tree.destination ?? startForm"
         :force="s.men[index].n"
         live
-        :legacy-xp="!s.xpRules"
         :preview="readingPromotion?.tree"
         :check="
           readingPromotion

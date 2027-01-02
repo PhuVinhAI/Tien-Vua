@@ -396,7 +396,7 @@ body.in-match .battle-roster .dv-listbtn:disabled {
   font-size: 14px;
 }
 body.in-match dialog .codex-title h2 {
-  color: #ffebc3;
+  color: var(--form-name-ink, #ffebc3);
 }
 body.in-match dialog .codex-title small {
   color: #b2cfdf;

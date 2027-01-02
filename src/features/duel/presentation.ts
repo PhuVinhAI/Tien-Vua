@@ -10,8 +10,7 @@ import type { usePlayback } from '../replay/useReplay'
 
 export type PresentedPiece = {
   name: string
-  form: string | null
-  formInName?: boolean
+  formId?: string
   showForce?: boolean
   royalSkills?: RoyalPieceSkills
   effects?: readonly PieceBadge[]

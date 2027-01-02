@@ -17,7 +17,8 @@
 |---|---|---|
 | Bộ | Phiếu có bốn ID, quốc gia, bốn vai, combo, toàn bộ chiêu và video minh họa | Chơi từ khai cuộc tới đòn chốt, thử đường bị ngắt và đổi phe với AI đúng bộ |
 | Pack và xuất thân | Phiếu có đội chuẩn chứa quân trong pack, quân bị thay, toàn bộ chiêu mới và video phối hợp | So đội gốc với đội thay một Tướng, thử ghép chéo, dự bị, bộ lọc và lưu đội |
-| Thăng Vị | Dạng liền trước, điều kiện lên, cách nạp lại và quyền theo dạng | Thử từng bước lên dạng, hồi chiêu, Hộ Giá, Thoái Vị, Quy Nguyên và phát lại |
+| Thăng Vị | Biệt danh riêng, bậc, dạng liền trước, điều kiện lên, cách nạp lại và quyền theo dạng | So tên và màu trên cây, trên sân và trong hồ sơ. Thử từng bước lên dạng, hồi chiêu, Hộ Giá, Thoái Vị, Quy Nguyên và phát lại |
+| Đổi luật | Tăng `RULES_REVISION` và xóa mã, dữ liệu, nhánh chạy luật đã thay | Thử dừng ván cũ giữa quyền đáp, đồng bộ hai ghế và khán giả, đánh dấu replay cũ trong kho |
 | SVG khi đại tu | Liệt kê ID từng dạng Vua và Tướng. Phác hình riêng, giữ chi tiết nhận diện của quân gốc | So trong cây Thăng Vị và tab Mô tả trên PC, mobile, rồi kiểm cảnh mở cây trong video combo |
 | Thời tiết hoặc bị động mới | Phạm vi, lúc hiệu lực, thời hạn, phòng thủ và điều gì công khai | Thử hai phe, đội ghép, sang lượt, tải lại và mọi góc nhìn PvP |
 | Chỉnh chiêu | Mắt xích gặp vấn đề, một thế phải đổi, một thế phải giữ, các nơi dùng chung hàm | So cùng đầu vào, thử phản công, đội ghép, tải ván và hoàn tác |
@@ -83,10 +84,10 @@ Dùng Node và Chrome hoặc Edge hỗ trợ H.264. Video mặc định nằm �
 |---|---|
 | `title`, `teams`, `pieces`, `seals`, `viewFrom` | Tên clip, hai đội theo thứ tự P/Q, đủ tám quân và số Ấn ban đầu. `P1`–`P4` và `Q1`–`Q4` lần lượt là cầu Vàng, Xanh nhạt, Xanh dương, Hồng. Dùng `id` trong danh mục để lấy biệt danh; quân nháp ghi `name` và Vua ghi `king: true`. `number` xếp số trên quân, với Vua số 1. Dùng `viewFrom` bằng `P` hoặc `Q` để chiếu góc nhìn một phe |
 | `steps` và `beats` | Ghi `title`, `caption`, `seconds` nếu cần. Một bước có thể chứa các nhịp con trong `beats`; chúng phát lần lượt sau nhịp đầu. Dùng `turn`, `side` (chủ lượt), `actor` (phe tới quyền), `phase` (`open`, `pre`, `move`, `post`), `order` và `clock` (giây) để đặt thanh lượt. `reply: true` mở quyền đáp. Ở lần nhường thứ hai liên tiếp, ghi `pass: true`. `order` nhận mã cầu hoặc `P`/`Q` cho lệnh chọn màu |
-| `card` trong nhịp | Ghi `name`, `kind`, `rank`, `source` và `targets`. Dùng `rank: "VU"` để thẻ lấy tên Uy theo dạng Vua ở `source`. Điền `need` (ngưỡng Lực), `fee`, `when`, `text`, `cooldown` và `counter` nếu có. `card.seconds` chỉnh thời gian đọc. Dùng `theme: "mandate"` cho Thiên Mệnh |
-| `promotion` trong nhịp | Ghi cầu ở `source`, các dạng theo thứ tự trong `path` với `name`, `need`, `when`, `role` nếu có và lời xác nhận ở `summary`. Dạng cuối là dạng sắp lên. `promotion.seconds` chỉnh thời gian đọc lộ trình và điều kiện |
+| `card` trong nhịp | Ghi `name`, `kind`, `rank`, `source` và `targets`. Dùng `rank: "VU"` để lấy tên Uy theo dạng Vua đã nhập. Dạng nháp có thể ghi thẳng `Thánh Uy` hoặc `Thần Uy`. Điền `need` (ngưỡng Lực), `fee`, `when`, `text`, `cooldown` và `counter` nếu có. `card.seconds` chỉnh thời gian đọc. Dùng `theme: "mandate"` cho Thiên Mệnh |
+| `promotion` trong nhịp | Ghi cầu ở `source`, các dạng theo thứ tự trong `path` với biệt danh ở `name`, `need`, `when`, `role` nếu có và lời xác nhận ở `summary`. Dùng cùng biệt danh trong `form`, `forms` và `path[].name`. Dạng cuối là dạng sắp lên. `promotion.seconds` chỉnh thời gian đọc lộ trình và điều kiện |
 | `royalPassives` và `laws` ở đầu tệp | Ghi `form` hoặc `forms` và `card`. Thánh Tính dùng `theme: "passive"`, Thần Luật dùng `theme: "law"`. Huy hiệu theo quân Vua tại `card.source` khi lộ dạng trên sân. Trong nhịp, `passive` hoặc `law` nhận mã cầu nguồn để mở đúng thẻ trước hiệu ứng |
-| `changes`, `seals`, `winner` trong nhịp | Ghi thế sau nhịp. `position` từ 0–4 trên cầu, 5 ở Vực, 6 ở khu trục xuất. `force` là số Lực, `revealed` là trạng thái lộ, `form` là tên dạng và `showForce: false` giấu thanh Lực của Thiên Đế. Dùng `form: null` để về tên gốc. Đặt `winner` là `P`, `Q` hoặc `draw` ở nhịp phân thắng thua, rồi thêm nhịp giữ cảnh kết trận |
+| `changes`, `seals`, `winner` trong nhịp | Ghi thế sau nhịp. `position` từ 0–4 trên cầu, 5 ở Vực, 6 ở khu trục xuất. `force` là số Lực, `revealed` là trạng thái lộ, `form` là biệt danh dạng mới và `showForce: false` giấu thanh Lực của Thiên Đế. Dùng `form: null` để về tên gốc. Đặt `winner` là `P`, `Q` hoặc `draw` ở nhịp phân thắng thua, rồi thêm nhịp giữ cảnh kết trận |
 | `effects` trong nhịp | Ghi `kind` và cầu ở `source` hoặc `targets`. Dùng `cast`, `spend`, `allow`, `hit`, `spell`, `move`, `charge`, `recharge` cho từng nhịp dùng chiêu. Dùng `promote`, `mandate`, `law`, `passive` để gọi hiệu ứng tương ứng của Vân Hải. Dùng `order`, `pass`, `reveal`, `block`, `ult`, `fall`, `abyss`, `seal`, `return`, `finish` theo diễn biến |
 
 Kèm video của đường phối hợp chính. Nếu phiếu có đường mở và đường hồi ở các lượt khác nhau, mỗi lượt dùng một clip riêng với thế đầu lượt tương ứng. Ghi tên video và kịch bản ngay tại combo trong phiếu. [Mở thế](../studio/combo/examples/xung-phong-mo-the.json) · [Hồi L2](../studio/combo/examples/xung-phong-hoi-l2.json) · [Thánh Tính và Thần Luật](../studio/combo/examples/xung-phong-than-luat.json) · [Thiên Mệnh](../studio/combo/examples/xung-phong-thien-menh.json)
@@ -98,7 +99,7 @@ Dùng bảng này khi thiết kế. Lấy trọn bộ chiêu dạng gốc của 
 - **Vua** · Vương → Thánh Vương → Thần Vương → Thiên Đế.
 - **Tướng** · Tướng gốc → Vô Song.
 
-Dùng **Vương Uy** ở dạng Vương, **Thánh Uy** ở Thánh Vương và **Thần Uy** ở Thần Vương cho tên gọi của ô Uy. Trên sân, ghép biệt danh và dạng như **Bá Vương · Thần Vương** hoặc **Kỵ binh · Vô Song**.
+Dùng **Vương Uy** ở dạng Vương, **Thánh Uy** ở Thánh Vương và **Thần Uy** ở Thần Vương cho tên gọi của ô Uy. Xác định tên Uy bằng mã dạng.
 
 | Dạng | Sức mạnh cả dạng | Kỹ năng và quyền |
 |---|---:|---|
@@ -108,6 +109,12 @@ Dùng **Vương Uy** ở dạng Vương, **Thánh Uy** ở Thánh Vương và **
 | Thiên Đế | ∞ | Thiên Mệnh |
 | Tướng gốc | 100% | L0–L3. L0 dùng Sân, Lộ hoặc cả hai |
 | Vô Song | 200% | L0–L3 và một Tuyệt Kỹ riêng |
+
+### Tên và hiệu ứng Thăng Vị
+
+Đặt biệt danh riêng cho từng dạng trong `name` của `src/data/promotions.json`. Dùng tên ngắn gợi vai trò hoặc thế đánh của dạng, ví dụ **Song Kích Vương** và **Tứ Kiều Đế**. Cây Thăng Vị, tên trên sân, xác nhận và nhật ký dùng biệt danh đó. Bậc như **Thần Vương** hay **Vô Song** hiện riêng trong hồ sơ. Dùng `tag` để phân bậc và lọc, giữ `id` và tên Latin của dạng.
+
+Tên Vô Song dùng xanh ngọc, Thánh Vương dùng lam sáng, Thần Vương dùng tím và Thiên Đế dùng vàng kim. Khi tên Thần Vương hoặc Thiên Đế xuất hiện, có một nhịp lóe sáng. Chế độ giảm chuyển động dùng ánh sáng tĩnh. Kiểm tên đọc đủ ở dọc 320 × 568 và ngang 844 × 390, thử lên dạng, mở hồ sơ và xem lại cùng thế. [Ca kiểm tên Thăng Vị](QA.md#thử-giao-diện)
 
 ### Điều kiện lên dạng và phối hợp lại
 
@@ -128,6 +135,8 @@ Trong **Hồ sơ quân**, mở thẻ Thánh Tính và Thần Luật ở các tab
 ### Thiên Đế và Thiên Mệnh
 
 Thần Vương lên thẳng Thiên Đế khi đạt đủ điều kiện của dạng. Thiên Mệnh là chiêu duy nhất của Thiên Đế, được khai ngay sau khi công khai dạng và trước khi chuyển quyền. Chiêu miễn phí, giải quyết ngay và cho phe sở hữu thắng khi có hiệu lực. Đặt cửa đối phó ở thế cờ trước khi lên Thiên Đế.
+
+Ghi Thiên Mệnh theo vai của Vua và chỉ rõ trạng thái bàn lúc thắng. Với chiêu thắng bằng thế trận, trong video đặt `winner` ở nhịp Thiên Mệnh và giữ đúng vị trí quân, vùng và số Ấn theo thiết kế. So nhịp cuối với ngay trước lúc thắng, rồi thử một thế thiếu điều kiện ở đầu lượt. [Ví dụ Khép Trận của Liên Trận](../studio/combo/examples/lien-tran/khep-tran.json)
 
 ### Uy, Tuyệt Kỹ và hồi chiêu
 
@@ -177,7 +186,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 | `identities` | `src/data/identities.json` | Khóa theo đúng ID. Quân gốc có `realName, country, bio, mark, needs`. Tướng gốc có `emblem`. Dạng Thăng Vị có `formName` và biểu tượng theo ID. Dạng mới kế thừa tên thật và xuất thân của quân gốc |
 
 - ID chính thức bắt đầu bằng A–Z, tiếp theo là chữ hoa, số, gạch nối hoặc gạch dưới. Giữ ID riêng cho từng bộ, quân và dạng. Khi chỉnh mã mẫu, đồng bộ khóa hồ sơ và tham chiếu.
-- `name` là biệt danh xuyên suốt thẻ, lời nhắc, bài học, sân và nhật ký. Mở mặc định tab Kỹ năng. Tab Mô tả hiện `realName` và `formName` Latin, xuất thân và `bio` một câu. Tìm kiếm hỗ trợ tên Latin. Khi đổi tên, giữ ID, tên đội và kỳ thủ, kiểm tra `src/core/historyNames.ts`.
+- `name` là biệt danh xuyên suốt thẻ, lời nhắc, bài học, sân và nhật ký. Mỗi dạng có [biệt danh riêng](#tên-và-hiệu-ứng-thăng-vị). Tab Kỹ năng mở mặc định. Tab Mô tả hiện `realName` và `formName` Latin, xuất thân và `bio` một câu. Tìm kiếm hỗ trợ tên Latin. Khi đổi tên, giữ ID, tên đội và kỳ thủ và kiểm tra tên hiện trong nhật ký.
 - Địa danh dùng tên Latin. Khai báo một lần ở `realms` trong `src/domain/origins.ts` theo thế giới → khu vực → quốc gia. Mỗi nơi cần tên và mô tả. Quốc gia có `crest` thuộc `modes` và `paint` dạng `#RRGGBB`. Chọn `style` từ `modes` trong `src/domain/bookRules.ts`.
 - `mark` là dữ liệu đường SVG `d` khung 32×32. `emblem` là đường SVG `d` khung 96×96 của cây 2D. Vua gốc có thể dùng biểu tượng vương miện chung.
 - Khi đại tu bộ hoặc pack, vẽ SVG riêng cho từng dạng Thăng Vị của cả Vua lẫn Tướng. Đặt tại `src/assets/forms/<ID-dạng>.svg` với `viewBox="0 0 96 96"`. Dạng dùng tệp SVG có thể bỏ `emblem` trong hồ sơ. Giữ hình chính rõ ở kích thước nhỏ và tạo khác biệt bằng hình dáng, kể cả khi hai dạng có màu gần nhau.
@@ -216,7 +225,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
 4. Giữ thứ tự ô và `0L` trong `slots.ts`. Lấy hành động từ `legal` rồi gọi `step`. Kiểm tra lại đích khi giải quyết, thứ tự hiệu ứng, giới hạn và nhật ký.
    Với chiêu kéo Tướng trong Vực, dùng `canRescue` khi chọn và `rescue` khi giải quyết. Thử giữ Lực, xóa cửa Rơi, mất mốc sau khi di chuyển, giới hạn một lần cứu mỗi đợt và giữ lệnh nếu cú chính đã làm quân rơi. Dùng thế Hồi Triều trong [QA](QA.md#thử-luật-và-ván-lưu).
-5. Khi đổi kết quả nước đi, xác định mốc luật trong `skills/types.ts` và giữ cách phát lại trong `core/replay.ts`. Đấu máy ghi mốc trong lượt, PvP ghi theo hành động. Máy chủ chọn luật áp dụng. Thử đổi mốc khi chiêu đã được chọn và đang chạy hoạt ảnh, rồi thử khi chiêu đã khai và đang chờ đáp. [Ca thử qua hai mốc luật](QA.md#thử-luật-và-ván-lưu)
+5. Khi đổi kết quả nước đi, tăng `RULES_REVISION` trong `src/core/skills/types.ts` và xóa hẳn mã, dữ liệu cùng các nhánh chạy luật đã thay. Ván mới và replay mới ghi đúng mốc đang dùng. Ván đang chơi thiếu mốc hoặc khác mốc tự dừng khi tải ván tại máy hoặc khi máy chủ PvP nhận yêu cầu tiếp theo. Phòng PvP trở về bước chọn đội và giữ hai ghế. Tàng Ảnh Các tự đánh dấu replay khác mốc là **Lỗi thời**. Mục đó chỉ để tra thông tin và xóa, không thể phát hoặc xuất. Kiểm tra cả lúc đang chạy hoạt ảnh, lúc chờ đáp, khi khán giả thăm dò cùng phiên bản phòng và khi nhập tệp replay cũ. [Ca thử ván và replay khác mốc](QA.md#thử-luật-và-ván-lưu)
 
    Với Vương Lệnh có hiệu ứng phụ theo thân phận đích như Dẫn triều, chỉ mở hiệu ứng khi thân phận đó đang công khai. Đổi màu Vua rồi so đích, nhật ký, hoạt ảnh và quyền đáp ở góc nhìn địch bằng `npm run test:unit -- tests/unit/opening.test.ts`.
 
@@ -282,6 +291,6 @@ Nếu thay đổi tác động đến bài đang có, chạy lại bài liên qu
 
 1. So yêu cầu, ID và kết quả với [bảng rà](#rà-phần-dễ-sót). Phân biệt phần thiết kế, phần chơi được và phần đã kiểm tra.
 2. Khi phát hiện điểm dễ sót, sửa ngay mục hướng dẫn liên quan. Ghi dấu hiệu, cách xử lý và một ca có thể lặp lại. Đặt kịch bản tự động vào `tests/`, thao tác thủ công vào [QA](QA.md).
-   Khi thêm bộ, pack hoặc dạng, kiểm tra mục Định hướng và Banlist trong [Luật chơi](../src/data/rulesData.json). Đối chiếu tên và trạng thái với [danh mục](../src/data/catalog.json) và [các dạng đang chơi](../src/data/promotions.json). Dùng chỉ mục sinh tự động khi cần số chiêu.
+   Khi thêm bộ, pack hoặc dạng, đối chiếu [Luật chơi](../src/data/rulesData.json) với [danh mục](../src/data/catalog.json) và [các dạng đang chơi](../src/data/promotions.json). Dùng chỉ mục sinh tự động khi cần số chiêu.
 3. Kiểm tra liên kết, lệnh và chỉ mục. Sau khi sửa Vue hoặc TypeScript, chạy `npm run format`. Chạy lại ca liên quan đến nội dung đã đổi. Khi được giao xuất bản, theo [quy trình triển khai](../README.md#cập-nhật-bản-công-khai).
 4. Trong báo cáo bàn giao, ghi **ID và phạm vi · phiếu có combo và danh sách chiêu đầy đủ · video nháp và JSON tương ứng · thay đổi và đối sách · các lần chạy và kết quả trước sau · quyết định và việc còn mở**.

@@ -4,7 +4,7 @@ import { E, known } from './match'
 
 // The engine already enumerates every legal action. Keep the original objects for
 // useMatch, which rejects reconstructed actions. For unordered pairs, any tap order is valid.
-type AimProfile = { hints: string[]; orderedRoles?: string[] }
+type AimProfile = { hints: string[]; orderedRoles?: string[]; prefix?: number }
 const attackRoad: AimProfile = {
   hints: [
     'Chọn Tướng mở đường',
@@ -13,6 +13,19 @@ const attackRoad: AimProfile = {
     'Chọn địch ở đầu cầu thứ hai',
   ],
   orderedRoles: ['Mở đường', 'Đòn chính', 'Mở đường thứ hai', 'Đòn phụ'],
+}
+const judgment: AimProfile = {
+  hints: ['Chọn địch chịu đòn 2 bước', 'Chọn địch chịu đòn 1 bước'],
+  orderedRoles: ['Đẩy 2', 'Đẩy 1'],
+}
+const swapForGeneral: AimProfile = {
+  hints: ['Chọn Tướng sẽ ghép cặp và nhận Lực', 'Chọn quân nhà để đổi ô'],
+  orderedRoles: ['Tướng nhận Lực', 'Đổi ô'],
+}
+const liftRow: AimProfile = {
+  hints: ['Chọn Tướng sẽ nhận Lực', 'Chọn cặp thứ hai', 'Chọn cặp thứ ba nếu muốn'],
+  orderedRoles: ['Tướng nhận Lực', 'Nâng cặp', 'Nâng cặp'],
+  prefix: 1,
 }
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
@@ -91,24 +104,39 @@ const profiles = {
   'TS-V:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai có quân nhà'] },
   'TS-A:4': { hints: ['Chọn bạn cùng màu ô với Vua', 'Chọn bạn thứ hai cùng màu ô'] },
   'TS-B:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai', 'Chọn màu thứ ba'] },
-  'XP-A:2': {
-    hints: ['Chọn quân dẫn đầu', 'Chọn địch để cướp Lực'],
-    orderedRoles: ['Dẫn đầu', 'Mất Lực'],
+  'LT-V:0': { hints: ['Chọn quân nhà để ghép cặp', 'Chọn quân nhà ở cầu thứ hai'] },
+  'LT-V:2': { hints: ['Chọn một quân nhà', 'Chọn quân nhà để đổi ô và tạo cặp'] },
+  'LT-V:3': {
+    hints: ['Chọn quân nhà làm mốc', 'Chọn quân nhà đưa về hàng mốc', 'Chọn quân nhà thứ hai'],
+    orderedRoles: ['Hàng mốc', 'Đặt vào hàng', 'Đặt vào hàng'],
+    prefix: 1,
   },
-  'XP-B:0': { hints: ['Chọn quân sẽ lùi', 'Chọn quân sẽ bị đẩy'], orderedRoles: ['Lùi', 'Đẩy'] },
-  'XP-B:1': {
-    hints: ['Chọn địch vừa bị đẩy', 'Chọn địch cùng hàng'],
-    orderedRoles: ['Vừa đẩy', 'Đẩy'],
+  'LT-V:4': liftRow,
+  'LT-C:1': { hints: ['Chọn quân vừa đi Cú chính để trả về ô cũ'] },
+  'LT-C:3': { hints: ['Chọn Tướng nhà vừa rơi trong Vực'] },
+  'LT-H:2': { hints: ['Chọn đồng minh cùng hàng để cấp 2 Lực'] },
+  'LT-P:0': { hints: ['Chọn địch còn ẩn trong một cặp ngang'] },
+  'LT-P:2': judgment,
+  'LT-V-SV:2': swapForGeneral,
+  'LT-V-SV:3': { hints: ['Chọn quân thuộc hàng gương cần giữ ô'] },
+  'LT-V-SV:4': liftRow,
+  'LT-V-TV:2': swapForGeneral,
+  'LT-V-TV:3': {
+    hints: ['Chọn cặp làm mốc', 'Chọn cặp sẽ đưa về hàng mốc'],
+    orderedRoles: ['Hàng mốc', 'Đặt cặp'],
   },
-  'XP-T:3': { hints: ['Chọn quân cần đặt', 'Chọn quân làm mốc'], orderedRoles: ['Đặt', 'Mốc'] },
-  'LT-V:2': {
-    hints: ['Chọn địch bị đẩy 2 bước', 'Chọn địch bị đẩy 1 bước'],
-    orderedRoles: ['Đẩy 2', 'Đẩy 1'],
+  'LT-V-TV:4': {
+    hints: ['Chọn cặp làm mốc', 'Chọn cầu ở hàng ngay phía Vực'],
+    orderedRoles: ['Hàng mốc', 'Cầu phía trước'],
   },
-  'LT-P:0': {
-    hints: ['Chọn một địch đang có đồng đội cùng hàng để soi', 'Chọn địch tiến lên'],
-    orderedRoles: ['Soi', 'Tiến'],
+  'LT-C-VS:1': { hints: ['Chọn quân vừa đi Cú chính để trả về cặp cũ'] },
+  'LT-C-VS:3': { hints: ['Chọn Tướng nhà vừa rơi trong Vực'] },
+  'LT-C-VS:4': {
+    hints: ['Chọn cặp làm mốc', 'Chọn quân nhà của cặp sẽ đặt và nhận Lực'],
+    orderedRoles: ['Hàng mốc', 'Đặt cặp · +1 Lực'],
   },
+  'LT-H-VS:2': { hints: ['Chọn đồng minh nhận Lực', 'Chọn đồng minh thứ hai để chia Lực'] },
+  'LT-P-VS:2': judgment,
   'TC-V:1': { hints: ['Chọn đồng minh ở gốc để nhận 1 Lực'] },
   'TC-A:2': {
     hints: ['Chọn đồng minh vừa lùi', 'Chọn địch để phản công'],
@@ -155,23 +183,25 @@ export function aimOptions(choices: Action[], a: Action, path: number[]) {
       (x.kind !== 'cast' || x.i === a.i) &&
       (x.kind !== 'promote' || (a.kind === 'promote' && x.form === a.form && x.i === a.i)),
   )
-  const sequential = !!a.code && !!aimProfiles[a.code]?.orderedRoles
+  const profile = a.code && aimProfiles[a.code]
+  const sequential = profile ? (profile.prefix ?? !!profile.orderedRoles) : false
   return narrowAim(list, sequential, path)
 }
-export function narrowAim(list: Action[], sequential: boolean, path: number[]) {
+export function narrowAim(list: Action[], sequential: boolean | number, path: number[]) {
+  const prefix = sequential === true ? Infinity : sequential || 0
   const candidates = !path.length
     ? list
     : list.filter((x) => {
         const r = route(x)
-        return path.every((j, k) => (sequential ? r[k] === j : r.includes(j)))
+        return path.every((j, k) => (k < prefix ? r[k] === j : r.slice(prefix).includes(j)))
       })
   const exact = candidates.filter((x) => route(x).length === path.length)
   const next = new Set<number>()
   for (const option of candidates) {
     const r = route(option)
-    if (sequential) {
+    if (path.length < prefix) {
       if (r.length > path.length) next.add(r[path.length])
-    } else for (const j of r) if (!path.includes(j)) next.add(j)
+    } else for (const j of r.slice(prefix)) if (!path.includes(j)) next.add(j)
   }
   return { exact, next: [...next], candidates, sequential }
 }
@@ -180,11 +210,7 @@ export function roleBadges(a: Action | undefined, path: number[], next: number[]
   if (a?.kind !== 'cast') return badges
   const tags = aimProfiles[a.code]?.orderedRoles
   path.forEach((i, n) => {
-    const text =
-      tags?.[n] ??
-      (a.code === 'XP-B:2' && path.length === 2 && a.a.includes(i)
-        ? 'Đẩy ' + (a.a.indexOf(i) + 1)
-        : undefined)
+    const text = tags?.[n]
     if (text) badges.set(i, n + 1 + ' · ' + text)
     else if (fixed) badges.set(i, 'Đã chọn')
   })

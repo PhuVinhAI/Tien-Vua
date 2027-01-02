@@ -12,9 +12,8 @@ import {
 } from './scenarios'
 import type { Profile } from '../src/core/ai.ts'
 import type { Action, State } from '../src/core/engine.ts'
-import { formById, allBranches } from '../src/core/promotion.ts'
+import { formById, branches } from '../src/core/promotion.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
-import { legacyXp } from '../src/core/xungPhong.ts'
 import { slotsOf } from '../src/core/skills/slots.ts'
 import { activeFields, coversSide } from '../src/core/fieldEffects.ts'
 import FieldEffectsArt from '../src/features/duel/fields/FieldEffectsArt.vue'
@@ -39,7 +38,7 @@ const filtered = computed(() =>
       .includes(search.value.toLowerCase().trim()),
   ),
 )
-const entries = [...sets.flatMap((c) => c.members), ...allBranches, ...legacyXp].flatMap((u) =>
+const entries = [...sets.flatMap((c) => c.members), ...branches].flatMap((u) =>
   slotsOf(u).map(({ skill, code }) => ({ name: u.name, skill, code })),
 )
 const visible = computed(() =>
@@ -67,13 +66,25 @@ const hand = computed(() =>
       : 'Đến quyền ' + side(current.value.at),
 )
 const fixedTeams = computed(() =>
-  ['block', 'xp-bridge', 'xp-reload', 'lh-flood', 'pb-storm', 'pb-recall', 'pb-edge'].includes(
-    preset.value,
-  ),
+  [
+    'block',
+    'xp-bridge',
+    'xp-reload',
+    'lt-judgment',
+    'lt-hold',
+    'lh-flood',
+    'pb-storm',
+    'pb-recall',
+    'pb-edge',
+  ].includes(preset.value),
 )
 function reset() {
   const f = formById(preset.value)
   if (f) left.value = f.set as Profile
+  if (preset.value === 'lt-judgment' || preset.value === 'lt-hold') {
+    left.value = 'LT'
+    right.value = 'HT'
+  }
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
   if (preset.value === 'ts-missing') left.value = 'TS'
   if (preset.value === 'ht-rescue' || preset.value === 'ht-retreat') left.value = 'HT'

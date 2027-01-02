@@ -1,0 +1,217 @@
+{
+  "title": "Liên Trận · Thiên Mệnh Khép Trận",
+  "teams": ["Liên Trận", "Hồi Triều"],
+  "pieces": {
+    "P1": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 3,
+      "force": 3,
+      "revealed": true,
+      "form": "Định Trận Vương"
+    },
+    "P2": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 3,
+      "force": 0,
+      "revealed": true
+    },
+    "P3": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 4,
+      "force": 1,
+      "revealed": true
+    },
+    "P4": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 3,
+      "force": 2,
+      "revealed": true,
+      "form": "Chấp Án"
+    },
+    "Q1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 3
+    },
+    "Q2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 4
+    },
+    "Q4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 3
+    }
+  },
+  "seals": [2, 3],
+  "viewFrom": "P",
+  "royalPassives": [
+    {
+      "forms": ["Minh Kính Vương", "Định Trận Vương"],
+      "card": {
+        "name": "Dư âm",
+        "kind": "Bị động",
+        "rank": "Thánh Tính",
+        "theme": "passive",
+        "source": "P1",
+        "when": "Sau Cú chính đúng 1 bước tạo cặp ngang mới cho một Tướng nhà.",
+        "text": "Tướng vừa đi Cú chính nhận 1 Lực. Có hiệu lực khi Minh Kính Vương hoặc Định Trận Vương còn trên cầu.",
+        "seconds": 4.5
+      }
+    }
+  ],
+  "laws": [
+    {
+      "form": "Định Trận Vương",
+      "card": {
+        "name": "Bước gương",
+        "kind": "Toàn sân",
+        "rank": "Thần Luật",
+        "theme": "law",
+        "source": "P1",
+        "when": "Quân nhận Cú chính đang thuộc cặp ngang ở ô 1–3.",
+        "text": "Chỉ được đẩy Cú chính 1 bước. Áp dụng cả hai phe và xét sau khi đợt trước đã khép.",
+        "seconds": 4.5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt 13 · Thế khép đủ bốn cầu",
+      "caption": "Vàng, Xanh nhạt và Hồng ghép ở hàng 3. Xanh dương ghép ở hàng 4. Chấp Án giữ cặp Hồng.",
+      "turn": 13,
+      "phase": "pre",
+      "side": "P",
+      "order": "Q2",
+      "seconds": 3.2,
+      "clock": 263
+    },
+    {
+      "title": "Thăng Vị · Tứ Kiều Đế",
+      "caption": "Vua Gương có 3 Lực, thế đầu lượt và lúc lên trùng nhau.",
+      "actor": "P",
+      "changes": {
+        "P1": {
+          "force": 0
+        }
+      },
+      "effects": [
+        {
+          "kind": "spend",
+          "source": "P1"
+        }
+      ],
+      "seconds": 0.85,
+      "promotion": {
+        "source": "P1",
+        "seconds": 6,
+        "path": [
+          {
+            "name": "Minh Kính Vương",
+            "need": 2,
+            "role": "Mở thế",
+            "when": "Vua thuộc một cặp ngang trong hàng gương ở ô 1–3."
+          },
+          {
+            "name": "Định Trận Vương",
+            "need": 3,
+            "role": "Mở thế",
+            "when": "Cặp của Vua ở ô 2 hoặc 3, có cặp cùng hàng và cặp ngoài hàng."
+          },
+          {
+            "name": "Tứ Kiều Đế",
+            "need": 3,
+            "role": "Mở thế",
+            "when": "Giữ đúng ba cặp ở hàng Vua và một cặp ở hàng trước, có Tướng Vô Song trong hàng Vua."
+          }
+        ],
+        "summary": "Tiêu 3 Lực và tự khai Khép Trận trước khi chuyển quyền."
+      },
+      "beats": [
+        {
+          "title": "Công khai Tứ Kiều Đế",
+          "caption": "Vua Gương giữ ô 3. Thánh Tính và Thần Luật rời sân.",
+          "changes": {
+            "P1": {
+              "form": "Tứ Kiều Đế",
+              "showForce": false
+            }
+          },
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1"
+            }
+          ],
+          "seconds": 1.5,
+          "clock": 273
+        }
+      ],
+      "clock": 266
+    },
+    {
+      "title": "Thiên Mệnh · Khép Trận",
+      "caption": "Tứ Kiều Đế khép thế đã dàn trên cả bốn cầu.",
+      "card": {
+        "name": "Khép Trận",
+        "kind": "Thiên Mệnh",
+        "rank": "Thiên Mệnh",
+        "source": "P1",
+        "targets": [],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Tự khai ngay khi lên Tứ Kiều Đế.",
+        "text": "Phe Liên Trận thắng tức thì. Tám quân giữ nguyên vị trí và hai phe giữ nguyên Ấn.",
+        "cooldown": "Khai tức thì, không mở quyền đáp.",
+        "seconds": 5,
+        "theme": "mandate"
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Bốn cầu đã khép",
+          "caption": "Thiên Mệnh giải quyết trực tiếp trên thế trận hiện có.",
+          "winner": "P",
+          "effects": [
+            {
+              "kind": "mandate",
+              "source": "P1"
+            }
+          ],
+          "seconds": 1.5,
+          "clock": 280
+        },
+        {
+          "title": "Liên Trận thắng",
+          "caption": "Tất cả quân còn trên cầu. Hồi Triều giữ đủ 3 Ấn.",
+          "effects": [
+            {
+              "kind": "finish"
+            }
+          ],
+          "seconds": 3.5,
+          "clock": 281
+        }
+      ],
+      "clock": 274
+    },
+    {
+      "title": "Kết trận · Liên Trận thắng",
+      "caption": "Vị trí cả tám quân và số Ấn giữ nguyên.",
+      "seconds": 3.5,
+      "clock": 285
+    }
+  ]
+}

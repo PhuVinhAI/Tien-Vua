@@ -77,7 +77,7 @@ describe('Ấn, QN và VU', () => {
     s.seals[1] = 1
     const next = use(s, 'decree')
     expect(next.seals).toEqual([3, 0])
-    expect(next.men[0].n).toBe(0)
+    expect(next.men[1].n).toBe(1)
     expect(next.men[4].p).toBe(4)
     expect(next.men[4].f).toBe(false)
     expect(next.at).toBe(0)
@@ -97,7 +97,7 @@ describe('Ấn, QN và VU', () => {
     expect(s).not.toHaveProperty('vu')
     expect(e.legal(s).some((a) => a.b === 4)).toBe(true)
     expect(e.legal({ ...s, ult: [true, false] }).some((a) => a.b === 4)).toBe(false)
-    const next = use(s, 'XP-V:4')
+    const next = use(s, 'XP-V94:4')
     expect(next).toMatchObject({ ask: '', pending: null, ult: [true, false] })
     expect(next.men[0].n).toBe(0)
     expect(next.men[5].p).toBe(5)
@@ -134,10 +134,14 @@ describe('AI và thông tin bí mật', () => {
 for (const deck of ['XP', 'LT', 'TC'] as const) {
   it(deck + ' · Vương Uy luôn có, trừ 3 Lực, chỉ QN chính Vua cấp lại', () => {
     const s = initial(deck, 'LT')
-    delete s.xpRules
+
     s.phase = 'pre'
     s.at = 0
-    if (deck === 'TC') {
+    if (deck === 'XP') {
+      s.men[0].p = 1
+      s.men[1].p = 2
+      s.men[5].p = 3
+    } else if (deck === 'TC') {
       s.men[1].p = s.men[2].p = 4
     } else {
       for (const i of [0, 1, 4, 5]) s.men[i].p = 1
@@ -145,7 +149,7 @@ for (const deck of ['XP', 'LT', 'TC'] as const) {
     s.men[0].n = 2
     expect(e.legal(s).some((a) => a.b === 4)).toBe(false)
     s.men[0].n = 3
-    const fired = use(s, deck + '-V:4')
+    const fired = use(s, deck === 'XP' ? 'XP-V94:4' : deck + '-V:4')
     expect(fired.men[0]).toMatchObject({ n: 0, f: true })
     expect(fired.ult).toEqual([true, false])
     expect(fired.seals).toEqual([3, 3])

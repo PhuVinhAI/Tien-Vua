@@ -5,7 +5,7 @@ import Icon from '../ui/Icon.vue'
 import { scrollStage } from '../domain/navigation'
 import data from '../data/rulesData.json'
 import { colors, inks, levels, types, searchable } from '../domain/catalog'
-import { go, show } from '../domain/navigation'
+import { go } from '../domain/navigation'
 import Finder from '../ui/Finder.vue'
 import Cooldown from '../ui/Cooldown.vue'
 const q = ref(''),
@@ -44,9 +44,9 @@ const demos: Record<string, [string, string][]> = {
   'Rơi, Vực và trục xuất': [['vuc', 'Tướng rơi, Vực và Trục xuất']],
   'Vương Uy (VU)': [
     ['ho-gia', 'Vương Lệnh và Vương Uy'],
-    ['bo-quan-quanh-cu-chinh', 'Bố thế cho Thiên kính'],
     ['quy-nguyen-hay-thoai-vi', 'Giữ Lực hay cấp lại Vương Uy'],
   ],
+  'Liên Trận · Cặp ngang và Khép Trận': [['bo-quan-quanh-cu-chinh', 'Bố thế cho Đồng án']],
   'Quy ước ký hiệu': [['mat-dich', 'Ngưỡng và phí L1–L3']],
   'Thăng Vị (TV)': [
     ['ket-tran', 'Thăng Vị và Thoái Vị'],
@@ -168,8 +168,5 @@ function read(i: number) {
   <div v-else class="empty">
     Không tìm thấy mục phù hợp.
     <button @click="q = ''">Xóa tìm kiếm</button>
-  </div>
-  <div class="footerline">
-    <button class="textbtn" @click="show('ideas')">Ý tưởng mở rộng</button>
   </div>
 </template>

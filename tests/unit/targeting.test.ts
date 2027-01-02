@@ -2,12 +2,12 @@
 import { expect, it } from 'vitest'
 import { engine as E, initial, scenario } from '../../studio/scenarios'
 import { aimOptions, landings } from '../../src/features/duel/targeting'
-it('Tách trận phân biệt đích lùi và đích đẩy', () => {
-  const s = scenario('XP-B')
-  const v = E.step(s, E.legal(s).find((a) => a.kind === 'promote' && a.form === 'XP-B')!)
-  const t = E.step(v, { kind: 'pass' })
+it('Đồng án phân biệt đích đẩy 2 và đích đẩy 1', () => {
+  const t = scenario('lt-judgment')
+  t.men[0].p = t.men[1].p = 3
+  t.men[3].n = 2
   const legal = E.legal(t)
-  const spell = legal.find((a) => a.code === 'XP-B:0')!
+  const spell = legal.find((a) => a.code === 'LT-P:2')!
   const first = aimOptions(legal, spell, [4, 5]).exact
   const second = aimOptions(legal, spell, [5, 4]).exact
   expect(first).toHaveLength(1)
@@ -15,14 +15,14 @@ it('Tách trận phân biệt đích lùi và đích đẩy', () => {
   expect(first[0]).not.toBe(second[0])
   expect(landings(t, first[0], 0)).toEqual(
     new Map([
-      [4, 0],
-      [5, 2],
+      [4, 5],
+      [5, 4],
     ]),
   )
   expect(landings(t, second[0], 0)).toEqual(
     new Map([
-      [4, 2],
-      [5, 0],
+      [4, 4],
+      [5, 5],
     ]),
   )
 })
@@ -32,18 +32,20 @@ it('Cặp đối xứng nhận thứ tự ngược và vẫn giữ tham chiếu 
   s.cmd = 0
   s.phase = 'pre'
   s.men[1].p = s.men[2].p = 1
+  s.men[4].p = s.men[5].p = 2
   const legal = E.legal(s)
   const spell = legal.find((a) => a.code === 'LT-V:0')!
-  const reverse = aimOptions(legal, spell, [5, 4])
+  const reverse = aimOptions(legal, spell, [1, 0])
   expect(reverse.exact).toHaveLength(1)
-  expect(reverse.exact[0]).toBe(aimOptions(legal, spell, [4, 5]).exact[0])
+  expect(reverse.exact[0]).toBe(aimOptions(legal, spell, [0, 1]).exact[0])
   expect(legal).toContain(reverse.exact[0])
 })
 it('Dấu rơi không tiết lộ Vua ẩn, không trừ Ấn, không sửa ván', () => {
-  const s = scenario('seal')
-  delete s.xpRules
+  const s = scenario('seal', 'TC', 'LT')
+
   s.phase = 'pre'
-  const a = E.legal(s).find((a) => a.code === 'XP-V:0' && a.a?.[0] === 4)!
+  s.men[2].n = 2
+  const a = E.legal(s).find((a) => a.code === 'TC-C:2' && a.a?.[0] === 4)!
   expect(a).toBeTruthy()
   const before = JSON.stringify(s)
   const out = new Map([[4, 5]])

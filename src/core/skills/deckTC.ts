@@ -1,4 +1,4 @@
-import { COMBO_REVISION, type SkillTable, type SkillRule } from './types.ts'
+import type { SkillTable, SkillRule } from './types.ts'
 import {
   blockOnly,
   distinctRows,
@@ -29,10 +29,9 @@ export const deckTC = {
     },
   },
   'TC-V:1': {
-    targets({ revision, caster, back, allies, pos, low, one }) {
+    targets({ caster, back, allies, pos, low, one }) {
       const returned = back.filter((x) => x !== caster && pos(x) === 0)
-      if (returned.length)
-        one((revision >= COMBO_REVISION ? allies : returned).filter((x) => pos(x) === 0 && low(x)))
+      if (returned.length) one(allies.filter((x) => pos(x) === 0 && low(x)))
     },
     resolve: giveOneForce,
   },

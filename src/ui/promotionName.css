@@ -1,0 +1,39 @@
+[data-form-rank='unrivaled'] {
+  --form-name-ink: #8aead9;
+  --form-name-glow: #39c9b384;
+}
+
+[data-form-rank='holy'] {
+  --form-name-ink: #acdfff;
+  --form-name-glow: #68b3eb98;
+}
+
+[data-form-rank='divine'] {
+  --form-name-ink: #e3c3ff;
+  --form-name-glow: #be76ffb3;
+}
+
+[data-form-rank='emperor'] {
+  --form-name-ink: #ffe4a2;
+  --form-name-glow: #ffc15fba;
+}
+
+[data-form-rank] {
+  text-shadow: 0 0 0.65em var(--form-name-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-form-rank='divine'],
+  [data-form-rank='emperor'] {
+    animation: form-name-light 1.05s ease-out;
+  }
+
+  @keyframes form-name-light {
+    35% {
+      color: color-mix(in srgb, var(--form-name-ink) 55%, white);
+      text-shadow:
+        0 0 0.16em var(--form-name-ink),
+        0 0 1em var(--form-name-glow);
+    }
+  }
+}

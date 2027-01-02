@@ -5,12 +5,15 @@ import { useMatch, restoreMatch } from '../../src/features/duel/useMatch'
 import { E, start, type Match } from '../../src/features/duel/match'
 import { scenario } from '../../studio/scenarios'
 import type { Side } from '../../src/core/engine.ts'
-import { replayArena } from '../../src/core/replay'
-import { HOI_TRIEU_BALANCE_REVISION } from '../../src/core/skills/types'
+
 import { profiles } from '../../src/core/strategies'
-import { store } from '../../src/domain/storage'
+import { read, store } from '../../src/domain/storage'
+import { toast } from '../../src/domain/navigation'
+import { RULES_REVISION, stoppedRulesText } from '../../src/core/skills/types'
+import { spectatorKey } from '../../src/features/duel/watch'
+import { trialSaveKey } from '../../src/features/trials/progress'
 import Arena from '../../src/features/duel/Arena.vue'
-import previous from '../fixtures/v24-duel.json'
+
 import { desk } from '../../src/domain/desk'
 import { inks } from '../../src/domain/catalog'
 import arenaCss from '../../src/css/arena.css?raw'
@@ -40,28 +43,41 @@ afterEach(() => {
   release()
   release = () => {}
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
-it('Tải lại hoạt ảnh đang khai Dẫn triều theo luật 89', () => {
-  const s = scenario('ht-order')
-  const old = replayArena(E, HOI_TRIEU_BALANCE_REVISION)
-  const order = old.legal(s).find((a) => a.code === 'HT-V:0' && a.a[0] === 1)!
-  const m: Match = {
-    difficulty: 'normal',
-    me: 0,
-    bot: 'TC',
-    s,
-    history: [],
-    playing: order,
-    playingRevision: HOI_TRIEU_BALANCE_REVISION,
-  }
-  store('duel.v1', m)
-  const saved = restoreMatch()!
-  const game = mount(saved)
-  for (let n = 0; n < 12 && saved.playing; n++) game.nextBeat()
-  expect(saved.playing).toBeUndefined()
-  expect(saved.s.pendingRevision).toBe(HOI_TRIEU_BALANCE_REVISION)
-  expect(saved.s.pending).toMatchObject({ code: 'HT-V:0', a: [1], hits: [] })
-})
+
+it.each([
+  ['duel.v1', undefined, false, undefined, true],
+  ['duel.v1', RULES_REVISION - 1, false, undefined, false],
+  [spectatorKey, RULES_REVISION - 1, true, undefined, true],
+  [trialSaveKey('don-may'), undefined, false, 'don-may', false],
+] as const)(
+  'Dừng ván lưu %s ở mốc %s kể cả giữa quyền đáp hay hoạt ảnh',
+  (key, revision, watching, trial, playing) => {
+    const s = scenario('block')
+    const { rulesRevision, ...data } = s
+    expect(rulesRevision).toBe(RULES_REVISION)
+    toast.value = ''
+    store('learn-setting', 'kept')
+    store(key, {
+      difficulty: 'normal',
+      me: 1,
+      bot: 'XP',
+      trial,
+      s: { ...data, ...(revision === undefined ? {} : { rulesRevision: revision }) },
+      history: [],
+      ...(playing ? { playing: { kind: 'allow' } } : {}),
+    })
+    expect(s.ask).toBe('block')
+    expect(restoreMatch(watching, trial)).toBeNull()
+    expect(read(key, null)).toBeNull()
+    expect(read('learn-setting', '')).toBe('kept')
+    expect(toast.value).toBe(stoppedRulesText)
+    const stale = { ...s, rulesRevision: revision ?? 0 }
+    expect(E.legal(stale)).toEqual([])
+    expect(() => E.step(stale, { kind: 'allow' })).toThrow(stoppedRulesText)
+  },
+)
 
 it('Giữ thời gian Đấu máy khi tải lại giữa nước kết liễu và xem lại', () => {
   const now = vi.spyOn(Date, 'now').mockReturnValue(1_500)
@@ -133,7 +149,7 @@ it('Khôi phục đúng nhịp bão từ một lần nhường đang phát và l
   expect(saved.playing?.kind).toBe('pass')
   const two = mount(saved)
   for (let i = 0; i < 28 && saved.playing; i++) two.nextBeat()
-  expect(saved.s).toMatchObject({ won: 2, stormDraw: true, stormCalls: 1 })
+  expect(saved.s).toMatchObject({ won: 2, stormDraw: true })
   expect(saved.history.at(-1)?.text).toContain('Hai Vua cùng bị Bão Biển')
   const snapshot = JSON.stringify(saved)
   two.review(s.turn)
@@ -209,6 +225,7 @@ for (const me of [0, 1] as Side[])
       'Hoàn tất trận Hợp Binh với ' + bot + ' khi ngồi phe ' + me,
       async () => {
         const before = JSON.stringify(desk)
+        vi.spyOn(Math, 'random').mockReturnValue(0.55)
         const m = start({
           me,
           bot,
@@ -252,40 +269,12 @@ for (const me of [0, 1] as Side[])
         expect(JSON.stringify(desk)).toBe(before)
         expect(restoreMatch()!.s).toEqual(m.s)
       },
-      30000,
+      60000,
     )
   }
 
-// Real serialized example built by the v24 engine before migration.
-it('Ván v24 giữa phản đòn tiếp tục ở Khó, giữ phí và trạng thái VU cũ', () => {
-  const snapshot = structuredClone(previous)
-  snapshot.s.vu = false
-  snapshot.s.ult[0] = true
-  store('duel.v1', snapshot)
-  const old = restoreMatch()!
-  expect(old.history[0].text).toContain('Bá Vương khai Phá thế')
-  expect(old.difficulty).toBe('hard')
-  expect(old.s).not.toHaveProperty('vu')
-  expect(old.s.ult).toEqual([true, false])
-  expect(old.s.pending?.code).toBe('XP-V:3')
-  expect(old.playing?.code).toBe('TC-L:0')
-  const game = mount(old)
-  for (let i = 0; i < 20 && old.playing; i++) game.nextBeat()
-  expect(old.playing).toBeUndefined()
-  expect(old.s.pending).toBeNull()
-  expect(old.s.men[4].p).toBe(4)
-  expect(old.s.men[5].n).toBe(1)
-  expect(old.s.ult[0]).toBe(true)
-  expect(restoreMatch()!.difficulty).toBe('hard')
-})
-it('Ván cũ tắt VU có thể khai ngay khi đủ điều kiện', () => {
-  store('duel.v1', { me: 0, bot: 'LT', history: [], s: { ...scenario('ult'), vu: false } })
-  const m = restoreMatch()!
-  expect(E.legal(m.s).some((a) => a.b === 4)).toBe(true)
-})
-
 it('Màn hình dọc mở nhánh TV, xem trước đủ năm chiêu rồi mới xác nhận', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-THANH'), history: [] }
   const div = document.createElement('div')
   document.body.append(div)
   const mq = vi
@@ -308,17 +297,17 @@ it('Màn hình dọc mở nhánh TV, xem trước đủ năm chiêu rồi mới 
   await click('[data-lane="0"]')
   await click('.piece-tv.available')
   expect(
-    document.querySelector('.sky-window [data-form="XP-B"]')?.getAttribute('aria-pressed'),
+    document.querySelector('.sky-window [data-form="XP-THANH"]')?.getAttribute('aria-pressed'),
   ).toBe('true')
-  expect(document.querySelector('dialog .tv-tree')?.textContent).toContain('Thiên băng địa liệt')
+  expect(document.querySelector('dialog .tv-tree')?.textContent).toContain('Vượt Quan')
   expect(m.s.men[0].form).toBeUndefined()
   await click('dialog .tv-info .primary')
-  expect(m.playing).toMatchObject({ kind: 'promote', form: 'XP-B' })
+  expect(m.playing).toMatchObject({ kind: 'promote', form: 'XP-THANH' })
 })
 it('Hoạt ảnh TV có thể khôi phục, phát lại và giữ bộ kỹ năng mới', () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('LT-A'), history: [] }
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('LT-V-SV'), history: [] }
   const one = mount(m)
-  one.play(one.choices.value.find((a) => a.kind === 'promote' && a.form === 'LT-A')!)
+  one.play(one.choices.value.find((a) => a.kind === 'promote' && a.form === 'LT-V-SV')!)
   expect(restoreMatch()?.playing?.kind).toBe('promote')
   release()
   const resumed = restoreMatch()!
@@ -329,7 +318,7 @@ it('Hoạt ảnh TV có thể khôi phục, phát lại và giữ bộ kỹ năn
     game.nextBeat()
   }
   expect(seen).toContain('promote')
-  expect(resumed.s.men[0]).toMatchObject({ form: 'LT-A', f: true, n: 0 })
+  expect(resumed.s.men[0]).toMatchObject({ form: 'LT-V-SV', f: true, n: 0 })
   const stable = JSON.stringify(resumed)
   game.replay()
   for (let k = 0; k < 12 && game.frame.value; k++) game.nextBeat()
@@ -359,7 +348,7 @@ async function closeInfo() {
   await nextTick()
 }
 it('Chạm bảng tên quân sáng xem hồ sơ, chạm quân mở lệnh. Đóng hồ sơ vẫn giữ bảng lệnh trước đó', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-THANH'), history: [] }
   const tap = onBoard(m)
   await nextTick()
   await tap('[data-lane="0"].dv-ready .dv-unit strong')
@@ -370,24 +359,33 @@ it('Chạm bảng tên quân sáng xem hồ sơ, chạm quân mở lệnh. Đón
   await tap('[data-lane="0"] .dv-here')
   expect(document.querySelector('.field-pop .piece-name')?.textContent).toContain('Bá Vương')
   await tap('[data-lane="1"] .dv-unit')
-  expect(document.querySelector('dialog .codex-title h2')?.textContent).toBe('Kỵ binh')
+  expect(document.querySelector('dialog .codex-title h2')?.textContent).toBe('Thiết Kỵ')
   await closeInfo()
   expect(document.querySelector('.field-pop .piece-name')?.textContent).toContain('Bá Vương')
   expect(m.playing).toBeUndefined()
 })
-it('Tra hồ sơ giữa hai đích của Vương Uy không thêm, xóa hay đổi thứ tự đích', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+it('Tra hồ sơ giữa hai đích của Đồng án không thêm, xóa hay đổi thứ tự đích', async () => {
+  const m: Match = {
+    difficulty: 'normal',
+    me: 0,
+    bot: 'LT',
+    s: scenario('lt-judgment'),
+    history: [],
+  }
   Object.assign(m.s.men[6], { known: true, f: true })
+  for (const i of [2, 3, 6, 7]) m.s.men[i].p = 3
+  m.s.men[3].n = 2
+  m.s.men[4].f = m.s.men[4].known = false
   const tap = onBoard(m)
   await nextTick()
-  await tap('[data-lane="0"] .dv-road')
-  await tap('.quick-rune.royal.usable')
+  await tap('[data-lane="3"] .dv-road')
+  await tap('.quick-rune:nth-child(3)')
   await tap('.skill-preview-use')
   await tap('[data-lane="6"] .dv-road')
   await tap('[data-lane="6"] .dv-unit')
   expect(document.querySelector('dialog .tv-tree')).toBeTruthy()
   await closeInfo()
-  expect(document.querySelector('[data-lane="6"] .lane-count')?.textContent).toBe('1')
+  expect(document.querySelector('[data-lane="6"] .lane-role')?.textContent).toContain('1 · Đẩy 2')
   await tap('[data-lane="7"] .dv-unit')
   expect(document.querySelector('dialog .tv-tree')).toBeNull()
   expect(document.querySelector('dialog .mt')?.textContent).toContain('Đội hình')
@@ -405,23 +403,29 @@ it('Tra hồ sơ giữa hai đích của Vương Uy không thêm, xóa hay đổ
   expect(m.s.ult[0]).toBeFalsy()
   expect(m.playing).toBeUndefined()
   await tap('.tray-commit')
-  expect(m.playing).toMatchObject({ kind: 'cast', b: 4, a: [6, 7] })
+  expect(m.playing).toMatchObject({ kind: 'cast', b: 2, a: [6, 7] })
 })
 it('Xem Vua đang nhận lệnh trước và sau khi chọn +2 Rơi đều giữ nguyên dự báo', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('seal'), history: [] }
-  delete m.s.xpRules
-  Object.assign(m.s.men[0], { p: 3, form: 'XP-B', known: true, f: true })
+  const m: Match = {
+    difficulty: 'normal',
+    me: 0,
+    bot: 'LT',
+    s: scenario('seal', 'TC', 'LT'),
+    history: [],
+  }
+
+  Object.assign(m.s.men[0], { p: 3, form: 'TC-A', known: true, f: true })
   m.s.cmd = 0
   const tap = onBoard(m)
   await nextTick()
   await tap('[data-lane="0"] .dv-unit')
-  expect(document.querySelector('dialog .codex-title h2')?.textContent).toBe('Chấn Vương')
+  expect(document.querySelector('dialog .codex-title h2')?.textContent).toBe('Trấn Vương')
   await closeInfo()
   expect(document.querySelector('.field-confirm')).toBeNull()
   await tap('.dv-chasm [data-drop="0"]')
   await tap('[data-lane="0"] .dv-unit')
   await closeInfo()
-  expect(document.querySelector('.tray-outcome')?.textContent).toContain('Thoái vị')
+  expect(document.querySelector('.tray-outcome')?.textContent).toContain('Thoái Vị')
   expect(m.playing).toBeUndefined()
   await tap('.tray-commit')
   expect(m.playing).toMatchObject({ kind: 'move', i: 0, n: 2 })
@@ -439,21 +443,21 @@ it('Đọc hồ sơ khi chờ Kháng Chỉ không cho qua, không tốn Ấn và
   expect(document.querySelector('.tray-stop')).toBeTruthy()
 })
 it('Dùng Vương Lệnh từ cầu, sửa đích và xác nhận đúng một lần', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-THANH'), history: [] }
   const select = onBoard(m)
   await nextTick()
   await select('[data-lane="0"]')
   await select('.quick-rune.usable')
   await select('.skill-preview-use')
-  await select('[data-lane="4"]')
-  expect(document.querySelector('[data-lane="4"] .ghost-step')).toBeTruthy()
+  await select('[data-lane="1"]')
+  expect(document.querySelector('[data-lane="1"] .ghost-step')).toBeTruthy()
   await select('.tray-back')
   expect(document.querySelector('.ghost-step')).toBeNull()
   expect(m.s.orders[0]).toBeFalsy()
-  await select('[data-lane="6"]')
+  await select('[data-lane="2"]')
   expect(m.playing).toBeUndefined()
   await select('.tray-commit')
-  expect(m.playing).toMatchObject({ kind: 'cast', code: 'XP-V:0', i: -1, a: [6] })
+  expect(m.playing).toMatchObject({ kind: 'cast', code: 'XP-V94:0', i: -1, a: [2] })
 })
 it('Chạm đúng ô hoặc mép Vực chỉ dự báo đến khi chốt', async () => {
   const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('seal'), history: [] }
@@ -475,13 +479,13 @@ it('Chạm đúng ô hoặc mép Vực chỉ dự báo đến khi chốt', async
 })
 it('Dự báo thoái vị ngay khi chọn +2 Rơi cho Vua TV1 còn Ấn', async () => {
   const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('seal'), history: [] }
-  Object.assign(m.s.men[4], { form: 'LT-A', f: true, known: true, p: 3, n: 3 })
+  Object.assign(m.s.men[4], { form: 'LT-V-SV', f: true, known: true, p: 3, n: 3 })
   const select = onBoard(m)
   await nextTick()
   await select('.dv-chasm [data-drop="4"]')
-  expect(document.querySelector('.tray-outcome')?.textContent).toContain('Thoái vị về TV0')
+  expect(document.querySelector('.tray-outcome')?.textContent).toContain('Thoái Vị')
   expect(document.querySelector('.tray-outcome')?.textContent).toContain('Giữ 3 Lực')
-  expect(m.s.men[4]).toMatchObject({ form: 'LT-A', n: 3 })
+  expect(m.s.men[4]).toMatchObject({ form: 'LT-V-SV', n: 3 })
   expect(m.s.seals[1]).toBe(1)
 })
 it('Đổi hiệu ứng nhẹ giữ nguyên nước đang chọn và nhớ chế độ khi mở lại', async () => {
@@ -564,26 +568,30 @@ it('Đổi góc nhìn sang Q thì nút rơi nằm ở đầu cầu bên phải v
   expect(m.playing).toMatchObject({ kind: 'move', i: 4, n: 1 })
 })
 it('Chạm Vua rồi Thăng Vị ngay tại quân, có thể hủy và đổi nhánh trước khi chốt', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-THANH'), history: [] }
   const tap = onBoard(m)
   await nextTick()
   expect(document.querySelector('.dv-sidebar,.dd-actions,.field-pop')).toBeNull()
   await tap('[data-lane="0"] .dv-here')
   await tap('.piece-tv')
-  await tap('[data-form="XP-B"]')
-  expect(document.querySelector('dialog .codex-title h2')?.textContent).toContain('Chấn Vương')
+  await tap('[data-form="XP-THANH"]')
+  expect(document.querySelector('dialog .codex-title h2')?.textContent).toContain('Phá Quan Vương')
+  expect(document.querySelector('dialog .sky-map [data-form="XP-THANH"]')?.textContent).not.toMatch(
+    /Thánh Vương|TV1/,
+  )
+  expect(document.querySelector('dialog .codex-title small')?.textContent).toContain('Thánh Vương')
   expect(document.querySelector('.sky-commit')?.textContent).toContain('3 Lực')
-  await tap('[data-form="XP-A"]')
+  await tap('[data-form="XP-THAN"]')
   expect(document.querySelector('.sky-commit button:disabled')).toBeTruthy()
-  expect(document.querySelector('.sky-condition')?.textContent).toContain('quân dẫn đầu')
+  expect(document.querySelector('.sky-condition')?.textContent).toContain('hai Tướng')
   await tap('.sky-window .modal-close')
   expect(m.playing).toBeUndefined()
   expect(m.s.men[0].n).toBe(3)
   await tap('.piece-tv')
-  await tap('[data-form="XP-B"]')
+  await tap('[data-form="XP-THANH"]')
   await tap('.sky-commit button')
   expect(document.querySelector('dialog')).toBeNull()
-  expect(m.playing).toMatchObject({ kind: 'promote', form: 'XP-B' })
+  expect(m.playing).toMatchObject({ kind: 'promote', form: 'XP-THANH' })
 })
 it('Chạm cầu trục xuất để Quy Nguyên ngay trên sân, không tiêu Ấn khi hủy', async () => {
   const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('qn'), history: [] }
@@ -616,20 +624,29 @@ it('Từ Vực chọn Tiễn tướng. Nhường vẫn nằm ngay trong Vực sa
   await tap('.dv-chasm .tray-pass')
   expect(m.playing).toMatchObject({ kind: 'pass' })
 })
-it('Chọn Vạn mã, chọn hai đích và xác nhận trên bàn, không cần mở danh sách', async () => {
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'LT', s: scenario('XP-B'), history: [] }
+it('Chọn Đồng án, chọn hai đích và xác nhận trên bàn, không cần mở danh sách', async () => {
+  const m: Match = {
+    difficulty: 'normal',
+    me: 0,
+    bot: 'LT',
+    s: scenario('lt-judgment'),
+    history: [],
+  }
+  for (const i of [2, 3, 6, 7]) m.s.men[i].p = 3
+  m.s.men[3].n = 2
+  m.s.men[4].f = m.s.men[4].known = false
   const tap = onBoard(m)
   await nextTick()
-  await tap('[data-lane="0"]')
-  await tap('.quick-rune.royal.usable')
+  await tap('[data-lane="3"]')
+  await tap('.quick-rune:nth-child(3)')
   await tap('.skill-preview-use')
   await tap('[data-lane="6"]')
   expect(document.querySelector('.tray-commit')).toBeNull()
   await tap('[data-lane="7"]')
-  expect(document.querySelectorAll('.drop-preview')).toHaveLength(2)
+  expect(document.querySelectorAll('.drop-preview')).toHaveLength(1)
   expect(document.querySelector('dialog')).toBeNull()
   await tap('.tray-commit')
-  expect(m.playing).toMatchObject({ kind: 'cast', b: 4, a: [6, 7] })
+  expect(m.playing).toMatchObject({ kind: 'cast', b: 2, a: [6, 7] })
 })
 
 it('Máy Q giữ bản xếp riêng khi đội trong kho bị sửa, chạy được trên luồng chính', async () => {

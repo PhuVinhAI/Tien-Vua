@@ -1,5 +1,4 @@
 import catalog from '../data/catalog.json' with { type: 'json' }
-import legacy from '../data/xungPhongLegacy.json' with { type: 'json' }
 import type { Man, Observation, Unit } from './model.ts'
 
 export const xpForms = {
@@ -12,15 +11,7 @@ export const xpForms = {
 } as const
 
 const current: Unit[] = catalog.find((book) => book.id === 'XP')!.members
-export const legacyXp = legacy.members
-const legacyById = new Map<string, Unit>(legacyXp.map((unit) => [unit.id, unit]))
-const bySkill = new Map<string, Unit>([
-  ...legacyById,
-  ...current.map((unit) => [unit.skillKey ?? unit.id, unit] as const),
-])
-export const legacyXpUnit = (id: string) => legacyById.get(id)
-const lockHints: Record<string, { needs: string[]; revealNeed?: string }> = legacy.lockHints
-export const legacyXpLockHints = (id: string) => lockHints[id]
+const bySkill = new Map(current.map((unit) => [unit.skillKey ?? unit.id, unit] as const))
 export const xpSkillUnit = (code: string) => bySkill.get(code)
 
 export const isPeerUltimate = (type: string) => type === 'T' || type === 'K'
@@ -28,7 +19,7 @@ export const isBlockSkill = (type: string) => type === 'N' || type === 'C' || ty
 export const isVoSong = (form?: string) =>
   form === xpForms.horse || form === xpForms.scout || form === xpForms.guard
 
-type Board = Pick<Observation, 'men' | 'xpRules'>
+type Board = Pick<Observation, 'men'>
 const on = (piece: Pick<Man, 'p'>) => piece.p < 5
 const enemyOf = (lane: number) => lane ^ 4
 const slots = [0, 1, 2, 3]
@@ -60,12 +51,10 @@ export function attackRoads(
 }
 
 export function lawSource(board: Board, lane: number) {
-  return board.xpRules
-    ? homeOf(lane).find((index) => {
-        const king = board.men[index]
-        return king.form === xpForms.divine && king.f && on(king)
-      })
-    : undefined
+  return homeOf(lane).find((index) => {
+    const king = board.men[index]
+    return king.form === xpForms.divine && king.f && on(king)
+  })
 }
 
 export function supportSame(board: Board, a: number, b: number) {
@@ -83,7 +72,7 @@ export function mandateTarget(board: Board, cards: Record<string, Unit>, king: n
 }
 
 export function xpPromotionMet(
-  state: Pick<Observation, 'men' | 'xpRules' | 'mandateReady'>,
+  state: Pick<Observation, 'men' | 'mandateReady'>,
   cards: Record<string, Unit>,
   lane: number,
   form: string,

@@ -11,7 +11,7 @@
       "position": 3,
       "force": 3,
       "revealed": true,
-      "form": "Thần Vương"
+      "form": "Song Kích Vương"
     },
     "P2": {
       "id": "XP-T",
@@ -26,7 +26,7 @@
       "position": 4,
       "force": 1,
       "revealed": true,
-      "form": "Vô Song"
+      "form": "Hộ Trận"
     },
     "P4": {
       "id": "XP-K",
@@ -34,7 +34,7 @@
       "position": 4,
       "force": 1,
       "revealed": true,
-      "form": "Vô Song"
+      "form": "Thiết Kỵ"
     },
     "Q1": {
       "id": "HT-N",
@@ -62,14 +62,14 @@
   },
   "laws": [
     {
-      "form": "Thần Vương",
+      "form": "Song Kích Vương",
       "card": {
         "name": "Lệch Hàng",
         "kind": "Hiệu lực toàn phe",
         "rank": "Thần Luật",
         "theme": "law",
         "source": "P1",
-        "when": "Áp dụng suốt khi Thần Vương còn trên cầu.",
+        "when": "Áp dụng suốt khi Song Kích Vương còn trên cầu.",
         "text": "Cùng hàng thường xét hai quân ở cùng số ô. Khi phe mình cấp Lực hoặc chặn hộ, yêu cầu cùng hàng cho phép đích lệch thêm đúng một hàng."
       }
     }
@@ -80,7 +80,7 @@
   ],
   "royalPassives": [
     {
-      "forms": ["Thánh Vương", "Thần Vương"],
+      "forms": ["Phá Quan Vương", "Song Kích Vương"],
       "card": {
         "name": "Dẫn Lối",
         "kind": "Thánh Tính kế thừa",
@@ -95,7 +95,7 @@
   "steps": [
     {
       "title": "Đầu lượt 11 · Hai Tướng Vô Song giữ mép",
-      "caption": "Bá Vương · Thần Vương ở ô 3 có 3 Lực. Giáo úy và Kỵ binh đã lên Vô Song, đứng ô 4. Triều Vương đã lộ ở cầu Hồng.",
+      "caption": "Song Kích Vương ở ô 3 có 3 Lực. Hộ Trận và Thiết Kỵ đứng ô 4. Triều Vương đã lộ ở cầu Hồng.",
       "phase": "pre",
       "turn": 11,
       "order": "P2",
@@ -103,8 +103,8 @@
       "seconds": 3
     },
     {
-      "title": "Thăng Vị · Thiên Đế",
-      "caption": "Bá Vương dùng hết 3 Lực để lên Thiên Đế.",
+      "title": "Thăng Vị · Lôi Đình Đế",
+      "caption": "Song Kích Vương dùng hết 3 Lực để lên Lôi Đình Đế.",
       "effects": [
         {
           "kind": "spend",
@@ -122,30 +122,30 @@
         "source": "P1",
         "path": [
           {
-            "name": "Thánh Vương",
+            "name": "Phá Quan Vương",
             "need": 3,
             "role": "Chốt đòn",
             "when": "Một Tướng Vô Song đang mở đường đánh cho Bá Vương."
           },
           {
-            "name": "Thần Vương",
+            "name": "Song Kích Vương",
             "need": 3,
             "role": "Chốt đòn",
             "when": "Hai Tướng đứng ngay trước Vua và mở đường vào hai địch ngoài gốc."
           },
           {
-            "name": "Thiên Đế",
+            "name": "Lôi Đình Đế",
             "need": 3,
             "role": "Chốt đòn",
-            "when": "Từ đầu lượt mình, Thần Vương ở ô 3, hai Tướng Vô Song ở ô 4 và Vua địch đã lộ ở ô 3–4 đối diện một trong hai Tướng. Thế còn đúng khi lên."
+            "when": "Từ đầu lượt mình, Song Kích Vương ở ô 3, hai Tướng Vô Song ở ô 4 và Vua địch đã lộ ở ô 3–4 đối diện một trong hai Tướng. Thế còn đúng khi lên."
           }
         ],
-        "summary": "Tiêu hết 3 Lực. Khai Thiên Mệnh ngay sau khi lên Thiên Đế, trước khi chuyển quyền."
+        "summary": "Tiêu hết 3 Lực. Khai Thiên Mệnh ngay sau khi lên Lôi Đình Đế, trước khi chuyển quyền."
       },
       "beats": [
         {
-          "title": "Thiên Đế lên ngôi",
-          "caption": "Bá Vương · Thiên Đế lộ diện và sẵn sàng khai Thiên Mệnh.",
+          "title": "Lôi Đình Đế lên ngôi",
+          "caption": "Lôi Đình Đế lộ diện và sẵn sàng khai Thiên Mệnh.",
           "effects": [
             {
               "kind": "promote",
@@ -154,7 +154,7 @@
           ],
           "changes": {
             "P1": {
-              "form": "Thiên Đế",
+              "form": "Lôi Đình Đế",
               "showForce": false
             }
           },
@@ -164,7 +164,7 @@
     },
     {
       "title": "Thiên Mệnh · Hợp Kích Tiễn Vua",
-      "caption": "Bá Vương · Thiên Đế tuyên bố Thiên Mệnh trước khi chuyển quyền.",
+      "caption": "Lôi Đình Đế tuyên bố Thiên Mệnh trước khi chuyển quyền.",
       "effects": [
         {
           "kind": "mandate",
@@ -187,14 +187,14 @@
         "targets": [
           "Q4"
         ],
-        "when": "Khai ngay sau khi lên Thiên Đế, trước khi chuyển quyền.",
+        "when": "Khai ngay sau khi lên Lôi Đình Đế, trước khi chuyển quyền.",
         "text": "Hai Tướng Vô Song hợp kích. Trục xuất thẳng Vua địch và thắng ngay, kể cả khi đối thủ còn 3 Ấn.",
-        "cooldown": "Một lần khi vừa lên Thiên Đế.",
-        "counter": "Phá thế từ lượt trước khi Thần Vương đủ điều kiện thăng lên Thiên Đế."
+        "cooldown": "Một lần khi vừa lên Lôi Đình Đế.",
+        "counter": "Phá thế trước khi Song Kích Vương đủ điều kiện lên Lôi Đình Đế."
       },
       "beats": [
         {
-          "title": "Giáo úy · Vô Song hợp kích",
+          "title": "Hộ Trận hợp kích",
           "caption": "Cầu Xanh dương mở mũi thứ nhất của Thiên Mệnh.",
           "effects": [
             {
@@ -208,7 +208,7 @@
           "seconds": 0.95
         },
         {
-          "title": "Kỵ binh · Vô Song tiễn Vua",
+          "title": "Thiết Kỵ tiễn Vua",
           "caption": "Mũi thứ hai đánh thẳng qua cầu Hồng.",
           "effects": [
             {

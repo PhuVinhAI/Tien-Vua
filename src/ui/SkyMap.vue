@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { identityOf } from '../domain/identities'
 import type { Unit } from '../domain/types'
-import type { Branch } from '../core/promotion'
+import { promotionRank, type Branch } from '../core/promotion'
 import { treeLayout } from './treeLayout'
 import { useTreeCamera } from './useTreeCamera'
 import { glyph } from './skillGlyph'
-import { group, bname, uyName } from '../domain/catalog'
+import { bname } from '../domain/catalog'
 import Icon from './Icon.vue'
 import { formArt } from './formArt'
 import { computed, watch, ref } from 'vue'
+import './promotionName.css'
 
 const p = defineProps<{
   units: (Unit & { artId?: string })[]
@@ -41,9 +42,9 @@ const nodes = computed(() =>
       unit,
       k,
       branch,
+      rank: promotionRank(branch),
       blocked,
       can: !!branch && !!p.check && !blocked,
-      uy: uyName(unit.name),
       art: formArt(unit.artId ?? unit.id),
     }
   }),
@@ -168,7 +169,7 @@ const king =
       </svg>
       <div class="branch-tabs" role="group" :aria-label="single ? 'Dạng gốc' : 'Nhánh Thăng Vị'">
         <button
-          v-for="{ unit, k, branch, blocked, can, uy, art } in nodes"
+          v-for="{ unit, k, branch, rank, blocked, can, art } in nodes"
           :key="unit.id"
           type="button"
           :style="{ left: layout.points[k].x / 10 + '%', top: layout.points[k].y / 10 + '%' }"
@@ -231,23 +232,15 @@ const king =
             </svg>
           </span>
           <span class="sky-tag">
-            <b :title="unit.name">{{ unit.name }}</b>
-            <small>
+            <b :title="unit.name" :data-form-rank="rank?.tone">{{ unit.name }}</b>
+            <small v-if="current === unit.id || branch">
               <Icon
                 v-if="blocked || can || current === unit.id"
                 :name="blocked ? 'lock' : 'check'"
                 :size="14"
               />
-              {{ branch?.tag ?? (unit.king ? 'TV0' : 'Tướng') }} ·
-              {{
-                current === unit.id
-                  ? 'Hiện tại'
-                  : branch
-                    ? branch.min + ' Lực'
-                    : group(unit.set).name
-              }}
+              {{ current === unit.id ? 'Hiện tại' : branch?.min + ' Lực' }}
             </small>
-            <small v-if="uy">{{ uy }}</small>
           </span>
         </button>
       </div>

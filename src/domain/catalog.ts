@@ -171,7 +171,7 @@ export function csv(a: typeof skills.value) {
       u.name,
       u.king ? 'Vua' : 'Tướng',
       u.role,
-      bname(b, r),
+      bname(b, r, u.id),
       r.name,
       types[r.type][0],
       skillForce(r, b),

@@ -1,4 +1,3 @@
-import { historyText } from '../../core/historyNames'
 import type { Online } from '../pvp/useRoom'
 import type { Battle } from '../pvp/protocol'
 import {
@@ -11,12 +10,9 @@ import {
   shallowRef,
   type Ref,
 } from 'vue'
-import { afterFall } from '../../core/orders.ts'
 import { formById } from '../../core/promotion'
-import { replayArena } from '../../core/replay.ts'
 import { botClaimsDraw } from '../../core/repetition'
-import { RULES_REVISION, TU_SAC_REVISION } from '../../core/skills/types.ts'
-import { sideOf } from '../../core/model.ts'
+import { currentRules, stoppedRulesText } from '../../core/skills/types.ts'
 import { isDifficulty } from '../../core/difficulty'
 import { isProfile } from '../../core/strategies'
 import { trialOf, type TrialId } from '../../core/trials/encounters'
@@ -37,10 +33,8 @@ import { recordVictory, trialSaveKey } from '../trials/progress'
 
 import { pilotAt, spectatorKey, validPilot } from './watch'
 export function restoreMatch(watching = false, trial?: TrialId) {
-  const m = read<Match | null>(
-    watching ? spectatorKey : trial ? trialSaveKey(trial) : playerKey,
-    null,
-  )
+  const key = watching ? spectatorKey : trial ? trialSaveKey(trial) : playerKey
+  const m = read<Match | null>(key, null)
   if (
     !m ||
     m.trial !== trial ||
@@ -50,11 +44,13 @@ export function restoreMatch(watching = false, trial?: TrialId) {
     !Array.isArray(m.history)
   )
     return null
-  for (const entry of m.history) {
-    if (typeof entry?.text !== 'string') return null
-    entry.text = historyText(entry.text)
-  }
   const s = m.s
+  if (!currentRules(s)) {
+    store(key, null, true)
+    if (s.won === -1) say(stoppedRulesText)
+    return null
+  }
+  if (m.history.some((entry) => typeof entry?.text !== 'string')) return null
   if (
     !Array.isArray(s.men) ||
     s.men.length !== 8 ||
@@ -78,77 +74,6 @@ export function restoreMatch(watching = false, trial?: TrialId) {
   if (m.bot === 'custom') {
     if (typeof m.botName !== 'string' || !m.botName.trim()) m.botName = 'Đội trong kho'
   }
-  // Before v27 a fallen main target was saved as -1. The action signature
-  // carries its public lane even after a skill or Hộ Giá returned the piece.
-  if (s.cmd === -1 && s.phase !== 'open' && s.won < 0) {
-    const lane = s.recent?.at(-1)?.split('/').at(-2)
-    const turn = s.turn - (s.phase === 'post' ? 0 : 1)
-    const owner = m.history
-      .find((h) => h.turn === turn && /đẩy chính [PQ] /.test(h.text))
-      ?.text.match(/đẩy chính ([PQ]) /)?.[1]
-    if (lane && /^[0-7]$/.test(lane)) s.cmd = afterFall(sideOf(Number(lane)))
-    else if (owner) s.cmd = afterFall(owner === 'P' ? 0 : 1)
-  }
-  // A pre-v25 match used the original bot and might have disabled VU.
-  // Retire only the opt-in flag. Never refresh an already-spent VU here.
-  if ('vu' in s) delete s.vu
-  // Old snapshots store committed changes separately from the playback cursor.
-  // Keep paid resources and positions. Do not replay a retired cast as a new L1.
-  if (!s.orders) {
-    s.orders = [false, false]
-    // v25 marked every Sân cast as a reveal. Xử án changed type, so
-    // consuming its old Sân must not grant a second Xử án on the same flip.
-    const events = m.history.filter((h) => h.turn === s.turn).reverse()
-    for (const [i, man] of s.men.entries()) {
-      const card = E.cards[man.id]
-      const own = (h: Match['history'][number]) => h.t === i >> 2
-      if (man.id === 'LT-P' && man.l) {
-        const reveal = (i < 4 ? 'P ' : 'Q ') + E.colours[i % 4] + ' lộ ' + card.name
-        const cast = card.name + ' khai ' + card.skills[0].name
-        const flip = events.find(
-          (h) => h.text.includes(reveal) || (own(h) && h.text.includes(cast)),
-        )
-        if (
-          (flip && own(flip) && flip.text.includes(cast)) ||
-          (s.pending?.i === i && s.pending.code === 'LT-P:0')
-        )
-          man.l = false
-      }
-      if (
-        card.king &&
-        events.some((h) => own(h) && h.text.includes(card.name + ' khai ' + card.skills[0].name))
-      )
-        s.orders[i >> 2] = true
-    }
-    const a = s.pending
-    if (a) {
-      const card = E.cards[s.men[a.i].id]
-      if (a.b === 1 && card.skills[0].reveal) {
-        a.b = 0
-        a.code = card.id + ':0L'
-      } else if (a.b === 0 && card.king) {
-        s.orders[s.who] = true
-        a.i = -1
-        if (a.code === 'TC-V:0') a.distance = s.men[a.a[0]].p > 1 ? 2 : 1
-      }
-    }
-    if (
-      m.playing?.kind === 'cast' &&
-      m.playing.b === 1 &&
-      E.cards[s.men[m.playing.i].id].skills[0].reveal
-    ) {
-      m.playing.b = 0
-      m.playing.code = s.men[m.playing.i].id + ':0L'
-    }
-    if (
-      m.playing?.kind === 'cast' &&
-      !E.legal(s).some(
-        (v) => v.code === m.playing?.code && E.actionKey(v) === E.actionKey(m.playing!),
-      )
-    )
-      delete m.playing
-    if (String(m.playing?.kind) === 'expose') delete m.playing
-  }
   if (!isDifficulty(m.difficulty)) m.difficulty = 'hard'
   if (m.replayId != null && !/^[0-9a-f]{32}$/.test(m.replayId)) delete m.replayId
   if (
@@ -160,7 +85,13 @@ export function restoreMatch(watching = false, trial?: TrialId) {
   if (
     m.recording &&
     (!Array.isArray(m.recording) ||
-      m.recording.some((r) => !r?.start || r.start.men?.length !== 8 || !Array.isArray(r.keys)))
+      m.recording.some(
+        (r) =>
+          !r?.start ||
+          r.start.men?.length !== 8 ||
+          !currentRules(r.start) ||
+          !Array.isArray(r.keys),
+      ))
   )
     delete m.recording
   return m
@@ -174,7 +105,6 @@ type Clip = {
   next?: State
   notes?: string[]
   action?: Action
-  revision?: number
 }
 export const playSpeeds = [1, 1.6, 2.5] as const
 const blocked = () => document.hidden || !!document.querySelector('dialog[open]')
@@ -257,7 +187,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
   }
   if (online)
     watch(online.battle, (b) => {
-      if (b) {
+      if (b && currentRules(b.s)) {
         remoteQueue.push(b)
         pump()
       }
@@ -309,20 +239,19 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     }
     timer = window.setTimeout(attempt, delay)
   }
-  function trigger(a: Action, revision: number = RULES_REVISION) {
+  function trigger(a: Action) {
     stop()
     const before = match.s,
       notes: string[] = [],
       frames: Frame[] = []
-    const next = perform(before, a, frames, notes, replayArena(E, revision))
+    const next = perform(before, a, frames, notes)
     // Save the end before playing the final animation, including on page reload.
     if (next.won >= 0) localTime.value = match.timing = finishTime(match.timing, Date.now())
-    clip = { frames, next, notes, action: a, revision, at: 0, replay: false, wasPaused: false }
+    clip = { frames, next, notes, action: a, at: 0, replay: false, wasPaused: false }
     match.playing = a
-    match.playingRevision = revision
     store(key, match)
     if (trial && next.won === match.me) recordVictory(trial)
-    if (next.won >= 0 && !watching) void archiveMatch(match, { action: a, revision, next })
+    if (next.won >= 0 && !watching) void archiveMatch(match, { action: a, next })
     advance()
   }
   function finish(f: Clip) {
@@ -330,7 +259,7 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       accept(f.update)
       pause.value = false
     } else if (!f.replay && f.action && f.next) {
-      const beat = recordAction(match, f.action, f.revision)
+      const beat = recordAction(match, f.action)
       if (f.action.kind !== 'pass' || f.frames.some((frame) => frame.fx === 'storm')) {
         const extend =
           ['allow', 'pick', 'decree', 'gift'].includes(f.action.kind) || match.s.ask === 'block'
@@ -347,7 +276,6 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
       }
       match.s = f.next
       delete match.playing
-      delete match.playingRevision
       store(key, match)
     } else pause.value = f.wasPaused
     if (f.replay && parked) {
@@ -549,13 +477,9 @@ export function useMatch(match: Match, arena: Ref<HTMLElement | undefined>, onli
     }
     const saved = match.playing
     if (saved) {
-      const revision = match.playingRevision ?? TU_SAC_REVISION
-      const engine = replayArena(E, revision)
-      const candidates = engine === E ? choices.value : engine.legal(s)
-      const a = candidates.find((v) => actionKey(v) === actionKey(saved))
-      if (a) return trigger(a, revision)
+      const a = choices.value.find((v) => actionKey(v) === actionKey(saved))
+      if (a) return trigger(a)
       delete match.playing
-      delete match.playingRevision
     }
     if (choices.value.length === 1 && ['pass', 'allow', 'gift'].includes(choices.value[0].kind))
       return trigger(choices.value[0])

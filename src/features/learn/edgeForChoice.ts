@@ -1,15 +1,16 @@
 import { allow, doStep as step, pass, push, use, type Example, type Lesson } from './course'
 
 const opening: Example = {
-  q: 'XP',
+  q: 'TC',
   start: 'move',
   cmd: 1,
   pos: [0, 3, 0, 0, 0, 0, 3, 5],
-  force: { 1: 1 },
+  force: { 1: 1, 6: 2 },
 }
 
 export const edgeForChoice: Lesson = {
   id: 'day-mep-chon-mau',
+  version: 2,
   name: 'Đẩy mép để chọn màu',
   objective: 'Đưa tướng nhà từ ô 3 lên mép để cú chính của đối thủ mở quyền chọn màu cho mình.',
   overview: [
@@ -75,11 +76,11 @@ export const edgeForChoice: Lesson = {
     },
     {
       title: 'Q đẩy rơi bằng chiêu',
-      example: { lead: [push(1, 1), pass, pass, use('XP-V:0', 1)] },
+      example: { lead: [push(1, 1), pass, pass, use('TC-C:2', 1)] },
       ...step(
         allow,
-        'Thử lại cùng thế. Q khai Xé hàng trước cú chính. Chọn Cho qua để xem lệnh.',
-        'Kỵ binh vào Vực vì Xé hàng. Lệnh gốc vẫn là P · Xanh nhạt. Q được chọn cầu Q để đi cú chính vì cầu nhận lệnh đang trống.',
+        'Thử lại cùng thế. Q khai Tên dài trước cú chính. Chọn Cho qua để xem lệnh.',
+        'Kỵ binh vào Vực vì Tên dài. Lệnh gốc vẫn là P · Xanh nhạt. Q được chọn cầu Q để đi cú chính vì cầu nhận lệnh đang trống.',
       ),
     },
     {

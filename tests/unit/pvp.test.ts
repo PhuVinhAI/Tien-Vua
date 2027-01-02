@@ -8,6 +8,7 @@ import catalog from '../../src/data/catalog.json'
 import { scenario } from '../../studio/scenarios'
 import { stormDrawText } from '../../src/core/weather'
 import { decodeReplays, displayBoard, encodeReplays } from '../../src/features/replay/format'
+import { RULES_REVISION } from '../../src/core/skills/types'
 const [xp, lt, tc] = catalog.map((x) => x.members.map((m) => m.id))
 const hues = [1, 3, 2, 0]
 const dbs: ReturnType<typeof localDatabase>[] = []
@@ -440,14 +441,14 @@ it('TV, Quy Nguyên và hòa lặp thế dùng chung lõi luật', () => {
   const r = create('A')
   r.seats.push({ name: 'B' })
   r.first = 0
-  r.game = scenario('XP-B')
+  r.game = scenario('XP-THANH')
   apply(r, 0, {
     op: 'play',
     key: rules.actionKey(
-      rules.legal(r.game).find((a) => a.kind === 'promote' && a.form === 'XP-B')!,
+      rules.legal(r.game).find((a) => a.kind === 'promote' && a.form === 'XP-THANH')!,
     ),
   })
-  expect(r.game.men[0].form).toBe('XP-B')
+  expect(r.game.men[0].form).toBe('XP-THANH')
   expect(r.game.men[0].n).toBe(0)
   r.game.at = 0
   apply(r, 0, {
@@ -456,7 +457,7 @@ it('TV, Quy Nguyên và hòa lặp thế dùng chung lõi luật', () => {
   })
   expect(r.game.men[0].form).toBeUndefined()
   expect(r.game.seals[0]).toBe(2)
-  r.game = scenario('XP-B')
+  r.game = scenario('XP-THANH')
   r.game.drawWindow = 3
   apply(r, 0, { op: 'continue' })
   expect(r.game.drawWindow).toBe(3)
@@ -661,13 +662,72 @@ it('Truyền đủ biểu cảm cho người xem mới, lọc biểu cảm chưa
     const seen = await send(3, { op: 'watch' }, room, supported)
     expect(seen.social?.events[0]?.icon).toBe(icon)
     expect(seen.room?.rev ?? room.rev).toBe(room.rev)
-    const legacy = await send(3, { op: 'watch' }, room)
-    expect(legacy.social?.events).toHaveLength(icon < 8 ? 1 : 0)
-    expect(legacy.social?.count).toBe(1)
+    const limited = await send(3, { op: 'watch' }, room)
+    expect(limited.social?.events).toHaveLength(icon < 8 ? 1 : 0)
+    expect(limited.social?.count).toBe(1)
   }
 })
 
-it('Tên cũ trong nhật ký PvP được đổi nhưng giữ nguyên tên ghế và bí mật Vương Lệnh', () => {
+it.each(['watch', 'play'] as const)(
+  'Yêu cầu %s dừng vòng PvP cũ giữa quyền đáp dù mốc phòng vẫn khớp',
+  async (op) => {
+    const ctx = localDatabase()
+    const send = table(ctx)
+    const host = (await send(1, { op: 'create', name: 'Chủ' })).room!
+    const guest = (await send(2, { op: 'join', name: 'Khách' }, host)).room!
+    const room = create('Chủ')
+    room.seats = [
+      { name: 'Chủ', ids: xp, hues },
+      { name: 'Khách', ids: tc, hues },
+    ]
+    Object.assign(room, { first: 0, round: guest.round, seq: 7, game: scenario('block') })
+    const old = { ...room.game!, rulesRevision: op === 'watch' ? undefined : RULES_REVISION - 1 }
+    expect(old.ask).toBe('block')
+    room.history = [{ turn: 1, t: 0, text: 'Nước cũ đang chờ đáp' }]
+    ctx.db
+      .prepare('UPDATE tv_rooms SET data=? WHERE code=?')
+      .run(JSON.stringify({ ...room, game: old }), host.code)
+
+    const stopped =
+      op === 'watch'
+        ? await send(3, { op }, guest, { since: 7 })
+        : await send(2, { op, key: rules.actionKey({ kind: 'allow' }) }, guest, { since: 7 })
+    expect(stopped.error ?? '').toBe(
+      op === 'play' ? 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.' : '',
+    )
+    expect(stopped.room).toMatchObject({
+      rulesStopped: true,
+      rev: guest.rev + 1,
+      round: guest.round + 1,
+      seats: ['Chủ', 'Khách'],
+    })
+    expect(stopped.room?.battle).toBeUndefined()
+    for (const [who, seat] of [
+      [1, 0],
+      [2, 1],
+      [3, -1],
+    ] as const) {
+      const view = (await send(who, { op: seat === -1 ? 'watch' : 'read' }, guest)).room!
+      expect(view).toMatchObject({
+        seat,
+        round: guest.round + 1,
+        rev: guest.rev + 1,
+        rulesStopped: true,
+      })
+      expect(view.battle).toBeUndefined()
+    }
+    const synced = (await send(1, { op: 'read' }, guest)).room!
+    const p = (await send(1, { op: 'team', ids: xp }, synced)).room!
+    const q = (await send(2, { op: 'team', ids: tc }, p)).room!
+    const colors = (await send(1, { op: 'ready', hues }, q)).room!
+    const next = (await send(2, { op: 'ready', hues }, colors)).room!
+    expect(next.battle?.s.rulesRevision).toBe(RULES_REVISION)
+    expect(next.rulesStopped).toBeUndefined()
+    expect(next.battle?.history).toEqual([])
+  },
+)
+
+it('Nhật ký giữ tên ghế và bí mật Vương Lệnh với khán giả', () => {
   const r = create('Aurelius')
   r.seats.push({ name: 'B' })
   r.first = 0
@@ -675,15 +735,15 @@ it('Tên cũ trong nhật ký PvP được đổi nhưng giữ nguyên tên gh�
   r.history.push({
     turn: 1,
     t: 0,
-    text: 'Silvius khai Dẫn quân · Vương Lệnh của Lunaria · Song kích → Q',
+    text: 'Thám mã khai Tiếp Sức · Vương Lệnh của Vua Gương · Song chỉnh → Q',
   })
   const me = present(r, 0, 'ABCDEF', 1, 0)
   expect(me.seats[0]).toBe('Aurelius')
   expect(me.battle!.history[0].text).toBe(
-    'Thám mã khai Dẫn quân · Vương Lệnh của Vua Gương · Song kích → Q',
+    'Thám mã khai Tiếp Sức · Vương Lệnh của Vua Gương · Song chỉnh → Q',
   )
   expect(present(r, -1, 'ABCDEF', 1, 0).battle!.history[0].text).toBe(
-    'Thám mã khai Dẫn quân · Vương Lệnh → Q',
+    'Thám mã khai Tiếp Sức · Vương Lệnh → Q',
   )
 })
 
@@ -711,7 +771,7 @@ it('PvP Lam Hải đồng bộ Cầu Ngập và Bơi né cho hai ghế, giấu m
   if (r.game!.turn === 1) play((a) => a.kind === 'pass')
   if (r.game!.turn === 1) play((a) => a.kind === 'pass')
   expect(r.game!.turn).toBe(2)
-  play((a) => a.code === 'LT-V:1' && a.a[0] === 2)
+  play((a) => a.code === 'LT-P:1' && a.a[0] === 2)
   const before = r.seq
   play((a) => a.kind === 'swim' && a.i === 2)
   for (const seat of [0, 1, -1] as const) {
@@ -786,7 +846,7 @@ it('PvP đồng bộ lượt gọi lại sau khi bão tan, kể cả nối lại
   r = JSON.parse(JSON.stringify(r))
   for (const seat of [0, 1, -1] as const) {
     const view = board(seat)
-    expect(view.s).toMatchObject({ turn: 7, stormReadyTurn: 9, stormCalls: 1 })
+    expect(view.s).toMatchObject({ turn: 7, stormReadyTurn: 9 })
     expect(view.s.storm).toBeUndefined()
     expect(view.choices.some((a) => a.code === 'PB-T1:3')).toBe(false)
     expect(

@@ -1,6 +1,6 @@
 import { identityOf } from '../../domain/identities'
 import { skillForce, type Action, type State } from '../../core/model'
-import { isBlockSkill, isPeerUltimate, legacyXpLockHints } from '../../core/xungPhong'
+import { isBlockSkill, isPeerUltimate } from '../../core/xungPhong'
 import { E, activeUnit, identity, known, skillOf } from './match'
 import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/orders'
 import { colors, sides, orderLabel } from '../../domain/catalog'
@@ -106,7 +106,7 @@ export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'm
     detail =
       (s.seals[side] === 1 ? 'Ấn cuối' : '−1 Ấn') +
       ' · ' +
-      (s.men[x.i].form ? 'Thoái vị về TV0' : 'Hộ Giá') +
+      (s.men[x.i].form ? 'Thoái Vị' : 'Hộ Giá') +
       ' · Giữ ' +
       s.men[x.i].n +
       ' Lực'
@@ -167,7 +167,7 @@ export function lockHint(s: State, i: number, b: number, canAct: boolean) {
     if (friendly.length !== 3) return 'Cần đúng một tướng ở Vực hoặc đã trục xuất'
     if (!canRespondWithDiemSac(friendly, s.men)) return 'Chờ quân nhà trên cầu vừa bị đẩy'
   }
-  const info = (!s.xpRules && legacyXpLockHints(u.id)) || identityOf(u.id)
+  const info = identityOf(u.id)
   if (r !== base) return info?.revealNeed ?? 'Thiếu đích Lộ'
   return info?.needs[b] || 'Thiếu đích hợp lệ'
 }

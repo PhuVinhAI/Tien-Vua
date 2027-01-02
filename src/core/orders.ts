@@ -1,6 +1,6 @@
 import { sideOf, type Side } from './model.ts'
 
-// 0..7 are bridges. -1 is the opening. Reserve 8 for pre-v27 manual saves.
+// 0..7 are bridges. -1 is the opening.
 // 10 and 11 carry a side with no colour, even after Hộ Giá and Quy Nguyên.
 export const CHOOSE_P = 10,
   CHOOSE_Q = 11

@@ -1,14 +1,12 @@
 import type { Side } from '../../core/model'
 import { prefix } from '../../domain/storage'
-import type { ReplayArchive, ReplayHeader } from './format'
-
-export type ReplaySummary = ReplayHeader & {
-  mine?: Side
-  won: Side | 2
-  turn: number
-  seals: [number, number]
-  firstTurn: number
-}
+import {
+  outdatedReplay,
+  outdatedReplayText,
+  type ReplayArchive,
+  type ReplaySummary,
+} from './format'
+export type { ReplaySummary } from './format'
 type Removed = { id: string; removed: true }
 type Entry = ReplaySummary | Removed
 const dbName = prefix + 'replays'
@@ -90,24 +88,40 @@ export async function listReplays() {
 
 export async function getReplay(id: string): Promise<ReplayArchive | undefined> {
   const db = await database()
-  return readRequest(db.transaction('matches').objectStore('matches').get(id))
+  const tx = db.transaction(['index', 'matches'])
+  const [entry, replay]: [Entry | undefined, ReplayArchive | undefined] = await Promise.all([
+    readRequest(tx.objectStore('index').get(id)),
+    readRequest(tx.objectStore('matches').get(id)),
+  ])
+  if (!entry || 'removed' in entry) return
+  if (outdatedReplay(entry)) throw Error(outdatedReplayText)
+  if (replay && outdatedReplay(replay)) throw Error(outdatedReplayText)
+  return replay
 }
 
-export async function addReplays(replays: ReplayArchive[], mine?: Side) {
+export async function addReplays(replays: (ReplayArchive | ReplaySummary)[], mine?: Side) {
   const change = await mutate((index, matches) => {
     const result = { added: [] as string[], changed: false }
     const unique = new Map(replays.map((replay) => [replay.id, replay]))
-    for (const { beats, teams, lineup, ...header } of unique.values()) {
-      const first = beats[0]?.board
-      const final = beats.at(-1)?.board
-      if (!first || !final || final.won === -1) throw Error('Ván chưa kết thúc.')
-      const summary: ReplaySummary = {
-        ...header,
-        mine,
-        won: final.won,
-        turn: final.turn,
-        seals: final.seals,
-        firstTurn: first.turn,
+    for (const replay of unique.values()) {
+      let summary: ReplaySummary
+      if ('beats' in replay) {
+        const { beats, teams, lineup, ...header } = replay
+        const first = beats[0]?.board
+        const final = beats.at(-1)?.board
+        if (outdatedReplay(replay)) throw Error(outdatedReplayText)
+        if (!first || !final || final.won === -1) throw Error('Ván chưa kết thúc.')
+        summary = {
+          ...header,
+          mine,
+          won: final.won,
+          turn: final.turn,
+          seals: final.seals,
+          firstTurn: first.turn,
+        }
+      } else {
+        if (!outdatedReplay(replay)) throw Error('Replay thiếu diễn biến.')
+        summary = replay
       }
       const prior = index.get(summary.id)
       prior.onsuccess = () => {
@@ -121,7 +135,7 @@ export async function addReplays(replays: ReplayArchive[], mine?: Side) {
           return
         }
         index.put(summary)
-        matches.put({ ...header, teams, lineup, beats } satisfies ReplayArchive)
+        if ('beats' in replay) matches.put(replay)
         result.added.push(summary.id)
         result.changed = true
       }

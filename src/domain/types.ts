@@ -33,6 +33,8 @@ export interface Piece {
   name: string
   king: boolean
   role: string
+  secondaryRole?: string
+  traits?: string[]
   description?: string
   skills: Skill[]
   partner?: string

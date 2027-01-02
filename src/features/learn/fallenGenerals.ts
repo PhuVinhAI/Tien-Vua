@@ -10,20 +10,23 @@ const letterAtEdge: Example = {
 const verdictInChasm: Example = {
   p: 'LT',
   q: 'XP',
-  pos: [0, 0, 0, 5, 0, 2, 2, 0],
-  force: { 0: 2, 3: 3 },
+  start: 'move',
+  cmd: 2,
+  pos: [0, 1, 4, 5, 0, 2, 2, 0],
+  force: { 0: 2, 1: 3, 2: 1, 3: 1 },
+  lead: [push(2, 1)],
 }
 const fall = push(3, 1)
-const verdict = use('LT-P:3', 5, 6)
+const rescue = use('LT-C:3', 2)
 
 export const fallenGenerals: Lesson = {
   id: 'vuc',
-  version: 2,
+  version: 3,
   name: 'Tướng rơi, Vực và Trục xuất',
-  objective: 'Thử chiêu Rơi, chiêu Vực, Tiễn tướng, Trao Lực và Quy Nguyên tướng.',
+  objective: 'Thử chiêu Rơi, kéo tướng khỏi Vực, Tiễn tướng, Trao Lực và Quy Nguyên.',
   overview: [
     'Tướng vượt mép thì lộ, vào Vực và giữ nguyên Lực. Khi cú chính làm một tướng rơi, chủ tướng mở đợt chiêu sau cú chính.',
-    'Chiêu Rơi chỉ mở trong đợt vừa rơi. Tướng cần đủ Lực cả lúc rơi lẫn lúc khai. Chiêu Vực còn dùng được ở đợt sau nếu tướng vẫn ở Vực, đúng điều kiện và đến quyền. Tướng tự trục xuất làm phí khi khai chiêu Vực, kể cả khi chiêu bị chặn.',
+    'Chiêu Rơi chỉ mở trong đợt vừa rơi. Tướng cần đủ Lực cả lúc rơi lẫn lúc khai. Bắc nhịp có thể kéo đồng đội vừa rơi trong đợt về ô 2, giữ Lực và thân phận đã lộ.',
     'Trong lượt mình, có thể Tiễn tướng đang ở Vực để trao 1 Lực nếu còn quân nhận được. Khi một tướng bị trục xuất, nó mất Lực và phe của nó được chọn một quân nhà còn trên cầu hoặc ở Vực, dưới 3 Lực, để nhận thưởng.',
     'Quy Nguyên tốn 1 Ấn và đưa tướng từ Vực hoặc Trục xuất về gốc, ẩn lại với 0 Lực. Quân khác giữ Lực thưởng đã nhận.',
   ],
@@ -65,38 +68,38 @@ export const fallenGenerals: Lesson = {
       ),
     },
     {
-      title: 'Khai chiêu Vực',
+      title: 'Kéo Tướng khỏi Vực',
       example: verdictInChasm,
       ...step(
-        verdict,
-        'Phán quan đã ở Vực từ trước. Dùng Đại án lên hai địch ở ô 2.',
-        'Phán quan tự trục xuất khi khai Đại án. Hai địch ở ô 2 bị đẩy tới mép 4.',
+        rescue,
+        'Họa sư vừa rơi. Dùng Bắc nhịp của Người vẽ cầu để kéo Họa sư lên.',
+        'Họa sư về ô 2 và giữ 1 Lực. Phán quan đã ở Vực từ trước nên chưa được kéo bằng chiêu này.',
       ),
     },
     {
-      title: 'Trao Lực sau chiêu Vực',
+      title: 'Tiễn Tướng đã ở Vực từ trước',
+      ...step(
+        action('banish', 3),
+        'Chọn Phán quan đang ở Vực rồi Tiễn tướng.',
+        'Phán quan bị trục xuất và mất Lực. P được chọn một quân nhận Lực thưởng.',
+      ),
+    },
+    {
+      title: 'Trao Lực sau Tiễn tướng',
       ...step(
         action('gift', 0),
-        'Đại án đã giải quyết xong. Trao 1 Lực thưởng cho Vua Gương.',
-        'Vua Gương có 3 Lực. Phán quan ở khu Trục xuất với 0 Lực.',
+        'Trao 1 Lực thưởng cho Vua Gương.',
+        'Vua Gương có 3 Lực và Phán quan còn ở khu Trục xuất.',
       ),
     },
     {
-      title: 'Chiêu Vực bị chặn',
+      title: 'Bắc nhịp bị chặn',
       example: verdictInChasm,
       ...step(
-        verdict,
-        'Thử lại Đại án vào hàng 2. Lần này Q dùng Kháng Chỉ.',
-        'Hai địch giữ ô 2. Phán quan đã trả phí trục xuất, P vẫn có 1 Lực thưởng.',
+        rescue,
+        'Dùng Bắc nhịp để cứu Họa sư. Lần này Q dùng Kháng Chỉ.',
+        'Họa sư vẫn ở Vực. Người vẽ cầu đã trả 2 Lực.',
         block,
-      ),
-    },
-    {
-      title: 'Trao Lực sau khi bị chặn',
-      ...step(
-        action('gift', 0),
-        'Trao 1 Lực thưởng cho Vua Gương sau Kháng Chỉ.',
-        'Vua Gương có 3 Lực, Phán quan vẫn ở khu Trục xuất.',
       ),
     },
     {

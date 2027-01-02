@@ -11,10 +11,13 @@ import {
   decodeReplays,
   displayBoard,
   encodeReplays,
+  outdatedReplay,
+  outdatedReplayText,
   type ReplayArchive,
 } from '../../src/features/replay/format'
 import { raiseField, terrainOf } from '../../src/core/fieldEffects'
 import { localReplay, recoverReplay } from '../../src/features/replay/fromMatch'
+import { RULES_REVISION } from '../../src/core/skills/types'
 
 vi.mock('../../src/features/replay/vault', () => ({ addReplays: vi.fn(async () => []) }))
 let unmount: () => void = () => {}
@@ -59,7 +62,7 @@ it('Đấu máy lưu ván kết liễu trước hoạt ảnh, dùng cùng ID khi
   game.play(action)
   expect(match.s.won).toBe(-1)
   expect(match.playing).toEqual(action)
-  const replay: ReplayArchive = vi.mocked(addReplays).mock.calls[0][0][0]
+  const replay = vi.mocked(addReplays).mock.calls[0][0][0] as ReplayArchive
   expect(replay.mode).toBe('bot')
   expect(replay.partial).toBe(true)
   expect(replay.lineup).toEqual(match.s.men.map((m) => m.id))
@@ -83,10 +86,40 @@ it('Khu xem lại không nhận ván chưa kết thúc, tệp sai và dữ liệ
   valid.replays[0].beats[0].board.starts = { private: 1 }
   const copy = decodeReplays(JSON.stringify(valid))[0]
   expect(copy).toEqual(replay)
+  for (const cmd of [8, 9]) {
+    valid.replays[0].beats[0].board.cmd = cmd
+    expect(() => decodeReplays(JSON.stringify(valid))).toThrow()
+  }
+  valid.replays[0].beats[0].board.cmd = replay.beats[0].board.cmd
   valid.replays[0].beats.at(-1).board.won = -1
   expect(() => decodeReplays(JSON.stringify(valid))).toThrow()
   expect(() => decodeReplays('<html>')).toThrow()
 })
+
+it.each([undefined, RULES_REVISION - 1])(
+  'Replay mốc %s chỉ nhập mục lục và không mở sân',
+  (revision) => {
+    const match = finishing()
+    match.replayId = '3'.repeat(32)
+    match.s.won = 0
+    const replay = localReplay(match)!
+    const old = { ...replay, rulesRevision: revision }
+    const board = { ...replay.beats[0].board, lanes: [['mã luật đã xóa']] }
+    const text = JSON.stringify({
+      format: 'tien-vua/replay-1',
+      replays: [{ ...old, beats: [{ board }] }],
+    })
+    expect(() => decodeReplays(text)).toThrow(outdatedReplayText)
+    const [entry] = decodeReplays(text, true)
+    expect(outdatedReplay(entry)).toBe(true)
+    expect(entry).toMatchObject({ id: replay.id, won: 0, turn: 1, seals: [3, 0] })
+    expect(entry).not.toHaveProperty('beats')
+    expect(() => displayBoard(replay.beats[0].board, old as ReplayArchive)).toThrow(
+      outdatedReplayText,
+    )
+    expect(() => encodeReplays([old as ReplayArchive])).toThrow(outdatedReplayText)
+  },
+)
 
 it('Tàng Ảnh Các giữ loại sân theo từng nhịp và kiểm phạm vi của hiệu ứng', () => {
   const match = finishing()
@@ -117,6 +150,8 @@ it('Mở thẳng kho sau khi đóng giữa hoạt ảnh kết quả vẫn khôi 
   vi.clearAllMocks()
   await recoverReplay(saved)
   expect(addReplays).toHaveBeenCalledOnce()
-  expect(vi.mocked(addReplays).mock.calls[0][0][0].beats.at(-1)?.board.won).toBe(0)
+  expect((vi.mocked(addReplays).mock.calls[0][0][0] as ReplayArchive).beats.at(-1)?.board.won).toBe(
+    0,
+  )
   expect(restoreMatch()).toEqual(saved)
 })

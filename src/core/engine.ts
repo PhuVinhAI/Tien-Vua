@@ -24,23 +24,23 @@ import {
   type WeatherId,
 } from './weather.ts'
 import { passiveOf } from './passives.ts'
-import {
-  COMBO_REVISION,
-  PHUC_BAO_REVISION,
-  RULES_REVISION,
-  STORM_RECALL_REVISION,
-  TU_SAC_REVISION,
-  XUNG_PHONG_REVISION,
-} from './skills/types.ts'
+import { RULES_REVISION, currentRules, stoppedRulesText } from './skills/types.ts'
 import { other, uniq } from './skills/shared.ts'
 import { compileSkills } from './skills/slots.ts'
-import { allBranches, availableForm, formById, formsOf, promotionError } from './promotion.ts'
+import { branches, formById, formsOf, promotionError } from './promotion.ts'
+import {
+  closeFormationCode,
+  closingFormation,
+  ltForms,
+  ltLawSource,
+  ltPassiveSource,
+  ltPromotionMet,
+  mirrorAt,
+} from './lienTran.ts'
 import {
   isBlockSkill,
   isPeerUltimate,
   kingIn,
-  legacyXp,
-  legacyXpUnit,
   mandateTarget,
   xpForms,
   xpPromotionMet,
@@ -93,12 +93,11 @@ function requirePending(s: State): CastAction {
   return s.pending
 }
 
-export function createArena(books: SetInfo[], revision: number = RULES_REVISION) {
+export function createArena(books: SetInfo[]) {
   const cards: Record<string, Unit> = Object.fromEntries(
     books.flatMap((set) => set.members.map((u) => [u.id, u] as const)),
   )
-  const skills = compileSkills([...Object.values(cards), ...allBranches])
-  const olderXpSkills = compileSkills(legacyXp)
+  const skills = compileSkills([...Object.values(cards), ...branches])
   const colours = ['Vàng', 'Xanh nhạt', 'Xanh dương', 'Hồng']
   const indices = [
       [0, 1, 2, 3],
@@ -134,9 +133,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       seals: [3, 3],
       orders: [false, false],
       ult: [false, false],
-      ...(revision >= XUNG_PHONG_REVISION && ids.some((id) => legacyXpUnit(id))
-        ? { xpRules: true }
-        : {}),
+      rulesRevision: RULES_REVISION,
       won: -1,
     }
   }
@@ -170,7 +167,6 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
   function promotionOff(s: State, i: number, id: string) {
     const u = s.men[i]
     const branch = formById(id)
-    const edition = s.xpRules ? revision : Math.min(revision, XUNG_PHONG_REVISION - 1)
     if (
       !u ||
       s.won !== -1 ||
@@ -180,37 +176,31 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       side(i) !== s.who
     )
       return 'Thăng Vị khi đến quyền trong lượt mình.'
-    if (
-      !branch ||
-      branch.base !== u.id ||
-      !availableForm(branch, edition) ||
-      branch.parent !== u.form ||
-      u.p >= 5
-    )
+    if (!branch || branch.base !== u.id || branch.parent !== u.form || u.p >= 5)
       return 'Cần đúng dạng liền trước và quân còn trên cầu.'
-    if (branch.sinceRevision === XUNG_PHONG_REVISION) {
+    if (branch.set === 'XP') {
       if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
       return xpPromotionMet(s, cards, i, id) ? '' : branch.condition
     }
-    return promotionError(
-      id,
-      u.id,
-      i,
-      u.n,
-      {
-        p: s.men.map((x) => x.p),
-        main: s.main,
-        steps: s.steps,
-        seals: s.seals,
-        terrain: s.fields?.length ? terrainOf(s, side(i)) : undefined,
-        stormRemaining: stormOf(s)?.remaining,
-      },
-      edition,
-    )
+    if (branch.set === 'LT') {
+      if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
+      return ltPromotionMet(s, i, id) ? '' : branch.condition
+    }
+    return promotionError(id, u.id, i, u.n, {
+      p: s.men.map((x) => x.p),
+      main: s.main,
+      steps: s.steps,
+      seals: s.seals,
+      terrain: s.fields?.length ? terrainOf(s, side(i)) : undefined,
+      stormRemaining: stormOf(s)?.remaining,
+    })
+  }
+  function moveLaw(s: State, lane: number) {
+    return ltLawSource(s.men, lane)
   }
   /** Generate moves in stable order. Ties in AI search preserve this order. */
   function legal(s: State): Action[] {
-    if (s.won !== -1) return []
+    if (s.won !== -1 || !currentRules(s)) return []
     const t = s.at,
       m = s.men,
       res: Action[] = [],
@@ -223,7 +213,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     if (s.phase === 'move') {
       for (const i of pushTargets(s)) {
         res.push({ kind: 'move', i, n: 1 })
-        if (m[i].p !== 4) res.push({ kind: 'move', i, n: 2 })
+        if (m[i].p !== 4 && moveLaw(s, i) === undefined) res.push({ kind: 'move', i, n: 2 })
       }
       return res
     }
@@ -269,23 +259,22 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       step(s, { kind: 'allow' }, undefined, undefined, false, (j) => retreats.add(j))
       return retreats
     }
+    const previewMoves = () => {
+      const moved = new Set<number>()
+      step(s, { kind: 'allow' }, undefined, undefined, false, undefined, (j) => moved.add(j))
+      return moved
+    }
     for (const i of home) {
       const u = m[i]
       if (u.p === 6 || (emperor !== undefined && i !== emperor)) continue
       if (!block && own && u.n && emperor === undefined)
-        for (const k of formsOf(
-          u.id,
-          s.xpRules ? revision : Math.min(revision, XUNG_PHONG_REVISION - 1),
-        ))
+        for (const k of formsOf(u.id))
           if (!promotionOff(s, i, k.id)) res.push({ kind: 'promote', i, form: k.id })
       const id = u.form ?? u.id,
         op = other(i),
         allies = f.filter((j) => j !== i),
         beside = allies.filter((j) => same(i, j))
-      const slots =
-        ((!s.xpRules || revision < XUNG_PHONG_REVISION) && olderXpSkills[id]) || skills[id]
-      for (const { type: c, tier: b, code, targets, skill } of slots) {
-        if (revision < PHUC_BAO_REVISION && code.startsWith('PB-')) continue
+      for (const { type: c, tier: b, code, targets, skill } of skills[id]) {
         if (block !== isBlockSkill(c)) continue
         if (
           (c === 'V' || c === 'R') !== (u.p === 5) ||
@@ -323,7 +312,6 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             for (const x of list) add([x], [x])
           }
         targets({
-          revision,
           state: s,
           men: m,
           cards,
@@ -351,6 +339,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           same,
           paired,
           previewRetreats,
+          previewMoves,
           add,
           one,
           push,
@@ -363,7 +352,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
 
   // Repetition memory is a bot hint, never a restriction on legal actions.
   function moveSignature(s: Observation, a: Action) {
-    const weather = weatherKey(s, revision)
+    const weather = weatherKey(s)
     return [
       s.who,
       // Different absent colours can allow exactly the same pushes.
@@ -372,9 +361,9 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       ...(s.announced ?? s.orders).map(Number),
       ...s.ult.map(Number),
       ...s.men.map((m) => [m.p, m.n, +m.f, +m.known, m.used, m.form ?? ''].join('.')),
-      ...(s.xpRules
-        ? [s.men.map((m) => Number(!!m.usedUltimate)).join(''), s.mandateReady ?? 0]
-        : []),
+      s.men.map((m) => Number(!!m.usedUltimate)).join(''),
+      s.mandateReady ?? 0,
+      s.ltMandate ?? 0,
       ...(s.fields?.length ? [fieldKey(s)] : []),
       ...(weather ? [weather] : []),
       a.i,
@@ -382,9 +371,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     ].join('/')
   }
   function castSignature(s: Observation, a: CastAction) {
-    return [moveSignature(s, a), actionKey(a), s.men.map((m) => `${m.d}${+m.l}`).join(',')].join(
-      '/',
-    )
+    const signature = [
+      moveSignature(s, a),
+      actionKey(a),
+      s.men.map((m) => `${m.d}${+m.l}`).join(','),
+    ]
+    if (s.ltMain) signature.push(`${s.main}.${s.ltMain.to}.${+!!s.ltMain.paired}`)
+    return signature.join('/')
   }
   /** Resolve one legal action. The UI may record intermediate snapshots. */
   function step(
@@ -394,7 +387,9 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     record?: Recorder,
     remember = true,
     previewRetreat?: (index: number) => void,
+    previewMove?: (index: number) => void,
   ): State {
+    if (!currentRules(source)) throw Error(stoppedRulesText)
     const s = fork(source),
       m = s.men,
       t = s.at,
@@ -414,12 +409,17 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
             }
           : null
     delete s.drawWindow
-    if (revision < XUNG_PHONG_REVISION) delete s.xpRules
     const label = (j: number) => seats[side(j)] + ' ' + colours[j % 4],
       val = (j: number) => m[j].p,
       own = (j: number) => indices[side(j)]
     const paired = (j: number) => own(j).some((k) => k !== j && val(k) === val(j) && val(k) < 5)
+    function invalidateLtMain(j: number) {
+      if (!s.ltMain) return
+      if (s.main === j) delete s.ltMain
+      else if (s.ltMain.paired && s.main === other(j)) s.ltMain = { to: s.ltMain.to }
+    }
     function clear(j: number) {
+      invalidateLtMain(j)
       const h = m[j]
       h.l = false
       h.r = -1
@@ -435,6 +435,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function fresh() {
       s.pass = false
       delete s.recentCasts
+      delete s.ltMain
       for (const j of all) {
         clear(j)
         delete m[j].rescue
@@ -448,8 +449,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       h.n = Math.max(0, Math.min(3, v + n))
       for (let l = v + 1; l <= h.n; l++) {
         if (!(h.used & (1 << l))) continue
-        const unit =
-          formById(h.form) ?? (!s.xpRules ? legacyXpUnit(h.id) : undefined) ?? cards[h.id]
+        const unit = formById(h.form) ?? cards[h.id]
         if (!unit.skills[l]?.oncePerTurn) h.used &= ~(1 << l)
       }
       if (log && h.n !== v)
@@ -485,8 +485,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function startTurn() {
       if (s.stormReadyTurn !== undefined && s.stormReadyTurn <= s.turn) delete s.stormReadyTurn
       for (const effect of weatherTypes[weatherOf(s)].effects)
-        effect.onTurnStart?.({ state: s, revision, force, expose, gust })
-      if (s.xpRules) {
+        effect.onTurnStart?.({ state: s, force, expose, gust })
+      {
         delete s.mandateReady
         const king = kingIn(s, cards, s.who * 4)
         if (
@@ -495,6 +495,11 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           mandateTarget(s, cards, king) !== undefined
         )
           s.mandateReady = 1 << king
+      }
+      {
+        delete s.ltMandate
+        const king = indices[s.who].find((j) => m[j].form === ltForms.divine && m[j].f)
+        if (king !== undefined) s.ltMandate = closingFormation(m, king)
       }
       if (remember && s.won < 0) trackStart(s)
     }
@@ -523,8 +528,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       }
       if (storm.remaining > 1) s.storm = { ...storm, remaining: storm.remaining - 1 }
       else {
-        if (revision >= STORM_RECALL_REVISION && !lost.length)
-          s.stormReadyTurn = s.turn + stormCooldownTurns
+        if (!lost.length) s.stormReadyTurn = s.turn + stormCooldownTurns
         changeWeather(defaultWeather, lost.length === 0)
       }
       if (lost.length === 2) {
@@ -552,6 +556,8 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       if (old >= 5) return false
       to = Math.max(0, to)
       if (to === old) return false
+      invalidateLtMain(j)
+      previewMove?.(j)
       delete h.swam
       if (to <= 4) {
         if (h.rescue) h.rescue = 'spent'
@@ -650,6 +656,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function rescue(j: number) {
       const h = m[j]
       if (s.won >= 0 || !canRescue(h) || cards[h.id].king) return
+      previewMove?.(j)
       clear(j)
       h.p = 2
       h.rescue = 'fresh'
@@ -658,7 +665,6 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
     function finish(next: Side) {
       s.ask = ''
       s.pending = null
-      delete s.pendingRevision
       s.pass = false
       s.at = next
       const q = s.reward
@@ -673,7 +679,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         b = act.b,
         r = castSkill(cards, act)
       if (r.type === 'I') {
-        s.announced ??= s.orders.slice()
+        s.announced ??= [false, false]
         s.announced[t] = true
         s.orders[t] = true
         if (log)
@@ -702,7 +708,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
                 r.name +
                 (act.a.length ? ' · ' + act.a.map(label).join(' + ') : ''),
           b === 4 || r.type === 'M' ? 'ult' : 'cast',
-          [j, ...act.a],
+          act.code === closeFormationCode ? all : [j, ...act.a],
           j,
           r.type === 'M' ? 'mandate' : undefined,
         )
@@ -714,7 +720,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       force(j, -r.cost)
       if (r.type === 'V') banish(j)
     }
-    function resolve(act: CastAction, blocked?: CastAction, effectRevision = revision) {
+    function resolve(act: CastAction, blocked?: CastAction) {
       const { i: j, code, a: list, hits } = act,
         [x, y] = list,
         owner = j < 0 ? opposite(t) : side(j)
@@ -732,7 +738,7 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       const intoLine = (k: number) => {
         if (val(other(k)) < 5) move(k, val(other(k)))
       }
-      if (log && !blocked)
+      if (log && !blocked && code !== closeFormationCode)
         log(
           'Thi triển ' + castSkill(cards, act).name,
           hits.length ? 'strike' : act.b === 4 ? 'ult' : 'spell',
@@ -750,7 +756,6 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       }
       const empty = () => own(j).filter((k) => val(k) >= 5).length
       ruleFor(code).resolve({
-        revision: effectRevision,
         state: s,
         men: m,
         cards,
@@ -783,19 +788,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         },
         setWeather: changeWeather,
         callStorm: (turns) => {
-          if (
-            effectRevision < PHUC_BAO_REVISION ||
-            s.won >= 0 ||
-            !canCallStorm(s, owner, effectRevision)
-          )
-            return
-          s.stormCalls = (s.stormCalls ?? 0) | (1 << owner)
+          if (s.won >= 0 || !canCallStorm(s)) return
           s.storm = { owner, remaining: turns, pulled: 0 }
           changeWeather('storm')
         },
         pullStorm: () => {
           const storm = stormOf(s)
-          if (effectRevision < PHUC_BAO_REVISION || !storm || !canPullStorm(s, owner)) return
+          if (!storm || !canPullStorm(s, owner)) return
           s.storm = {
             ...storm,
             remaining: storm.remaining - 1,
@@ -820,19 +819,23 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         if (log) log('Q chỉ định ' + label(i) + ' mở màn', 'order', [i])
         break
       case 'move': {
+        const law = m[i] && moveLaw(s, i)
         if (
           s.phase !== 'move' ||
           s.won !== -1 ||
           s.at !== s.who ||
           !canPush(s.cmd, i, (j) => m[j].p < 5) ||
           ![1, 2].includes(a.n) ||
-          m[i].p + a.n > 5
+          m[i].p + a.n > 5 ||
+          (law !== undefined && a.n !== 1)
         )
           throw Error('Cú chính không hợp lệ với lệnh hiện tại.')
         if (remember) s.recent = [...(s.recent ?? []).slice(-23), moveSignature(s, a)]
         fresh()
         const w = m[i],
-          to = w.p + a.n
+          to = w.p + a.n,
+          fromPair = mirrorAt(m, i)
+        if (law !== undefined) log?.('Bước gương · Cú chính đi 1 bước', 'spell', [i], law, 'law')
         if (log) log(seats[t] + ' đẩy chính ' + label(i) + ' ' + a.n + ' bước', 'order', [i])
         const dropped = move(i, to, 'pushed')
         s.phase = 'post'
@@ -840,6 +843,16 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         if (!dropped) {
           s.main = i
           s.steps = a.n
+          {
+            s.ltMain = fromPair ? { to, paired: true } : { to }
+            if (a.n === 1 && !cards[w.id].king && w.n < 3 && mirrorAt(m, i)) {
+              const source = ltPassiveSource(m, i)
+              if (source !== undefined) {
+                log?.('Dư âm · Tướng vừa ghép cặp nhận 1 Lực', 'spell', [i], source, 'passive')
+                force(i, 1)
+              }
+            }
+          }
         }
         s.cmd = nextCommand(t, i, a.n, to)
         if (log && dropped && s.won < 0)
@@ -905,14 +918,23 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           unit.promotedTurn = s.turn
           delete unit.usedUltimate
         }
-        if (log)
-          log(label(i) + ' · Thăng Vị thành ' + branch.name + ' · ' + branch.tag, 'promote', [i], i)
-        finish(branch.id === xpForms.emperor ? t : opposite(t))
+        if (log) log(label(i) + ' · Thăng Vị thành ' + branch.name, 'promote', [i], i)
+        if (branch.id === ltForms.emperor) {
+          const mandate: CastAction = {
+            kind: 'cast',
+            i,
+            b: 0,
+            code: closeFormationCode,
+            a: [],
+            hits: [],
+          }
+          pay(mandate)
+          resolve(mandate)
+        }
+        finish(branch.id === xpForms.emperor || branch.id === ltForms.emperor ? t : opposite(t))
         break
       }
       case 'reset': {
-        // v46 saves can have a publicly declared order without the separate history flag.
-        if (!s.announced && s.orders.some(Boolean)) s.announced = s.orders.slice()
         const w = m[i]
         s.seals[t]--
         w.p = 0
@@ -977,12 +999,13 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
           m[i].swam = true
           log?.(label(i) + ' bơi né ' + castSkill(cards, pending).name, 'swim', [i])
         }
-        resolve(pending, undefined, Math.min(revision, s.pendingRevision ?? TU_SAC_REVISION))
+        resolve(pending)
         finish(t)
         break
       }
       case 'cast':
-        if (s.xpRules && remember && a.b > 0 && a.i >= 0 && !a.hits.length && !s.ask)
+        if (a.code === closeFormationCode) throw Error('Khép Trận tự khai khi lên Thiên Đế.')
+        if (remember && a.b > 0 && a.i >= 0 && !a.hits.length && !s.ask)
           s.recentCasts = [...(s.recentCasts ?? []).slice(-15), castSignature(s, a)]
         pay(a)
         if (s.ask === 'block') {
@@ -1002,7 +1025,6 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
         } else {
           s.pass = false
           s.pending = a
-          if (revision >= COMBO_REVISION) s.pendingRevision = revision
           s.at = opposite(t)
           s.ask = ruleFor(a.code).chooseVictim ? 'fork' : 'block'
         }
@@ -1021,14 +1043,18 @@ export function createArena(books: SetInfo[], revision: number = RULES_REVISION)
       s.men.map((u) => [u.p, u.n, u.f, u.known, u.form]),
     )
     const fields = s.fields?.length && fieldKey(s)
-    const xp = s.xpRules && s.men.map((m) => Number(!!m.usedUltimate)).join('')
+    const ultimates =
+      s.men.some((m) => m.usedUltimate) && s.men.map((m) => Number(!!m.usedUltimate)).join('')
     registerStart(
       s,
-      [key, fields, weatherKey(s, revision), xp, s.mandateReady].filter(Boolean).join('/'),
+      [key, fields, weatherKey(s), ultimates, s.mandateReady, s.ltMandate]
+        .filter(Boolean)
+        .join('/'),
     )
   }
   // Either player may claim before the first action. Declining is not a pass.
   function decideDraw(source: State, claim: boolean): State {
+    if (!currentRules(source)) throw Error(stoppedRulesText)
     if (
       !source.drawWindow ||
       source.drawWindow < 3 ||

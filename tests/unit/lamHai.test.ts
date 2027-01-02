@@ -10,8 +10,6 @@ import {
 } from '../../src/core/model.ts'
 import { formsOf } from '../../src/core/promotion.ts'
 import { createStrategists } from '../../src/core/ai.ts'
-import { replayArena } from '../../src/core/replay.ts'
-import { DAN_TRIEU_REVISION, LAM_HAI_REVISION } from '../../src/core/skills/types.ts'
 
 type Setup = {
   code: string
@@ -157,7 +155,7 @@ it('Từ Bơi né thật nối Nghe Sóng và Rẽ Sóng, đổi ô làm mất m
   let s = floodScenario()
   s = play(play(s, findCast(s, 'LH-V:0')), { kind: 'allow' })
   s = play(play(s, { kind: 'pass' }), { kind: 'pass' })
-  s = play(s, findCast(s, 'LT-V:1', [2]))
+  s = play(s, findCast(s, 'LT-P:1', [2]))
   s = play(s, { kind: 'swim', i: 2 })
   expect(s.men[2]).toMatchObject({ p: 2, swam: true, f: false })
   s = play(play(s, findCast(s, 'LH-T2:0')), { kind: 'allow' })
@@ -198,24 +196,11 @@ it('Kiểm loại sân của đúng phe, và AI chỉ nhận góc nhìn đã che
   s.seals[0] = 0
   s = play(play(s, findCast(s, 'LH-V:0')), { kind: 'allow' })
   s = play(play(s, { kind: 'pass' }), { kind: 'pass' })
-  s = play(s, findCast(s, 'LT-V:1', [2]))
+  s = play(s, findCast(s, 'LT-P:1', [2]))
   const view = E.visible(s, 0)
   expect(view.men[5].id).toBeNull()
   expect(createStrategists(E).think(view, 'LH', 0.1, 'normal').action).toEqual({
     kind: 'swim',
     i: 2,
   })
-})
-
-it('Phát lại qua mốc Dẫn triều và Lam Hải, kể cả khi Gọi Nước đang chờ đáp', () => {
-  const old = replayArena(E, DAN_TRIEU_REVISION)
-  const now = replayArena(E, LAM_HAI_REVISION)
-  const prior = scenario('ht-order')
-  const oldMove = old.legal(prior).find((a) => a.code === 'HT-V:0' && a.a?.[0] === 1)!
-  expect(old.step(old.step(prior, oldMove), { kind: 'allow' }).men[5].p).toBe(2)
-  const start = floodScenario()
-  const action = findCast(start, 'LH-V:0')
-  const saved = JSON.parse(JSON.stringify(now.step(start, action))) as State
-  expect(saved.pendingRevision).toBe(LAM_HAI_REVISION)
-  expect(now.step(saved, { kind: 'allow' })).toEqual(play(play(start, action), { kind: 'allow' }))
 })

@@ -39,7 +39,13 @@ function monitor(wide: boolean) {
   }
 }
 function mount() {
-  const match: Match = { s: scenario('XP-B'), me: 0, bot: 'LT', history: [], difficulty: 'normal' }
+  const match: Match = {
+    s: scenario('XP-THANH'),
+    me: 0,
+    bot: 'LT',
+    history: [],
+    difficulty: 'normal',
+  }
   app = createApp(Arena, { match })
   app.mount('#app')
   return match
@@ -94,7 +100,7 @@ it('Xem nhanh không mở hồ sơ, không phát lệnh và không làm lộ qu�
   const king = one('[data-lane="0"]')!
   king.dispatchEvent(new MouseEvent('mouseenter'))
   await vi.waitFor(() => expect(all('.court-skill')).toHaveLength(5))
-  expect(one('.court-readout')?.textContent).toContain('Vạn mã')
+  expect(one('.court-readout')?.textContent).toContain('Phá Quan')
   expect(one('.field-pop')).toBeNull()
   king.dispatchEvent(new MouseEvent('mouseleave'))
   one('[data-lane="4"]')!.dispatchEvent(new MouseEvent('mouseenter'))
@@ -115,7 +121,7 @@ it('Rê ngang không mở chiêu trễ, dùng bàn phím hiện ngay, rời tr�
     expect(one('.court-readout')).toBeNull()
     king.dispatchEvent(new FocusEvent('focusin'))
     await nextTick()
-    expect(one('.court-readout')?.textContent).toContain('Vạn mã')
+    expect(one('.court-readout')?.textContent).toContain('Phá Quan')
     app!.unmount()
     app = undefined
     expect(document.documentElement.classList.contains('in-match')).toBe(false)
@@ -198,7 +204,7 @@ it('Bảng đội hình chỉ gắn màu, ô và Lực cho thân phận người
   await nextTick()
   expect(all('.battle-roster .seen-lane')).toHaveLength(4)
   expect(all('.battle-roster .unseen-lane')).toHaveLength(0)
-  expect(one('.battle-roster')!.textContent).toContain('Gốc · 3 Lực')
+  expect(one('.battle-roster')!.textContent).toContain('Ô 1 · 3 Lực')
   expect(JSON.stringify(m.s)).toBe(initial)
 })
 it('Từ Tùy chọn trận có thể đọc đủ bảy nhóm hướng dẫn và trở lại menu', async () => {
@@ -220,7 +226,7 @@ it('Từ Tùy chọn trận có thể đọc đủ bảy nhóm hướng dẫn v�
 })
 it('Kết quả giữ đúng số Ấn của từng phe và số lượt đã chơi', async () => {
   monitor(false)
-  const s = scenario('XP-B')
+  const s = scenario('XP-THANH')
   s.won = 0
   s.turn = 17
   s.seals = [1, 0]
@@ -275,10 +281,9 @@ it('Kéo trên huy hiệu, chụm, lăn, căn lại và bấm chọn tách riên
     onPromote: promote,
     live: true,
     force: 3,
-    legacyXp: true,
   })
   app.mount('#app')
-  const node = one('[data-form="XP-B"]')!
+  const node = one('[data-form="XP-THANH"]')!
   const map = one('.sky-map')!
   const plane = one('.sky-plane')!
   const pointer = (el: HTMLElement, type: string, id: number, x: number, y: number) =>
@@ -314,7 +319,8 @@ it('Kéo trên huy hiệu, chụm, lăn, căn lại và bấm chọn tách riên
   await paint()
   expect(parseFloat(one('.zoom-tools span')!.textContent!)).toBeLessThan(150)
   one('[aria-label="Vừa toàn cây"]')!.click()
-  expect(plane.style.transform).toBe(start)
+  expect(parseFloat(one('.zoom-tools span')!.textContent!)).toBeGreaterThan(0)
+  expect(plane.style.transform).not.toBe(start)
   pointer(node, 'down', 4, 30, 90)
   pointer(node, 'move', 4, 31, 92)
   pointer(node, 'up', 4, 31, 92)
@@ -323,42 +329,42 @@ it('Kéo trên huy hiệu, chụm, lăn, căn lại và bấm chọn tách riên
   expect(node.getAttribute('aria-pressed')).toBe('true')
   expect(promote).not.toHaveBeenCalled()
   one('.sky-commit button')!.click()
-  expect(promote).toHaveBeenCalledExactlyOnceWith('XP-B')
+  expect(promote).toHaveBeenCalledExactlyOnceWith('XP-THANH')
 })
 it('Đọc Vua sau Thăng Vị vẫn xem được gốc, không nhảy sang nhánh khác khi tra cứu', async () => {
-  app = createApp(SkillBook, { id: 'LT-A', live: true })
+  app = createApp(SkillBook, { id: 'LT-V-SV', live: true })
   app.mount('#app')
-  expect(one('[aria-current="true"]')?.dataset.form).toBe('LT-A')
-  one('[data-form="LT-B"]')!.click()
+  expect(one('[aria-current="true"]')?.dataset.form).toBe('LT-V-SV')
+  one('[data-form="LT-V-TD"]')!.click()
   await nextTick()
-  expect(one('.sky-node[aria-pressed="true"]')?.dataset.form).toBe('LT-B')
-  expect(one('[aria-current="true"]')?.dataset.form).toBe('LT-A')
+  expect(one('.sky-node[aria-pressed="true"]')?.dataset.form).toBe('LT-V-TD')
+  expect(one('[aria-current="true"]')?.dataset.form).toBe('LT-V-SV')
   expect(one('.sky-commit')).toBeNull()
   expect(one('.profile-tabs')).toBeNull()
   expect(one('.unit-origin')).toBeNull()
   one('.sky-heading button')!.click()
   await nextTick()
-  expect(all('.codex-compare article')).toHaveLength(3)
+  expect(all('.codex-compare article')).toHaveLength(4)
 })
 it('Toàn cảnh tướng mở đúng bậc, đóng bảng và giữ nguyên chiêu đang xem', async () => {
   const cast = vi.fn()
-  app = createApp(SkillBook, { id: 'LT-P', live: true, onCast: cast, status: () => '' })
+  app = createApp(SkillBook, { id: 'TC-S', live: true, onCast: cast, status: () => '' })
   app.mount('#app')
   expect(all('.sky-node')).toHaveLength(1)
-  expect(all('.sky-skill')).toHaveLength(4)
   one('.sky-expand')!.click()
   await nextTick()
+  expect(all('.sky-skill')).toHaveLength(4)
   expect(one('.sky-panel')).toBeNull()
   all('.sky-skill')[3].click()
   await nextTick()
-  expect(one('.rune-row [aria-pressed="true"]')?.textContent).toContain('Đại án')
+  expect(one('.rune-row [aria-pressed="true"]')?.textContent).toContain('Thư cuối')
   expect(one('.sky-commit')).toBeNull()
   one('.sky-dismiss')!.click()
   await nextTick()
   expect(one('.sky-panel')).toBeNull()
   one('.sky-node')!.click()
   await nextTick()
-  expect(one('.rune-row [aria-pressed="true"]')?.textContent).toContain('Đại án')
+  expect(one('.rune-row [aria-pressed="true"]')?.textContent).toContain('Thư cuối')
   expect(cast).not.toHaveBeenCalled()
 })
 it('Vách hồ sơ đổi độ rộng bằng bàn phím và giữ mức kéo khi quay lại từ toàn cảnh', async () => {
@@ -404,26 +410,26 @@ it('Toàn cảnh phân biệt nhánh khóa, đủ điều kiện và xác nhận
   app = createApp(SkillBook, {
     id: 'XP-V',
     force: 2,
-    legacyXp: true,
-    check: (id: string) => (id === 'XP-A' ? '' : 'Cần ít nhất 3 Lực.'),
+
+    check: (id: string) => (id === 'XP-THANH' ? '' : 'Cần ít nhất 3 Lực.'),
     onPromote: promote,
   })
   app.mount('#app')
   one('.sky-expand')!.click()
   await nextTick()
-  one('[data-form="XP-B"]')!.click()
+  one('[data-form="XP-THAN"]')!.click()
   await nextTick()
   expect(one('.sky-condition.locked')).toBeTruthy()
   expect(one('.sky-commit button:disabled')).toBeTruthy()
   one('.sky-shade')!.click()
   await nextTick()
   expect(one('.sky-panel')).toBeNull()
-  one('[data-form="XP-A"]')!.click()
+  one('[data-form="XP-THANH"]')!.click()
   await nextTick()
-  expect(all('.sky-condition.ready .required')).toHaveLength(2)
+  expect(all('.sky-condition.ready .required')).toHaveLength(3)
   expect(promote).not.toHaveBeenCalled()
   one('.sky-commit button')!.click()
-  expect(promote).toHaveBeenCalledExactlyOnceWith('XP-A')
+  expect(promote).toHaveBeenCalledExactlyOnceWith('XP-THANH')
 })
 
 function mockScreen(mode: 'standard' | 'webkit' | 'denied' | 'unavailable') {

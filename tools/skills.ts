@@ -1,8 +1,7 @@
 import ts from 'typescript'
 import fs from 'node:fs'
 import path from 'node:path'
-import { allBranches } from '../src/core/promotion.ts'
-import { legacyXp } from '../src/core/xungPhong.ts'
+import { branches } from '../src/core/promotion.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
 import rules from '../src/data/rulesData.json' with { type: 'json' }
 import { skillRules } from '../src/core/skills/index.ts'
@@ -42,15 +41,7 @@ for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.ts'))
   visit(source)
 }
 const md = (x: string) => String(x).replaceAll('|', '\\|').replace(/\r?\n/g, ' ')
-for (const c of [
-  ...sets,
-  { id: 'TV', name: 'Thăng Vị', members: allBranches.filter((form) => !form.untilRevision) },
-  {
-    id: 'XP',
-    name: 'Xung Phong trong bản ghi trước luật 94',
-    members: [...legacyXp, ...allBranches.filter((form) => form.untilRevision)],
-  },
-]) {
+for (const c of [...sets, { id: 'TV', name: 'Thăng Vị', members: branches }]) {
   body.push(
     '## ' + c.name + ' · ' + c.id,
     '',
@@ -83,8 +74,9 @@ for (const c of [
 }
 for (const key of Object.keys(skillRules))
   if (!registered.has(key)) throw Error('Có luật nhưng thiếu thẻ ' + key)
+const count = registered.size
 const title = [
-  '# Chỉ mục ' + registered.size + ' chiêu',
+  '# Chỉ mục ' + count + ' chiêu',
   '',
   'Tạo từ mã nguồn bằng `npm run skills`. Cột cuối dẫn đến cặp `targets` và `resolve` của từng mã trong `src/core/skills/`. Phí Lực tách biệt với ngưỡng Lực để mở chiêu.',
   '',
@@ -92,4 +84,4 @@ const title = [
 const output = path.join(root, 'docs', 'SKILLS.md')
 fs.mkdirSync(path.dirname(output), { recursive: true })
 fs.writeFileSync(output, [...title, ...body].join('\n') + '\n')
-console.log(registered.size + ' chiêu khớp thẻ, điều kiện và hiệu ứng.')
+console.log(count + ' chiêu khớp thẻ, điều kiện và hiệu ứng.')

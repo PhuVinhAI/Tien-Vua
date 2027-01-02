@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 import type { Battle } from '../../src/features/pvp/protocol'
 import type { Online } from '../../src/features/pvp/useRoom'
-import { replayArena } from '../../src/core/replay'
-import { TU_SAC_REVISION } from '../../src/core/skills/types'
+
 import { createApp, ref, shallowRef, nextTick, type App, type ShallowRef } from 'vue'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { E, specificCaption, type Frame, type Match } from '../../src/features/duel/match'
@@ -20,7 +19,7 @@ import {
 import { roleBadges } from '../../src/features/duel/targeting'
 import { initial, scenario, type Preset } from '../../studio/scenarios'
 import { prefix } from '../../src/domain/storage'
-import road from '../fixtures/v47-van-ma.json'
+
 import Arena from '../../src/features/duel/Arena.vue'
 let app: App | undefined
 function game(id: Preset): Match {
@@ -61,7 +60,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 it('Phân biệt chuyển quyền, cú chính, lượt sau và cho qua theo bước thật của luật', () => {
-  const s = game('XP-B').s
+  const s = game('XP-THANH').s
   for (const phase of ['pre', 'post'] as const)
     for (const pass of [false, true]) {
       const before = { ...s, pass, phase }
@@ -78,7 +77,7 @@ it('Bơi né gắn hoạt ảnh và huy hiệu vào đúng ô, giữ huy hiệu 
   m.s = E.step(E.step(m.s, order), { kind: 'allow' })
   const pass = { kind: 'pass' } as const
   m.s = E.step(E.step(m.s, pass), pass)
-  const attack = E.legal(m.s).find((a) => a.code === 'LT-V:1' && a.a[0] === 2)!
+  const attack = E.legal(m.s).find((a) => a.code === 'LT-P:1' && a.a[0] === 2)!
   m.s = E.step(m.s, attack)
   await mount(m)
 
@@ -100,8 +99,8 @@ it('Bơi né gắn hoạt ảnh và huy hiệu vào đúng ô, giữ huy hiệu 
   expect(get(cell + ' .swim-mark:not(.arriving)')).toBeTruthy()
   expect(get('.swim-wake')).toBeNull()
 })
-it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích của Chọc thủng', async () => {
-  const m = game('XP-B')
+it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích của Bắt Trớn', async () => {
+  const m = game('XP-THANH')
   m.s.turn = 19
   m.s.cmd = 2
   m.s.men.forEach((u, i) => {
@@ -114,10 +113,10 @@ it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích c
   await tap('[data-lane="0"] .dv-here')
   expect(text('.fixed-command .dv-color')).toContain('P · Xanh dương')
   expect(get('.field-pop.skill-menu .piece-skills')).toBeTruthy()
-  expect(text('.quick-rune:nth-child(2) .rune-lock')).toContain('ô 1–3')
+  expect(text('.quick-rune:nth-child(2) .rune-lock')).toContain('đường đánh sau Cú chính')
   await tap('.quick-rune:nth-child(2)')
-  expect(text('dialog')).toContain('Chọc thủng')
-  expect(text('.skill-preview-lock')).toContain('ô 1–3')
+  expect(text('dialog')).toContain('Bắt Trớn')
+  expect(text('.skill-preview-lock')).toContain('đường đánh sau Cú chính')
   expect(get('.skill-preview-use:disabled')).toBeTruthy()
   expect(get('dialog .rune-row')).toBeNull()
 })
@@ -199,7 +198,11 @@ it('Xem +1 và +2 đổi cả ô đáp lẫn lệnh tại vị trí xác nhận'
   expect(m.playing).toBeUndefined()
 })
 it('Đích tự chọn không bị xóa khi chạm lại, bấm lùi hoặc mở hồ sơ', async () => {
-  const m = game('XP-B')
+  const m = game('seal')
+  m.s = initial('TC', 'LT')
+  Object.assign(m.s, { phase: 'pre', at: 0, cmd: 0 })
+  m.s.men[2].n = 2
+  m.s.men[6].p = 2
   await mount(m)
   await tap('[data-lane="2"] .dv-road')
   await useSkill('.quick-rune.usable')
@@ -211,15 +214,16 @@ it('Đích tự chọn không bị xóa khi chạm lại, bấm lùi hoặc mở
   await tap('.tray-commit')
   expect(m.playing).toMatchObject({ kind: 'cast', a: [6] })
 })
-it('Vai trò trên cầu đi theo thứ tự chọn của Tách trận', async () => {
-  const m = game('XP-B')
-  Object.assign(m.s.men[0], { form: 'XP-B', known: true, f: true })
+it('Vai trò trên cầu đi theo thứ tự chọn của Đồng án', async () => {
+  const m = game('lt-judgment')
+  m.s.men[0].p = m.s.men[1].p = 3
+  m.s.men[3].n = 2
   await mount(m)
-  await tap('[data-lane="0"] .dv-road')
-  await useSkill('.quick-rune.usable')
-  expect(text('[data-lane="4"] .lane-role')).toContain('1 · Lùi')
+  await tap('[data-lane="3"] .dv-road')
+  await useSkill('.quick-rune:nth-child(3)')
+  expect(text('[data-lane="4"] .lane-role')).toContain('1 · Đẩy 2')
   await tap('[data-lane="4"] .dv-road')
-  expect(text('[data-lane="5"] .lane-role')).toContain('2 · Đẩy')
+  expect(text('[data-lane="5"] .lane-role')).toContain('2 · Đẩy 1')
   await tap('[data-lane="5"] .dv-road')
   expect(get('.tray-commit')).toBeTruthy()
   await tap('.tray-back')
@@ -232,7 +236,7 @@ it('Chiêu đang tới đi kèm đích, tất cả cách đáp hợp lệ và b�
   m.s.seals[1] = 1
   m.s.men[5].n = 3
   await mount(m)
-  expect(text('.turn-seal')).toContain('Phá thế')
+  expect(text('.turn-seal')).toContain('Xuyên Cầu')
   expect(text('.response-bar')).toContain('Nhân Vương')
   const guards = responses(E.legal(m.s))
   expect(guards.length).toBeGreaterThan(1)
@@ -248,7 +252,7 @@ it('Chiêu đang tới đi kèm đích, tất cả cách đáp hợp lệ và b�
   expect(m.playing).toBeUndefined()
 })
 it('Tắt tiếng từ sân, nhịp quan trọng có thời gian đọc ở tốc độ cao', async () => {
-  await mount(game('XP-B'))
+  await mount(game('XP-THANH'))
   await tap('.quick-sound')
   expect(get('[aria-label="Bật âm"]')).toBeTruthy()
   expect(localStorage.getItem(prefix + 'duel-silent')).toBe('true')
@@ -285,7 +289,7 @@ it('Đọc lại từ lượt trước tới nước rơi sau khi mở lại vá
   expect(JSON.stringify(restoreMatch())).toBe(before)
 })
 it('Có thể nhảy từ đầu một lượt qua lượt kế, đến đúng nước, và cắt lượt cũ an toàn', () => {
-  const m = game('XP-B')
+  const m = game('XP-THANH')
   m.s.turn = 18
   for (let j = 0; j < 10; j++) {
     const action = E.legal(m.s).find((a) => a.kind === (m.s.phase === 'move' ? 'move' : 'pass'))!
@@ -300,28 +304,6 @@ it('Có thể nhảy từ đầu một lượt qua lượt kế, đến đúng n
   trimRecording(m)
   expect(framesFrom(m, 18)).toHaveLength(0)
   expect(framesFrom(m, 19)[0].fx).toBe('pass')
-})
-
-it('Phát lại 153 thao tác và cả hai lần Vạn mã khớp với từng nhịp khi đấu', () => {
-  const p = ['XP-V', 'XP-T', 'LT-H', 'TC-S'],
-    q = ['XP-V', 'XP-T', 'XP-G', 'XP-K']
-  const m = { ...game('XP-B'), s: E.init([p, q], [...p, ...q]) }
-  delete m.s.xpRules
-  const expected: string[] = []
-  let start15 = -1
-  for (const event of road) {
-    const a = E.legal(m.s).find((t) => JSON.stringify(t) === JSON.stringify(event))!
-    if (m.s.turn === 15 && start15 === -1) start15 = expected.length
-    recordAction(m, a)
-    m.s = E.step(m.s, a, [], (s, text, fx) => expected.push([s.turn, fx, text].join('/')))
-  }
-  const saved = JSON.parse(JSON.stringify(m)) as Match
-  const from = (n: number) =>
-    framesFrom(saved, n).map((f) => [f.state.turn, f.fx, f.text].join('/'))
-  expect(from(1)).toEqual(expected)
-  expect(start15).toBeGreaterThan(0)
-  expect(from(15)).toEqual(expected.slice(start15))
-  expect(saved).toEqual(JSON.parse(JSON.stringify(m)))
 })
 
 for (const own of [false, true])
@@ -430,7 +412,7 @@ it.each(['block', 'move'] as const)(
     const match = game('block')
     match.me = 0
     if (phase === 'move') {
-      match.s = game('XP-B').s
+      match.s = game('XP-THANH').s
       match.s.phase = 'move'
       match.s.at = match.s.who = 1
     }
@@ -439,7 +421,7 @@ it.each(['block', 'move'] as const)(
       phase === 'block' ? 'Đối thủ · Đáp chiêu' : 'Đối thủ · Cú chính',
     )
     if (phase === 'block') {
-      expect(text('.incoming-spell')).toContain('Phá thế')
+      expect(text('.incoming-spell')).toContain('Xuyên Cầu')
       expect(text('.waiting-cue')).toBe('Chờ đáp chiêu')
       expect(get('.reply-choices')).toBeNull()
     } else {
@@ -509,7 +491,7 @@ it('PvP chuyển dấu sang bên đáp chiêu và giữ thời gian kết quả 
   vi.useRealTimers()
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
   vi.setSystemTime(100_000)
-  const m = game('XP-B')
+  const m = game('XP-THANH')
   m.online = true
   let remote!: ShallowRef<Battle>
   await mountOnline(m, undefined, (battle) => {
@@ -570,7 +552,7 @@ it('Lời nhắc theo quyền thật, không mời Kháng Chỉ khi hết Ấn',
   expect(playerDecision({ ...s, ask: 'gift' }, []).title).toBe('Trao Lực')
   expect(playerDecision({ ...s, ask: 'fork' }, []).detail).toContain('chịu đẩy')
   expect(playerDecision(initial(), []).title).toBe('Chọn màu')
-  const m = game('XP-B').s
+  const m = game('XP-THANH').s
   expect(playerDecision(m, E.legal(m)).detail).toContain('nhường quyền')
   for (const phase of ['pre', 'post'] as const) {
     const decision = playerDecision({ ...m, phase, pass: true, who: 1, at: 0 }, E.legal(m))
@@ -582,7 +564,7 @@ it.each(['block', 'move'] as const)('Đấu máy phân biệt lúc máy chọn %
   const m = game('block')
   m.me = 0
   if (phase === 'move') {
-    m.s = game('XP-B').s
+    m.s = game('XP-THANH').s
     m.s.phase = 'move'
     m.s.at = m.s.who = 1
   }
@@ -590,7 +572,7 @@ it.each(['block', 'move'] as const)('Đấu máy phân biệt lúc máy chọn %
   expect(text('.turn-meta strong')).toBe(phase === 'block' ? 'Máy · Đáp chiêu' : 'Máy · Cú chính')
   if (phase === 'block') {
     expect(text('.waiting-cue')).toBe('Chờ đáp chiêu')
-    expect(text('.spell-origin')).toContain('Phá thế')
+    expect(text('.spell-origin')).toContain('Xuyên Cầu')
     expect(get('.reply-choices')).toBeNull()
   } else {
     expect(text('.dv-caption')).toContain('Máy đang tính cú đẩy chính')
@@ -608,17 +590,18 @@ it.each([0, 1] as const)('Chấm son giữ kín quân ẩn và đổi lời nh�
   s.cmd = 0
   const i = s.men.findIndex((u) => u.id === 'LT-H')
   s.men[i].p = 2
+  s.men[3].p = s.men[7].p = 2
   const action = E.legal(s).find((a) => a.kind === 'cast' && a.code === 'LT-H:0' && a.a[0] === 3)!
   m.s = E.step(s, action)
   await mountOnline(m)
   expect(text('.turn-meta strong')).toBe(me ? 'Bạn · Đáp chiêu' : 'Đối thủ · Đáp chiêu')
   expect(text('.spell-origin')).toContain('Họa sư')
-  expect(text('.spell-effect')).toContain('Cùng hàng với Họa sư · +1 Lực')
+  expect(text('.spell-effect')).toContain('Đồng minh ghép cặp +1 Lực')
   expect(text('.spell-target')).toContain(me ? 'Quân ẩn' : 'Phán quan')
   if (!me) return
   expect(text('.incoming-spell')).not.toContain('Phán quan')
   await tap('.incoming-spell')
-  expect(text('dialog')).toContain('Chọn 1 đồng minh khác hàng')
+  expect(text('dialog')).toContain('Chọn một đồng minh trong cặp ngang')
   expect(text('.turn-report')).toContain('Quân ẩn')
   expect(text('.turn-report')).not.toContain('Phán quan')
   await tap('dialog .modal-close')
@@ -629,19 +612,19 @@ it.each([0, 1] as const)('Chấm son giữ kín quân ẩn và đổi lời nh�
 })
 
 it('Không làm mất số bước hoặc vai trò từng đích trên thanh chiêu', () => {
-  const s = game('XP-B').s
+  const s = game('XP-THANH').s
   const cast = { kind: 'cast', i: 0, b: 0, code: 'TC-V:0', distance: 2, a: [1], hits: [] } as const
   expect(specificCaption(s, { ...cast, a: [1], hits: [] })).toContain('Lùi 2 bước')
   expect(
-    specificCaption(s, { ...cast, code: 'XP-B:0', distance: undefined, a: [1, 5], hits: [5] }),
-  ).toMatch(/Lùi P .*Đẩy Q /)
+    specificCaption(s, { ...cast, code: 'LT-P:2', distance: undefined, a: [4, 5], hits: [4, 5] }),
+  ).toMatch(/Đẩy 2 .*Đẩy 1 /)
 })
 
 it.each(['Đấu máy', 'PvP'])(
   '%s · Vương Uy hiện thẻ ngay cả khi không mở lượt đáp',
   async (mode) => {
     const m = game('ult')
-    const a = E.legal(m.s).find((a) => a.code === 'XP-V:4')!
+    const a = E.legal(m.s).find((a) => a.code === 'XP-V94:4')!
     if (mode === 'Đấu máy') {
       m.playing = a
       await mount(m)
@@ -652,12 +635,12 @@ it.each(['Đấu máy', 'PvP'])(
     }
     for (let i = 0; i < 5 && !get('.spell-rank'); i++) await tap('.beat-next')
     expect(text('.spell-rank')?.trim()).toBe('VU')
-    expect(text('.spell-origin')).toContain('Vạn mã')
-    expect(text('.spell-effect')).toContain('3 bước')
-    expect(document.querySelectorAll('.spell-many > span')).toHaveLength(2)
+    expect(text('.spell-origin')).toContain('Phá Quan')
+    expect(text('.spell-effect')).toContain('Đẩy vượt mép')
+    expect(text('.spell-target')).toContain('Q · Xanh nhạt')
     expect(get('.reply-choices')).toBeNull()
     await tap('.incoming-spell')
-    expect(text('dialog')).toContain('Vạn mã')
+    expect(text('dialog')).toContain('Phá Quan')
   },
 )
 it('Chiêu đáp hiển thị người chặn, không nhầm với chiêu đang chờ', async () => {
@@ -676,13 +659,14 @@ it('Chiêu đáp hiển thị người chặn, không nhầm với chiêu đang 
 for (const mode of ['Đấu máy', 'PvP']) {
   const render = mode === 'PvP' ? mountOnline : mount
   it(mode + ' · thẻ Chấm son chờ chọn đúng đích, xem chiêu và hủy không ra lệnh', async () => {
-    const m = game('XP-B')
+    const m = game('XP-THANH')
     m.s = initial('LT', 'XP')
     m.s.phase = 'pre'
     m.s.at = 0
     m.s.cmd = 0
     const i = m.s.men.findIndex((u) => u.id === 'LT-H')
     m.s.men[i].p = 2
+    for (const lane of [0, 3, 4, 7]) m.s.men[lane].p = 2
     const before = JSON.stringify(m.s)
     await render(m)
     await tap('[data-lane="' + i + '"] .dv-road')
@@ -712,25 +696,6 @@ for (const mode of ['Đấu máy', 'PvP']) {
     expect(get('.spell-preview')).toBeNull()
     expect(JSON.stringify(m.s)).toEqual(before)
   })
-  it(mode + ' · xem trước Tách trận theo từng lần chạm và lùi đích', async () => {
-    const m = game('XP-B')
-    Object.assign(m.s.men[0], { form: 'XP-B', known: true, f: true })
-    await render(m)
-    await tap('[data-lane="0"] .dv-road')
-    await useSkill('.quick-rune.usable')
-    expect(text('.spell-preview')).toContain('Chọn quân sẽ lùi')
-    expect(text('.spell-preview')).not.toContain('Q · Vàng')
-    await tap('[data-lane="4"] .dv-road')
-    expect(text('.spell-target')).toContain('Quân ẩn')
-    expect(text('.spell-preview')).toContain('Chọn quân sẽ bị đẩy')
-    expect(text('.spell-preview')).not.toContain('Q · Xanh nhạt')
-    await tap('[data-lane="5"] .dv-road')
-    expect(text('.spell-summary')).toContain('Lùi Q · Vàng · Đẩy Q · Xanh nhạt')
-    expect(get('.tray-commit')).toBeTruthy()
-    await tap('.tray-back')
-    expect(get('.tray-commit')).toBeNull()
-    expect(text('.spell-preview')).not.toContain('Q · Xanh nhạt')
-  })
   it(mode + ' · thẻ chiêu đáp thay cho thẻ của đối thủ cho tới khi hủy', async () => {
     const m = game('block')
     m.s.men[5].n = 3
@@ -739,12 +704,12 @@ for (const mode of ['Đấu máy', 'PvP']) {
     expect(text('.spell-preview')).toContain('Dựng khiên')
     expect(text('.spell-preview')).toContain('Nhân Vương')
     await tap('.tray-close')
-    expect(text('.response-bar')).toContain('Phá thế')
+    expect(text('.response-bar')).toContain('Xuyên Cầu')
   })
 }
 
 it.each(['Đấu máy', 'PvP'])('%s · Rút quân chỉ hiện số bước sau khi chọn cự ly', async (mode) => {
-  const m = game('XP-B')
+  const m = game('XP-THANH')
   m.s = initial('TC', 'XP')
   m.s.phase = 'pre'
   m.s.at = 0
@@ -790,23 +755,6 @@ it.each(['Đấu máy', 'PvP'])('%s · Dệt lối chọn riêng ô tiến và �
   expect(get('.tray-commit')).toBeTruthy()
   await tap('.tray-close')
   expect(m.s.men[0].p).toBe(1)
-})
-
-it('Tải trong hoạt ảnh Xử án đã chọn theo luật 86 vẫn chờ đáp với hai đích', async () => {
-  const m = game('open')
-  m.s = initial('LT', 'XP')
-  Object.assign(m.s, { phase: 'pre', at: 0, cmd: 0 })
-  Object.assign(m.s.men[3], { f: true, known: true, l: true })
-  m.s.men[4].p = m.s.men[5].p = 2
-  m.playing = replayArena(E, TU_SAC_REVISION)
-    .legal(m.s)
-    .find((a) => a.code === 'LT-P:0' && a.a?.join() === '4,5')!
-  await mount(m)
-  expect(m.playingRevision).toBe(TU_SAC_REVISION)
-  for (let beat = 0; beat < 5 && m.playing; beat++) await tap('.beat-next')
-  expect(m.s.ask).toBe('block')
-  expect(m.s.pending?.a).toEqual([4, 5])
-  expect(m.recording![0].revisions).toEqual([{ from: 0, revision: TU_SAC_REVISION }])
 })
 
 for (const mode of ['Đấu máy', 'PvP']) {
@@ -887,7 +835,7 @@ for (const mode of ['Đấu máy', 'PvP']) {
     await render(m)
     await tap('.tray-stop')
     expect(text('.order-preview .spell-origin')).toContain('Kháng Chỉ')
-    expect(text('.order-preview .spell-summary')).toContain('Phá thế')
+    expect(text('.order-preview .spell-summary')).toContain('Xuyên Cầu')
     expect(text('.spell-preview')).toContain('Ấn cuối')
     await tap('.tray-close')
     expect(m.s.seals[1]).toBe(1)

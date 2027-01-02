@@ -37,7 +37,7 @@ const list = computed(() =>
       <div>
         <strong>{{ r.name }}</strong>
         <small :class="{ decree: r.type === 'I' }">
-          {{ bname(b, r, activeUnit(s, i).name) }} · {{ costText(r) }}
+          {{ bname(b, r, activeUnit(s, i).id) }} · {{ costText(r) }}
         </small>
       </div>
     </div>

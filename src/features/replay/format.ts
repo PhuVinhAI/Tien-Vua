@@ -17,6 +17,8 @@ import {
   type WeatherId,
 } from '../../core/weather.ts'
 import { formById } from '../../core/promotion.ts'
+import { choiceSide, fixedBridge } from '../../core/orders.ts'
+import { currentRules, RULES_REVISION } from '../../core/skills/types.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
 // Lineups are fixed throughout a match. Store them once with the result and keep
@@ -39,11 +41,10 @@ export type ReplayBoard = {
   fields?: readonly FieldEffect[]
   weather?: WeatherId
   storm?: Readonly<Storm>
-  stormCalls?: number
   stormReadyTurn?: number
   stormDraw?: true
-  xpRules?: true
-  xpUlt?: number
+  winReason?: State['winReason']
+  peerUlt?: number
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -58,13 +59,22 @@ export type ReplayBeat = {
 }
 export type ReplayHeader = {
   id: string
+  rulesRevision?: number
   mode: 'bot' | 'pvp'
   names: [string, string]
   endedAt: number | null
   elapsedMs?: number
   partial?: true
 }
+export type ReplaySummary = ReplayHeader & {
+  mine?: Side
+  won: Side | 2
+  turn: number
+  seals: [number, number]
+  firstTurn: number
+}
 export type ReplayArchive = ReplayHeader & {
+  rulesRevision: number
   teams: string[][]
   lineup: string[]
   beats: ReplayBeat[]
@@ -85,7 +95,7 @@ export function captureBoard(s: State): ReplayBoard {
   const fields = activeFields(s)
   const weather = weatherOf(s)
   const storm = stormOf(s)
-  const xpUlt = s.men.reduce((mask, man, i) => (man.usedUltimate ? mask | (1 << i) : mask), 0)
+  const peerUlt = s.men.reduce((mask, man, i) => (man.usedUltimate ? mask | (1 << i) : mask), 0)
   return {
     lanes: s.men.map<Lane>((m) => {
       const lane: Lane = [
@@ -111,11 +121,10 @@ export function captureBoard(s: State): ReplayBoard {
     ...(fields.length ? { fields } : {}),
     ...(weather !== defaultWeather ? { weather } : {}),
     ...(storm ? { storm } : {}),
-    ...(s.stormCalls ? { stormCalls: s.stormCalls } : {}),
     ...(stormCallWait(s) ? { stormReadyTurn: s.stormReadyTurn } : {}),
     ...(s.stormDraw ? { stormDraw: true as const } : {}),
-    ...(s.xpRules ? { xpRules: s.xpRules } : {}),
-    ...(xpUlt ? { xpUlt } : {}),
+    ...(s.winReason ? { winReason: s.winReason } : {}),
+    ...(peerUlt ? { peerUlt } : {}),
   }
 }
 
@@ -149,7 +158,12 @@ export function settledBeat(s: State, prior?: ReplayBeat) {
 }
 
 // Adapt public snapshots to the shared board without granting any legal actions.
-export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): State {
+export const outdatedReplayText = 'Replay dùng phiên bản luật khác và không thể phát.'
+export const outdatedReplay = (r: Pick<ReplayHeader, 'rulesRevision'>) => !currentRules(r)
+
+export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
+  if (outdatedReplay(archive)) throw Error(outdatedReplayText)
+  const { teams, lineup } = archive
   const men = b.lanes.map<Man>(([p, n, flags, used, form], i) => ({
     p,
     n,
@@ -159,12 +173,13 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     known: !!(flags & 2),
     f: !!(flags & 1),
     ...(flags & 4 ? { swam: true as const } : {}),
-    ...((b.xpUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
+    ...((b.peerUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
     d: '',
     l: false,
     r: -1,
   }))
   return {
+    rulesRevision: RULES_REVISION,
     teams,
     men,
     turn: b.turn,
@@ -186,16 +201,16 @@ export function displayBoard(b: ReplayBoard, { teams, lineup }: ReplayArchive): 
     ...(b.fields ? { fields: b.fields } : {}),
     ...(b.weather === undefined ? {} : { weather: b.weather }),
     ...(b.storm ? { storm: b.storm } : {}),
-    ...(b.stormCalls ? { stormCalls: b.stormCalls } : {}),
     ...(b.stormReadyTurn ? { stormReadyTurn: b.stormReadyTurn } : {}),
     ...(b.stormDraw ? { stormDraw: b.stormDraw } : {}),
-    ...(b.xpRules ? { xpRules: b.xpRules } : {}),
+    ...(b.winReason ? { winReason: b.winReason } : {}),
   }
 }
 
 const fileFormat = 'tien-vua/replay-1'
 export const replayFileLimit = 32 * 1024 * 1024
 export function encodeReplays(replays: ReplayArchive[]) {
+  if (replays.some(outdatedReplay)) throw Error(outdatedReplayText)
   return JSON.stringify({ format: fileFormat, replays })
 }
 
@@ -306,11 +321,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     fields,
     weather,
     storm,
-    stormCalls,
     stormReadyTurn,
     stormDraw,
-    xpRules,
-    xpUlt,
+    winReason,
+    peerUlt,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -320,7 +334,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     !side(at) ||
     !member(phases, phase) ||
     !member(asks, ask) ||
-    !integer(cmd, -1, 11) ||
+    typeof cmd !== 'number' ||
+    (cmd !== -1 && !fixedBridge(cmd) && choiceSide(cmd) === null) ||
     !Array.isArray(seals) ||
     seals.length !== 2 ||
     !integer(seals[0], 0, 3) ||
@@ -330,12 +345,11 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (won !== -1 && won !== 2 && !side(won)) ||
     (draw !== undefined && !integer(draw, 3, Number.MAX_SAFE_INTEGER)) ||
     (weather !== undefined && !isWeatherId(weather)) ||
-    (stormCalls !== undefined && !integer(stormCalls, 1, 3)) ||
     (stormReadyTurn !== undefined &&
       (weather === 'storm' || !integer(stormReadyTurn, turn + 1, turn + stormCooldownTurns))) ||
     (stormDraw !== undefined && (stormDraw !== true || won !== 2)) ||
-    (xpRules !== undefined && xpRules !== true) ||
-    (xpUlt !== undefined && (!xpRules || !integer(xpUlt, 1, 255))) ||
+    (winReason !== undefined && (winReason !== 'closeFormation' || !side(won))) ||
+    (peerUlt !== undefined && !integer(peerUlt, 1, 255)) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
@@ -343,14 +357,7 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
   if (weather === 'storm') {
     if (!record(storm)) return invalid()
     const { owner, remaining, pulled } = storm
-    if (
-      !side(owner) ||
-      !integer(remaining, 1, 3) ||
-      !integer(pulled, 0, 3) ||
-      !stormCalls ||
-      !(stormCalls & (1 << owner))
-    )
-      return invalid()
+    if (!side(owner) || !integer(remaining, 1, 3) || !integer(pulled, 0, 3)) return invalid()
     activeStorm = { owner, remaining, pulled }
   }
   return {
@@ -369,11 +376,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(fields === undefined ? {} : { fields: readFields(fields, turn) }),
     ...(weather === undefined ? {} : { weather }),
     ...(activeStorm ? { storm: activeStorm } : {}),
-    ...(stormCalls ? { stormCalls } : {}),
     ...(stormReadyTurn ? { stormReadyTurn } : {}),
     ...(stormDraw ? { stormDraw } : {}),
-    ...(xpRules ? { xpRules } : {}),
-    ...(xpUlt ? { xpUlt } : {}),
+    ...(winReason ? { winReason } : {}),
+    ...(peerUlt ? { peerUlt } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {
@@ -404,9 +410,9 @@ function readBeat(value: unknown, lineup: string[]): ReplayBeat {
     ...(farewell ? { farewell } : {}),
   }
 }
-function readReplay(value: unknown): ReplayArchive {
+function readHeader(value: unknown): ReplayHeader {
   if (!record(value)) return invalid()
-  const { id, mode, names, endedAt, elapsedMs, partial, teams, lineup, beats } = value
+  const { id, rulesRevision, mode, names, endedAt, elapsedMs, partial } = value
   if (
     typeof id !== 'string' ||
     !/^[0-9a-f]{32}$/.test(id) ||
@@ -418,6 +424,35 @@ function readReplay(value: unknown): ReplayArchive {
     (endedAt !== null && !integer(endedAt, 0, 8.64e15)) ||
     (elapsedMs !== undefined && !integer(elapsedMs, 0, Number.MAX_SAFE_INTEGER)) ||
     (partial !== undefined && partial !== true) ||
+    (rulesRevision !== undefined && !integer(rulesRevision, 1, Number.MAX_SAFE_INTEGER))
+  )
+    return invalid()
+  return {
+    id,
+    mode,
+    names: [names[0], names[1]],
+    endedAt,
+    ...(rulesRevision !== undefined ? { rulesRevision } : {}),
+    ...(partial ? { partial } : {}),
+    ...(elapsedMs !== undefined ? { elapsedMs } : {}),
+  }
+}
+function readReplay(value: unknown, keepOutdated: boolean): ReplayArchive | ReplaySummary {
+  const header = readHeader(value)
+  if (!record(value)) return invalid()
+  const { teams, lineup, beats } = value
+  if (!currentRules(header)) {
+    if (!keepOutdated) throw Error(outdatedReplayText)
+    if (header.rulesRevision !== undefined && header.rulesRevision > RULES_REVISION)
+      throw Error('Hãy cập nhật game để nhập replay này.')
+    // Keep the catalogue entry only. The obsolete board is never decoded.
+    if (!Array.isArray(beats) || !beats.length) return invalid()
+    const first = beats[0]?.board
+    const last = beats.at(-1)?.board
+    if (!selectedSummary(first, last)) return invalid()
+    return { ...header, firstTurn: first.turn, turn: last.turn, won: last.won, seals: last.seals }
+  }
+  if (
     !Array.isArray(beats) ||
     !beats.length ||
     !Array.isArray(teams) ||
@@ -444,19 +479,29 @@ function readReplay(value: unknown): ReplayArchive {
   )
     return invalid()
   return {
-    id,
-    mode,
-    names: [names[0], names[1]],
-    endedAt,
+    ...header,
     teams,
     lineup,
     beats: frames,
-    ...(partial ? { partial } : {}),
-    ...(elapsedMs !== undefined ? { elapsedMs } : {}),
   }
 }
 
-export function decodeReplays(text: string): ReplayArchive[] {
+function selectedSummary(first: unknown, last: unknown) {
+  return (
+    record(first) &&
+    record(last) &&
+    integer(first.turn, 1, Number.MAX_SAFE_INTEGER) &&
+    integer(last.turn, first.turn, Number.MAX_SAFE_INTEGER) &&
+    (side(last.won) || last.won === 2) &&
+    Array.isArray(last.seals) &&
+    last.seals.length === 2 &&
+    last.seals.every((n) => integer(n, 0, 3))
+  )
+}
+
+export function decodeReplays(text: string): ReplayArchive[]
+export function decodeReplays(text: string, keepOutdated: true): (ReplayArchive | ReplaySummary)[]
+export function decodeReplays(text: string, keepOutdated = false) {
   if (text.length > replayFileLimit) throw Error('Tệp replay vượt quá 32 MB.')
   let data: unknown
   try {
@@ -471,5 +516,5 @@ export function decodeReplays(text: string): ReplayArchive[] {
     !data.replays.length
   )
     return invalid()
-  return data.replays.map(readReplay)
+  return data.replays.map((value) => readReplay(value, keepOutdated))
 }

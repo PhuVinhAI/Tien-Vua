@@ -1,23 +1,17 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 import type { WeatherId } from '../weather.ts'
-export const TU_SAC_REVISION = 86
-export const COMBO_REVISION = 87
-export const HOI_TRIEU_REVISION = 88
-export const HOI_TRIEU_BALANCE_REVISION = 89
-export const DAN_TRIEU_REVISION = 90
-export const LAM_HAI_REVISION = 91
-export const PHUC_BAO_REVISION = 92
-export const STORM_RECALL_REVISION = 93
-export const XUNG_PHONG_REVISION = 94
-export const RULES_REVISION = XUNG_PHONG_REVISION
+export const RULES_REVISION = 95
+export const stoppedRulesText = 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.'
+export const currentRules = (data: {
+  rulesRevision?: number
+}): data is { rulesRevision: typeof RULES_REVISION } => data.rulesRevision === RULES_REVISION
 
 type Check = (index: number) => boolean
 type Position = (index: number) => number
 
 /** Queries see the current window. add() records ordered choices separately from push victims. */
 export interface TargetContext {
-  revision: number
   state: State
   men: Man[]
   cards: Record<string, Unit>
@@ -45,6 +39,7 @@ export interface TargetContext {
   same: (a: number, b: number) => boolean
   paired: (index: number, pool: number[]) => boolean
   previewRetreats: () => Set<number>
+  previewMoves: () => Set<number>
   add: (targets?: number[], hits?: number[], distance?: CastAction['distance']) => void
   one: (options: number[]) => void
   push: (options: number[]) => void
@@ -53,7 +48,6 @@ export interface TargetContext {
 
 /** Only the engine owns payment, priority, fall order, Hộ Giá and the animation log. */
 export interface EffectContext {
-  revision: number
   state: State
   men: Man[]
   cards: Record<string, Unit>

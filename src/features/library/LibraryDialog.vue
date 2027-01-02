@@ -4,7 +4,6 @@ import { page, modal, show, close, back, go } from '../../domain/navigation'
 import { group, by, units, levels, full, squad, reserves, recall } from '../../domain/catalog'
 import { createFromBook, createFromUnit } from '../formation/formation'
 import { desk, star } from '../../domain/desk'
-import { ideas } from '../../data/rulesData.json'
 import Modal from '../../ui/Modal.vue'
 import Icon from '../../ui/Icon.vue'
 import Ability from '../../ui/Ability.vue'
@@ -24,7 +23,6 @@ const titles = {
   basics: 'Chiêu gốc',
   compare: 'So sánh chiêu',
   skill: 'Chi tiết chiêu',
-  ideas: 'Ý tưởng mở rộng',
   pack: group(id)?.name || 'Chiêu cả pack',
   data: 'Quản lý dữ liệu',
   cooldown: 'Hồi theo đúng mốc Lực',
@@ -50,13 +48,6 @@ const ids = ref([
     @back="back"
   >
     <DataManager v-if="kind === 'data'" />
-    <template v-else-if="kind === 'ideas'">
-      <p>Những hướng thử sau này, chưa áp dụng vào luật đang chơi.</p>
-      <details v-for="[n, t] in ideas" :key="n">
-        <summary>{{ n }}</summary>
-        <p>{{ t }}</p>
-      </details>
-    </template>
     <Cooldown v-else-if="kind === 'cooldown'" />
     <textarea
       v-else-if="kind === 'copy'"

@@ -12,7 +12,7 @@
       "position": 1,
       "force": 2,
       "revealed": true,
-      "form": "Thần Vương"
+      "form": "Song Kích Vương"
     },
     "P2": {
       "id": "XP-T",
@@ -58,21 +58,21 @@
   },
   "laws": [
     {
-      "form": "Thần Vương",
+      "form": "Song Kích Vương",
       "card": {
         "name": "Lệch Hàng",
         "kind": "Hiệu lực toàn phe",
         "rank": "Thần Luật",
         "theme": "law",
         "source": "P1",
-        "when": "Áp dụng suốt khi Thần Vương còn trên cầu.",
+        "when": "Áp dụng suốt khi Song Kích Vương còn trên cầu.",
         "text": "Cùng hàng thường xét hai quân ở cùng số ô. Khi phe mình cấp Lực hoặc chặn hộ, yêu cầu cùng hàng cho phép đích lệch thêm đúng một hàng."
       }
     }
   ],
   "royalPassives": [
     {
-      "forms": ["Thánh Vương", "Thần Vương"],
+      "forms": ["Phá Quan Vương", "Song Kích Vương"],
       "card": {
         "name": "Dẫn Lối",
         "kind": "Thánh Tính kế thừa",
@@ -91,7 +91,7 @@
   "steps": [
     {
       "title": "Đầu lượt 9 · Thần Luật đang áp dụng",
-      "caption": "Bá Vương · Thần Vương ở ô 1. Kỵ binh và Triều Vương cùng hàng ô 3.",
+      "caption": "Song Kích Vương ở ô 1. Kỵ binh và Triều Vương cùng hàng ô 3.",
       "turn": 9,
       "phase": "pre",
       "order": "P3",
@@ -449,7 +449,7 @@
     },
     {
       "title": "Bàn giao lượt 10",
-      "caption": "Đến lượt Hồi Triều. Thần Luật vẫn hiện vì Thần Vương còn trên sân.",
+      "caption": "Đến lượt Hồi Triều. Thần Luật vẫn hiện vì Song Kích Vương còn trên sân.",
       "side": "Q",
       "turn": 10,
       "actor": "Q",

@@ -6,7 +6,7 @@ import UnitOrigin from './UnitOrigin.vue'
 import FormComparison from './FormComparison.vue'
 import { identityOf } from '../domain/identities'
 import { profileOf } from '../domain/origins'
-import { formsOf, formById } from '../core/promotion'
+import { formsOf, formById, promotionRank } from '../core/promotion'
 import { passiveOf, passives } from '../core/passives'
 import { royalSkillLabels, type PromotionPreview, type Unit } from '../domain/types'
 import Ability from './Ability.vue'
@@ -14,8 +14,6 @@ import Icon from './Icon.vue'
 import Insignia from './Insignia.vue'
 import RoyalEmblem from './RoyalEmblem.vue'
 import RoleLabel from './RoleLabel.vue'
-import { legacyXpUnit } from '../core/xungPhong'
-import { STORM_RECALL_REVISION } from '../core/skills/types'
 import SkyMap from './SkyMap.vue'
 import './royal.css'
 import Pips from './Pips.vue'
@@ -35,20 +33,14 @@ const props = defineProps<{
   live?: boolean
   readyName?: (b: number) => string
   preview?: PromotionPreview
-  legacyXp?: boolean
 }>()
 const emit = defineEmits<{ promote: [id: string]; cast: [b: number] }>()
-const legacyXp = computed(() => props.legacyXp || !!formById(props.id)?.untilRevision)
-const base = computed<Unit>(() => {
-  const id = formById(props.id)?.base ?? props.id
-  const old = legacyXp.value ? legacyXpUnit(id) : undefined
-  return old ? { ...old, set: 'XP' } : by(id)
-})
+const base = computed<Unit>(() => by(formById(props.id)?.base ?? props.id))
 const origin = computed(() => (props.profile && !props.live ? profileOf(base.value.id) : undefined))
 const options = computed<(Unit & { artId?: string })[]>(() =>
   props.preview
     ? [{ ...base.value, name: props.preview.name, skills: [] }, ...props.preview.forms]
-    : [base.value, ...formsOf(base.value.id, legacyXp.value ? STORM_RECALL_REVISION : undefined)],
+    : [base.value, ...formsOf(base.value.id)],
 )
 const hasBranches = computed(() => options.value.length > 1)
 const { mode, full, detail, mapId } = inject(skyViewKey, createSkyView, true)
@@ -131,6 +123,7 @@ const branch = computed(() =>
     ? props.preview.forms.find((form) => form.id === viewing.value.id)
     : formById(viewing.value.id),
 )
+const rank = computed(() => promotionRank(branch.value))
 const profileTabs = computed(() => {
   const royal = branch.value?.royalSkills
   const bio = !props.live && (origin.value || description.value)
@@ -307,15 +300,18 @@ function shift(e: KeyboardEvent) {
       <div class="sky-heading">
         <div class="profile-badge" aria-hidden="true">
           <Insignia :id="base.id" :king="base.king" />
-          <span v-if="branch">{{ branch.tag }}</span>
+          <span v-if="profile && branch">{{ branch.tag }}</span>
         </div>
         <div class="codex-title">
-          <small>
-            {{ group(base.set).name }} · {{ branch?.tag ?? (base.king ? 'TV0' : 'Tướng') }}
-            <span v-if="!preview" style="white-space: nowrap">· {{ viewing.id }}</span>
+          <small :class="{ 'profile-rank': profile && branch }">
+            {{
+              group(base.set).name +
+              (profile ? ' · ' + (rank?.label ?? branch?.tag ?? (base.king ? 'TV0' : 'Tướng')) : '')
+            }}
+            <span v-if="!preview" class="profile-code">· {{ viewing.id }}</span>
           </small>
           <div class="profile-name">
-            <h2 aria-live="polite">{{ viewing.name }}</h2>
+            <h2 aria-live="polite" :data-form-rank="rank?.tone">{{ viewing.name }}</h2>
             <button
               v-if="page === 'skills' && passive"
               type="button"
@@ -355,7 +351,12 @@ function shift(e: KeyboardEvent) {
               </svg>
             </button>
           </div>
-          <RoleLabel :role="viewing.role" />
+          <div v-if="viewing.secondaryRole || viewing.traits?.length" class="codex-roles">
+            <RoleLabel :role="viewing.role" />
+            <RoleLabel v-if="viewing.secondaryRole" :role="viewing.secondaryRole" compact />
+            <small v-if="viewing.traits?.length">{{ viewing.traits.join(' · ') }}</small>
+          </div>
+          <RoleLabel v-else :role="viewing.role" />
         </div>
         <div v-if="force != null" class="codex-fuel">
           <Pips :value="force" />
@@ -502,9 +503,9 @@ function shift(e: KeyboardEvent) {
               </div>
               <p>{{ branch.condition }}</p>
               <small v-if="!check && !live">
-                Dùng hết Lực, lộ Vua và thay bộ chiêu. Giữ nguyên ô và Ấn.
+                Dùng hết Lực, lộ quân và thay bộ chiêu. Giữ nguyên ô và Ấn.
               </small>
-              <small v-else-if="!active && formById(id)">
+              <small v-else-if="!active && base.king && formById(id)">
                 Thoái Vị giữ Lực, Vua về TV0 và vẫn lộ. Quy Nguyên đưa Vua về TV0, ẩn và 0 Lực.
               </small>
             </div>
@@ -525,7 +526,7 @@ function shift(e: KeyboardEvent) {
                 :aria-pressed="tier === b"
                 :aria-label="
                   liveCast
-                    ? bname(b, r, viewing.name) + ' · ' + r.name + (r.reveal ? ' + Lộ' : '')
+                    ? bname(b, r, viewing.id) + ' · ' + r.name + (r.reveal ? ' + Lộ' : '')
                     : undefined
                 "
                 :class="{
@@ -537,7 +538,7 @@ function shift(e: KeyboardEvent) {
               >
                 <span>
                   <Icon v-if="!compare || b" :name="glyph(r, b)" :size="20" />
-                  <b>{{ compare && !b ? 'VL / L0' : bname(b, r, viewing.name) }}</b>
+                  <b>{{ compare && !b ? 'VL / L0' : bname(b, r, viewing.id) }}</b>
                 </span>
                 <small v-if="!compare">
                   {{ r.name }}
@@ -559,6 +560,7 @@ function shift(e: KeyboardEvent) {
           </div>
           <FormComparison
             v-if="compare"
+            :profile="profile"
             :units="options"
             :selected="viewing.id"
             :tier="tier"
@@ -566,7 +568,7 @@ function shift(e: KeyboardEvent) {
           />
           <div v-else-if="viewing.skills.length" class="codex-read">
             <div v-for="(r, b) in viewing.skills" :key="viewing.id + b" v-show="tier === b">
-              <Ability :r="r" :b="b" :form="viewing.name" />
+              <Ability :r="r" :b="b" :form-id="viewing.id" />
             </div>
             <small v-if="display?.reveal">
               Sân và Lộ dùng chung L0. Mỗi chiêu có thời điểm khai riêng.
@@ -594,6 +596,15 @@ function shift(e: KeyboardEvent) {
 </template>
 
 <style scoped>
+.codex-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.codex-roles small {
+  flex-basis: 100%;
+}
 .profile-name {
   display: flex;
   align-items: center;

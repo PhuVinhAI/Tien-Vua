@@ -3,14 +3,7 @@ import { palette, sameShade, shade, spreadColors } from '../tileFormation.ts'
 import { subsets } from '../promotion.ts'
 import type { Man } from '../model.ts'
 import { other, pairs, blockOnly, pushAllTwo } from './shared.ts'
-import {
-  COMBO_REVISION,
-  RULES_REVISION,
-  TU_SAC_REVISION,
-  type SkillRule,
-  type SkillTable,
-  type TargetContext,
-} from './types.ts'
+import type { SkillRule, SkillTable, TargetContext } from './types.ts'
 
 const justPushed = (direction: Man['d']) => direction === 'hit' || direction === 'pushed'
 export const canRespondWithDiemSac = (
@@ -26,32 +19,20 @@ export const crossFire =
       if (palette(pos, line).size === count) add(line, line)
   }
 type Volley = 'TS-V:4' | 'TS-B:4'
-export function colorVolleySteps(
-  code: Volley,
-  pos: (i: number) => number,
-  home: number[],
-  revision: number = RULES_REVISION,
-) {
+export function colorVolleySteps(code: Volley, pos: (i: number) => number, home: number[]) {
   const fullSteps = code === 'TS-V:4' ? 2 : 3
-  return revision >= TU_SAC_REVISION && home.filter((i) => pos(i) < 5).length === 3
-    ? fullSteps - 1
-    : fullSteps
+  return home.filter((i) => pos(i) < 5).length === 3 ? fullSteps - 1 : fullSteps
 }
 export function colorVolley(code: Volley): SkillRule {
   return {
-    targets({ revision, pos, friendly, enemies, add }) {
-      const colors = spreadColors(
-        pos,
-        friendly,
-        code === 'TS-B:4' ? 'all' : 2,
-        revision < TU_SAC_REVISION ? 4 : 3,
-      )
+    targets({ pos, friendly, enemies, add }) {
+      const colors = spreadColors(pos, friendly, code === 'TS-B:4' ? 'all' : 2, 3)
       if (!colors) return
       const hits = enemies.filter((i) => colors.has(shade(pos, i)))
       if (hits.length) add(hits, hits)
     },
-    resolve({ revision, pos, caster, own, multi }) {
-      multi(colorVolleySteps(code, pos, own(caster), revision))
+    resolve({ pos, caster, own, multi }) {
+      multi(colorVolleySteps(code, pos, own(caster)))
     },
   }
 }
@@ -87,12 +68,8 @@ export const deckTS = {
     },
   },
   'TS-V:1': {
-    targets({ revision, state, team, friendly, men, enemies, pos, caster, push }) {
-      if (
-        state.who !== team &&
-        (revision < TU_SAC_REVISION || !canRespondWithDiemSac(friendly, men))
-      )
-        return
+    targets({ state, team, friendly, men, enemies, pos, caster, push }) {
+      if (state.who !== team && !canRespondWithDiemSac(friendly, men)) return
       push(enemies.filter((i) => sameShade(pos, i, caster)))
     },
     resolve({ x, expose, push }) {
@@ -134,10 +111,9 @@ export const deckTS = {
   },
   'TS-D:2': {
     targets(ctx) {
-      const { revision, caster, pos, one, add } = ctx
+      const { caster, pos, one, add } = ctx
       one(intoEmptyColor(ctx, 1))
-      if (revision >= COMBO_REVISION)
-        for (const x of intoEmptyColor(ctx, -1)) if (sameShade(pos, x, caster)) add([x], [], -1)
+      for (const x of intoEmptyColor(ctx, -1)) if (sameShade(pos, x, caster)) add([x], [], -1)
     },
     resolve({ action, x, pos, move, force }) {
       move(x, pos(x) + (action.distance ?? 1))

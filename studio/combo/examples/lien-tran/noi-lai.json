@@ -1,0 +1,521 @@
+{
+  "title": "Liên Trận · Nối lại sau Kháng Chỉ",
+  "teams": ["Liên Trận", "Hồi Triều"],
+  "pieces": {
+    "P1": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 1,
+      "force": 2
+    },
+    "P2": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 2
+    },
+    "P3": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 3
+    },
+    "P4": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 3
+    },
+    "Q3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 3
+    },
+    "Q4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 1
+    }
+  },
+  "seals": [3, 3],
+  "viewFrom": "P",
+  "royalPassives": [
+    {
+      "forms": ["Minh Kính Vương", "Định Trận Vương"],
+      "card": {
+        "name": "Dư âm",
+        "kind": "Bị động",
+        "rank": "Thánh Tính",
+        "theme": "passive",
+        "source": "P1",
+        "when": "Sau Cú chính đúng 1 bước tạo cặp ngang mới cho một Tướng nhà.",
+        "text": "Tướng vừa đi Cú chính nhận 1 Lực. Có hiệu lực khi Minh Kính Vương hoặc Định Trận Vương còn trên cầu.",
+        "seconds": 4.5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt 5 · Cùng thế xuất phát",
+      "caption": "Vua Gương có 2 Lực và còn ẩn. Người vẽ cầu thử dàn Vàng vào hàng 3.",
+      "turn": 5,
+      "phase": "pre",
+      "side": "P",
+      "order": "P2",
+      "seconds": 2.8,
+      "clock": 96
+    },
+    {
+      "title": "Kẻ vạch · Tạo cặp Vàng",
+      "caption": "Kẻ vạch nhắm P Vàng.",
+      "card": {
+        "name": "Kẻ vạch",
+        "kind": "Sân",
+        "rank": "L0",
+        "source": "P2",
+        "targets": ["P1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Quân nhà khác ô với địch đối diện ở ô 1–3.",
+        "text": "Đặt quân nhà ngang với địch. Người vẽ cầu nhận 1 Lực.",
+        "cooldown": "Dùng khi còn ẩn.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Người vẽ cầu lộ",
+          "caption": "Lần lộ này mở cửa Tô nét trong đợt.",
+          "changes": {
+            "P2": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P2"
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 103
+        },
+        {
+          "title": "Khai Kẻ vạch",
+          "caption": "P chờ Hồi Triều đáp.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 0.8,
+          "clock": 104
+        },
+        {
+          "title": "Q Kháng Chỉ",
+          "caption": "Q mất 1 Ấn. Quân Vàng giữ ô, Người vẽ cầu còn 0 Lực và đã lộ.",
+          "actor": "Q",
+          "reply": true,
+          "seals": [3, 2],
+          "effects": [
+            {
+              "kind": "block",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 1.55,
+          "clock": 105
+        }
+      ],
+      "clock": 98
+    },
+    {
+      "title": "Tô nét · Ghép hàng 1",
+      "caption": "P dùng Lộ vừa mở để dời đầu đối diện.",
+      "card": {
+        "name": "Tô nét",
+        "kind": "Lộ",
+        "rank": "L0",
+        "source": "P2",
+        "targets": ["Q1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Người vẽ cầu vừa lộ trên cầu. Quân nhà đối diện đích ở ô 1–3 khác ô.",
+        "text": "Đặt địch ngang với quân nhà đối diện.",
+        "cooldown": "Một lần trong đợt vừa lộ.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Khai Tô nét",
+          "caption": "P chọn Q Vàng.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["Q1"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 111
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q dành lại hai Ấn còn lại.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 112
+        },
+        {
+          "title": "Q Vàng về ô 1",
+          "caption": "Vàng và Hồng cùng tạo hàng gương ô 1.",
+          "actor": "Q",
+          "changes": {
+            "Q1": {
+              "position": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "source": "P2",
+              "targets": ["Q1"]
+            }
+          ],
+          "seconds": 1.25,
+          "clock": 113
+        }
+      ],
+      "clock": 106
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường, P có quyền Thăng Vị.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 114
+    },
+    {
+      "title": "Thăng Vị · Minh Kính Vương",
+      "caption": "Vua nằm trong một cặp của hàng gương ô 1.",
+      "actor": "P",
+      "changes": {
+        "P1": {
+          "force": 0
+        }
+      },
+      "effects": [
+        {
+          "kind": "spend",
+          "source": "P1"
+        }
+      ],
+      "seconds": 0.9,
+      "promotion": {
+        "source": "P1",
+        "path": [
+          {
+            "name": "Minh Kính Vương",
+            "need": 2,
+            "role": "Mở thế",
+            "when": "Vua thuộc một cặp ngang trong hàng gương ở ô 1–3."
+          }
+        ],
+        "summary": "Tiêu 2 Lực, giữ ô 1 rồi trao quyền cho Q.",
+        "seconds": 4
+      },
+      "beats": [
+        {
+          "title": "Vua công khai dạng mới",
+          "caption": "Minh Kính Vương nhận Thánh Tính Dư âm.",
+          "changes": {
+            "P1": {
+              "form": "Minh Kính Vương",
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1"
+            }
+          ],
+          "seconds": 1.5,
+          "clock": 120
+        }
+      ],
+      "clock": 115
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường sau Thăng Vị.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 121
+    },
+    {
+      "title": "Chấm son · Nạp Lực",
+      "caption": "Chọn đồng minh đang thuộc cặp ngang.",
+      "card": {
+        "name": "Chấm son",
+        "kind": "Sân",
+        "rank": "L0",
+        "source": "P3",
+        "targets": ["P1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Họa sư còn ẩn và đồng minh trong cặp ngang chưa đầy Lực.",
+        "text": "Đồng minh nhận 1 Lực. Nếu Họa sư thuộc cặp khác cùng hàng, Họa sư cũng nhận 1 Lực.",
+        "cooldown": "Dùng khi còn ẩn.",
+        "seconds": 4
+      },
+      "seconds": 0.75,
+      "beats": [
+        {
+          "title": "Họa sư lộ",
+          "caption": "P Xanh dương lộ thân phận khi khai Sân.",
+          "changes": {
+            "P3": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P3"
+            }
+          ],
+          "seconds": 0.8,
+          "clock": 127
+        },
+        {
+          "title": "Khai Chấm son",
+          "caption": "Họa sư chỉ quân nhận Lực.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P3",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 0.85,
+          "clock": 128
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Hồi Triều để chiêu giải quyết.",
+          "actor": "Q",
+          "reply": true,
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9,
+          "clock": 128
+        },
+        {
+          "title": "Chấm son có hiệu lực",
+          "caption": "Cặp ngang của quân đích vẫn còn.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P3",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 0.8,
+          "clock": 129
+        },
+        {
+          "title": "Đồng minh +1 Lực",
+          "caption": "Vua Gương nhận Lực đầu tiên sau Thăng Vị.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P3",
+              "targets": ["P1"]
+            }
+          ],
+          "changes": {
+            "P1": {
+              "force": 1
+            }
+          },
+          "seconds": 1.25,
+          "clock": 130
+        }
+      ],
+      "clock": 122
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường ở đợt trước.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 131
+    },
+    {
+      "title": "P nhường · Mở Cú chính",
+      "caption": "Hai bên nhường xong. Lệnh vẫn là P Xanh nhạt.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 1,
+      "clock": 132
+    },
+    {
+      "title": "Cú chính · P Xanh nhạt +1",
+      "caption": "Người vẽ cầu đến ô 3 và ghép với quân đối diện.",
+      "phase": "move",
+      "actor": "P",
+      "changes": {
+        "P2": {
+          "position": 3
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["P2"]
+        }
+      ],
+      "seconds": 1.25,
+      "clock": 133
+    },
+    {
+      "title": "Thánh Tính · Dư âm",
+      "caption": "Cú chính +1 vừa tạo một cặp mới cho Người vẽ cầu.",
+      "passive": "P1",
+      "effects": [
+        {
+          "kind": "passive",
+          "source": "P1",
+          "targets": ["P2"]
+        }
+      ],
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Người vẽ cầu +1 Lực",
+          "caption": "Người vẽ cầu có lại cửa Chêm trụ ở lượt kế.",
+          "changes": {
+            "P2": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P1",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 1.05,
+          "clock": 135
+        }
+      ],
+      "clock": 135
+    },
+    {
+      "title": "Lệnh sau · P Vàng",
+      "caption": "Màu lót ở ô 3 cầu Xanh nhạt là Vàng. Hai cặp ở hàng 1 vẫn còn.",
+      "phase": "post",
+      "actor": "P",
+      "order": "P1",
+      "effects": [
+        {
+          "kind": "order"
+        }
+      ],
+      "seconds": 1.15,
+      "clock": 136
+    },
+    {
+      "title": "P nhường",
+      "caption": "P nhường ở đợt sau.",
+      "actor": "P",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 138
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường tiếp để giao lượt.",
+      "actor": "Q",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.85,
+      "clock": 138
+    },
+    {
+      "title": "Đầu lượt 6 · Đến Q",
+      "caption": "Vua Gương còn 1 Lực. Người vẽ cầu đã nạp lại 1 Lực.",
+      "turn": 6,
+      "phase": "pre",
+      "side": "Q",
+      "actor": "Q",
+      "order": "P1",
+      "effects": [
+        {
+          "kind": "order"
+        }
+      ],
+      "seconds": 2.5,
+      "clock": 139
+    }
+  ]
+}

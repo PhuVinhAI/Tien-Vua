@@ -5,6 +5,7 @@ import Combo from '../../studio/combo/App.vue'
 import hoil2 from '../../studio/combo/examples/xung-phong-hoi-l2.json'
 import thienMenh from '../../studio/combo/examples/xung-phong-thien-menh.json'
 import thanLuat from '../../studio/combo/examples/xung-phong-than-luat.json'
+import khepTran from '../../studio/combo/examples/lien-tran/khep-tran.json'
 import moThe from '../../studio/combo/examples/xung-phong-mo-the.json'
 import { nextCommand } from '../../src/core/orders.ts'
 import { xpForms } from '../../src/core/xungPhong'
@@ -95,8 +96,8 @@ it('Dùng đúng sân Vân Hải và giữ thế trước Dồn Mép trong lúc 
 
 it.each([
   [null, 'Vương Uy'],
-  ['Thánh Vương', 'Thánh Uy'],
-  ['Bá Vương · Thần Vương', 'Thần Uy'],
+  ['Phá Quan Vương', 'Thánh Uy'],
+  ['Song Kích Vương', 'Thần Uy'],
 ])('Dạng %s đọc và khai %s theo quân nguồn', async (form, rank) => {
   const show = await mount({
     ...hoil2,
@@ -129,36 +130,41 @@ it.each([
 
 it('Đọc Thăng Vị và Thiên Mệnh trước khi chiếu trục xuất Vua còn 3 Ấn', async () => {
   const show = await mount(thienMenh)
-  await show('Đọc · Thăng Vị · Thiên Đế')
+  await show('Đọc · Thăng Vị · Lôi Đình Đế')
   expect(openCard()).toBeNull()
   const tree = document.querySelector('dialog[open].sky-window')
   const current = tree?.querySelector('.sky-map [aria-current="true"]')?.textContent
-  expect(current).toContain('Bá Vương · Thần Vương')
-  expect(current).toContain('Thần Uy')
-  expect(tree?.querySelector('.sky-map [aria-pressed="true"]')?.textContent).toContain(
-    'Bá Vương · Thiên Đế',
+  expect(current).toContain('Song Kích Vương')
+  expect(
+    tree?.querySelector('.sky-map [aria-pressed="true"] [data-form-rank="emperor"]')?.textContent,
+  ).toBe('Lôi Đình Đế')
+  expect(tree?.querySelector('.sky-map')?.textContent).toContain('Phá Quan Vương')
+  expect(tree?.querySelector('.sky-map')?.textContent).not.toMatch(
+    /Thánh Vương|Thần Vương|Thiên Đế|TV[0-3]/,
   )
-  expect(tree?.querySelector('.sky-map')?.textContent).toContain('Bá Vương · Thánh Vương')
-  expect(tree?.querySelector('.sky-map')?.textContent).toContain('Thánh Uy')
   const treeArt = Array.from(tree?.querySelectorAll('.sky-map .form-art') ?? [], (el) =>
     el.getAttribute('href'),
   )
   expect(treeArt).toEqual(['XP-THANH', 'XP-THAN', 'XP-DE'].map(formArt))
   expect(document.querySelector('.dv-field .form-art')).toBeNull()
-  expect(powerAndPosition(2)).toContain('Giáo úy · Vô Song')
-  expect(powerAndPosition(3)).toContain('Kỵ binh · Vô Song')
+  expect(powerAndPosition(2)).toContain('Hộ Trận')
+  expect(powerAndPosition(3)).toContain('Thiết Kỵ')
   expect(tree?.querySelector('.sky-condition')?.textContent).toContain('3 Lực')
   expect(tree?.querySelector('.sky-commit button')?.textContent).toContain(
-    'Thăng Vị thành Bá Vương · Thiên Đế',
+    'Thăng Vị thành Lôi Đình Đế',
   )
-  expect(powerAndPosition(0)).toContain('Thần Vương')
+  expect(powerAndPosition(0)).toContain('Song Kích Vương')
   expect(powerAndPosition(0)).toContain('3 Lực')
 
-  await show('Thăng Vị · Thiên Đế')
+  await show('Thăng Vị · Lôi Đình Đế')
   expect(openCard()).toBeNull()
-  expect(powerAndPosition(0)).toContain('Thần Vương')
-  await show('Thiên Đế lên ngôi')
-  expect(powerAndPosition(0)).toContain('Bá Vương · Thiên Đế')
+  expect(powerAndPosition(0)).toContain('Song Kích Vương')
+  await show('Lôi Đình Đế lên ngôi')
+  expect(powerAndPosition(0)).toContain('Lôi Đình Đế')
+  expect(document.querySelector('[data-lane="0"] .dv-unit strong')?.textContent).toBe('Lôi Đình Đế')
+  expect(
+    document.querySelector('[data-lane="0"] .dv-unit strong')?.getAttribute('data-form-rank'),
+  ).toBe('emperor')
   expect(document.querySelector('.dv-field .form-art')).toBeNull()
   expect(document.querySelector('[data-lane="0"] .dv-man text')?.textContent?.trim()).toBe('1')
   expect(document.querySelector('[data-lane="0"] .dv-mini .pips')).toBeNull()
@@ -189,7 +195,7 @@ it('Từ phía đối thủ, mở hai thẻ công khai bằng quân Vua hoặc t
   expect(document.querySelector(badge('passive'))?.getAttribute('data-slot')).toBe('1')
   expect(document.querySelector(badge('law'))?.getAttribute('data-slot')).toBe('2')
   await click('[data-lane="0"] .dv-here')
-  expect(document.querySelector('dialog[open] .mt')?.textContent).toContain('Bá Vương · Thần Vương')
+  expect(document.querySelector('dialog[open] .mt')?.textContent).toContain('Song Kích Vương')
   expect(effectTabs()).toHaveLength(2)
   expect(openCard()?.textContent).toContain('Dẫn Lối')
   await click('.piece-effects [data-tab="law"]')
@@ -216,6 +222,20 @@ it('Từ phía đối thủ, mở hai thẻ công khai bằng quân Vua hoặc t
   )
   await show('Bàn giao lượt 10')
   expect(document.querySelector(badge('law'))).toBeTruthy()
+})
+
+it('Khép Trận hiển thị biệt danh mới và màu bậc trên sân lẫn cây trong Studio', async () => {
+  const show = await mount(khepTran)
+  await show('Đọc · Thăng Vị · Tứ Kiều Đế')
+  const node = document.querySelector('dialog .sky-map [aria-pressed="true"] .sky-tag b')
+  expect(node?.textContent).toBe('Tứ Kiều Đế')
+  expect(node?.getAttribute('data-form-rank')).toBe('emperor')
+  expect(node?.closest('button')?.textContent).not.toMatch(/Thiên Đế|TV3/)
+  expect(document.querySelector('[data-lane="3"] .dv-unit strong')?.textContent).toBe('Chấp Án')
+  await show('Công khai Tứ Kiều Đế')
+  const boardName = document.querySelector('[data-lane="0"] .dv-unit strong')
+  expect(boardName?.textContent).toBe('Tứ Kiều Đế')
+  expect(boardName?.getAttribute('data-form-rank')).toBe('emperor')
 })
 
 it.each([
@@ -258,11 +278,11 @@ it.each([
 it('Thánh Vương có một huy hiệu Thánh Tính', async () => {
   const show = await mount({
     ...thanLuat,
-    pieces: { ...thanLuat.pieces, P1: { ...thanLuat.pieces.P1, form: 'Thánh Vương' } },
+    pieces: { ...thanLuat.pieces, P1: { ...thanLuat.pieces.P1, form: 'Phá Quan Vương' } },
     steps: [thanLuat.steps[0]],
   })
   await show('Đầu lượt 9 · Thần Luật đang áp dụng')
-  expect(powerAndPosition(0)).toContain('Bá Vương · Thánh Vương')
+  expect(powerAndPosition(0)).toContain('Phá Quan Vương')
   expect(document.querySelector(badge('passive'))).toBeTruthy()
   expect(document.querySelector(badge('law'))).toBeNull()
   await click('[data-lane="0"] .dv-unit')

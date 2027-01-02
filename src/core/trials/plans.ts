@@ -1,5 +1,6 @@
 import { sideOf, type Action, type Side, type State } from '../model.ts'
 import { tileColor } from '../orders.ts'
+import { lienTranPlan, lienTranShape } from '../lienTranStrategy.ts'
 import type { TrialId } from './encounters.ts'
 
 type PositionScore = (s: State, side: Side) => number
@@ -19,10 +20,8 @@ const lane = (s: State, side: Side, id: string) =>
 const force = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.n ?? 0
 const row = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.p ?? 6
 const onBridge = (p: number) => p < 5
-const paired = (a: number, b: number) => a > 0 && a < 5 && a === b
 const allies = (s: State, side: Side) => s.men.slice(4 * side, 4 * side + 4)
 const foes = (s: State, side: Side) => allies(s, side === 0 ? 1 : 0)
-const distanceToEdge = [0, 1, 2, 4, 7, 0, 0]
 
 function colors(s: State, side: Side) {
   const occupied = new Set<number>()
@@ -70,13 +69,9 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.65,
     seal: 1,
     reply: 0,
-    casts: { 'XP-V:0': 8, 'XP-V94:0': 8 },
+    casts: { 'XP-V94:0': 8 },
     move: (s, a) =>
-      a.kind === 'cast' && a.code === 'XP-V94:0' && s.men[a.a[0]].id === 'XP-K'
-        ? 14
-        : a.kind === 'cast' && a.code === 'XP-V:0'
-          ? 2 * distanceToEdge[s.men[a.a[0]].p]
-          : 0,
+      a.kind === 'cast' && a.code === 'XP-V94:0' && s.men[a.a[0]].id === 'XP-K' ? 14 : 0,
   },
   'giu-ben': {
     order: 0.55,
@@ -90,21 +85,14 @@ export const trialPlans: Record<TrialId, Plan> = {
     seal: 0.92,
     reply: 0.1,
     casts: { 'LT-V:0': 15, 'LT-C:0': 6, 'LT-C:0L': 8, 'LT-C:2': 8 },
-    position: (s, t) => {
-      const rows = allies(s, t).map((m) => m.p)
-      return rows.filter((p, i) => rows.some((other, j) => j > i && paired(p, other))).length * 15
-    },
+    position: lienTranShape,
+    move: (s, a) => lienTranPlan(s, a, s.at),
   },
   'bam-vo': {
     order: 0.73,
     seal: 0.85,
     reply: 0.14,
     casts: {
-      'XP-K:0': 11,
-      'XP-K:1': 9,
-      'XP-K:2': 16,
-      'XP-K:3': 13,
-      'XP-T:0L': 10,
       'XP-K94:0': 11,
       'XP-K94:0L': 12,
       'XP-K94:1': 9,
@@ -164,8 +152,6 @@ export const trialPlans: Record<TrialId, Plan> = {
       'HB1-HV:0': 15,
       'TC-C:0': 14,
       'TC-C:2': 9,
-      'XP-K:0': 9,
-      'XP-K:2': 8,
       'XP-K94:0': 9,
       'XP-K94:0L': 8,
     },
@@ -179,8 +165,6 @@ export const trialPlans: Record<TrialId, Plan> = {
     reply: 0.27,
     casts: {
       'LT-C:2': 11,
-      'XP-K:2': 15,
-      'XP-K:3': 19,
       'XP-K94:2': 15,
       'XP-K94:3': 19,
       'HB1-QS:0': 8,
@@ -188,7 +172,7 @@ export const trialPlans: Record<TrialId, Plan> = {
     },
     position: (s, t) => force(s, t, 'XP-K') * 13 + force(s, t, 'LT-C') * 5,
     move: (s, a) =>
-      a.kind === 'cast' && a.code === 'LT-C:2' && s.men[a.a[0]].id === 'XP-K' ? 9 : 0,
+      a.kind === 'cast' && a.code === 'LT-C:0' && s.men[a.a[0]].id === 'XP-K' ? 9 : 0,
   },
   'trieu-tien': {
     order: 0.72,
@@ -202,12 +186,7 @@ export const trialPlans: Record<TrialId, Plan> = {
     seal: 1.1,
     reply: 0.66,
     casts: { 'LT-C:2': 12, 'HB1-HV:1': 6, 'TC-C:2': 15, 'LT-V:4': 34, 'LT-V:3': 13 },
-    position: (s, t) => {
-      const targets = foes(s, t).filter((m) => m.p === 2).length
-      const link = paired(row(s, t, 'HB1-HV'), row(s, t, 'TC-C'))
-      const mirror = !s.ult[t] && targets >= 2 ? force(s, t, 'LT-V') * 11 : 0
-      return archer(s, t) + (link ? 14 : 0) + mirror
-    },
+    position: (s, t) => archer(s, t) + lienTranShape(s, t),
     move: (s, a) => {
       if (a.kind !== 'cast') return 0
       const target = s.men[a.a[0]]?.id
@@ -216,14 +195,7 @@ export const trialPlans: Record<TrialId, Plan> = {
         const shot = foes(s, s.at).some((m) => m.p < 5 && m.p > bow)
         return shot && force(s, s.at, 'TC-C') === 1 ? 24 : shot ? 0 : -17
       }
-      if (
-        a.code === 'LT-C:2' &&
-        target === 'LT-V' &&
-        force(s, s.at, 'LT-V') === 2 &&
-        foes(s, s.at).filter((m) => m.p === 2).length >= 2
-      )
-        return 47
-      return 0
+      return lienTranPlan(s, a, s.at)
     },
   },
   'dong-sac': {
@@ -238,8 +210,6 @@ export const trialPlans: Record<TrialId, Plan> = {
     seal: 1.12,
     reply: 0.35,
     casts: {
-      'XP-T:0L': 18,
-      'XP-T:2': 11,
       'XP-T94:1': 12,
       'XP-T94:2': 18,
       'HB1-DK:1': 13,

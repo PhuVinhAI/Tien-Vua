@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { scrollStage } from '../domain/navigation'
-import { afterFall } from '../core/orders.ts'
-import { store } from '../domain/storage'
 import { shallowRef, ref } from 'vue'
 import { restoreMatch } from '../features/duel/useMatch'
 import { start, savedOpponent, type Setup } from '../features/duel/match'
 import WatchSetup from '../features/duel/WatchSetup.vue'
-import { exhibition, pairingOf, spectatorKey, type Pairing } from '../features/duel/watch'
+import { exhibition, pairingOf, type Pairing } from '../features/duel/watch'
 import { watchingBots, teamRequest } from '../domain/navigation'
 import DuelSetup from '../features/duel/DuelSetup.vue'
 import { provideCourt } from '../features/duel/useCourt'
@@ -30,11 +28,6 @@ function watchGame(pair: Pairing) {
   session.value++
   config.value = false
   scrollStage()
-}
-function recover(t: 0 | 1) {
-  const m = match.value!
-  match.value = { ...m, s: { ...m.s, cmd: afterFall(t) } }
-  store(watching ? spectatorKey : 'duel.v1', match.value)
 }
 function replay() {
   const m = match.value!
@@ -76,18 +69,6 @@ function replay() {
       }
     "
   />
-  <section
-    class="hint"
-    v-else-if="match.s.won < 0 && match.s.cmd === -1 && match.s.phase !== 'open'"
-  >
-    <h2>Tiếp tục ván cũ</h2>
-    <p>Nhật ký không còn cú chính trước. Quân phe nào đã rơi do cú đẩy đó?</p>
-    <div class="row">
-      <button @click="recover(0)">Phe P</button>
-      <button @click="recover(1)">Phe Q</button>
-      <button @click="config = true">Về thiết lập</button>
-    </div>
-  </section>
   <template v-else>
     <Arena :key="session" :match="match" @prepare="config = true" @restart="replay" />
   </template>

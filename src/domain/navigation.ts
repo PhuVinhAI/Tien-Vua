@@ -85,17 +85,7 @@ export const teamRequest = shallowRef<SavedTeam>(),
   toast = ref('')
 export const modal = shallowRef<
   {
-    kind:
-      | 'card'
-      | 'book'
-      | 'basics'
-      | 'compare'
-      | 'skill'
-      | 'ideas'
-      | 'pack'
-      | 'data'
-      | 'cooldown'
-      | 'copy'
+    kind: 'card' | 'book' | 'basics' | 'compare' | 'skill' | 'pack' | 'data' | 'cooldown' | 'copy'
     id: string
     index: number
   }[]

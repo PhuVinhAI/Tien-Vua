@@ -103,9 +103,9 @@ defineProps<{ online?: boolean }>()
         <p>
           Vương Uy luôn có trong trận. Trong lượt của mình, Vua trên cầu cần đủ 3 Lực và đúng thế để
           khai. Vương Uy miễn Kháng Chỉ. Sau Thoái Vị, khi đến quyền trong lượt mình, có thể lên lại
-          nhánh cũ hoặc đổi nhánh nếu đủ Lực và đúng thế. Mỗi lần Thăng Vị vẫn tiêu toàn bộ Lực.
-          Quyền VU còn lại của nhánh chuyển về TV0 dù đã dùng VU gốc. Có thể dùng Vạn mã lần hai khi
-          tái lập đủ thế và Lực. QN Vua cũng cấp lại VU gốc.
+          nhánh cũ hoặc đổi nhánh nếu đủ Lực và đúng thế. Mỗi lần Thăng Vị vẫn tiêu toàn bộ Lực. Dấu
+          Vương Uy của dạng vừa rời được giữ khi Vua về TV0. Quy Nguyên chính Vua cấp lại quyền
+          Vương Uy gốc.
         </p>
         <p>
           Dấu đã ra lệnh của đối thủ chỉ ghi lịch sử. QN Vua ẩn không báo cho đối thủ biết lệnh vừa
@@ -126,8 +126,8 @@ defineProps<{ online?: boolean }>()
           Không thể tự lật quân.
         </p>
         <p>
-          Tuyệt lộ xét từng đoạn lùi lúc khai, kể cả sau đòn kết liễu. Tự đẩy mở Kề gót. Dẫn chấn có
-          thể ghép hàng muộn nếu mốc bị đẩy chưa dịch chuyển thêm.
+          Chiêu ứng kiểm lại sự kiện ở đợt hiện tại. Ví dụ Chêm trụ chỉ trả quân vừa rời cặp ngang
+          do Cú chính nếu quân ấy còn ở ô đáp và đầu kia giữ ô cũ.
         </p>
       </div>
     </details>
