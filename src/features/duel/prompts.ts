@@ -5,7 +5,7 @@ import { E, activeUnit, identity, known, skillOf } from './match'
 import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/orders'
 import { colors, sides, orderLabel } from '../../domain/catalog'
 import { skillRules } from '../../core/skills/index'
-import { relayCommand, relayMark } from '../../core/tuSac'
+import { relayMark } from '../../core/tuSac'
 import { defaultWeather, stormCallWait, weatherOf } from '../../core/weather'
 import { shiftWatch } from '../../core/thuThanh'
 
@@ -102,7 +102,7 @@ export function commandText(s: State, me: number) {
 }
 export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'move' }>) {
   const end = s.men[x.i].p + x.n
-  const command = relayCommand(s, s.who, x.i, x.n)
+  const command = E.mainCommand(s, x.i, x.n)
   const order = resolveCommand(command, (i) => s.men[i].p < 5)
   const side = x.i >> 2
   const king = known(s, me, x.i) && E.cards[s.men[x.i].id].king
@@ -111,7 +111,12 @@ export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'm
   if (x.n === 2 && x.i !== s.cmd && fixedBridge(s.cmd))
     detail = 'Luật Chuyển Ca · Hậu vệ chịu thay Vua'
   if (command !== nextCommand(s.who, x.i, x.n, end))
-    detail = [detail, 'Luật Hồi Kỳ · Đổi phe nhận lệnh kế'].filter(Boolean).join(' · ')
+    detail = [
+      detail,
+      end > 4 ? 'Luật Đối Lưu · Chốt cầu đối diện' : 'Luật Hồi Kỳ · Đổi phe nhận lệnh kế',
+    ]
+      .filter(Boolean)
+      .join(' · ')
   if (end > 4 && king && !lost) {
     detail =
       (s.seals[side] === 1 ? 'Ấn cuối' : '−1 Ấn') +

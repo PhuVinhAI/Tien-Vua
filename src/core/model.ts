@@ -35,6 +35,7 @@ import { xpSkillUnit } from './xungPhong.ts'
 import type { FieldEffect } from './fieldEffects.ts'
 import type { Storm, WeatherId } from './weather.ts'
 import type { RelayMark } from './tuSac.ts'
+import type { TideLine } from './hoiTrieu.ts'
 export interface Man {
   form?: string
   promotedTurn?: number
@@ -60,6 +61,8 @@ export interface Man {
   tcPushed?: true
   /** Cú chính or a hostile push reached this cell during the current window. */
   tsShoved?: true
+  /** Source square of the latest retreat caused by an allied skill in this window. */
+  htRetreat?: number
   r: number
 }
 
@@ -77,6 +80,8 @@ export interface CastAction {
   cells?: readonly number[]
   /** The public lane and square of the mark consumed by a Nối action. */
   relay?: RelayMark
+  /** Public ends of the Dây triều consumed on declaration. */
+  tide?: TideLine
   hits: number[]
   n?: never
 }
@@ -102,6 +107,7 @@ interface NoSkill {
   distance?: never
   cells?: never
   relay?: never
+  tide?: never
   hits?: never
 }
 /** Each variant requires its own payload. Optional never forbids unrelated fields. */
@@ -155,7 +161,12 @@ export interface State extends Repetition {
   tsSupply?: number
   /** Only recorded for the divine ruler that was present at the start of its own turn. */
   tsMandate?: Readonly<{ lane: number; pre?: number; post?: number }>
-  winReason?: 'closeFormation' | 'sealThreeGates' | 'closePalette'
+  htLines?: readonly [TideLine | null, TideLine | null]
+  /** One bit per side. Dây quota resets by window, Nước Bù by turn. */
+  htRigged?: number
+  htSupply?: number
+  htMandate?: Readonly<{ lane: number; withdrawn?: number; fallen?: number }>
+  winReason?: 'closeFormation' | 'sealThreeGates' | 'closePalette' | 'closeTide'
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */

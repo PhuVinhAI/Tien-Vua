@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Hồi Triều Đế</title>
+  <path d="M12 73V55c0-22 16-36 36-44 20 8 36 22 36 44v18H70V53c0-11-9-21-22-28-13 7-22 17-22 28v20z" fill="#694515" stroke="#FFDF82" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 48l8 5 6-11 6 11 8-5-4 16H38z" fill="#FFE8AA" stroke="#FFE8AA" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M13 81h14c12 0 14-10 21-10s9 10 21 10h14" stroke="#FFC457" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="48" cy="71" r="3" fill="#FFF4D1"/>
+</svg>

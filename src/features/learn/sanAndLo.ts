@@ -2,7 +2,7 @@ import { allow, block, doStep as step, pass, push, retreat, use, type Lesson } f
 
 export const sanAndLo: Lesson = {
   id: 'mau-lenh',
-  version: 4,
+  version: 5,
   name: 'Chiêu Sân và Lộ',
   objective: 'Tập L0 của Tướng có Sân, có Lộ hoặc có cả hai. Xem lúc chiêu mở và hết cơ hội.',
   overview: [
@@ -34,11 +34,12 @@ export const sanAndLo: Lesson = {
       title: 'Sân · Chặn',
       example: {
         p: ['TC-V', 'TS-H', 'TC-C', 'TC-S'],
-        q: ['HT-N', 'HT-V', 'HT-L', 'HT-H'],
+        q: ['LH-T3', 'LH-V', 'LH-T1', 'LH-T2'],
         who: 1,
         pos: [4, 3, 0, 0, 1],
         shown: [4],
-        lead: [use('HT-V:0', 4)],
+        force: { 4: 1 },
+        lead: [use('LH-T3:1', 0)],
       },
       ...step(
         use('TS-H:0', 0),

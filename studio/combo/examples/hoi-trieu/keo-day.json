@@ -1,0 +1,426 @@
+{
+  "title": "Hồi Triều · Kéo dây phản công",
+  "teams": [
+    "Hồi Triều",
+    "Thủ Thành"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "P2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "P3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 3,
+      "force": 2,
+      "revealed": true
+    },
+    "P4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "Q2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 0,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    }
+  },
+  "seals": [
+    3,
+    0
+  ],
+  "viewFrom": "P",
+  "steps": [
+    {
+      "title": "Đầu lượt 6",
+      "caption": "Tiếp thế cuối clip Kháng Chỉ. Q đang có lệnh đẩy Thợ lặn.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "turn": 6,
+      "side": "Q",
+      "actor": "Q",
+      "order": "P3",
+      "phase": "pre",
+      "clock": 45
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q chọn đưa trận sang Cú chính.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "P nhường",
+      "caption": "P khép đợt trước.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": true
+    },
+    {
+      "title": "Cú chính · 2 bước",
+      "caption": "Đẩy Tướng từ ô 3 qua mép.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "phase": "move",
+      "actor": "Q"
+    },
+    {
+      "title": "Vượt mép",
+      "caption": "Thợ lặn qua mép, Lực giữ nguyên.",
+      "changes": {
+        "P3": {
+          "position": 4,
+          "revealed": true
+        }
+      },
+      "effects": [
+        {
+          "kind": "fall",
+          "targets": [
+            "P3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vào Vực",
+      "caption": "P là chủ của Tướng rơi nên mở đợt sau Cú chính.",
+      "changes": {
+        "P3": {
+          "position": 5
+        }
+      },
+      "effects": [
+        {
+          "kind": "abyss",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "actor": "P",
+      "phase": "post",
+      "order": "Q"
+    },
+    {
+      "title": "Kéo Dây",
+      "caption": "Mỏ neo ở ô 2. Thợ lặn vừa vào Vực, còn quyền được cứu.",
+      "actor": "P",
+      "card": {
+        "name": "Kéo Dây",
+        "kind": "Ứng",
+        "rank": "L1",
+        "source": "P2",
+        "targets": [
+          "P3"
+        ],
+        "need": 1,
+        "fee": "1 Lực",
+        "when": "Mỏ neo ở ô 2. Thợ lặn vừa vào Vực, còn quyền được cứu.",
+        "text": "Mỏ neo lên mép. Thợ lặn về ô 2 giữ Lực. Nối Dây triều giữa hai cầu.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Kéo Dây",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": [
+                "P3"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "1 → 0 Lực trên quân khai.",
+          "changes": {
+            "P2": {
+              "force": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P2"
+            }
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Quân giữ lên mép",
+          "caption": "Mỏ neo lên ô 4 để giữ đầu dây.",
+          "changes": {
+            "P2": {
+              "position": 4
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": [
+                "P2"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Kéo lên ô 2",
+          "caption": "Thợ lặn về đúng cầu cũ, giữ 2 Lực.",
+          "changes": {
+            "P3": {
+              "position": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "rescue",
+              "source": "P2",
+              "targets": [
+                "P3"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Dây kéo",
+          "caption": "Thợ lặn đứng ở đầu về đối diện Nhân Vương.",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P2",
+              "targets": [
+                "P2",
+                "P3"
+              ]
+            }
+          ],
+          "tides": [
+            {
+              "anchor": "P2",
+              "returning": "P3",
+              "mode": "rescue"
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Nếu Q cho qua, Thợ lặn vẫn có đủ 2 Lực.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "Đòn Ngược",
+      "caption": "Thợ lặn là đầu về. Nhân Vương đối diện ở ô 3.",
+      "actor": "P",
+      "card": {
+        "name": "Đòn Ngược",
+        "kind": "Ứng",
+        "rank": "L2",
+        "source": "P3",
+        "targets": [
+          "Q3"
+        ],
+        "need": 2,
+        "fee": "2 Lực",
+        "when": "Thợ lặn là đầu về. Nhân Vương đối diện ở ô 3.",
+        "text": "Tháo dây khi khai. Đẩy Nhân Vương 2 bước khi chiêu giải quyết.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Đòn Ngược",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P3",
+              "targets": [
+                "Q3"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "2 → 0 Lực trên quân khai.",
+          "changes": {
+            "P3": {
+              "force": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P3"
+            }
+          ]
+        },
+        {
+          "title": "Tháo dây khi khai",
+          "caption": "Dây hết hiệu lực ngay. Quân giữ vẫn ở mép.",
+          "tides": [
+            null,
+            null
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Vượt mép lúc hết Ấn",
+          "caption": "Nhân Vương đã có 0 Ấn trước khi rơi.",
+          "changes": {
+            "Q3": {
+              "position": 4,
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "fall",
+              "source": "P3",
+              "targets": [
+                "Q3"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Trục xuất Nhân Vương",
+          "caption": "Nhân Vương sang khu trục xuất. P thắng.",
+          "changes": {
+            "Q3": {
+              "position": 6,
+              "force": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "finish",
+              "source": "P3",
+              "targets": [
+                "Q3"
+              ]
+            }
+          ],
+          "winner": "P"
+        }
+      ]
+    },
+    {
+      "title": "Hồi Triều thắng",
+      "caption": "Q có thể tránh tuyến này bằng cách chọn Cú chính 1 bước hoặc phá đầu dây trước khi P phản công.",
+      "winner": "P",
+      "seconds": 3
+    }
+  ]
+}

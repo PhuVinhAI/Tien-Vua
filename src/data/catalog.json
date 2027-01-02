@@ -811,161 +811,221 @@
     "kind": "deck",
     "name": "Hồi Triều",
     "style": "wave",
-    "tagline": "Triều Vương · 3 tướng",
+    "tagline": "Đổi người giữ mép để phản công",
     "plays": [
-      "Dùng Dẫn triều cho Tướng đang lộ tiến lên, nhận Lực và đẩy địch đối diện.",
-      "Kéo Tướng vừa rơi về đúng cầu, rồi phản công quân đối diện trước khi địch kịp lùi."
+      "Dựng Dây triều bằng cách đưa một quân lên mép và rút hoặc kéo quân thứ hai về ô 2.",
+      "Hoa tiêu tiếp Lực. Thợ lặn tháo dây để đẩy địch đối diện hoặc giữ Lực lên Vô Song.",
+      "Địch có thể phá hai đầu dây. Rút người giữ khỏi mép rồi chuẩn bị lượt kế."
     ],
     "members": [
       {
         "id": "HT-V",
         "name": "Triều Vương",
         "king": true,
-        "role": "Nạp Lực và mở đường cứu",
+        "role": "Mở thế",
         "skills": [
           {
             "type": "I",
-            "name": "Dẫn triều",
-            "brief": "Tiến hoặc về gốc · +1 Lực · Tướng lộ tiến đẩy +2",
+            "name": "Dẫn Triều",
+            "brief": "Tiến từ thấp hoặc rút về ô 2, rồi +1 Lực",
+            "text": "Chọn một quân nhà. Từ ô 0–1 tiến 1 bước. Từ ô 3–4 lùi về ô 2. Sau đó nhận 1 Lực. Lệnh giữ kín màu Vua.",
             "cost": 0,
-            "text": "Chọn một quân nhà ngoài gốc. Từ ô 1–2, quân đó tiến 1 bước. Từ ô 3–4, quân đó lùi về gốc. Sau khi di chuyển, quân đó nhận 1 Lực. Nếu quân vừa tiến là Tướng đang lộ thân phận, đẩy quân địch đối diện còn trên cầu 2 bước."
+            "when": "Cần quân nhà ở ô 0–1 hoặc 3–4."
           },
           {
             "type": "U",
-            "name": "Bắt dây",
-            "brief": "Đồng minh vừa được cứu +1 Lực",
+            "name": "Bắt Dây",
+            "brief": "+1 Lực cho đầu dây đã chọn",
+            "text": "Chọn đầu về là đồng minh còn chỗ nhận Lực. Cho quân đó 1 Lực.",
             "cost": 1,
-            "text": "Chọn một đồng minh vừa được kéo từ Vực lên trong đợt này, chưa di chuyển thêm và còn chỗ nhận Lực. Cho quân đó 1 Lực."
+            "when": "Có Dây triều và đầu về là đồng minh còn chỗ nhận Lực."
           },
           {
             "type": "X",
-            "name": "Dồn triều",
-            "brief": "Đồng minh tiến 1 · Địch đối diện +2",
-            "cost": 2,
-            "text": "Chọn một đồng minh ở ô 1–2 có địch đối diện ở ô 1–4. Cho đồng minh tiến 1 bước rồi đẩy địch đối diện 2 bước."
+            "name": "Dồn Triều",
+            "brief": "Quân giữ lên mép, đầu về ô 2",
+            "text": "Chọn một đồng minh ở ô 2–3 làm đầu giữ, rồi một đồng minh khác ở ô 3–4. Quân giữ lên ô 4, quân còn lại lùi về ô 2. Dựng Dây triều rút.",
+            "cost": 1,
+            "when": "Chưa dựng dây trong đợt. Cần hai đồng minh khác nhau ở ô 2–3 và 3–4."
           },
           {
             "type": "U",
-            "name": "Dây dự phòng",
-            "brief": "Vua ô 3 lên mép · Kéo Tướng về ô 2",
-            "cost": 3,
-            "text": "Khi Vua ở ô 3, chọn một Tướng nhà vừa rơi, còn trong Vực và chưa được cứu trong đợt này. Cho Vua tiến lên ô 4 rồi kéo Tướng về ô 2 trên cầu cũ."
+            "name": "Dây Dự Phòng",
+            "brief": "Vua lên mép và kéo Tướng về ô 2",
+            "text": "Chọn Tướng vừa rơi có thể cứu. Vua làm đầu giữ. Quân giữ lên ô 4, Tướng vừa rơi về ô 2 trên cầu cũ, giữ Lực, dạng và dấu đã dùng. Dựng Dây triều kéo.",
+            "cost": 2,
+            "when": "Vua ô 3 và phe chưa dựng dây. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu."
           },
           {
             "type": "B",
-            "name": "Đổi con nước",
-            "brief": "Quân vừa cứu lùi 1 · Đối diện +3",
+            "name": "Đổi Con Nước",
+            "brief": "Tháo dây, rút người giữ, đẩy địch 3 bước",
+            "text": "Chọn đầu về. Tháo dây khi khai. Cho đầu giữ lùi về ô 3 rồi đẩy địch đối diện đầu về 3 bước.",
             "cost": 3,
-            "text": "Chọn một đồng minh vừa được kéo lên, chưa di chuyển thêm, có địch đối diện ngoài gốc. Cho đồng minh lùi về ô 1 rồi đẩy địch đối diện 3 bước."
+            "when": "Vua ô 1–3, có dây và địch đối diện đầu về ở ô 2–4."
           }
+        ],
+        "secondaryRole": "Nối đòn",
+        "traits": [
+          "Dựng dây",
+          "Cấp Lực"
         ]
       },
       {
         "id": "HT-N",
         "name": "Mỏ neo",
         "king": false,
-        "role": "Đổi vị trí nguy hiểm để cứu Tướng",
+        "role": "Giữ thế",
         "skills": [
           {
             "type": "A",
-            "name": "Thả neo",
-            "brief": "Từ gốc lên ô 1 · +1 Lực",
+            "name": "Thả Neo",
+            "brief": "Tiến 1 bước, +1 Lực",
+            "text": "Tiến 1 bước rồi nhận 1 Lực.",
             "cost": 0,
-            "text": "Từ ô 0, cho bản thân tiến đến ô 1 rồi nhận 1 Lực."
+            "when": "Mỏ neo còn ẩn ở ô 0–1.",
+            "reveal": {
+              "type": "L",
+              "name": "Siết Nút",
+              "brief": "+1 Lực tại chỗ",
+              "text": "Nhận 1 Lực tại chỗ.",
+              "cost": 0,
+              "when": "Mỏ neo vừa lộ ở ô 1–2 và còn chỗ nhận Lực."
+            }
           },
           {
             "type": "U",
-            "name": "Kéo dây",
-            "brief": "Mỏ neo lên mép · Kéo Tướng về ô 2",
+            "name": "Kéo Dây",
+            "brief": "Lên mép và kéo Tướng về ô 2",
+            "text": "Chọn Tướng nhà vừa rơi có thể cứu. Quân giữ lên ô 4, Tướng vừa rơi về ô 2 trên cầu cũ, giữ Lực, dạng và dấu đã dùng. Dựng Dây triều kéo.",
             "cost": 1,
-            "text": "Khi bản thân ở ô 2 hoặc 3, chọn một Tướng nhà vừa rơi, còn trong Vực và chưa được cứu trong đợt này. Bản thân tiến lên ô 4 rồi kéo Tướng về ô 2 trên cầu cũ."
+            "when": "Bản thân ở ô 2–3. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu."
           },
           {
             "type": "C",
-            "name": "Giữ dây",
-            "brief": "Chặn đẩy quân vừa cứu · Mỏ neo lùi 1",
-            "cost": 2,
-            "text": "Khi bản thân ở ô 4, chặn chiêu đẩy đơn của địch nhắm một đồng minh vừa được kéo lên, chưa di chuyển thêm. Bản thân lùi về ô 3."
+            "name": "Giữ Dây",
+            "brief": "Chặn đẩy và rút đầu giữ về ô 3",
+            "text": "Chọn quân đang bị nhắm. Hủy chiêu đẩy. Đầu giữ lùi từ ô 4 về ô 3, làm đứt dây.",
+            "cost": 1,
+            "when": "Có Dây triều và bản thân là đầu giữ. Địch nhắm đầu về bằng chiêu đẩy đơn."
           },
           {
             "type": "U",
-            "name": "Kéo giằng",
-            "brief": "Kéo Tướng lên · Đẩy địch đối diện 1",
-            "cost": 3,
-            "text": "Khi bản thân ở ô 3, chọn một Tướng nhà vừa rơi, còn trong Vực, chưa được cứu trong đợt này và có địch đối diện ở ô 2–4. Bản thân tiến lên ô 4, kéo Tướng về ô 2 rồi đẩy địch đối diện Tướng đó 1 bước."
+            "name": "Kéo Giằng",
+            "brief": "Kéo hoặc rút đầu về, đẩy địch đối diện 1",
+            "text": "Chọn một Tướng vừa rơi có thể cứu hoặc một đồng minh ở ô 4 có địch đối diện ô 2–3. Bản thân lên ô 4. Đưa quân được chọn về ô 2, dựng dây kéo hoặc dây rút tương ứng, rồi đẩy địch đối diện quân đó 1 bước.",
+            "cost": 2,
+            "when": "Bản thân ở ô 3, còn lần dựng. Chọn Tướng cứu được hoặc quân nhà khác ở ô 4."
           }
+        ],
+        "traits": [
+          "Kéo khỏi Vực",
+          "Chặn đơn"
         ]
       },
       {
         "id": "HT-L",
         "name": "Thợ lặn",
         "king": false,
-        "role": "Tích Lực trước khi rơi, phản công khi lên",
+        "role": "Chốt đòn",
         "skills": [
           {
             "type": "A",
-            "name": "Lặn thử",
-            "brief": "Từ ô 1–3 tiến 1 · +1 Lực",
+            "name": "Lặn Thử",
+            "brief": "Tiến 1 bước, +1 Lực",
+            "text": "Tiến 1 bước rồi nhận 1 Lực.",
             "cost": 0,
-            "text": "Khi bản thân ở ô 1–3, tiến 1 bước rồi nhận 1 Lực."
+            "when": "Thợ lặn còn ẩn ở ô 1–3.",
+            "reveal": {
+              "type": "L",
+              "name": "Nhả Chì",
+              "brief": "Lùi 1 bước",
+              "text": "Lùi 1 bước. Nếu về ô 2 thì có thể mở Đòn Ngược ngoài dây.",
+              "cost": 0,
+              "when": "Thợ lặn vừa lộ ở ô 3–4."
+            }
           },
           {
             "type": "U",
-            "name": "Nén hơi",
-            "brief": "Vừa nhận cú chính · +1 Lực",
+            "name": "Nén Hơi",
+            "brief": "Bản thân +1 Lực",
+            "text": "Nhận 1 Lực tại chỗ.",
             "cost": 0,
-            "text": "Sau khi bản thân vừa nhận cú chính và vẫn trên cầu, nếu còn chỗ nhận Lực thì nhận 1 Lực."
+            "when": "Bản thân vừa đi Cú chính và còn đúng ô đáp. Còn chỗ nhận Lực."
           },
           {
             "type": "U",
-            "name": "Đòn ngược",
-            "brief": "Vừa được kéo lên · Đối diện ô 3–4 +2",
+            "name": "Đòn Ngược",
+            "brief": "Tháo dây để đẩy ngược 2 bước",
+            "text": "Khi là đầu về, chọn địch đối diện ở ô 3–4. Tháo dây ngay khi khai rồi đẩy địch 2 bước. Nếu phe chưa dựng dây đợt này và bản thân vừa lùi từ ô 3–4 về 2, có thể đẩy địch đối diện ở mép 1 bước.",
             "cost": 2,
-            "text": "Khi bản thân vừa được kéo lên và chưa di chuyển thêm trong đợt này, đẩy quân địch đối diện đang ở ô 3–4 thêm 2 bước."
+            "when": "Bản thân là đầu về, địch đối diện ở ô 3–4. Ngoài dây, cần vừa lùi về ô 2 và địch ở ô 4."
           },
           {
             "type": "R",
-            "name": "Báo đáy",
-            "brief": "Vừa rơi đủ 3 Lực · Đối diện ô 2–3 +1",
+            "name": "Báo Đáy",
+            "brief": "Vừa rơi, đẩy địch đối diện 1 bước",
+            "text": "Đẩy địch đối diện đang ở ô 2–3 thêm 1 bước.",
             "cost": 1,
-            "text": "Khi vừa rơi với 3 Lực, đẩy quân địch đối diện ở ô 2–3 thêm 1 bước. Nếu được kéo lên ngay sau đó, bản thân có thể dùng 2 Lực còn lại cho Đòn ngược."
+            "when": "Vừa rơi, còn trong Vực. Có 3 Lực lúc rơi và lúc khai. Địch đối diện ô 2–3."
           }
+        ],
+        "traits": [
+          "Ép Ấn",
+          "Phản công sau rút"
         ]
       },
       {
         "id": "HT-H",
         "name": "Hoa tiêu",
         "king": false,
-        "role": "Tiếp Lực và đưa người cứu khỏi mép",
+        "role": "Nối đòn",
         "skills": [
           {
             "type": "S",
-            "name": "Đọc nước",
-            "brief": "Tướng nhà vừa đi 2 bước +1 Lực",
+            "name": "Đọc Nước",
+            "brief": "+1 Lực cho đồng minh vừa đi Cú chính",
+            "text": "Chọn đồng minh vừa đi Cú chính đúng 2 bước, còn ở ô đáp và chưa đầy Lực. Cho quân đó 1 Lực.",
             "cost": 0,
-            "text": "Chọn một đồng minh là Tướng vừa nhận cú chính 2 bước trong đợt này, vẫn trên cầu và còn chỗ nhận Lực. Cho Tướng đó 1 Lực."
+            "when": "Hoa tiêu còn ẩn. Đồng minh vừa đi Cú chính 2 bước, còn ở ô đáp và thiếu Lực.",
+            "reveal": {
+              "type": "L",
+              "name": "Soi Bến",
+              "brief": "Đồng minh tiến 1 bước",
+              "text": "Chọn đồng minh ô 0–1 rồi cho tiến 1 bước.",
+              "cost": 0,
+              "when": "Hoa tiêu vừa lộ, có đồng minh ở ô 0–1."
+            }
           },
           {
             "type": "U",
-            "name": "Hạ dây",
-            "brief": "Có quân vừa được cứu · Đồng minh mép lùi 1",
+            "name": "Hạ Dây",
+            "brief": "Lùi đồng minh về ô 3",
+            "text": "Chọn một đồng minh ở ô 4 và cho lùi về ô 3.",
             "cost": 1,
-            "text": "Khi có quân nhà vừa được kéo lên, chưa di chuyển thêm, chọn một đồng minh ở ô 4 và cho lùi về ô 3."
+            "when": "Cần đồng minh ở mép và một quân nhà ở ô 2."
+          },
+          {
+            "type": "U",
+            "name": "Chuyền Lực",
+            "brief": "+1 Lực cho một đầu dây",
+            "text": "Chọn một đầu dây là đồng minh thiếu Lực và cho quân đó 1 Lực. Nếu phe chưa dựng dây trong đợt, có thể cho 1 Lực cho một đồng minh vừa lùi về ô 2 hoặc 3.",
+            "cost": 1,
+            "when": "Có một đầu dây là đồng minh thiếu Lực. Ngoài dây, cần đồng minh vừa lùi về ô 2–3 và thiếu Lực."
           },
           {
             "type": "X",
-            "name": "Đổi ca",
-            "brief": "Đổi chỗ đồng minh ở mép và ô 1–2",
-            "cost": 1,
-            "text": "Chọn một đồng minh ở ô 4 rồi chọn một đồng minh khác ở ô 1–2. Đổi chỗ hai quân đó."
-          },
-          {
-            "type": "X",
-            "name": "Dẫn bến",
-            "brief": "Đồng minh ô 1–2 tới ô 3 · +1 Lực",
+            "name": "Dẫn Bến",
+            "brief": "Tiến 2 bước và +1 Lực",
+            "text": "Chọn đồng minh ở ô 0–1, cho tiến 2 bước rồi nhận 1 Lực.",
             "cost": 2,
-            "text": "Chọn một đồng minh ở ô 1–2. Cho quân đó đến ô 3 rồi nhận 1 Lực."
+            "when": "Cần đồng minh ở ô 0–1."
           }
+        ],
+        "secondaryRole": "Giữ thế",
+        "traits": [
+          "Cấp Lực",
+          "Rút mép"
         ]
       }
     ]

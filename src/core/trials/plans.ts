@@ -2,6 +2,7 @@ import { sideOf, type Action, type Side, type State } from '../model.ts'
 import { signalPlan, signalShape } from '../signalStrategy.ts'
 import { lienTranPlan, lienTranShape } from '../lienTranStrategy.ts'
 import { inWatchRange, markedGate, watchEnemy } from '../thuThanh.ts'
+import { tidePlan, tideValue } from '../tideStrategy.ts'
 import type { TrialId } from './encounters.ts'
 
 type PositionScore = (s: State, side: Side) => number
@@ -31,17 +32,11 @@ function archer(s: State, side: Side) {
     if (watchEnemy(s, j) && inWatchRange(s, bow, j)) score += markedGate(s, j) ? 14 : 4
   return score
 }
-const rescueLine = (s: State, side: Side) => {
-  const anchor = row(s, side, 'HT-N')
-  const diver = lane(s, side, 'HT-L')
-  if (diver < 0 || !onBridge(anchor)) return 0
-  const target = s.men[diver ^ 4]
-  return (
-    (anchor === 2 || anchor === 3 ? 13 + 8 * force(s, side, 'HT-N') : 0) +
-    (target.p === 3 || target.p === 4 ? force(s, side, 'HT-L') * 8 : 0) +
-    (s.men[diver].rescue === 'fresh' ? 18 : 0)
+const rescueLine = (s: State, side: Side) =>
+  tideValue(
+    s,
+    allies(s, side).map((_, lane) => side * 4 + lane),
   )
-}
 
 // Each entrance has its own priorities, including same-roster rematches.
 // Values for a skill express when to prefer it among actions the rules allow.
@@ -119,14 +114,15 @@ export const trialPlans: Record<TrialId, Plan> = {
     reply: 0.18,
     casts: { 'HT-N:0': 10, 'HT-N:1': 20, 'HT-L:1': 10, 'HT-L:2': 24, 'HT-H:3': 8 },
     position: rescueLine,
+    move: tidePlan,
   },
   'doi-trieu': {
     order: 0.65,
     seal: 1.06,
     reply: 0.22,
     casts: { 'HT-V:0': 12, 'HT-V:2': 11, 'HT-H:0': 9, 'HT-H:2': 10 },
-    position: (s, t) =>
-      allies(s, t).reduce((score, m) => score + (m.f && m.p > 0 && m.p <= 2 ? 12 + 4 * m.n : 0), 0),
+    position: (s, t) => rescueLine(s, t) + force(s, t, 'HT-V') * 5,
+    move: tidePlan,
   },
   'bon-ky': {
     order: 0.85,
@@ -151,6 +147,7 @@ export const trialPlans: Record<TrialId, Plan> = {
     reply: 0.24,
     casts: { 'HT-N:2': 16, 'HT-N:3': 13, 'HT-L:2': 22, 'HT-L:3': 15, 'HT-V:4': 15 },
     position: (s, t) => rescueLine(s, t) * 0.65 + force(s, t, 'HT-L') * 9,
+    move: tidePlan,
   },
   'nghenh-tien': {
     order: 0.64,
@@ -187,6 +184,7 @@ export const trialPlans: Record<TrialId, Plan> = {
     reply: 0.34,
     casts: { 'HT-V:0': 8, 'HT-N:1': 12, 'HT-L:2': 17, 'TC-C:2': 18, 'TC-C:3': 11 },
     position: (s, t) => rescueLine(s, t) + archer(s, t) * 1.4,
+    move: tidePlan,
   },
   'chu-van-mon': {
     order: 0.93,

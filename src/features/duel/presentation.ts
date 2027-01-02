@@ -3,10 +3,12 @@ import type { State } from '../../core/model.ts'
 import { formById } from '../../core/promotion'
 import { markedGate, siegeAt, tcForms, threeGates } from '../../core/thuThanh'
 import { tsForms } from '../../core/tuSac'
+import { htForms, tideLine } from '../../core/hoiTrieu'
 import { colors } from '../../domain/catalog'
 import { royalSkillLabels } from '../../domain/types'
 import passiveMark from '../../assets/thanh-tinh.svg'
 import lawMark from '../../assets/than-luat.svg'
+import tideMark from '../../assets/day-trieu.svg'
 import type { PromotionPreview, RoyalSkillKind, Skill, SkillDisplay } from '../../domain/types'
 import { royalFormCard } from '../../ui/royalForm'
 import type { usePlayback } from '../replay/useReplay'
@@ -62,6 +64,47 @@ export function publicPieceEffects(state: State, lane: number): PieceBadge[] {
     if (card) effects.push({ id, icon, label: royalSkillLabels[id], tone: 'benefit', card })
   }
   const man = state.men[lane]
+  const line = tideLine(state, lane < 4 ? 0 : 1)
+  if (line?.anchor === lane || line?.returning === lane) {
+    const anchor = line.anchor === lane
+    effects.push({
+      id: 'ht-line',
+      label: anchor ? 'Giữ dây' : 'Đầu về',
+      icon: tideMark,
+      public: true,
+      tone: 'benefit',
+      description: 'Dây triều đứt nếu một đầu đổi ô, rời cầu, Quy Nguyên hoặc khép đợt.',
+      facts: [
+        { label: 'Cách về', value: line.mode === 'rescue' ? 'Kéo từ Vực' : 'Rút về ô 2' },
+        { label: 'Đầu giữ', value: colors[line.anchor % 4] + ' · Ô 4' },
+        { label: 'Đầu về', value: colors[line.returning % 4] + ' · Ô 2' },
+        { label: 'Lần dựng', value: 'Đã dùng trong đợt' },
+      ],
+    })
+  }
+  if (man.form === htForms.divine && man.f && man.p < 5 && state.won < 0) {
+    const proof = state.htMandate?.lane === lane ? state.htMandate : undefined
+    effects.push({
+      id: 'ht-mandate',
+      label: 'Đóng Cửa Triều',
+      icon: lawMark,
+      public: true,
+      tone: 'benefit',
+      description:
+        'Dựng dây rút trước Cú chính. Sau Cú chính, kéo đúng Tướng vừa rơi, khác đầu về trước. Cần một đầu Vô Song và địch ở đối diện đầu về tại ô 3–4.',
+      facts: [
+        { label: 'Dạng từ đầu lượt', value: proof ? 'Đã giữ dạng' : 'Chờ đầu lượt mình' },
+        {
+          label: 'Đầu về dây rút',
+          value: proof?.withdrawn === undefined ? 'Chưa có' : colors[proof.withdrawn % 4],
+        },
+        {
+          label: 'Rơi do Cú chính',
+          value: proof?.fallen === undefined ? 'Chưa có' : colors[proof.fallen % 4],
+        },
+      ],
+    })
+  }
   if (man.tcRetreat)
     effects.push({
       id: 'tc-retreat',
@@ -134,7 +177,9 @@ export function publicRoyalSkills(state: State, lane: number): RoyalPieceSkills 
         ? state.tsSupply
         : form.id === tcForms.holy || form.id === tcForms.divine
           ? state.tcSupply
-          : undefined
+          : form.id === htForms.holy || form.id === htForms.divine
+            ? state.htSupply
+            : undefined
     const supplied = id === 'passive' && (supply ?? 0) & (1 << (lane >> 2))
     const card = royalFormCard(
       id,

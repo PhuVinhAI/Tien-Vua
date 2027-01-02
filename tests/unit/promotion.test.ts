@@ -1,15 +1,12 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it } from 'vitest'
 import { initial, scenario, engine as E, type Preset } from '../../studio/scenarios'
-import { branches, formById } from '../../src/core/promotion'
+import { branches } from '../../src/core/promotion'
 
-import type { State, Action } from '../../src/core/model'
-import type { Profile } from '../../src/core/strategies'
+import type { State } from '../../src/core/model'
 
 import { restoreMatch } from '../../src/features/duel/useMatch'
 import { store } from '../../src/domain/storage'
-import { aimOptions, landings, route } from '../../src/features/duel/targeting'
-import { caption, skillOf } from '../../src/features/duel/match'
 beforeEach(() => {
   localStorage.clear()
 })
@@ -199,86 +196,6 @@ it('Phe Q, màu khác ID, đối phương có quyền đáp trước khi dùng L
   t = play(play(t, 'pass'), 'pass')
   expect(t.men[7].used & 1).toBe(0)
 })
-// Hand-checked positions for each promoted skill. Digits run P0..P3, Q0..Q3 in lane order.
-const cases = [
-  ['HT-A:0', '13500000', '14200000'],
-  ['HT-A:1', '14500000', '13500000'],
-  ['HT-A:2', '14200000', '13200000'],
-  ['HT-A:3', '14000000', '14000000'],
-  ['HT-A:4', '13500000', '23200000'],
-  ['HT-B:0', '13000200', '14000300'],
-  ['HT-B:1', '10200030', '10200040'],
-  ['HT-B:2', '10400030', '10300050'],
-  ['HT-B:3', '10500030', '10500050'],
-  ['HT-B:4', '10200020', '10200050'],
-]
-it('Mỗi chiêu của các nhánh Hồi Triều có một thế kiểm tra riêng', () => {
-  expect(cases.map(([code]) => code).sort()).toEqual(
-    branches
-      .filter((f) => f.set === 'HT')
-      .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
-      .sort(),
-  )
-})
-it.each(cases)(
-  '%s · khớp vị trí, chi phí, hoạt ảnh và kết quả tính nhanh',
-  (code, before, after) => {
-    const [id, b] = code.split(':'),
-      f = formById(id)!
-    let s = initial(f.set as Profile, 'TC')
-
-    s.phase = 'pre'
-    s.at = s.who = 0
-    s.cmd = 0
-    s.men.forEach((m, i) => {
-      m.p = Number(before[i])
-      m.f = m.known = true
-      m.n = m.p === 6 ? 0 : 2
-    })
-    s.men[0].form = id
-    s.men[0].n = 3
-    if (['HT-A:0', 'HT-A:1', 'HT-A:4', 'HT-B:3'].includes(code)) s.men[2].fallen = true
-    if (['HT-A:2', 'HT-B:1', 'HT-B:4'].includes(code)) s.men[2].rescue = 'fresh'
-    if (f.skills[+b].type === 'C') {
-      s.who = 1
-      s.ask = 'block'
-      s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [5], hits: [1] }
-    }
-    const action = choice(s, code)
-    const originalState = JSON.stringify(s)
-    const legal = E.legal(s)
-    for (const option of legal.filter((x) => x.code === code)) {
-      const path: number[] = []
-      for (const i of route(option)) {
-        expect(aimOptions(legal, option, path).next).toContain(i)
-        path.push(i)
-      }
-      const exact = aimOptions(legal, option, path).exact
-      expect(exact.filter((v) => v.distance === option.distance)).toEqual([option])
-      landings(s, option, 0)
-    }
-    expect(JSON.stringify(s)).toBe(originalState)
-    expect(skillOf(action)).toEqual(f.skills[+b])
-    expect(caption(s, 0, action)).not.toContain('undefined')
-    function apply(a: Action) {
-      const logged: string[] = []
-      const t = E.step(s, a, logged, () => {})
-      expect(E.step(s, a)).toEqual(t)
-      expect(logged.length).toBeGreaterThan(0)
-      s = t
-    }
-    apply(action)
-    if (s.ask === 'block') {
-      expect(s.men[0].n).toBe(3 - f.skills[+b].cost)
-      apply(choice(s, 'allow'))
-    }
-    expect(s.men.map((m) => m.p).join('')).toBe(after)
-    if (+b === 4) {
-      expect(s.ult[0]).toBe(true)
-      expect(s.ask).toBe('')
-    }
-  },
-)
 it('Khi QN chỉ dùng Ấn cuối, Vua vẫn được ra lại lệnh sau khi đối phương nhường', () => {
   let s = scenario('XP-THANH')
   s.seals[0] = 1

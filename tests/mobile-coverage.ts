@@ -17,8 +17,10 @@ import { xpForms } from '../src/core/xungPhong.ts'
 import { isMirror, ltForms } from '../src/core/lienTran.ts'
 import { tcForms } from '../src/core/thuThanh.ts'
 import { closePaletteCode, tsForms } from '../src/core/tuSac.ts'
+import { closeTideCode, htForms } from '../src/core/hoiTrieu.ts'
 import { scenario } from '../studio/scenarios.ts'
 import { signalCases, signalFixture } from './tuSacCases.ts'
+import { tideCases, tideFixture } from './hoiTrieuCases.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -49,7 +51,7 @@ const coverage: Record<string, number> = {},
     .flatMap(slotsOf)
     .map((slot) => slot.code),
   promoted = branches
-    .filter((f) => ['XP', 'LT', 'TC', 'TS'].includes(f.set) && f.skills[0].type !== 'M')
+    .filter((f) => ['XP', 'LT', 'TC', 'TS', 'HT'].includes(f.set) && f.skills[0].type !== 'M')
     .flatMap(slotsOf)
     .map((slot) => slot.code)
 let tests = 0
@@ -228,6 +230,21 @@ for (const entry of signalCases) {
     exercise(s)
   }
 }
+for (const entry of tideCases) {
+  for (const side of [0, 1] as const) {
+    const { s, matches } = tideFixture(entry, side)
+    assert(legal(s).some(matches), entry[0])
+    exercise(s)
+  }
+}
+const tide = scenario(htForms.emperor)
+const ascend = legal(tide).find((a) => a.kind === 'promote' && a.form === htForms.emperor)!
+assert(ascend)
+const finished = step(tide, ascend)
+assert.equal(finished.winReason, 'closeTide')
+verify(finished)
+tests++
+coverage[closeTideCode] = 1
 const palette = scenario(tsForms.emperor)
 const enthrone = legal(palette).find((a) => a.kind === 'promote' && a.form === tsForms.emperor)!
 assert(enthrone)
@@ -241,15 +258,18 @@ console.log(
   'transitions,',
   Object.keys(coverage).length,
   'tested; missing',
-  [...all, ...promoted, closePaletteCode].filter((x) => !coverage[x]),
+  [...all, ...promoted, closePaletteCode, closeTideCode].filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
 assert.equal(all.filter((code) => /^(XP|LT|TC)-/.test(code)).length, 54)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 18)
-assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
+assert.equal(all.filter((code) => code.startsWith('HT-')).length, 20)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('PB-')).length, 17)
-assert.deepEqual(Object.keys(coverage).sort(), [...all, ...promoted, closePaletteCode].sort())
+assert.deepEqual(
+  Object.keys(coverage).sort(),
+  [...all, ...promoted, closePaletteCode, closeTideCode].sort(),
+)
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],
     s = init(a, a.flat())

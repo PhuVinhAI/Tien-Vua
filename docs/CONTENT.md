@@ -236,7 +236,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
    Với chiêu kéo Tướng trong Vực, dùng `canRescue` khi chọn và `rescue` khi giải quyết. Thử giữ Lực, xóa cửa Rơi, mất mốc sau khi di chuyển, giới hạn một lần cứu mỗi đợt và giữ lệnh nếu cú chính đã làm quân rơi. Dùng thế Hồi Triều trong [QA](QA.md#thử-luật-và-ván-lưu).
 5. Khi đổi kết quả nước đi, tăng `RULES_REVISION` trong `src/core/skills/types.ts` và xóa hẳn mã, dữ liệu cùng các nhánh chạy luật đã thay. Ván mới và replay mới ghi đúng mốc đang dùng. Ván đang chơi thiếu mốc hoặc khác mốc tự dừng khi tải ván tại máy hoặc khi máy chủ PvP nhận yêu cầu tiếp theo. Phòng PvP trở về bước chọn đội và giữ hai ghế. Tàng Ảnh Các tự đánh dấu replay khác mốc là **Lỗi thời**. Mục đó chỉ để tra thông tin và xóa, không thể phát hoặc xuất. Kiểm tra cả lúc đang chạy hoạt ảnh, lúc chờ đáp, khi khán giả thăm dò cùng phiên bản phòng và khi nhập tệp replay cũ. [Ca thử ván và replay khác mốc](QA.md#thử-luật-và-ván-lưu)
 
-   Với Vương Lệnh có hiệu ứng phụ theo thân phận đích như Dẫn triều, chỉ mở hiệu ứng khi thân phận đó đang công khai. Đổi màu Vua rồi so đích, nhật ký, hoạt ảnh và quyền đáp ở góc nhìn địch bằng `npm run test:unit -- tests/unit/opening.test.ts`.
+   Khi đổi Vương Lệnh, thử chọn Vua ẩn, Tướng đang lộ và Tướng còn ẩn. Với Dẫn Triều, cả ba dùng cùng hiệu ứng theo ô. Đổi màu Vua rồi so đích, nhật ký, hoạt ảnh và quyền đáp ở góc nhìn địch bằng `npm run test:unit -- tests/unit/opening.test.ts tests/unit/hoiTrieu.test.ts`.
 
    Với hiệu ứng sân, chốt phe tạo, phạm vi và thời hạn. Dùng `terrainOf(state, side)` nếu `targets` hoặc `resolve` cần xét loại sân. Kiểm tra riêng hạn của hiệu ứng, quyền đã dùng và mốc vừa thực hiện khi sang đợt, di chuyển, Quy Nguyên và phát lại. Khai báo SVG riêng và kiểm tra huy hiệu của mỗi phe khi sân đổi hoặc hiệu ứng hết hạn. Lặp lại [thế Triều Dâng](QA.md#thử-luật-và-ván-lưu) với hai phe.
 
@@ -245,6 +245,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
    Với Bão Biển, dùng `callStorm` và `pullStorm` để giữ lượt gió và hạn gọi theo phe. Nhịp gió phát sinh khi nhường khép lượt phải có nhật ký và hình trong ván lưu, PvP và replay. Lặp lại với `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts`.
 
    Với Dấu chuyền, ghi ô A lúc đáp, khóa đòn Nối khi khai và chỉ tính trúng khi B thực sự chịu đẩy. Thử chiêu đẩy đơn bị Bơi né giữ dấu cũ, đòn Nối bị Bơi né vẫn mất quyền, A đổi ô rồi trở lại và người giữ màu cuối rời màu. So dấu trên sân với hai ghế và khán giả ở từng nhịp. Trong kịch bản video, `marks` ghi cầu mang dấu theo thứ tự phe đặt P, Q. Dùng `null` cho phe đã mất dấu. Lặp lại bằng `npm run test:unit -- tests/unit/tuSac.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts`.
+
+   Với Dây triều, ghi hai đầu khi việc rút hoặc kéo đã xong. Khi tháo, giữ hai đầu trong hành động đang chờ đáp để phần còn lại xử lý đúng cầu. Thử chặn lúc dựng, Bơi né lúc tháo, Quy Nguyên một đầu và khác biệt giữa rơi do Cú chính với rơi do chiêu. Trong video, `tides` ghi lần lượt dây của P, Q. Mỗi dây có `anchor`, `returning`, `mode` là `withdraw` hoặc `rescue`. Dùng `null` để xóa dây của một phe. Lặp lại bằng `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts`.
 
 ### Các điểm tích hợp
 

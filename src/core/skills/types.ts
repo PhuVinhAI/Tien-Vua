@@ -1,7 +1,7 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 import type { WeatherId } from '../weather.ts'
-export const RULES_REVISION = 98
+export const RULES_REVISION = 99
 export const stoppedRulesText = 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.'
 export const currentRules = (data: {
   rulesRevision?: number
@@ -97,6 +97,8 @@ export interface EffectContext {
 export interface SkillRule {
   /** Selects the actual first enemy pushed by a Nối action. */
   relayTarget?: (action: CastAction) => number
+  /** Consume the current Dây triều before opening the reply window. */
+  spendsTide?: true
   /** Actual affected lanes for skills whose selections contain anchor lanes. */
   affected?: (action: CastAction) => number[]
   targets: (ctx: TargetContext) => void

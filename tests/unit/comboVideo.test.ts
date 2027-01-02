@@ -10,11 +10,16 @@ import moThe from '../../studio/combo/examples/xung-phong-mo-the.json'
 import chuyenCo from '../../studio/combo/examples/tu-sac/chuyen-co.json'
 import noiLai from '../../studio/combo/examples/tu-sac/noi-lai.json'
 import khepPho from '../../studio/combo/examples/tu-sac/khep-pho.json'
+import rutDay from '../../studio/combo/examples/hoi-trieu/rut-day.json'
+import biChan from '../../studio/combo/examples/hoi-trieu/bi-chan.json'
+import keoDay from '../../studio/combo/examples/hoi-trieu/keo-day.json'
+import dongCuaTrieu from '../../studio/combo/examples/hoi-trieu/thien-menh.json'
 import { nextCommand } from '../../src/core/orders.ts'
 import type { State } from '../../src/core/model'
 import { tsForms } from '../../src/core/tuSac'
-import { engine, signalScenario } from '../../studio/scenarios'
+import { engine, signalScenario, tideScenario } from '../../studio/scenarios'
 import { xpForms } from '../../src/core/xungPhong'
+import { htForms } from '../../src/core/hoiTrieu'
 import Arena from '../../src/features/duel/Arena.vue'
 import RoyalPieceBadges from '../../src/features/duel/RoyalPieceBadges.vue'
 import PieceEffects from '../../src/features/duel/PieceEffects.vue'
@@ -135,6 +140,98 @@ for (const [preset, data] of [
     check(state, scenes.at(-1)!.title)
   })
 }
+
+it.each([
+  ['Rút dây', rutDay],
+  ['Kháng Chỉ', biChan],
+  ['Kéo dây', keoDay],
+  ['Thiên Mệnh', dongCuaTrieu],
+] as const)('Hồi Triều · %s · JSON khớp luật ở từng mốc', (route, data) => {
+  const { scenes } = readStoryboard(data)
+  let s = tideScenario(
+    route === 'Thiên Mệnh' ? 'ht-mandate' : route === 'Kéo dây' ? 'ht-recover' : 'ht-rig',
+  )
+  const check = (title: string) => {
+    const board = scenes.find((scene) => scene.title === title)!.after
+    expect(
+      board.pieces.map(({ id, position, force, revealed }) => [id, position, force, revealed]),
+    ).toEqual(s.men.map(({ id, p, n, f }) => [id, p, n, f]))
+    expect(board.seals).toEqual(s.seals)
+    expect(board.winner).toBe(s.won)
+    expect(board.turn).toBe(s.turn)
+    expect(board.htLines).toEqual(s.htLines)
+    expect(board.htRigged).toEqual(s.htRigged)
+    expect(typeof board.order === 'string' ? lanes.indexOf(board.order) : 10 + board.order!).toBe(
+      s.cmd,
+    )
+  }
+  const act = (kind: string, ...targets: number[]) => {
+    const a = engine
+      .legal(s)
+      .find((a) =>
+        a.kind === 'cast'
+          ? a.code === kind && a.a.join() === targets.join()
+          : a.kind === 'move'
+            ? a.kind === kind && a.n === targets[0]
+            : a.kind === kind || (a.kind === 'promote' && a.form === kind),
+      )
+    if (!a) throw Error('Thiếu nước ' + kind)
+    s = engine.step(s, a)
+  }
+  const cast = (code: string, ...targets: number[]) => {
+    act(code, ...targets)
+    act('allow')
+  }
+  check(scenes[0].title)
+  if (route === 'Rút dây') {
+    cast('HT-V:2', 1, 2)
+    check('Dây rút')
+    act('pass')
+    cast('HT-H:2', 2)
+    act('pass')
+    cast('HT-L:2', 6)
+    check('Nhân Vương về gốc')
+    act('pass')
+    cast('HT-H:1', 1)
+    act('pass')
+    act('pass')
+    act('move', 1)
+    act('pass')
+    act('pass')
+  } else if (route === 'Kháng Chỉ') {
+    act('HT-V:2', 1, 2)
+    act('decree')
+    check('P tiếp tục')
+    act('pass')
+    act('pass')
+    act('move', 1)
+    cast('HT-L:1')
+    act('pass')
+    cast('HT-H:1', 2)
+    act('pass')
+    act('pass')
+  } else if (route === 'Kéo dây') {
+    act('pass')
+    act('pass')
+    act('move', 2)
+    cast('HT-N:1', 2)
+    check('Dây kéo')
+    act('pass')
+    cast('HT-L:2', 6)
+  } else {
+    cast('HT-B:2', 3, 1)
+    check('Vua về 3 Lực')
+    act('pass')
+    act('pass')
+    act('move', 2)
+    check('Chốt lệnh kế')
+    cast('HT-N-VS:1', 2)
+    check('Dây kéo')
+    act('pass')
+    act(htForms.emperor)
+  }
+  check(scenes.at(-1)!.title)
+})
 
 it('Cảnh Tứ Sắc hiện dấu trên ô đáp và xóa lúc khai Tiếp Kỳ', async () => {
   const show = await mount(noiLai)
@@ -412,7 +509,10 @@ it.each([0, 1] as const)('Màn trận phe %s đọc thẻ từ dạng đã lộ 
     (tag) => tag.textContent,
   )
   expect(roles.slice().sort()).toEqual(
-    (me === 0 ? ['Chốt đòn', 'Giữ thế', 'Mở thế', 'Nối đòn'] : ['Chốt đòn']).sort(),
+    (me === 0
+      ? ['Chốt đòn', 'Giữ thế', 'Mở thế', 'Nối đòn']
+      : ['Chốt đòn', 'Chốt đòn', 'Giữ thế', 'Mở thế', 'Nối đòn']
+    ).sort(),
   )
   await click('[data-lane="0"] .dv-unit')
   if (me === 0) {

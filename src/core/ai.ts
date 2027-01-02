@@ -17,6 +17,7 @@ import { thuThanhThrone } from './thuThanhStrategy.ts'
 import { formById } from './promotion.ts'
 import { signalThrone } from './signalStrategy.ts'
 import { tsForms } from './tuSac.ts'
+import { htForms, htPromotionMet, tideLine } from './hoiTrieu.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
 export interface Decision {
@@ -82,10 +83,12 @@ export function createStrategists(E: Engine) {
       case tcForms.holy:
       case tcForms.divine:
         return thuThanhThrone(s, i)
-      case 'HT-A':
-        return 106 + home.filter((k) => k !== i && p(k) === 3).length * 14 + (charged ? 16 : 0)
-      case 'HT-B':
-        return 108 + home.filter((k) => k !== i && p(k) >= 3 && p(k ^ 4) < 5).length * 15
+      case htForms.holy:
+        return 83 + (tideLine(s, t as Side) ? 16 : 0) + (charged ? 14 : 0)
+      case htForms.divine:
+        return (
+          123 + (tideLine(s, t as Side) ? 21 : 0) + (htPromotionMet(s, i, htForms.emperor) ? 90 : 0)
+        )
       case 'LH-F1': {
         const water = terrainOf(s, i < 4 ? 0 : 1) === 'water'
         const nearEdge = home.filter((k) => p(k) >= 3 && p(k ^ 4) > 0 && p(k ^ 4) < 5)

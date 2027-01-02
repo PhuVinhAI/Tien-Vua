@@ -5,8 +5,9 @@ import type { Action, CastAction, Side, State } from '../../src/core/model'
 import { RULES_REVISION } from '../../src/core/skills/types'
 import { E, list } from '../../src/features/duel/match'
 import { relayMark, tsForms } from '../../src/core/tuSac'
+import { htForms, tideLine } from '../../src/core/hoiTrieu'
 import { decodeReplays, displayBoard, encodeReplays } from '../../src/features/replay/format'
-import { scenario, signalScenario } from '../../studio/scenarios'
+import { scenario, signalScenario, tideScenario } from '../../studio/scenarios'
 import { apply, create, present, rules } from '../../server/game'
 const assertAction = (a: Action | undefined, label: string) => {
   if (!a) throw Error('Không có nước hợp lệ · ' + label)
@@ -155,3 +156,81 @@ it('PvP xuất chiến thắng Khép Phổ với số Ấn, lệnh và vị trí
     }
   }
 })
+
+it.each([0, 1] as const)(
+  'PvP phe %i · Dây triều công khai, giấu ID và lưu từng nhịp đến Thiên Mệnh',
+  (side) => {
+    const s = tideScenario('ht-mandate', side)
+    const lane = (i: number) => i ^ (side * 4)
+    s.men[lane(3)].f = s.men[lane(3)].known = false
+    const room = create('P')
+    room.seats.push({ name: 'Q' })
+    room.first = 0
+    room.game = s
+    const board = (viewer: Side | -1) => present(room, viewer, 'TEST', 1, 0).battle!
+    const play = (kind: string, ...targets: number[]) => {
+      const state = room.game!
+      const action = rules
+        .legal(state)
+        .find((a) =>
+          a.kind === 'cast'
+            ? a.code === kind && a.a.join() === targets.join()
+            : a.kind === 'move'
+              ? a.kind === kind && a.n === targets[0]
+              : a.kind === kind || (a.kind === 'promote' && a.form === kind),
+        )!
+      expect(action).toBeDefined()
+      apply(room, state.at, { op: 'play', key: rules.actionKey(action) })
+    }
+    play('HT-B:2', lane(3), lane(1))
+    for (const viewer of [-1, 0, 1] as const) {
+      expect(tideLine(board(viewer).s, side)).toBeUndefined()
+      expect(board(viewer).s.pending?.a).toEqual([lane(3), lane(1)])
+    }
+    play('allow')
+    for (const viewer of [-1, 0, 1] as const) {
+      const view = board(viewer)
+      expect(tideLine(view.s, side)).toEqual({
+        anchor: lane(3),
+        returning: lane(1),
+        mode: 'withdraw',
+      })
+      expect(view.s.men[lane(3)].id).toBe(viewer === side ? 'HT-H' : '')
+      expect(
+        view.events
+          .flatMap((e) => e.frames)
+          .some((f) => tideLine(f.state, side)?.anchor === lane(3)),
+      ).toBe(true)
+      if (viewer !== side)
+        for (const frame of view.events.flatMap((e) => e.frames))
+          expect(frame.state.men[lane(3)].id).toBe('')
+    }
+    if (room.game!.at !== side) play('pass')
+    if (room.game!.phase === 'pre') play('pass')
+    play('move', 2)
+    play('HT-N-VS:1', lane(2))
+    play('allow')
+    if (room.game!.at !== side) play('pass')
+    const prior = room.game!
+    play(htForms.emperor)
+    for (const viewer of [-1, 0, 1] as const) {
+      const view = board(viewer)
+      expect(view.s).toMatchObject({
+        won: side,
+        winReason: 'closeTide',
+        cmd: lane(6),
+        seals: prior.seals,
+      })
+      expect(view.outcome).toContain('Đóng Cửa Triều')
+      if (viewer < 0) expect(view.replay).toBeUndefined()
+      else {
+        const [archive] = decodeReplays(encodeReplays([view.replay!]))
+        const beats = archive.beats.map((beat) => displayBoard(beat.board, archive))
+        expect(beats.some((b) => tideLine(b, side)?.mode === 'withdraw')).toBe(true)
+        expect(beats.some((b) => tideLine(b, side)?.mode === 'rescue')).toBe(true)
+        expect(beats.at(-1)).toMatchObject({ won: side, winReason: 'closeTide', cmd: lane(6) })
+        expect(beats.at(-1)!.men.map((m) => m.p)).toEqual(prior.men.map((m) => m.p))
+      }
+    }
+  },
+)

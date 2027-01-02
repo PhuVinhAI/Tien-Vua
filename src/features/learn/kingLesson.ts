@@ -20,6 +20,12 @@ const incomingOrder: Example = {
   shown: [4],
   lead: [use('HT-V:0', 4)],
 }
+const incomingPush: Example = {
+  ...incomingOrder,
+  q: ['LH-T3', 'LH-V', 'LH-T1', 'LH-T2'],
+  force: { 4: 1 },
+  lead: [use('LH-T3:1', 0)],
+}
 const raise = use('LT-V:4', 1, 0)
 const paint = use('LT-H:2', 0)
 const banish = action('banish', 3)
@@ -34,7 +40,7 @@ const mirrors: Example = {
 
 export const kingLesson: Lesson = {
   id: 'ho-gia',
-  version: 4,
+  version: 5,
   name: 'Vương Lệnh và Vương Uy',
   objective: 'Tập ra lệnh khi Vua còn ẩn và khai Vương Uy khi đủ 3 Lực, đúng thế.',
   overview: [
@@ -68,16 +74,16 @@ export const kingLesson: Lesson = {
       example: incomingOrder,
       ...step(
         block,
-        'Dẫn triều sắp đẩy P · Vàng khỏi mép. Dùng Kháng Chỉ để chặn.',
+        'Dẫn Triều sắp đưa Mỏ neo lên ô 2 và nạp Lực. Dùng Kháng Chỉ để chặn.',
         'P trả 1 Ấn. Triều Vương vẫn ẩn và Q đã dùng quyền ra lệnh.',
       ),
     },
     {
       title: 'Chặn bằng chiêu',
-      example: incomingOrder,
+      example: incomingPush,
       ...step(
         use('TS-H:0', 0),
-        'Dùng Che cờ của Kỳ vệ đứng trên ô cùng màu để chặn Dẫn triều.',
+        'Dùng Che cờ của Kỳ vệ đứng trên ô cùng màu để chặn Sào Bờ.',
         'P giữ đủ 3 Ấn. Kỳ vệ lộ khi chặn.',
       ),
     },

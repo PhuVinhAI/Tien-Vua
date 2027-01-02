@@ -7,7 +7,8 @@ import { castSkill, type CastAction, type EffectDetail } from '../../core/model.
 import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
 import { tileColor } from '../../core/orders.ts'
-import { placementLane, relayCommand } from '../../core/tuSac.ts'
+import { placementLane } from '../../core/tuSac.ts'
+import { tideLine } from '../../core/hoiTrieu.ts'
 import { terrainOf } from '../../core/fieldEffects.ts'
 import { sideOf } from '../../core/model.ts'
 import type { TurnRecord } from './recording'
@@ -160,9 +161,7 @@ export function caption(s: State, me: number, a: Action) {
   if (a.kind === 'move') {
     const end = s.men[a.i!].p + a.n!
     return (
-      (end > 4 ? 'Rơi' : 'Đến ô ' + end) +
-      ' · Lệnh sau → ' +
-      orderLabel(relayCommand(s, s.who, a.i, a.n))
+      (end > 4 ? 'Rơi' : 'Đến ô ' + end) + ' · Lệnh sau → ' + orderLabel(E.mainCommand(s, a.i, a.n))
     )
   }
   if (a.kind === 'promote') return formById(a.form)!.name + ' · ' + label(a.i)
@@ -197,6 +196,14 @@ export function specificCaption(s: State, a: CastAction) {
       (guard ? (s.seals[lane >> 2] ? ' · Hộ Giá −1 Ấn' : ' · Vua hết Ấn') : '')
     )
   }
+  const rig = (anchor: number, returning: number) =>
+    mark(anchor) +
+    ' lên mép · ' +
+    (p(returning) === 5 ? 'Kéo ' : 'Rút ') +
+    mark(returning) +
+    ' về ô 2'
+  const give = (targets: number[]) => tags(targets) + ' · +1 Lực mỗi quân'
+  const anchorBack = () => (a.tide ? 'Tháo dây · ' + mark(a.tide.anchor) + ' về ô 3 · ' : '')
   switch (a.code) {
     case 'PB-V:0':
       return 'Bão Biển · 3 nhịp từ đầu lượt sau'
@@ -236,37 +243,63 @@ export function specificCaption(s: State, a: CastAction) {
     case 'LH-F2:4':
       return 'Đẩy 3 → ' + tags(a.hits) + ' · Vua về ô 1'
     case 'HT-V:0': {
-      const movement = s.men[x].p >= 3 ? ' về gốc' : ' tiến 1'
-      const push = a.hits.length ? ' · Đẩy ' + tags(a.hits) + ' 2 bước' : ''
-      return mark(x) + movement + ' · +1 Lực' + push
+      return mark(x) + (p(x) >= 3 ? ' về ô 2' : ' tiến 1') + ' · +1 Lực'
     }
     case 'HT-V:2':
-      return mark(x) + ' tiến 1 · Đẩy ' + mark(x ^ 4) + ' 2'
+    case 'HT-A:0':
+    case 'HT-A:2':
+    case 'HT-B:0':
+      return rig(x, y)
+    case 'HT-A:4':
+    case 'HT-B:2':
+      return rig(x, y) + ' · ' + mark(y) + ' +1 Lực'
     case 'HT-V:3':
     case 'HT-N:1':
-      return mark(a.i) + ' lên mép · Kéo ' + mark(x) + ' về ô 2'
-    case 'HT-V:4':
-      return mark(x) + ' về ô 1 · Đẩy ' + mark(x ^ 4) + ' 3'
-    case 'HT-N:2':
-      return 'Giữ ' + mark(x) + ' · Mỏ neo về ô 3'
+    case 'HT-N-VS:1':
+      return rig(a.i, x)
     case 'HT-N:3':
-      return 'Kéo ' + mark(x) + ' về ô 2 · Đẩy ' + mark(x ^ 4) + ' 1'
-    case 'HT-H:2':
-      return 'Rời mép ' + mark(x) + ' · Lên mép ' + mark(y)
-    case 'HT-A:0':
-      return mark(x) + ' lên mép · Kéo ' + mark(y) + ' về ô 2'
-    case 'HT-A:2':
-      return mark(x) + ' lùi 1 · ' + mark(y) + ' +1 Lực'
-    case 'HT-A:4':
-      return 'Kéo ' + mark(x) + ' về ô 2 · +1 Lực'
-    case 'HT-B:0':
-      return mark(x) + ' lên mép · Đẩy ' + mark(x ^ 4) + ' 1'
-    case 'HT-B:2':
-      return mark(x) + ' về ô 3 · Đẩy ' + mark(x ^ 4) + ' 2'
-    case 'HT-B:1':
+    case 'HT-N-VS:3':
+      return rig(a.i, x) + ' · ' + hit(a.hits[0], 1)
+    case 'HT-V:4':
+      return anchorBack() + hit(a.hits[0], 3)
     case 'HT-B:3':
+      return anchorBack() + hit(a.hits[0], 2)
     case 'HT-B:4':
-      return 'Theo ' + mark(x) + ' · Đẩy ' + mark(x ^ 4)
+      return anchorBack() + hit(a.hits[0], 1) + ' · ' + hit(a.hits[1], 3)
+    case 'HT-N:2':
+    case 'HT-A:3':
+    case 'HT-N-VS:2':
+    case 'HT-N-VS:4': {
+      const line = tideLine(s, sideOf(a.i))
+      return 'Chặn đẩy ' + mark(x) + (line ? ' · ' + mark(line.anchor) + ' về ô 3' : '')
+    }
+    case 'HT-V:1':
+    case 'HT-A:1':
+    case 'HT-B:1':
+    case 'HT-H:0':
+    case 'HT-H:2':
+    case 'HT-H-VS:2':
+      return give(a.a)
+    case 'HT-L:2':
+    case 'HT-L-VS:2':
+      return (a.tide ? 'Tháo dây · ' : '') + hit(x, a.tide ? 2 : 1)
+    case 'HT-L:3':
+    case 'HT-L-VS:3':
+      return hit(x, 1)
+    case 'HT-L-VS:4':
+      return (a.tide ? anchorBack() : mark(a.i) + ' về ô 1 · ') + hit(x, a.tide ? 3 : 2)
+    case 'HT-H:0L':
+      return mark(x) + ' tiến 1'
+    case 'HT-H:1':
+    case 'HT-H-VS:1':
+      return mark(x) + ' về ô 3' + (a.code === 'HT-H-VS:1' ? ' · +1 Lực' : '')
+    case 'HT-H:3':
+    case 'HT-H-VS:3':
+      return mark(x) + ' về ô ' + (a.code === 'HT-H:3' ? p(x) + 2 : 3) + ' · +1 Lực'
+    case 'HT-H-VS:0':
+      return mark(x) + ' tiến 1 · +1 Lực'
+    case 'HT-H-VS:4':
+      return mark(x) + ' về ô 2' + (a.tide ? ' · +1 Lực' : '') + ' · ' + mark(y) + ' +2 Lực'
     case 'TS-V:2':
     case 'TS-A:2':
     case 'TS-B:2':

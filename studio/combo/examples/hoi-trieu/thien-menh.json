@@ -1,0 +1,644 @@
+{
+  "title": "Hồi Triều · Thiên Mệnh Đóng Cửa Triều",
+  "teams": [
+    "Hồi Triều",
+    "Thủ Thành"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 2,
+      "force": 3,
+      "revealed": true,
+      "form": "Nghịch Triều Vương"
+    },
+    "P2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 3,
+      "force": 1,
+      "revealed": true,
+      "form": "Neo Trụ"
+    },
+    "P3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 3,
+      "force": 2,
+      "revealed": true
+    },
+    "P4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "Q2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 0,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    }
+  },
+  "seals": [
+    2,
+    3
+  ],
+  "viewFrom": "P",
+  "royalPassives": [
+    {
+      "forms": [
+        "Hải Đăng Vương",
+        "Nghịch Triều Vương"
+      ],
+      "card": {
+        "name": "Nước Bù",
+        "kind": "Thánh Tính",
+        "rank": "Nội tại",
+        "source": "P1",
+        "targets": [
+          "P1"
+        ],
+        "theme": "passive",
+        "seconds": 5,
+        "when": "Vua ở ô 1–3, chưa đầy Lực, phe vừa dựng dây thành công.",
+        "text": "Sau hiệu ứng trên thẻ, Vua nhận 1 Lực. Mỗi phe được cấp tối đa một lần trong một lượt."
+      }
+    }
+  ],
+  "laws": [
+    {
+      "form": "Nghịch Triều Vương",
+      "card": {
+        "name": "Luật Đối Lưu",
+        "kind": "Thần Luật",
+        "rank": "Luật",
+        "source": "P1",
+        "targets": [
+          "P3",
+          "Q3"
+        ],
+        "theme": "law",
+        "seconds": 5,
+        "when": "Cú chính 2 bước làm Tướng nhà thực sự rơi từ ô 3.",
+        "text": "Chốt lệnh lượt kế vào địch đối diện Tướng rơi nếu địch còn trên cầu."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt 11",
+      "caption": "Nghịch Triều Vương đã giữ dạng từ đầu lượt. Lệnh chỉ Thợ lặn ở ô 3.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "turn": 11,
+      "side": "P",
+      "actor": "P",
+      "order": "P3",
+      "phase": "pre",
+      "clock": 45
+    },
+    {
+      "title": "Dồn Nước",
+      "caption": "Chọn Hoa tiêu ô 3 làm A, Neo Trụ ô 3 làm B.",
+      "actor": "P",
+      "card": {
+        "name": "Dồn Nước",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P1",
+        "targets": [
+          "P4",
+          "P2"
+        ],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Chọn Hoa tiêu ô 3 làm A, Neo Trụ ô 3 làm B.",
+        "text": "Dựng dây rút rồi cho Neo Trụ 1 Lực.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Dồn Nước",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P1",
+              "targets": [
+                "P4",
+                "P2"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "3 → 2 Lực trên quân khai.",
+          "changes": {
+            "P1": {
+              "force": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P1"
+            }
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Quân giữ lên mép",
+          "caption": "Hoa tiêu nhận phần trực mép ở đợt trước.",
+          "changes": {
+            "P4": {
+              "position": 4
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": [
+                "P4"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Neo Trụ về ô 2",
+          "caption": "Neo Trụ là đầu về thứ nhất của lượt.",
+          "changes": {
+            "P2": {
+              "position": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": [
+                "P2"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Dây rút",
+          "caption": "Ghi đầu về của dây trước Cú chính là Neo Trụ.",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P1",
+              "targets": [
+                "P4",
+                "P2"
+              ]
+            }
+          ],
+          "tides": [
+            {
+              "anchor": "P4",
+              "returning": "P2",
+              "mode": "withdraw"
+            },
+            null
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Nhận Lực",
+          "caption": "Dồn Nước cho Neo Trụ 1 Lực.",
+          "changes": {
+            "P2": {
+              "force": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P1",
+              "targets": [
+                "P2"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Thánh Tính · Nước Bù",
+          "caption": "Vua đang ở ô 2 và còn chỗ nhận Lực.",
+          "passive": "P1"
+        },
+        {
+          "actor": "Q",
+          "title": "Vua về 3 Lực",
+          "caption": "Đã dùng lần cấp Lực của lượt này.",
+          "changes": {
+            "P1": {
+              "force": 3
+            }
+          },
+          "effects": [
+            {
+              "kind": "passive",
+              "source": "P1",
+              "targets": [
+                "P1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường đợt trước.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "P nhường",
+      "caption": "Khép đợt trước, dây rút hết. Giữ sự kiện đã dựng để xét Thiên Mệnh.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": true
+    },
+    {
+      "title": "Thần Luật · Luật Đối Lưu",
+      "caption": "Nếu đẩy Thợ lặn từ ô 3 vào Vực, lệnh kế chốt vào Nhân Vương.",
+      "phase": "move",
+      "law": "P1",
+      "actor": "P"
+    },
+    {
+      "title": "Cú chính · 2 bước",
+      "caption": "Đẩy Tướng từ ô 3 qua mép.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "phase": "move",
+      "actor": "P"
+    },
+    {
+      "title": "Vượt mép",
+      "caption": "Thợ lặn qua mép, Lực giữ nguyên.",
+      "changes": {
+        "P3": {
+          "position": 4,
+          "revealed": true
+        }
+      },
+      "effects": [
+        {
+          "kind": "fall",
+          "targets": [
+            "P3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vào Vực",
+      "caption": "P là chủ của Tướng rơi nên mở đợt sau Cú chính.",
+      "changes": {
+        "P3": {
+          "position": 5
+        }
+      },
+      "effects": [
+        {
+          "kind": "abyss",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "actor": "P",
+      "phase": "post",
+      "order": "Q3"
+    },
+    {
+      "title": "Chốt lệnh kế",
+      "caption": "Chốt Q · Xanh dương. Cứu Thợ lặn vẫn giữ lệnh này.",
+      "effects": [
+        {
+          "kind": "law",
+          "source": "P1",
+          "targets": [
+            "Q3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Kéo Dây",
+      "caption": "Neo Trụ ở ô 2. Thợ lặn vừa rơi vì Cú chính lượt này.",
+      "actor": "P",
+      "card": {
+        "name": "Kéo Dây",
+        "kind": "Ứng",
+        "rank": "L1",
+        "source": "P2",
+        "targets": [
+          "P3"
+        ],
+        "need": 1,
+        "fee": "1 Lực",
+        "when": "Neo Trụ ở ô 2. Thợ lặn vừa rơi vì Cú chính lượt này.",
+        "text": "Mỏ neo lên mép. Thợ lặn về ô 2 giữ Lực. Nối Dây triều giữa hai cầu.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Kéo Dây",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": [
+                "P3"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "2 → 1 Lực trên quân khai.",
+          "changes": {
+            "P2": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P2"
+            }
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Quân giữ lên mép",
+          "caption": "Neo Trụ chuyển từ đầu về của dây trước sang đầu giữ của dây sau.",
+          "changes": {
+            "P2": {
+              "position": 4
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": [
+                "P2"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Kéo lên ô 2",
+          "caption": "Thợ lặn về đúng cầu cũ, giữ 2 Lực.",
+          "changes": {
+            "P3": {
+              "position": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "rescue",
+              "source": "P2",
+              "targets": [
+                "P3"
+              ]
+            }
+          ]
+        },
+        {
+          "actor": "Q",
+          "title": "Dây kéo",
+          "caption": "Đầu về sau là Thợ lặn. Neo Trụ Vô Song đang giữ đầu A.",
+          "effects": [
+            {
+              "kind": "spell",
+              "source": "P2",
+              "targets": [
+                "P2",
+                "P3"
+              ]
+            }
+          ],
+          "tides": [
+            {
+              "anchor": "P2",
+              "returning": "P3",
+              "mode": "rescue"
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q còn cơ hội cắt dây ở quyền này. Trong kịch bản, Q nhường.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "Thăng Vị · Hồi Triều Đế",
+      "caption": "P đủ điều kiện khi nhận lại quyền.",
+      "actor": "P",
+      "promotion": {
+        "source": "P1",
+        "seconds": 8,
+        "path": [
+          {
+            "name": "Hải Đăng Vương",
+            "need": 2,
+            "when": "Vua ô 1–2 và dây hợp lệ.",
+            "role": "Mở thế"
+          },
+          {
+            "name": "Nghịch Triều Vương",
+            "need": 3,
+            "when": "Vua ô 1–3 và một đầu dây là Tướng Vô Song.",
+            "role": "Mở thế"
+          },
+          {
+            "name": "Hồi Triều Đế",
+            "need": 3,
+            "when": "Giữ dạng từ đầu lượt. Có dây rút trước Cú chính và dây kéo đúng Tướng vừa rơi sau Cú chính.",
+            "role": "Chốt đòn"
+          }
+        ],
+        "summary": "Neo Trụ đang giữ đầu dây sau. E(B) ở ô 3. Lên Thiên Đế và tự khai Thiên Mệnh."
+      },
+      "beats": [
+        {
+          "title": "Tiêu 3 Lực",
+          "caption": "Nghịch Triều Vương tiêu hết Lực cho lần lên dạng.",
+          "changes": {
+            "P1": {
+              "force": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P1"
+            }
+          ]
+        },
+        {
+          "title": "Công khai Thiên Đế",
+          "caption": "Vua ở nguyên ô 2. Hai huy hiệu của dạng trước kết thúc.",
+          "changes": {
+            "P1": {
+              "form": "Hồi Triều Đế",
+              "showForce": false
+            }
+          },
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1",
+              "targets": [
+                "P1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Thiên Mệnh · Đóng Cửa Triều",
+      "caption": "P tự khai ngay khi lên dạng.",
+      "card": {
+        "name": "Đóng Cửa Triều",
+        "kind": "Thiên Mệnh",
+        "rank": "TM",
+        "source": "P1",
+        "targets": [],
+        "theme": "mandate",
+        "seconds": 5,
+        "when": "Tự khai ngay khi Hồi Triều Đế xuất hiện.",
+        "text": "Hồi Triều thắng tại chỗ. Giữ nguyên vị trí, vùng, lệnh và Ấn.",
+        "cooldown": "Giải quyết ngay cùng lần lên Thiên Đế."
+      },
+      "actor": "P",
+      "beats": [
+        {
+          "title": "Đóng Cửa Triều",
+          "caption": "Thiên Mệnh kết thúc ván ở đúng thế đã dựng.",
+          "effects": [
+            {
+              "kind": "mandate",
+              "source": "P1",
+              "targets": [
+                "P2",
+                "P3"
+              ]
+            }
+          ],
+          "winner": "P"
+        }
+      ]
+    },
+    {
+      "title": "Hồi Triều thắng",
+      "caption": "Thủ Thành còn 3 Ấn. Tám quân giữ vị trí, lệnh kế vẫn là Q · Xanh dương.",
+      "winner": "P",
+      "seconds": 3
+    }
+  ]
+}

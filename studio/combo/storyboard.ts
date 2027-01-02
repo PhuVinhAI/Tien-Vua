@@ -1,5 +1,6 @@
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 import type { Side, State } from '../../src/core/model.ts'
+import type { TideLine } from '../../src/core/hoiTrieu.ts'
 import { guarding, guards, markColor } from '../../src/core/tuSac.ts'
 import type { RoyalSkillKind, SkillTheme } from '../../src/domain/types.ts'
 
@@ -20,6 +21,7 @@ const effectNames = [
   'abyss',
   'seal',
   'return',
+  'rescue',
   'finish',
   'pass',
   'order',
@@ -77,6 +79,8 @@ export type Board = {
   reply: boolean
   pass: boolean
   tsMarks?: State['tsMarks']
+  htLines?: State['htLines']
+  htRigged?: number
 }
 export type Scene = {
   title: string
@@ -430,6 +434,7 @@ export function readStoryboard(raw: unknown): Storyboard {
     'passive',
     'pass',
     'marks',
+    'tides',
   ]
   const steps = data.steps.flatMap((raw, index) => {
     const path = `steps[${index}]`
@@ -526,6 +531,38 @@ export function readStoryboard(raw: unknown): Storyboard {
       )
         fail(`${path}.marks[${owner}]`, 'Chọn địch còn trên ô mang dấu, có quân nhà giữ màu ấy.')
     }
+    const sameWindow = before.turn === board.turn && before.phase === board.phase
+    const tides =
+      step.tides === undefined
+        ? sameWindow && board.htLines
+        : pair<TideLine | null>(step.tides, `${path}.tides`, (value, at) => {
+            if (value === null) return null
+            const line = object(value, at, ['anchor', 'returning', 'mode'])
+            const anchor = lanes.indexOf(lane(line.anchor, `${at}.anchor`))
+            const returning = lanes.indexOf(lane(line.returning, `${at}.returning`))
+            const mode = line.mode
+            if (mode !== 'rescue' && mode !== 'withdraw')
+              fail(`${at}.mode`, 'Dùng rescue hoặc withdraw.')
+            return { anchor, returning, mode }
+          })
+    let htRigged = sameWindow ? (board.htRigged ?? 0) : 0
+    const readTide = (owner: Side) => {
+      const line = tides ? tides[owner] : null
+      if (!line) return null
+      if (
+        line.anchor >> 2 !== owner ||
+        line.returning >> 2 !== owner ||
+        pieces[line.anchor].position !== 4 ||
+        pieces[line.returning].position !== 2 ||
+        (line.mode === 'rescue' && pieces[line.returning].number === 1)
+      ) {
+        if (step.tides === undefined) return null
+        fail(`${path}.tides[${owner}]`, 'Đầu giữ phải ở mép, đầu về ở ô 2 cùng phe.')
+      }
+      htRigged |= 1 << owner
+      return line
+    }
+    const htLines = [readTide(0), readTide(1)] as const
     const ascending = effects.some((effect) => effect.kind === 'promote')
     if (ascending && !activePromotion)
       fail(`${path}.promotion`, 'Điền lộ trình và điều kiện để mở cửa sổ Thăng Vị.')
@@ -548,6 +585,9 @@ export function readStoryboard(raw: unknown): Storyboard {
       ...before,
       pieces,
       ...(marks?.some(Boolean) ? { tsMarks: marks } : { tsMarks: undefined }),
+      ...(htRigged || board.htRigged || step.tides !== undefined
+        ? { htLines: htLines.some(Boolean) ? htLines : undefined, htRigged: htRigged || undefined }
+        : {}),
       seals: step.seals === undefined ? board.seals : readSeals(step.seals, `${path}.seals`),
       winner:
         step.winner === undefined

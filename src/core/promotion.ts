@@ -68,10 +68,6 @@ export function qualifies(id: string, i: number, { p, terrain, stormRemaining }:
       return (
         p[i] >= 2 && p[i ^ 4] >= 2 && p[i ^ 4] <= 4 && allies.some((j) => j !== i && p[j] === p[i])
       )
-    case 'HT-A':
-      return home.some((x) => p[x] === 5) && allies.some((x) => x !== i && p[x] === 3)
-    case 'HT-B':
-      return allies.some((x) => x !== i && p[x] === 4 && p[x ^ 4] >= 3 && p[x ^ 4] < 5)
     default:
       return false
   }

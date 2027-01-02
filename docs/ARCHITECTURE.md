@@ -44,6 +44,8 @@ Với Thủ Thành, `thuThanh.ts` dùng chung vị trí công khai để xét C�
 
 Với Tứ Sắc, `tuSac.ts` dùng vị trí để xét màu giữ, dấu chuyền và Luật Hồi Kỳ. `engine.ts` tiêu dấu khi khai Nối, ghi màu cho Khép Phổ và xét Tiếng Cờ sau khi đích B thực sự bị đẩy. Hạn dấu và quyền Nối theo đợt. Hạn Tiếng Cờ và mốc Khép Phổ theo lượt. Dự báo lệnh lấy cùng đích chịu đẩy với Cú chính. `projectRelay` lọc dấu theo ghế và khán giả trước khi gửi trạng thái và từng nhịp PvP. Replay lưu dấu cùng ô và trạng thái lộ để sân áp dụng lại quyền xem. [Ca Tứ Sắc](QA.md#thử-luật-và-ván-lưu)
 
+Với Hồi Triều, `hoiTrieu.ts` giữ hai đầu dây theo cầu, cách về và lần dựng của mỗi phe trong đợt. `engine.ts` xóa dây khi một đầu đổi ô hoặc Quy Nguyên, tiêu dây ở lúc khai đòn dùng dây và cấp Nước Bù sau khi chiêu dựng giải quyết. `mainCommand` dùng cùng kết quả Luật Đối Lưu cho Cú chính và dự báo. Mốc dây rút trước Cú chính và Tướng thực sự rơi do Cú chính dùng để xét Đóng Cửa Triều. Ván lưu, từng nhịp PvP và replay mang hai cầu công khai, với thân phận theo quyền của người xem. [Ca Hồi Triều](QA.md#thử-luật-và-ván-lưu)
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

@@ -29,7 +29,7 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-it('28 quân, 119 ô và 4 Sân có Lộ, giữ đúng cửa lật quân', () => {
+it('28 quân, 119 ô và 7 Sân có Lộ, giữ đúng cửa lật quân', () => {
   const cards = Object.values(E.cards)
   expect(cards).toHaveLength(28)
   expect(cards.flatMap((c) => c.skills)).toHaveLength(119)
@@ -38,6 +38,9 @@ it('28 quân, 119 ô và 4 Sân có Lộ, giữ đúng cửa lật quân', () =>
     'LT-C',
     'TC-L',
     'TS-D',
+    'HT-N',
+    'HT-L',
+    'HT-H',
   ])
   for (const c of cards) {
     expect(c.skills[0].cost).toBe(0)

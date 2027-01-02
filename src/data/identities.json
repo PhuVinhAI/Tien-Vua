@@ -258,11 +258,11 @@
     "bio": "Triều Vương phân Lực cho từng bến treo, chờ thủy thủ vượt qua con nước xiết.",
     "mark": "M3 24l3-13 5 5 5-9 5 9 5-5 3 13ZM8 27h16",
     "needs": [
-      "Cần quân nhà ngoài gốc",
-      "Cần đồng minh vừa được cứu còn chỗ nhận Lực",
-      "Cần đồng minh ở ô 1–2 có địch đối diện ngoài gốc",
-      "Cần Vua ở ô 3 và Tướng vừa rơi có thể cứu",
-      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc"
+      "Cần quân nhà ở ô 0–1 hoặc 3–4.",
+      "Có Dây triều và đầu về là đồng minh còn chỗ nhận Lực.",
+      "Chưa dựng dây trong đợt. Cần hai đồng minh khác nhau ở ô 2–3 và 3–4.",
+      "Vua ô 3 và phe chưa dựng dây. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu.",
+      "Vua ô 1–3, có dây và địch đối diện đầu về ở ô 2–4."
     ]
   },
   "HT-N": {
@@ -272,11 +272,12 @@
     "mark": "M16 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM16 11v17M10 15h12M4 20l3 5q9 8 18 0l3-5",
     "emblem": "M48 11a11 11 0 1 0 0 22 11 11 0 0 0 0-22ZM48 33v52M30 44h36M13 59l8 17q27 23 54 0l8-17M13 59l17 5m53-5-17 5",
     "needs": [
-      "Cần Mỏ neo còn ẩn ở gốc",
-      "Cần ở ô 2–3 và có Tướng nhà vừa rơi để cứu",
-      "Cần ở mép và địch đẩy đơn đồng minh vừa được cứu",
-      "Cần ô 3 và Tướng vừa rơi có địch đối diện ở ô 2–4"
-    ]
+      "Mỏ neo còn ẩn ở ô 0–1.",
+      "Bản thân ở ô 2–3. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu.",
+      "Có Dây triều và bản thân là đầu giữ. Địch nhắm đầu về bằng chiêu đẩy đơn.",
+      "Bản thân ở ô 3, còn lần dựng. Chọn Tướng cứu được hoặc quân nhà khác ở ô 4."
+    ],
+    "revealNeed": "Mỏ neo vừa lộ ở ô 1–2 và còn chỗ nhận Lực."
   },
   "HT-L": {
     "realName": "Livia Profunda",
@@ -285,11 +286,12 @@
     "mark": "M16 4c7 9 9 13 9 17a9 9 0 0 1-18 0c0-4 2-8 9-17ZM10 20q6 5 12 0",
     "emblem": "M48 11C67 35 80 51 80 65a32 25 0 0 1-64 0c0-14 13-30 32-54ZM25 62q23 19 46 0M35 71q13 8 26 0",
     "needs": [
-      "Cần Thợ lặn còn ẩn ở ô 1–3",
-      "Cần vừa nhận cú chính, còn trên cầu và còn chỗ nhận Lực",
-      "Cần vừa được kéo lên và có địch đối diện ở ô 3–4",
-      "Cần địch đối diện ở ô 2–3"
-    ]
+      "Thợ lặn còn ẩn ở ô 1–3.",
+      "Bản thân vừa đi Cú chính và còn đúng ô đáp. Còn chỗ nhận Lực.",
+      "Bản thân là đầu về, địch đối diện ở ô 3–4. Ngoài dây, cần vừa lùi về ô 2 và địch ở ô 4.",
+      "Vừa rơi, còn trong Vực. Có 3 Lực lúc rơi và lúc khai. Địch đối diện ô 2–3."
+    ],
+    "revealNeed": "Thợ lặn vừa lộ ở ô 3–4."
   },
   "HT-H": {
     "realName": "Vespera Polaris",
@@ -298,32 +300,31 @@
     "mark": "M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4ZM16 12v8m-4-4h8",
     "emblem": "M48 9l10 26 29 13-29 12-10 27-12-27L9 48l27-13ZM48 31v34M31 48h34M20 20l10 11m46-11L65 31m11 45L65 65M20 76l10-11",
     "needs": [
-      "Cần đồng minh là Tướng vừa nhận cú chính 2 bước và còn chỗ nhận Lực",
-      "Cần quân nhà vừa được cứu và đồng minh ở mép",
-      "Cần một đồng minh ở mép và một đồng minh ở ô 1–2",
-      "Cần một đồng minh ở ô 1–2"
-    ]
+      "Hoa tiêu còn ẩn. Đồng minh vừa đi Cú chính 2 bước, còn ở ô đáp và thiếu Lực.",
+      "Cần đồng minh ở mép và một quân nhà ở ô 2.",
+      "Có một đầu dây là đồng minh thiếu Lực. Ngoài dây, cần đồng minh vừa lùi về ô 2–3 và thiếu Lực.",
+      "Cần đồng minh ở ô 0–1."
+    ],
+    "revealNeed": "Hoa tiêu vừa lộ, có đồng minh ở ô 0–1."
   },
   "HT-A": {
     "formName": "Aurelianus Pharus",
-    "emblem": "M38 85l4-49h12l4 49ZM35 36h26L48 21ZM48 10v6M11 31l17 4m40 0 17-4M15 52l15-6m36 0 15 6M15 85q12-7 24 0t24 0t18 0",
     "needs": [
-      "Cần đồng minh ở ô 3 và Tướng vừa rơi có thể cứu",
-      "Cần hiện có nhịp cứu và đồng minh ở mép",
-      "Cần đồng minh ở mép và đồng minh vừa được cứu còn chỗ nhận Lực",
-      "Cần địch đẩy đơn một đồng minh ở mép",
-      "Cần Vua ở ô 1–2 và Tướng vừa rơi có thể cứu"
+      "Vua ô 1–3, còn lần dựng. Có đồng minh ô 3. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu.",
+      "Có Dây triều và một đầu dây là đồng minh còn chỗ nhận Lực.",
+      "Chưa dựng dây trong đợt. Cần hai đồng minh khác nhau ở ô 1–3 và 3–4.",
+      "Có Dây triều. Địch nhắm đầu giữ hoặc đầu về bằng chiêu đẩy đơn.",
+      "Vua ô 1–2, còn lần dựng. Có đồng minh ô 2–3. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu."
     ]
   },
   "HT-B": {
     "formName": "Aurelianus Refluens",
-    "emblem": "M16 55c0-22 16-37 37-37 15 0 27 8 27 20 0 12-10 19-19 19-8 0-13-5-13-11s5-10 11-10M11 69q12-8 24 0t24 0t24 0M13 80q12-8 24 0t24 0t22 0",
     "needs": [
-      "Cần đồng minh ở ô 3 có địch đối diện ở ô 2–3",
-      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc",
-      "Cần đồng minh ở mép có địch đối diện ngoài gốc",
-      "Cần Tướng vừa rơi có thể cứu và có địch đối diện ở ô 3–4",
-      "Cần đồng minh vừa được cứu và có địch đối diện ngoài gốc"
+      "Vua ô 1–3, còn lần dựng. Có đồng minh ô 3 và một Tướng cứu được hoặc đồng minh ô 4.",
+      "Có Dây triều và một đầu dây là đồng minh còn chỗ nhận Lực.",
+      "Chưa dựng dây trong đợt. Cần hai đồng minh khác nhau ở ô 1–3 và 3–4.",
+      "Có dây và địch đối diện đầu về ở ô 3–4.",
+      "Có dây. Địch đối diện mỗi đầu đều ở ô 2–4."
     ]
   },
   "LH-V": {
@@ -660,6 +661,42 @@
       "Chiêu đẩy thường nhắm một hoặc hai đích. Có đồng minh ô 2–4 bị nhắm trên màu Hộ Sắc có thể giữ tại chỗ hoặc dời một ô để tới.",
       "Đồng minh ô 2–4 vừa bị Cú chính hoặc chiêu địch đẩy, chưa đổi ô và cùng màu Hộ Sắc ngoài gốc.",
       "Chiêu đẩy nhắm tối đa hai đích. Ít nhất một đích là đồng minh ô 3–4 cùng màu Hộ Sắc ngoài gốc."
+    ]
+  },
+  "HT-V-TD": {
+    "formName": "Aurelianus Aestuum",
+    "needs": [
+      "Tự khai ngay lúc lên Hồi Triều Đế."
+    ]
+  },
+  "HT-N-VS": {
+    "formName": "Sextus Ancorarius",
+    "needs": [
+      "Bản thân ở ô 3–4.",
+      "Bản thân ở ô 1–3. Tướng nhà vừa rơi còn trong Vực và còn quyền được cứu.",
+      "Có Dây triều và bản thân là đầu giữ. Địch nhắm đầu giữ hoặc đầu về bằng chiêu đẩy đơn.",
+      "Bản thân ở ô 2–3, còn lần dựng. Chọn Tướng cứu được hoặc quân nhà khác ở ô 4.",
+      "Có Dây triều và bản thân là đầu giữ. Địch nhắm đầu giữ hoặc đầu về bằng Uy hoặc Tuyệt Kỹ chủ động đẩy một đích."
+    ]
+  },
+  "HT-L-VS": {
+    "formName": "Livia Cetaria",
+    "needs": [
+      "Bản thân thiếu Lực, là đầu về hoặc vừa lùi từ ô 3–4 về ô 2 khi phe chưa dựng dây trong đợt.",
+      "Bản thân vừa đi Cú chính và còn đúng ô đáp, hoặc vừa được kéo lên và chưa đổi ô. Còn chỗ nhận Lực.",
+      "Bản thân là đầu về, địch đối diện ở ô 2–4. Ngoài dây, cần vừa lùi về ô 2 và địch ở ô 4.",
+      "Vừa rơi, còn trong Vực. Có 3 Lực lúc rơi và lúc khai. Địch đối diện ô 2–4.",
+      "Đang là đầu về, hoặc vừa lùi từ ô 3–4 về ô 2 khi phe chưa dựng dây."
+    ]
+  },
+  "HT-H-VS": {
+    "formName": "Vespera Siderea",
+    "needs": [
+      "Nguồn ở ô 1–3, có đồng minh ô 0–1.",
+      "Cần đồng minh ở mép và một quân nhà ở ô 2.",
+      "Có hai đồng minh ở hai đầu dây, ít nhất một đầu thiếu Lực. Ngoài dây, cần đồng minh vừa lùi về ô 2–3 và thiếu Lực.",
+      "Cần đồng minh ở ô 0–2.",
+      "Hai đầu dây là đồng minh. Ngoài dây cần hai đồng minh ở ô 4 và 2, phe chưa dựng dây trong đợt."
     ]
   }
 }

@@ -41,6 +41,15 @@ const liftRow: AimProfile = {
   orderedRoles: ['Tướng nhận Lực', 'Nâng cặp', 'Nâng cặp'],
   prefix: 1,
 }
+const rigTide: AimProfile = {
+  hints: ['Chọn đồng minh lên mép giữ dây', 'Chọn đồng minh về ô 2'],
+  orderedRoles: ['Đầu giữ', 'Đầu về'],
+}
+const pullTide: AimProfile = {
+  hints: ['Chọn đồng minh lên mép giữ dây', 'Chọn Tướng vừa rơi trong Vực'],
+  orderedRoles: ['Đầu giữ', 'Kéo lên'],
+}
+const rescueTide: AimProfile = { hints: ['Chọn Tướng vừa rơi trong Vực'] }
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
 const profiles = {
@@ -87,21 +96,24 @@ const profiles = {
   'LH-F1:4': { hints: ['Chọn quân nhà ở ô 3–4 để đưa về ô 1', 'Chọn quân nhà thứ hai cùng hàng'] },
   'LH-F2:3': { hints: ['Chọn đồng minh ngang hàng Vua để ép cầu đối diện'] },
   'LH-F2:4': { hints: ['Chọn địch thứ hai ở ô 3–4 để đẩy cùng địch đối diện Vua'] },
-  'HT-N:1': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
-  'HT-N:3': { hints: ['Chọn Tướng vừa rơi có địch đối diện ở ô 2–4'] },
-  'HT-V:3': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
-  'HT-A:0': {
-    hints: ['Chọn đồng minh ở ô 3 để giữ dây', 'Chọn Tướng vừa rơi trong Vực'],
-    orderedRoles: ['Giữ dây', 'Kéo lên'],
+  'HT-V:2': rigTide,
+  'HT-V:3': rescueTide,
+  'HT-N:1': rescueTide,
+  'HT-N:3': { hints: ['Chọn đầu về ở mép hoặc trong Vực, có địch đối diện ở ô 2–3'] },
+  'HT-A:0': pullTide,
+  'HT-A:2': rigTide,
+  'HT-A:4': pullTide,
+  'HT-B:0': rigTide,
+  'HT-B:2': rigTide,
+  'HT-N-VS:1': rescueTide,
+  'HT-N-VS:3': { hints: ['Chọn đầu về ở mép hoặc trong Vực, có địch đối diện ở ô 2–3'] },
+  'HT-H-VS:2': {
+    hints: ['Chọn đầu giữ hoặc quân vừa lùi để cấp Lực', 'Chọn đầu về để cấp Lực'],
+    orderedRoles: ['Nhận Lực', 'Nhận Lực'],
   },
-  'HT-A:2': {
-    hints: ['Chọn đồng minh ở mép 4', 'Chọn đồng minh vừa được kéo lên'],
-    orderedRoles: ['Lùi 1', 'Nhận Lực'],
-  },
-  'HT-A:4': { hints: ['Chọn Tướng vừa rơi trong Vực'] },
-  'HT-H:2': {
-    hints: ['Chọn đồng minh ở mép 4', 'Chọn đồng minh ở ô 1–2'],
-    orderedRoles: ['Rời mép', 'Lên mép'],
+  'HT-H-VS:4': {
+    hints: ['Chọn người ở mép', 'Chọn người ở ô 2'],
+    orderedRoles: ['Rút', 'Nhận 2 Lực'],
   },
   'TS-V:2': {
     hints: ['Chọn đồng minh giữ màu dấu để nạp Lực', 'Chọn đích Nối khác quân mang dấu'],

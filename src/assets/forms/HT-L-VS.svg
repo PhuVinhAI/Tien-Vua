@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Kình Lặn</title>
+  <path d="M24 38l9-13 22 2 13 15-6 25-16 12-19-9-7-18z" fill="#164C49" stroke="#79EECF" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M28 40h32l-4 14-12 7-13-7z" fill="#BFFFE9" stroke="#BFFFE9" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M39 44l7 10m4-10 4 6M18 43l-7 10 5 14m23 10 7 8 12-2m12-23 10-8-2-13" stroke="#67DCC4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="73" cy="25" r="5" stroke="#CCFFF0" stroke-width="3"/>
+  <circle cx="82" cy="13" r="3" fill="#CCFFF0"/>
+</svg>

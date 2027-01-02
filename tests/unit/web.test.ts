@@ -1010,9 +1010,7 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
   for (const [land, names] of Object.entries(groups)) {
     roster.origin = search.origin = land
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
-    expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(
-      land === 'Aestuaria' ? 10 : 26,
-    )
+    expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(26)
   }
   for (const region of realms.flatMap((w) => w.regions))
     for (const country of region.countries) {

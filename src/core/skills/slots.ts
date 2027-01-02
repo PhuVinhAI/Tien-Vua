@@ -25,6 +25,7 @@ export function compileSkills(units: Unit[]) {
         skill,
         targets: ruleFor(code).targets,
         relayTarget: ruleFor(code).relayTarget,
+        spendsTide: ruleFor(code).spendsTide,
       })),
     ]),
   )

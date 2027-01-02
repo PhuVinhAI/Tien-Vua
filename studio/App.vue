@@ -24,6 +24,7 @@ import WorldInfo from '../src/features/duel/WorldInfo.vue'
 import StormBackdrop from '../src/features/duel/weather/StormBackdrop.vue'
 import { weatherOf } from '../src/core/weather.ts'
 import { markColor, relayMark } from '../src/core/tuSac.ts'
+import { canRigTide, hasHoiTrieu, tideLine } from '../src/core/hoiTrieu.ts'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
@@ -58,6 +59,7 @@ const relayLabels = computed(() => {
   }
   return labels
 })
+const tides = computed(() => boardSides.map((t) => tideLine(current.value, t)))
 const sideFields = computed(() =>
   boardSides.map((t) => fields.value.filter((field) => coversSide(field, t))),
 )
@@ -87,6 +89,12 @@ const fixedTeams = computed(() =>
     'ts-relay',
     'ts-recover',
     'ts-mandate',
+    'ht-rescue',
+    'ht-retreat',
+    'ht-order',
+    'ht-rig',
+    'ht-recover',
+    'ht-mandate',
     'lh-flood',
     'pb-storm',
     'pb-recall',
@@ -110,9 +118,10 @@ function reset() {
     left.value = 'TS'
     right.value = 'HT'
   }
-  if (preset.value === 'ht-rescue' || preset.value === 'ht-retreat') left.value = 'HT'
-  if (preset.value === 'ht-rescue') right.value = 'TC'
-  if (preset.value === 'ht-retreat') right.value = 'XP'
+  if (preset.value.startsWith('ht-')) {
+    left.value = 'HT'
+    right.value = preset.value === 'ht-retreat' ? 'XP' : 'TC'
+  }
   if (preset.value === 'lh-flood') {
     left.value = 'LH'
     right.value = 'LT'
@@ -233,6 +242,17 @@ function save() {
             <div class="studio-side-tools">
               <b>{{ current.seals[t] }} Ấn{{ current.orders[t] ? ' · Đã ra lệnh' : '' }}</b>
               <TerrainBadge :state="current" :side="t" />
+              <small v-if="hasHoiTrieu(current.teams[t])" class="studio-tide">
+                {{
+                  tides[t]
+                    ? tides[t]?.mode === 'rescue'
+                      ? 'Dây kéo'
+                      : 'Dây rút'
+                    : canRigTide(current, t)
+                      ? 'Còn lượt dựng dây'
+                      : 'Đã dùng lượt dựng dây'
+                }}
+              </small>
             </div>
           </div>
           <div class="lanes" :class="{ flooded: sideFields[t].length }" :data-side="side(t)">
@@ -263,6 +283,9 @@ function save() {
               </strong>
               <span>{{ where(current.men[i].p) }} · {{ current.men[i].n }} Lực</span>
               <b v-if="relayLabels.has(i)" class="studio-relay">{{ relayLabels.get(i) }}</b>
+              <b v-if="tides[t]?.anchor === i || tides[t]?.returning === i" class="studio-tide">
+                {{ tides[t]?.anchor === i ? 'Đầu giữ' : 'Đầu về' }}
+              </b>
               <div class="track">
                 <i v-for="n in 5" :key="n" :class="{ on: n - 1 === current.men[i].p }">
                   <SwimWake

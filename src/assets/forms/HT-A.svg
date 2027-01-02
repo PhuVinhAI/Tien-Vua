@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Hải Đăng Vương</title>
+  <path d="M35 73l5-40h16l5 40z" fill="#183959" stroke="#9EE5FF" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 33h28l-5-11H39zM38 22l10-11 10 11" fill="#97E6FF" stroke="#97E6FF" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M47 43h3v12h-3z" fill="#E6F9FF"/>
+  <path d="M21 28l-9-5m9 14-10 4m64-13 9-5m-9 14 10 4M58 62c18 0 16 17 25 17" stroke="#5AC6FA" stroke-width="4" stroke-linecap="round"/>
+  <path d="M12 80c6 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4" stroke="#C7F2FF" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -25,6 +25,8 @@ import SwimWake from './fields/SwimWake.vue'
 import { activeFields, coversSide, terrainOf } from '../../core/fieldEffects'
 import type { Side } from '../../core/model'
 import { markColor, publicRelay, relayMark } from '../../core/tuSac'
+import { canRigTide, hasHoiTrieu, tideLine } from '../../core/hoiTrieu'
+import tideMark from '../../assets/day-trieu.svg'
 import type { CellChoice } from './targeting'
 import '../../ui/promotionName.css'
 const p = defineProps<{
@@ -93,6 +95,19 @@ const signal = computed(() => {
   if (!mark) return
   const hue = markColor(mark)
   return { ...mark, hue, label: 'Dấu ' + sides[owner] + ' · ' + colors[hue] }
+})
+const tideStatus = computed(() => {
+  if (!hasHoiTrieu(p.s.teams[p.t])) return
+  const ready = canRigTide(p.s, p.t)
+  const line = tideLine(p.s, p.t)
+  const label = line
+    ? line.mode === 'rescue'
+      ? 'Dây kéo'
+      : 'Dây rút'
+    : ready
+      ? 'Còn lần dựng dây'
+      : 'Đã dùng lần dựng dây'
+  return { label, remaining: ready ? 1 : 0 }
 })
 function inspectRoad(i: number) {
   if (!p.targeting && i >> 2 !== p.match.me && effectsAt(i)?.length) emit('effects', i)
@@ -169,6 +184,17 @@ const infoLabel = (i: number) =>
       </span>
       <span v-if="signal" class="relay-summary" :style="{ color: inks[signal.hue] }">
         {{ signal.label }}
+      </span>
+      <span
+        v-if="tideStatus"
+        class="tide-quota"
+        :title="tideStatus.label"
+        :aria-label="tideStatus.label"
+        role="img"
+      >
+        <img :src="tideMark" alt="" />
+        <span>{{ tideStatus.label }}</span>
+        <b>{{ tideStatus.remaining }}</b>
       </span>
       <span class="dd-rule"></span>
       <span
@@ -423,6 +449,41 @@ const infoLabel = (i: number) =>
   font-size: clamp(10px, 1.1vw, 13px);
   font-weight: 700;
   white-space: nowrap;
+}
+.tide-quota {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  color: #adf6e6;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tide-quota img {
+  width: 17px;
+  height: 17px;
+}
+.tide-quota b {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 960px) {
+  .tide-quota span {
+    display: none;
+  }
+  .tide-quota b {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #183c49;
+    font-size: 9px;
+  }
 }
 .relay-flag {
   position: absolute;

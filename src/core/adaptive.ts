@@ -27,7 +27,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       const lt = lienTranPlan(s, a, t)
       const tc = thuThanhPlan(s, a, t, cards)
       const ts = signalPlan(s, a, t)
-      if (a.kind !== 'cast') return xp + lt + tc + ts
+      const ht = tidePlan(s, a)
+      if (a.kind !== 'cast') return xp + lt + tc + ts + ht
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
@@ -38,7 +39,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
-        tidePlan(s, a) +
+        ht +
         lamHaiPlan(s, a) +
         phucBaoPlan(s, a, cards)
       )

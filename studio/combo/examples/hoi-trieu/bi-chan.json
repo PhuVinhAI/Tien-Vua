@@ -1,0 +1,448 @@
+{
+  "title": "Hồi Triều · Dựng lại sau Kháng Chỉ",
+  "teams": [
+    "Hồi Triều",
+    "Thủ Thành"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 1,
+      "force": 2,
+      "revealed": false
+    },
+    "P2": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "P3": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "P4": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 2,
+      "force": 2,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 1,
+      "force": 1,
+      "revealed": true
+    },
+    "Q2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 0,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    }
+  },
+  "seals": [
+    3,
+    1
+  ],
+  "viewFrom": "P",
+  "steps": [
+    {
+      "title": "Đầu lượt 5",
+      "caption": "Cùng thế mở và cùng lệnh như clip Rút dây ép Ấn.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "turn": 5,
+      "side": "P",
+      "actor": "P",
+      "order": "P3",
+      "phase": "pre",
+      "clock": 45
+    },
+    {
+      "title": "Dồn Triều",
+      "caption": "Chọn Mỏ neo ở ô 2 rồi Thợ lặn ở ô 3.",
+      "actor": "P",
+      "card": {
+        "name": "Dồn Triều",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P1",
+        "targets": [
+          "P2",
+          "P3"
+        ],
+        "need": 2,
+        "fee": "1 Lực",
+        "when": "Chọn Mỏ neo ở ô 2 rồi Thợ lặn ở ô 3.",
+        "text": "Đưa Mỏ neo lên ô 4. Thợ lặn lùi về ô 2. Dựng Dây triều giữa hai cầu.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Dồn Triều",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P1",
+              "targets": [
+                "P2",
+                "P3"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Lộ Triều Vương",
+          "caption": "Khai chiêu thường làm Vua lộ.",
+          "changes": {
+            "P1": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P1"
+            }
+          ]
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "2 → 1 Lực trên quân khai.",
+          "changes": {
+            "P1": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P1"
+            }
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Kháng Chỉ",
+          "caption": "Q dùng Ấn cuối. Cả Mỏ neo và Thợ lặn giữ nguyên ô.",
+          "effects": [
+            {
+              "kind": "block",
+              "targets": [
+                "P1"
+              ]
+            }
+          ],
+          "actor": "Q",
+          "seals": [
+            3,
+            0
+          ]
+        },
+        {
+          "title": "P tiếp tục",
+          "caption": "Dây chưa dựng. Triều Vương vẫn lộ và còn 1 Lực.",
+          "actor": "P"
+        }
+      ]
+    },
+    {
+      "title": "P nhường",
+      "caption": "P chuyển sang Cú chính để mở Nén Hơi.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": false
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Khép đợt trước. Lệnh vẫn chỉ Thợ lặn.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": true
+    },
+    {
+      "title": "Cú chính",
+      "caption": "Đẩy 1 bước từ ô 3. Cú chính thực hiện đúng lệnh đã chốt.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "actor": "P",
+      "phase": "move"
+    },
+    {
+      "title": "3 → 4",
+      "caption": "Đến ô đáp, xác định lệnh cho lượt kế.",
+      "changes": {
+        "P3": {
+          "position": 4
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "actor": "P",
+      "phase": "post",
+      "order": "P3"
+    },
+    {
+      "title": "Nén Hơi",
+      "caption": "Thợ lặn vừa đi Cú chính và vẫn ở ô đáp.",
+      "actor": "P",
+      "card": {
+        "name": "Nén Hơi",
+        "kind": "Ứng",
+        "rank": "L1",
+        "source": "P3",
+        "targets": [],
+        "need": 1,
+        "fee": "0 Lực",
+        "when": "Thợ lặn vừa đi Cú chính và vẫn ở ô đáp.",
+        "text": "Nhận 1 Lực tại chỗ.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Nén Hơi",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P3"
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Nhận Lực",
+          "caption": "Đèn thứ hai đã sáng. Chưa có dây để khai Đòn Ngược.",
+          "changes": {
+            "P3": {
+              "force": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P3",
+              "targets": [
+                "P3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Hoa tiêu vẫn còn quyền đưa Thợ lặn khỏi mép.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "Hạ Dây",
+      "caption": "Đích đang ở mép, có một quân nhà khác ở ô 2.",
+      "actor": "P",
+      "card": {
+        "name": "Hạ Dây",
+        "kind": "Ứng",
+        "rank": "L1",
+        "source": "P4",
+        "targets": [
+          "P3"
+        ],
+        "need": 1,
+        "fee": "1 Lực",
+        "when": "Đích đang ở mép, có một quân nhà khác ở ô 2.",
+        "text": "Cho đồng minh lùi từ ô 4 về ô 3.",
+        "cooldown": "Hồi theo đèn của bậc chiêu hoặc khi sang lượt.",
+        "seconds": 5,
+        "counter": "Kháng Chỉ hoặc chiêu Chặn phù hợp."
+      },
+      "beats": [
+        {
+          "title": "Khai Hạ Dây",
+          "caption": "P chọn đích và xác nhận chiêu.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P4",
+              "targets": [
+                "P3"
+              ]
+            }
+          ],
+          "actor": "P"
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "2 → 1 Lực trên quân khai.",
+          "changes": {
+            "P4": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "source": "P4"
+            }
+          ]
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Ấn và chiêu Chặn xét ở nhịp này.",
+          "actor": "Q",
+          "reply": true
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Chiêu giải quyết trọn hiệu ứng. Q sẽ nhận quyền kế.",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "actor": "Q"
+        },
+        {
+          "actor": "Q",
+          "title": "Rút khỏi mép",
+          "caption": "Thợ lặn về ô 3 giữ 2 Lực. Mỏ neo vẫn ở ô 2 với 1 Lực.",
+          "changes": {
+            "P3": {
+              "position": 3
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": [
+                "P3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q chưa đổi vị trí Nhân Vương.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "Q",
+      "pass": false
+    },
+    {
+      "title": "P nhường",
+      "caption": "P giữ thế, chuyển lượt.",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "actor": "P",
+      "pass": true
+    },
+    {
+      "title": "Sang lượt 6 · Q",
+      "caption": "Q phải chọn 1 hoặc 2 bước trên cầu của Thợ lặn.",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "turn": 6,
+      "side": "Q",
+      "actor": "Q",
+      "order": "P3",
+      "phase": "pre",
+      "clock": 45,
+      "seconds": 2
+    }
+  ]
+}

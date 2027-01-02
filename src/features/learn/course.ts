@@ -53,6 +53,8 @@ export interface Setup {
   forms?: Record<number, string>
   seals?: [number, number]
   spentUy?: Side
+  fields?: State['fields']
+  storm?: State['storm']
   lead?: Intent[]
 }
 export interface Instruction {
@@ -125,6 +127,11 @@ export function initial(setup: Setup) {
   }
   if (setup.seals) s.seals = setup.seals.slice()
   if (setup.spentUy !== undefined) s.ult[setup.spentUy] = true
+  if (setup.fields) s.fields = setup.fields
+  if (setup.storm) {
+    s.weather = 'storm'
+    s.storm = setup.storm
+  }
   s.men.forEach((m, i) => {
     m.p = setup.pos?.[i] ?? 0
     m.n = setup.force?.[i] ?? 0

@@ -38,6 +38,7 @@ const effect: Record<Effect['kind'], ArenaEffect> = {
   abyss: 'abyss',
   seal: 'seal',
   return: 'return',
+  rescue: 'rescue',
   finish: 'end',
   pass: 'pass',
   order: 'order',
@@ -70,6 +71,8 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
     ask: board.reply ? 'block' : '',
     pass: board.pass,
     tsMarks: board.tsMarks,
+    htLines: board.htLines,
+    htRigged: board.htRigged,
     seals: board.seals,
     won: board.winner,
     cmd:

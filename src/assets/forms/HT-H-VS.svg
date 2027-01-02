@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Dẫn Tinh</title>
+  <circle cx="47" cy="51" r="28" fill="#174541" stroke="#64DDBC" stroke-width="4"/>
+  <path d="M47 22l7 22 22 7-22 7-7 22-7-22-22-7 22-7z" fill="#A6F9DC" stroke="#A6F9DC" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M47 46l5 5-5 5-5-5z" fill="#184944"/>
+  <path d="M78 10v16m-8-8h16M10 66c5 14 17 23 30 25" stroke="#DCFFF4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 11v6m34 34h6M9 51h6" stroke="#78EDD0" stroke-width="4" stroke-linecap="round"/>
+</svg>

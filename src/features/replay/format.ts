@@ -21,6 +21,7 @@ import { choiceSide, fixedBridge } from '../../core/orders.ts'
 import { currentRules, RULES_REVISION } from '../../core/skills/types.ts'
 import { victoryTexts } from '../../core/victory.ts'
 import type { RelayMark } from '../../core/tuSac.ts'
+import { htForms, type TideLine } from '../../core/hoiTrieu.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
 // Lineups are fixed throughout a match. Store them once with the result and keep
@@ -53,6 +54,10 @@ export type ReplayBoard = {
   tsRelayed?: number
   tsSupply?: number
   tsMandate?: State['tsMandate']
+  htLines?: State['htLines']
+  htRigged?: number
+  htSupply?: number
+  htMandate?: State['htMandate']
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -114,7 +119,8 @@ export function captureBoard(s: State): ReplayBoard {
           (Number(!!m.swam) << 2) |
           (Number(!!m.tcRetreat) << 3) |
           (Number(!!m.tcPushed) << 4) |
-          (Number(!!m.tsShoved) << 5),
+          (Number(!!m.tsShoved) << 5) |
+          ((m.htRetreat ?? 0) << 6),
         m.used,
       ]
       if (m.form) lane[4] = m.form
@@ -144,6 +150,10 @@ export function captureBoard(s: State): ReplayBoard {
     ...(s.tsRelayed ? { tsRelayed: s.tsRelayed } : {}),
     ...(s.tsSupply ? { tsSupply: s.tsSupply } : {}),
     ...(s.tsMandate ? { tsMandate: s.tsMandate } : {}),
+    ...(s.htLines ? { htLines: s.htLines } : {}),
+    ...(s.htRigged ? { htRigged: s.htRigged } : {}),
+    ...(s.htSupply ? { htSupply: s.htSupply } : {}),
+    ...(s.htMandate ? { htMandate: s.htMandate } : {}),
   }
 }
 
@@ -195,6 +205,7 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(flags & 8 ? { tcRetreat: true as const } : {}),
     ...(flags & 16 ? { tcPushed: true as const } : {}),
     ...(flags & 32 ? { tsShoved: true as const } : {}),
+    ...(flags >> 6 ? { htRetreat: flags >> 6 } : {}),
     ...((b.peerUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
     d: '',
     l: false,
@@ -232,6 +243,10 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(b.tsRelayed ? { tsRelayed: b.tsRelayed } : {}),
     ...(b.tsSupply ? { tsSupply: b.tsSupply } : {}),
     ...(b.tsMandate ? { tsMandate: b.tsMandate } : {}),
+    ...(b.htLines ? { htLines: b.htLines } : {}),
+    ...(b.htRigged ? { htRigged: b.htRigged } : {}),
+    ...(b.htSupply ? { htSupply: b.htSupply } : {}),
+    ...(b.htMandate ? { htMandate: b.htMandate } : {}),
   }
 }
 
@@ -303,7 +318,8 @@ function readLane(value: unknown, id: string): Lane {
   if (
     !integer(p, 0, 6) ||
     !integer(n, 0, 3) ||
-    !integer(flags, 0, 63) ||
+    !integer(flags, 0, 319) ||
+    (flags > 63 && (p > 3 || flags >> 6 <= p)) ||
     !integer(used, 0, 15) ||
     (value.length !== 4 && value.length !== 5) ||
     (form !== undefined && (typeof form !== 'string' || formById(form)?.base !== id))
@@ -359,6 +375,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     tsRelayed,
     tsSupply,
     tsMandate,
+    htLines,
+    htRigged,
+    htSupply,
+    htMandate,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -387,6 +407,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (tcSupply !== undefined && !integer(tcSupply, 1, 3)) ||
     (tsRelayed !== undefined && !integer(tsRelayed, 1, 3)) ||
     (tsSupply !== undefined && !integer(tsSupply, 1, 3)) ||
+    (htRigged !== undefined && !integer(htRigged, 1, 3)) ||
+    (htSupply !== undefined && !integer(htSupply, 1, 3)) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
@@ -448,6 +470,43 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
       ...(tsMandate.post === undefined ? {} : { post: tsMandate.post }),
     }
   }
+  const ownLane = (i: unknown, owner: Side): i is number => integer(i, 0, 7) && i >> 2 === owner
+  let lines: State['htLines']
+  if (htLines !== undefined) {
+    if (!Array.isArray(htLines) || htLines.length !== 2) return invalid()
+    const readTide = (line: unknown, owner: Side): TideLine | null => {
+      if (line === null) return null
+      if (
+        !record(line) ||
+        !ownLane(line.anchor, owner) ||
+        !ownLane(line.returning, owner) ||
+        pieces[line.anchor][0] !== 4 ||
+        pieces[line.returning][0] !== 2 ||
+        (line.mode !== 'withdraw' && line.mode !== 'rescue') ||
+        (line.mode === 'rescue' && units.get(lineup[line.returning])?.king) ||
+        !((htRigged ?? 0) & (1 << owner))
+      )
+        return invalid()
+      return { anchor: line.anchor, returning: line.returning, mode: line.mode }
+    }
+    lines = [readTide(htLines[0], 0), readTide(htLines[1], 1)]
+  }
+  let tideProof: State['htMandate']
+  if (htMandate !== undefined) {
+    if (
+      !record(htMandate) ||
+      !ownLane(htMandate.lane, who) ||
+      pieces[htMandate.lane][4] !== htForms.divine ||
+      (htMandate.withdrawn !== undefined && !ownLane(htMandate.withdrawn, who)) ||
+      (htMandate.fallen !== undefined && !ownLane(htMandate.fallen, who))
+    )
+      return invalid()
+    tideProof = {
+      lane: htMandate.lane,
+      ...(htMandate.withdrawn === undefined ? {} : { withdrawn: htMandate.withdrawn }),
+      ...(htMandate.fallen === undefined ? {} : { fallen: htMandate.fallen }),
+    }
+  }
   return {
     lanes: pieces,
     turn,
@@ -474,6 +533,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(tsRelayed ? { tsRelayed } : {}),
     ...(tsSupply ? { tsSupply } : {}),
     ...(proof ? { tsMandate: proof } : {}),
+    ...(lines ? { htLines: lines } : {}),
+    ...(htRigged ? { htRigged } : {}),
+    ...(htSupply ? { htSupply } : {}),
+    ...(tideProof ? { htMandate: tideProof } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {
