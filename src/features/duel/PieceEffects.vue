@@ -39,18 +39,19 @@ const tabs = computed(() =>
 
 <style>
 .effect-facts {
+  display: block;
   padding: 9px 12px;
   border: 1px solid #47627c;
   border-radius: 4px 12px;
   background: linear-gradient(144deg, #183451, #101d31);
 }
-.effect-facts div {
+.effect-facts > div {
   display: grid;
-  grid-template-columns: minmax(70px, 25%) 1fr;
+  grid-template-columns: minmax(70px, 25%) minmax(0, 1fr);
   gap: 12px;
   padding-block: 6px;
 }
-.effect-facts div + div {
+.effect-facts > div + div {
   border-top: 1px solid #47627c77;
 }
 .effect-facts dt {

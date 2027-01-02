@@ -92,11 +92,15 @@ it('Bơi né gắn hoạt ảnh và huy hiệu vào đúng ô, giữ huy hiệu 
   expect(get('.swim-wake')).toBeNull()
   expect(get(cell + ' .swim-mark')).toBeTruthy()
   expect(get('[data-lane="2"] .dv-road')?.getAttribute('aria-label')).toContain('Vừa Bơi né')
+  expect(get(cell + ' .royal-piece-badge[data-kind="wake"]')).toBeTruthy()
+  await vi.advanceTimersByTimeAsync(1000)
   const saved = restoreMatch()!
   expect(saved.s.men[2]).toMatchObject({ p: 2, swam: true, f: false })
+  expect(saved.s.lhWakes).toEqual([{ lane: 2, position: 2, mode: 'swim', phase: 'pre' }])
   app!.unmount()
   await mount(saved)
   expect(get(cell + ' .swim-mark:not(.arriving)')).toBeTruthy()
+  expect(get(cell + ' .royal-piece-badge[data-kind="wake"]')).toBeTruthy()
   expect(get('.swim-wake')).toBeNull()
 })
 it('Giữ dấu lệnh ngay cả khi mở bảng chiêu và nêu đúng đích của Bắt Trớn', async () => {

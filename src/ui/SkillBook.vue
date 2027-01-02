@@ -37,7 +37,7 @@ const props = defineProps<{
 const emit = defineEmits<{ promote: [id: string]; cast: [b: number] }>()
 const base = computed<Unit>(() => by(formById(props.id)?.base ?? props.id))
 const origin = computed(() => (props.profile && !props.live ? profileOf(base.value.id) : undefined))
-const options = computed<(Unit & { artId?: string })[]>(() =>
+const options = computed<(Unit & { art?: string })[]>(() =>
   props.preview
     ? [{ ...base.value, name: props.preview.name, skills: [] }, ...props.preview.forms]
     : [base.value, ...formsOf(base.value.id)],
@@ -114,7 +114,7 @@ const page = ref<(typeof pages)[number]['key']>('skills')
 const passive = computed(() => passiveOf(base.value.id))
 const passiveOpen = ref(false)
 const compare = computed(() => page.value === 'compare')
-const viewing = computed<Unit & { artId?: string }>(
+const viewing = computed<Unit & { art?: string }>(
   () => options.value.find((u) => u.id === index.value) ?? base.value,
 )
 const description = computed(() => viewing.value.description || base.value.description)
@@ -423,7 +423,7 @@ function shift(e: KeyboardEvent) {
             v-if="origin"
             :origin="origin"
             :form-name="identityOf(viewing.id)?.formName"
-            :form-art="formArt(viewing.artId ?? viewing.id)"
+            :form-art="viewing.art ?? formArt(viewing.id)"
           />
           <p v-if="description" class="codex-desc">{{ description }}</p>
         </template>

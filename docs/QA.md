@@ -48,7 +48,9 @@ Dùng `npm run league:levels -- --deck=TC --detail` để so riêng các cặp c
 
 Mở **Lam Hải · Triều Dâng** trong `/studio/`. Cả hai huy hiệu mở Cầu Mây trước khi dùng **Gọi Nước → Cho qua**. Sau lệnh, P có Cầu Ngập và nước trên các cầu nhà. Q vẫn có Cầu Mây. Bấm từng huy hiệu để xem phe tạo, phạm vi và lượt hết. Nhường hai lần sang lượt Q, khai **Án phí** vào **P Xanh dương** rồi bấm **Bơi né**. Quân giữ ô 2 và trạng thái ẩn. Hoàn tác để so với **Cho qua** rồi đi qua hết lượt Q để xem nước rút. Lặp lại ở dọc 320 × 568, ngang 844 × 390 và PC 1366 × 768. Chạy `npm run test:unit -- tests/unit/fieldEffects.test.ts tests/unit/studio.test.ts tests/unit/replay.test.ts tests/unit/spectator.test.ts` để kiểm tra luật và ván lưu.
 
-Với Lam Hải chính thức, thử chuỗi **Thả Phao → Gọi Nước → Bơi né → Nghe Sóng → Rẽ Sóng**. Quân đổi ô mất mốc vừa bơi và giữ dấu đã dùng quyền bơi đến hết đợt nước. Hai thế **TV · Tịnh Triều Vương** và **TV · Phá Đê Vương** kiểm tra điều kiện đổi sân, đội hình, Vương Uy và đường Quy Nguyên về Hải Lưu Vương. Mở Lam Hải từ kho đội, kiểm hồ sơ Pelagia, thử một đội ghép và một trận PvP với khán giả. Chạy `npm run test:unit -- tests/unit/lamHai.test.ts tests/unit/pvp.test.ts` để lặp lại với hai phe. Khi so độ khó, gom riêng ván thắng, hòa và ván còn dang dở ở giới hạn hành động.
+Mở **Lam Hải · Lướt ép Ấn**. Gọi Nước, nhường hai lần, dùng Cú chính +1 vào P Xanh nhạt. Thả Phao chọn chính Phao Tiêu. Buộc Phao chọn P Hồng. Khi Cho qua, Gác Bờ lên ô 2, tiêu lượt Bơi và có Vệt Triều. Vệt Nước chọn cầu Hồng nhà, đẩy Vua Gương đối diện dùng Ấn cuối để Hộ Giá. Hoàn tác về nhịp Buộc Phao để thử Kháng Chỉ hoặc cho Ốc Ngọc lên Vô Song rồi dùng Nghe Dòng. Trong thế **Lam Hải · Triều Dâng**, cho Q dùng Án phí vào P Xanh dương. Bơi né giữ ô và tạo huy hiệu Vệt Triều cho quân còn ẩn.
+
+Mở **Lam Hải · Khép Hải Khẩu**. Đặt Sào lên P Xanh nhạt, xem Nước Lên Đèn. Nhường hai lần, đẩy chính Q Xanh dương một bước. Vệt P Xanh nhạt giữ qua Cú chính. Ném Phao Xa cho P Xanh dương để dựng vệt thứ hai rồi lên Hải Khẩu Đế. So Ấn, lệnh và vị trí trước sau kết ván. Thử đổi Cú chính để dời một quân giữ vệt, tạo hai vệt cùng đợt hoặc đẩy địch đối diện ra ngoài tầm. Kiểm sáu thế Thăng Vị, Hộ Giá, Quy Nguyên, tải ván giữa đáp và phát lại bằng `npm run test:unit -- tests/unit/lamHai.test.ts tests/unit/comboVideo.test.ts tests/unit/pvp.test.ts`.
 
 Mở **Phục Bão · Gọi Bão và Kéo Bão**. Cho qua Gọi Bão để thấy P còn 3 nhịp. Nhường một lần, dùng **Kéo Bão → Cho qua** rồi kiểm chỉ sân P lên Cầu Ngập và còn 2 nhịp. Nhường hai lần để thấy gió xô đầu lượt Q. Hoàn tác và thử Kháng Chỉ. Ở **Phục Bão · Hai Vua ở mép**, nhường hai lần để xem hòa và đối chiếu Cờ Giông ở mép vẫn giữ ô. Mở hai thế TV1 để thử đổi dạng. Chạy `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts tests/unit/studio.test.ts`.
 
@@ -86,6 +88,7 @@ Mở **Thủ Thành · Giữ Tam Môn**. Cho Q đi cầu Vàng một bước, nh
 - Bấm **Thế giới** trên thanh đầu bàn để mở tab **Thời tiết** và xem phạm vi **Toàn sân**. Trên mobile, bấm biểu tượng địa cầu. Trong Studio, đổi góc nhìn rồi dùng **Gọi Nước → Cho qua**. Hai huy hiệu loại sân phản ánh từng phe. Tab Thời tiết hiển thị tình trạng chung. Trong trận và replay, kiểm tra bảng báo lúc vào sân, tự tắt sau 2,6 giây và thay bảng khi thời tiết đổi. Bấm biểu tượng khi bảng báo đang hiện, tải lại ván hiện hành và thử chế độ giảm chuyển động.
 - Với Phục Bão, mở hồ sơ Vua và Tướng để bấm **Trụ Bão** bằng chạm và phím Enter. Thử cả hai nhánh TV1. Khi Bão Biển hoạt động, nền SVG phủ hai phe và Vực. Trong replay nhịp đầu lượt, kiểm vệt gió trên cả bàn, vệt ở quân đang trượt và ở mép khi quân rơi. So đếm nhịp, Ấn và nút trên thanh đầu ở màn hẹp. Thử chế độ Nhẹ và giảm chuyển động.
 - Mở **Đấu máy → Đấu tập** và cuộn tới **Hồi Triều** cùng **Lam Hải**. Thử chọn từng bộ trên dọc 320 px và PC để xem nền bến neo và đèn biển, dấu chọn và tên quân.
+- Mở hồ sơ bốn quân Lam Hải. So sáu SVG giữa cây và tab **Mô tả** ở dọc 320 × 568, ngang 844 × 390 và PC. Trong trận, bấm Vệt Triều trên quân và hai huy hiệu Vua để mở **Trạng thái**. Khi có hơn bốn huy hiệu, bấm `+n`. Ô và cách tạo vệt công khai. Tên và số quân theo quyền của người xem.
 - Trên màn dọc 320 px và ngang 844 × 390, đổi ghế P/Q trong Đấu máy hoặc PvP. So **Lượt mình** và **Lượt địch** với bên đang đi. Dùng tên kỳ thủ dài và khai Vương Lệnh để kiểm ô đếm Ấn, ba hình Ấn và nhãn lượt vẫn nằm trong thanh tên. Góc xem trận hiển thị **Lượt P** hoặc **Lượt Q**.
 - Tạo, nhân bản, sửa, lưu và dùng đội. Thử đổi thứ tự, gán màu, đội rút kín, hai tab và tải lại. Mở Máy đấu máy rồi quay về ván người chơi, đối chiếu từng ván riêng.
 - Trong Đấu máy → Chọn kín, kiểm tra hai bảng chốt đội và gán màu trên dọc hẹp và PC. Thử đọc hai vai P/Q khi chưa bốc thăm. Sau khi bốc, phù hiệu đổi từ khóa sang P/Q và chỉ bảng bên bạn mới hiện màu kín. Đổi hai màu và kiểm nền, viền sáng đi theo màu mới. Thử cùng nút trong hộp đổi màu Đấu tập, bài Chốt đội và bảng PvP sau khi bấm Sẵn sàng.
@@ -169,9 +172,9 @@ Luật 94 đưa Xung Phong lên lộ trình mới với 44 mã chiêu. Ca thử 
 | `npm run format`, `npm run content:check`, `git diff --check` | Đạt 7 ca nội dung và khớp 252 mã chiêu. |
 | `npm run verify` | Đạt 827 ca unit, 37.048 chuyển trạng thái qua 163 mã, bản dựng web và Studio. |
 
-### Lam Hải · Pelagia
+### Lần nhập Lam Hải · Pelagia
 
-`LH` gồm `LH-V`, `LH-T1`, `LH-T2`, `LH-T3` và hai TV1 `LH-F1`, `LH-F2`. Thử Thả Phao mở Lực, Gọi Nước giữ cầu và Nghe Sóng nối Rẽ Sóng. Kháng Chỉ cắt lúc khai Gọi Nước. Cú chính và đòn nhiều đích tạo sức ép qua lần bơi. [Chỉ mục 27 chiêu](SKILLS.md#lam-hải--lh)
+Ở lần nhập, `LH` có bốn quân gốc và hai nhánh TV1. Thả Phao mở Lực, Gọi Nước giữ cầu, Nghe Sóng nối Rẽ Sóng sau Bơi né. Kết quả dưới đây ghi lần nhập và kiểm tra Triều Dâng. [Đại tu ở luật 100](#lam-hải--pelagia-và-mốc-luật-100)
 
 | Lần chạy | Kết quả |
 |---|---|
@@ -418,3 +421,35 @@ Trong 26 ván Dễ–Vừa, lượt đầu có Lực là 1–2. Ghi 35 dây gồ
 Không có ván hòa trong mẫu. Số lượt trung bình tăng từ 19,5 lên 26,8 ở Dễ–Vừa và từ 28,1 lên 33,2 ở Vừa–Khó. Luật 99 bỏ cú đẩy kèm Dẫn Triều, còn Đòn Ngược cần thế hai đầu hoặc mốc lùi sát mép. Các ván Vừa–Khó ghi 51 dây, 17 dây đứt trong đợt, 15 lần khai có tháo dây, 7 lần lên Hải Đăng Vương và 2 lần nhận Nước Bù. Mẫu Vừa–Khó chưa lên Nghịch Triều Vương. Cả ba mức AI chọn Thiên Mệnh trong thế đủ điều kiện. Giữ phí và điều kiện đã chốt. Cân bằng giữa người chơi và D1 thật còn chờ kiểm.
 
 Đã xóa phiếu và bản hình trùng sau khi so cả sáu SVG với nguồn chính thức. Sau khi xóa, 348 liên kết tệp, `git diff --check` và ca `hosting` đạt.
+
+### Lam Hải · Pelagia và mốc luật 100
+
+Đội chuẩn theo thứ tự `LH-V`, `LH-T1`, `LH-T2`, `LH-T3`. Hải Lưu Vương mở nước, Phao Tiêu nối Lực và mở Lướt, Ốc Ngọc chốt đòn qua cầu đối diện, Gác Bờ rút quân hoặc đổi sang mũi đánh thứ hai. Lướt dùng lượt Bơi né và đặt Vệt Triều ở ô đáp. Bơi né thật giữ ô, Lực và thân phận, rồi tạo vệt nếu đủ điều kiện. Địch có thể cắt trước khi lướt, đổi ô quân mang vệt hoặc chặn đòn đã tiêu vệt. Tiêu vệt giữ quyết định khai, kể cả khi địch Bơi né.
+
+Tịnh Triều Vương `LH-F1` và Phá Đê Vương `LH-F2` nối thành một tuyến lên Hải Khẩu Đế `LH-V-TD`. Phao Dẫn Luồng `LH-T1-VS`, Ốc Triều Âm `LH-T2-VS` và Thạch Đê `LH-T3-VS` là ba Vô Song. Ngân sách thiết kế theo dạng là 100%, 175%, 230%, 200% cho Vô Song và thắng bằng thế cho Thiên Đế. Nước Lên Đèn nạp một lần mỗi lượt. Luật Dư Triều giữ vệt qua Cú chính. Vệt, Thánh Tính và Thần Luật dùng các ô huy hiệu trên quân. Vương Lệnh giữ màu Vua kín. Hộ Giá, dấu Uy và quyền Tuyệt Kỹ theo luật chung. [Chỉ mục chiêu](SKILLS.md#lam-hải--lh) · [Luật chơi](../src/data/rulesData.json)
+
+| Lần chạy | Kết quả |
+|---|---|
+| Đối chứng luật 99 tại `293200a` | Cùng thế ép Ấn, Thả Phao đưa Phao Tiêu lên 3 Lực và Gác Bờ giữ ô 1. Chưa có Buộc Phao hay cửa Vệt Nước. Ở thế Án phí, P và Q bơi đều giữ ô 2, Lực và thân phận ẩn. |
+| `npm ci --ignore-scripts`, `npm run dev`, `npm run content:check` | Cài 130 gói. Studio ở 5173 và PvP SQLite tạm. Luật 100 có 295 mã toàn game, trong đó 46 mã Lam Hải và 6 dạng. Tám ca kiểm tra nội dung đạt. |
+| Luật, hồi, lưu và AI tại thế cố định | Thử đủ 46 mã và 6 nước lên dạng ở hai phe. Cùng thế mở, Lướt ép Ấn dùng Ấn cuối của địch. Nhánh giữ Lực lên Ốc Triều Âm rồi nạp lại 1 Lực. Kháng Chỉ Buộc Phao giữ Gác Bờ ở ô 1 và còn Bơi. Lướt sau Kéo Bão dùng chung quyền và đặt vệt được cho Tướng khác bộ. Ca từ khai cuộc lên Tịnh Triều Vương ở lượt 3 và nạp lại bằng Nối Triều đạt. AI cả ba mức chọn Khép Hải Khẩu ở thế đủ điều kiện. |
+| Học chơi và Thí Luyện Đài | Chạy lại các bài Chiêu Sân và Lộ, Vương Lệnh và Vương Uy, Sân và thời tiết, bài dùng Lực. Các bước cũ còn đúng. Ải Đồi Dương dùng điểm chiến thuật Lam Hải cho Phao Tiêu trong đội ghép. |
+| SQLite, PvP và replay | Qua API chạy Gọi Nước, Cú chính, Thả Phao và Buộc Phao ở hai ghế. Khán giả và ghế địch thấy vệt qua từng nhịp, thân phận quân giữ vệt vẫn ẩn. Ghế xác thực tải replay. Thử dừng ván luật 99, tải giữa quyền đáp, Kháng Chỉ, phát lại và nhập tệp Thiên Mệnh. |
+| Chrome 1366 × 768, 320 × 568 và 844 × 390 | So sáu SVG và tên Latin giữa cây và tab Mô tả. Thử hoàn tác, Kháng Chỉ và các ô huy hiệu trên sân. Vòng xem ảnh phát hiện dòng thông tin Trạng thái bị chia vào hai cột của `dl` dùng chung. Đã sửa bố cục và kiểm lại đủ bốn hàng thông tin trên cả ba kích thước. |
+| `npm run combo:video` | Sáu clip H.264 1280 × 720 ở 24 fps. Chrome đọc được đầu, giữa và cuối mỗi clip. Ca `comboVideo` đi các tuyến bằng `legal` → `step` và đối chiếu Lực, Ấn, lệnh, vệt và kết quả. |
+| `npm run league:vault` theo bảy ID Vua | Dùng cùng tập đội ghép với mốc 99. Đạt 9.310 đội và 27.930 quyết định hợp lệ ở ba độ khó. Riêng `LH-V` có 1.330 đội và 3.990 quyết định. |
+| `npm run format` và `npm run release` | Lượt đầu rà lại số Sân có Lộ, khả năng lên dạng của Tướng khác, nhịp ghi ván sau Bơi và liên kết SVG chuyển sang nguồn chính thức. Nhóm ca hồi quy đạt 158 ca sau khi sửa. Lượt cuối sau chỉnh Trạng thái đạt 1.089 ca, 32.733 chuyển trạng thái qua đủ 282 mã trong mẫu, dựng web, Studio và Worker dry-run. |
+
+Chạy `npm run combo:video -- studio/combo/examples/lam-hai/<tên>.json` để xuất lại. Bản xuất ở `.build/combos/lam-hai/`. [Mở nước](../studio/combo/examples/lam-hai/mo-nuoc.json) · [Ép Ấn](../studio/combo/examples/lam-hai/luot-ep-an.json) · [Lên Vô Song](../studio/combo/examples/lam-hai/len-vo-song.json) · [Kháng Chỉ](../studio/combo/examples/lam-hai/bi-chan.json) · [Bơi né và phản đòn](../studio/combo/examples/lam-hai/boi-dap.json) · [Khép Hải Khẩu](../studio/combo/examples/lam-hai/thien-menh.json)
+
+`npm run league:levels -- --deck=LH --detail` so 26 ván cho mỗi cặp độ khó trên đúng đội, màu, ghế, hạt giống và giới hạn 460 hành động. Mỗi cặp có hai ván Lam Hải tự đấu. Cả hai mốc đều không có ván hòa hoặc dở.
+
+| Cặp độ khó | Số thắng theo độ khó, luật 99 → 100 | Lam Hải thắng–thua khi gặp bộ khác, luật 99 → 100 | Lượt trung bình, luật 99 → 100 |
+|---|---|---|---|
+| Dễ–Vừa | 2–24 → 2–24 | 10–14 → 10–14 | 25,6 → 25,0 |
+| Dễ–Khó | 2–24 → 1–25 | 10–14 → 11–13 | 22,8 → 23,5 |
+| Vừa–Khó | 7–19 → 11–15 | 8–16 → 5–19 | 31,8 → 28,8 |
+
+Trong 26 ván Dễ–Vừa, cả 28 phía Lam Hải có Lực từ lượt 1–12, trung vị lượt 2. Ghi 36 vệt do Lướt, 15 do Bơi, 10 vệt được tiêu khi khai chiêu thường. Có một lần lên Tịnh Triều Vương và nhận Nước Lên Đèn. Vô Song và Thiên Mệnh xuất hiện trong các thế cố định. Lối đánh chủ động có mặt trong mẫu máy, còn tỷ số Vừa–Khó giảm. Giữ phí và điều kiện đã chốt để đối chiếu khi chơi giữa người. D1 thật và cân bằng giữa người chơi còn chờ kiểm.
+
+Đã xóa phiếu sau khi đưa kết quả vào báo cáo. Giữ sáu kịch bản và SVG theo ID trong nguồn chính thức để dựng lại video. Sau khi xóa, 15 ca tài liệu, nội dung và hosting đạt. `git diff --check` sạch.

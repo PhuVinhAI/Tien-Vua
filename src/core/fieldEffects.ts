@@ -11,7 +11,7 @@ export const fieldEffects = {
   flood: {
     name: 'Triều Dâng',
     description:
-      'Mỗi quân trên cầu được phủ có một lần Bơi né trong đợt nước khi đến quyền đáp. Mỗi chiêu cho chọn một quân né phần tác động nhắm vào mình.',
+      'Mỗi quân trên cầu được phủ có một lần Bơi né trong đợt nước. Mỗi chiêu cho chọn một quân né phần tác động nhắm vào mình. Lướt Triều dùng chung quyền này.',
     terrain: 'water',
   },
 } satisfies Record<string, FieldDefinition>
@@ -81,17 +81,24 @@ export function swimTargets(
   rule?: { affected?: (action: CastAction) => number[] },
 ) {
   if (terrainOf(state, state.at) !== 'water') return []
-  const tides = activeFields(state).filter(
-    (field) => field.id === 'flood' && coversSide(field, state.at),
-  )
+  const tides = floodCoverage(state, state.at)
   if (!tides.length) return []
   const aimed = rule?.affected?.(pending) ?? [...pending.a, ...pending.hits]
   return [...new Set(aimed)].filter(
-    (i) =>
-      sideOf(i) === state.at &&
-      state.men[i].p < 5 &&
-      tides.every((tide) => !(tide.spent & (1 << i))),
+    (i) => sideOf(i) === state.at && state.men[i].p < 5 && hasSwim(tides, i),
   )
+}
+
+const floodCoverage = (s: FieldState, side: Side) =>
+  activeFields(s).filter((field) => field.id === 'flood' && coversSide(field, side))
+const hasSwim = (tides: FieldEffect[], lane: number) =>
+  tides.every((tide) => !(tide.spent & (1 << lane)))
+
+export function swimAvailable(state: FieldState, lane: number) {
+  const side = sideOf(lane)
+  if (terrainOf(state, side) !== 'water') return false
+  const tides = floodCoverage(state, side)
+  return tides.length > 0 && hasSwim(tides, lane)
 }
 
 export function spendSwim(state: State, i: number) {

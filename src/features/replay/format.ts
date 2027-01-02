@@ -1,6 +1,7 @@
 import type { Effect, EffectDetail, Man, Side, State } from '../../core/model.ts'
 import {
   activeFields,
+  coversSide,
   fieldEffects,
   fieldScopes,
   type FieldEffect,
@@ -22,6 +23,7 @@ import { currentRules, RULES_REVISION } from '../../core/skills/types.ts'
 import { victoryTexts } from '../../core/victory.ts'
 import type { RelayMark } from '../../core/tuSac.ts'
 import { htForms, type TideLine } from '../../core/hoiTrieu.ts'
+import { lhForms, type TideWake } from '../../core/lamHai.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
 // Lineups are fixed throughout a match. Store them once with the result and keep
@@ -58,6 +60,9 @@ export type ReplayBoard = {
   htRigged?: number
   htSupply?: number
   htMandate?: State['htMandate']
+  lhWakes?: State['lhWakes']
+  lhSupply?: number
+  lhMandate?: number
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -154,6 +159,9 @@ export function captureBoard(s: State): ReplayBoard {
     ...(s.htRigged ? { htRigged: s.htRigged } : {}),
     ...(s.htSupply ? { htSupply: s.htSupply } : {}),
     ...(s.htMandate ? { htMandate: s.htMandate } : {}),
+    ...(s.won < 0 && s.lhWakes ? { lhWakes: s.lhWakes } : {}),
+    ...(s.lhSupply ? { lhSupply: s.lhSupply } : {}),
+    ...(s.lhMandate !== undefined ? { lhMandate: s.lhMandate } : {}),
   }
 }
 
@@ -247,6 +255,9 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(b.htRigged ? { htRigged: b.htRigged } : {}),
     ...(b.htSupply ? { htSupply: b.htSupply } : {}),
     ...(b.htMandate ? { htMandate: b.htMandate } : {}),
+    ...(b.lhWakes ? { lhWakes: b.lhWakes } : {}),
+    ...(b.lhSupply ? { lhSupply: b.lhSupply } : {}),
+    ...(b.lhMandate !== undefined ? { lhMandate: b.lhMandate } : {}),
   }
 }
 
@@ -379,6 +390,9 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     htRigged,
     htSupply,
     htMandate,
+    lhWakes,
+    lhSupply,
+    lhMandate,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -409,6 +423,7 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (tsSupply !== undefined && !integer(tsSupply, 1, 3)) ||
     (htRigged !== undefined && !integer(htRigged, 1, 3)) ||
     (htSupply !== undefined && !integer(htSupply, 1, 3)) ||
+    (lhSupply !== undefined && !integer(lhSupply, 1, 3)) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
@@ -471,6 +486,39 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     }
   }
   const ownLane = (i: unknown, owner: Side): i is number => integer(i, 0, 7) && i >> 2 === owner
+  if (
+    lhMandate !== undefined &&
+    (!ownLane(lhMandate, who) || pieces[lhMandate][4] !== lhForms.divine)
+  )
+    return invalid()
+  const active = fields === undefined ? undefined : readFields(fields, turn)
+  let wakes: TideWake[] | undefined
+  if (lhWakes !== undefined) {
+    if (!Array.isArray(lhWakes) || lhWakes.length > 8 || won !== -1) return invalid()
+    const seen = new Set<number>()
+    wakes = lhWakes.map((wake) => {
+      if (!record(wake)) return invalid()
+      const { lane, position, mode, phase: placed } = wake
+      if (
+        !integer(lane, 0, 7) ||
+        seen.has(lane) ||
+        !integer(position, 1, 4) ||
+        pieces[lane][0] !== position ||
+        (mode !== 'glide' && mode !== 'swim') ||
+        (placed !== 'pre' && placed !== 'post') ||
+        (placed === 'post' && phase !== 'post') ||
+        !active?.some(
+          (field) =>
+            field.id === 'flood' &&
+            coversSide(field, lane < 4 ? 0 : 1) &&
+            field.spent & (1 << lane),
+        )
+      )
+        return invalid()
+      seen.add(lane)
+      return { lane, position, mode, phase: placed }
+    })
+  }
   let lines: State['htLines']
   if (htLines !== undefined) {
     if (!Array.isArray(htLines) || htLines.length !== 2) return invalid()
@@ -520,7 +568,7 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ult,
     won,
     ...(draw ? { draw } : {}),
-    ...(fields === undefined ? {} : { fields: readFields(fields, turn) }),
+    ...(active ? { fields: active } : {}),
     ...(weather === undefined ? {} : { weather }),
     ...(activeStorm ? { storm: activeStorm } : {}),
     ...(stormReadyTurn ? { stormReadyTurn } : {}),
@@ -537,6 +585,9 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(htRigged ? { htRigged } : {}),
     ...(htSupply ? { htSupply } : {}),
     ...(tideProof ? { htMandate: tideProof } : {}),
+    ...(wakes?.length ? { lhWakes: wakes } : {}),
+    ...(lhSupply ? { lhSupply } : {}),
+    ...(lhMandate !== undefined ? { lhMandate } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

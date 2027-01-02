@@ -50,6 +50,13 @@ const pullTide: AimProfile = {
   orderedRoles: ['Đầu giữ', 'Kéo lên'],
 }
 const rescueTide: AimProfile = { hints: ['Chọn Tướng vừa rơi trong Vực'] }
+const tidalTarget: AimProfile = { hints: ['Chọn cầu nhà có Vệt Triều'] }
+const twoWakes: AimProfile = { hints: ['Chọn cầu mang vệt thứ nhất', 'Chọn cầu mang vệt thứ hai'] }
+const wakeAndBridge: AimProfile = {
+  hints: ['Chọn cầu nhà có Vệt Triều', 'Chọn cầu nhà kề bên'],
+  orderedRoles: ['Dùng vệt', 'Cầu kề'],
+}
+const glide: AimProfile = { hints: ['Chọn quân còn quyền Bơi né để Lướt'] }
 // A pair with named roles must be selected in order. Symmetric pairs can
 // provide hints without assigning an order to the two taps.
 const profiles = {
@@ -87,15 +94,47 @@ const profiles = {
     hints: ['Chọn đồng minh ở ô 3–4 để lùi', 'Chọn đồng minh ở ô 0–1 để tiến và nhận Lực'],
     orderedRoles: ['Lùi 2', 'Tiến 1 · +1 Lực'],
   },
-  'LH-V:4': {
-    hints: ['Chọn quân nhà ở ô 2–4 có địch đối diện', 'Chọn quân nhà thứ hai cùng hàng'],
+  'LH-V:2': { hints: ['Chọn cầu có vệt do Bơi né'] },
+  'LH-V:4': tidalTarget,
+  'LH-T1:0L': glide,
+  'LH-T1:2': tidalTarget,
+  'LH-T2:0': {
+    hints: ['Chọn cầu mang vệt làm mốc', 'Chọn Ốc Ngọc hoặc quân mang vệt nhận Lực'],
+    orderedRoles: ['Mốc vệt', 'Nhận Lực'],
   },
-  'LH-F1:3': {
-    hints: ['Chọn quân nhà ở ô 2–3 có địch đối diện', 'Chọn quân nhà thứ hai cùng hàng'],
+  'LH-T2:1': tidalTarget,
+  'LH-T2:3': tidalTarget,
+  'LH-T3:1': { hints: ['Chọn địch đối diện để đẩy, hoặc Gác Bờ để Lướt'] },
+  'LH-T3:3': tidalTarget,
+  'LH-F1:0': glide,
+  'LH-F1:1': tidalTarget,
+  'LH-F1:2': glide,
+  'LH-F1:3': twoWakes,
+  'LH-F1:4': wakeAndBridge,
+  'LH-F2:0': { hints: ['Chọn Tướng tuyến thấp để Lướt Triều'] },
+  'LH-F2:1': tidalTarget,
+  'LH-F2:2': tidalTarget,
+  'LH-F2:3': twoWakes,
+  'LH-F2:4': wakeAndBridge,
+  'LH-T1-VS:0': glide,
+  'LH-T1-VS:2': {
+    hints: ['Chọn quân có vệt để rút', 'Chọn quân khác nhận thêm Lực'],
+    orderedRoles: ['Rút · Có thể nhận Lực', 'Nhận Lực'],
   },
-  'LH-F1:4': { hints: ['Chọn quân nhà ở ô 3–4 để đưa về ô 1', 'Chọn quân nhà thứ hai cùng hàng'] },
-  'LH-F2:3': { hints: ['Chọn đồng minh ngang hàng Vua để ép cầu đối diện'] },
-  'LH-F2:4': { hints: ['Chọn địch thứ hai ở ô 3–4 để đẩy cùng địch đối diện Vua'] },
+  'LH-T1-VS:3': {
+    hints: ['Chọn quân tuyến trước lùi 2', 'Chọn quân tuyến sau để Lướt và nhận Lực'],
+    orderedRoles: ['Lùi 2', 'Lướt · Nhận Lực'],
+  },
+  'LH-T1-VS:4': { hints: ['Chọn đồng minh đầu tiên để Lướt', 'Chọn đồng minh thứ hai để Lướt'] },
+  'LH-T2-VS:0': tidalTarget,
+  'LH-T2-VS:1': tidalTarget,
+  'LH-T2-VS:3': tidalTarget,
+  'LH-T2-VS:4': {
+    hints: ['Chọn vệt đối diện địch ô 2–4', 'Chọn địch ở mép trên cầu kề'],
+    orderedRoles: ['Mốc đẩy 3', 'Đẩy 1'],
+  },
+  'LH-T3-VS:1': { hints: ['Chọn địch đối diện để đẩy, hoặc Thạch Đê để Lướt'] },
+  'LH-T3-VS:3': tidalTarget,
   'HT-V:2': rigTide,
   'HT-V:3': rescueTide,
   'HT-N:1': rescueTide,

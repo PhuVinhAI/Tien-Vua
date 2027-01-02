@@ -14,12 +14,19 @@ import rutDay from '../../studio/combo/examples/hoi-trieu/rut-day.json'
 import biChan from '../../studio/combo/examples/hoi-trieu/bi-chan.json'
 import keoDay from '../../studio/combo/examples/hoi-trieu/keo-day.json'
 import dongCuaTrieu from '../../studio/combo/examples/hoi-trieu/thien-menh.json'
+import lamHaiBlock from '../../studio/combo/examples/lam-hai/bi-chan.json'
+import lamHaiSwim from '../../studio/combo/examples/lam-hai/boi-dap.json'
+import lamHaiAscend from '../../studio/combo/examples/lam-hai/len-vo-song.json'
+import lamHaiAttack from '../../studio/combo/examples/lam-hai/luot-ep-an.json'
+import lamHaiOpen from '../../studio/combo/examples/lam-hai/mo-nuoc.json'
+import lamHaiMandate from '../../studio/combo/examples/lam-hai/thien-menh.json'
 import { nextCommand } from '../../src/core/orders.ts'
 import type { State } from '../../src/core/model'
 import { tsForms } from '../../src/core/tuSac'
-import { engine, signalScenario, tideScenario } from '../../studio/scenarios'
+import { engine, lamHaiScenario, signalScenario, tideScenario } from '../../studio/scenarios'
 import { xpForms } from '../../src/core/xungPhong'
 import { htForms } from '../../src/core/hoiTrieu'
+import { lhForms } from '../../src/core/lamHai'
 import Arena from '../../src/features/duel/Arena.vue'
 import RoyalPieceBadges from '../../src/features/duel/RoyalPieceBadges.vue'
 import PieceEffects from '../../src/features/duel/PieceEffects.vue'
@@ -59,6 +66,195 @@ async function click(selector: string) {
   control?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   await nextTick()
 }
+
+it('Lam Hải · sáu clip nối đúng thế đầu và kết thúc đúng lượt hoặc kết quả', () => {
+  const [open, attack, blocked, ascend, swim, mandate] = [
+    lamHaiOpen,
+    lamHaiAttack,
+    lamHaiBlock,
+    lamHaiAscend,
+    lamHaiSwim,
+    lamHaiMandate,
+  ].map(readStoryboard)
+  const end = (story: typeof open) => story.scenes.at(-1)!.after
+  const first = (story: typeof open) => story.scenes[0].after
+  expect(end(open)).toMatchObject({ turn: 2, actor: 1, order: 'P4', seals: [3, 3] })
+  expect(first(attack)).toEqual(first(blocked))
+  expect(first(attack)).toEqual(first(ascend))
+  expect(end(attack).pieces[7]).toMatchObject({ position: 0, force: 1, revealed: true })
+  expect(end(attack).seals).toEqual([3, 0])
+  const denial = blocked.scenes.find((scene) => scene.title === 'Q dùng Kháng Chỉ')!
+  expect(denial.before.seals).toEqual([3, 1])
+  expect(denial.after.seals).toEqual([3, 0])
+  expect(denial.after.fields?.[0].spent).toBe(0)
+  expect(denial.after.pieces[3].position).toBe(1)
+  expect(end(ascend).pieces[2]).toMatchObject({ form: 'Ốc Triều Âm', position: 2, force: 1 })
+  expect(end(blocked)).toEqual(first(swim))
+  expect(end(swim)).toMatchObject({ turn: 7, actor: 0, order: 'Q2', fields: [] })
+  const winning = end(mandate)
+  const prior = mandate.scenes.find((scene) => scene.title === 'Vệt sau Cú chính')!.after
+  expect(prior.wakes?.map(({ lane, phase }) => [lanes[lane], phase])).toEqual([
+    ['P2', 'pre'],
+    ['P3', 'post'],
+  ])
+  expect(winning).toMatchObject({ winner: 0, seals: prior.seals, order: prior.order })
+  expect(winning.pieces.map((piece) => piece.position)).toEqual(
+    prior.pieces.map((piece) => piece.position),
+  )
+})
+
+it('Lam Hải · nước thuộc đúng phe, Bơi né hiện trên quân và vệt mất khi khai Sóng Đáp', async () => {
+  const show = await mount({ ...lamHaiSwim, viewFrom: 'Q' })
+  const ground = (owner: number) =>
+    document
+      .querySelector(`.dv-bank[data-phe="${owner}"] .terrain-badge`)
+      ?.getAttribute('data-terrain')
+  const wake = () => document.querySelector('[data-lane="2"] .royal-piece-badge[data-kind="wake"]')
+  await show('Đầu lượt 6')
+  expect(ground(0)).toBe('water')
+  expect(ground(1)).toBe('clouds')
+  await show('Bơi để lại Vệt Triều')
+  expect(document.querySelector('[data-lane="2"] .step-swim-mark')).toBeTruthy()
+  expect(wake()?.textContent).toBe('Vệt Triều')
+  expect(powerAndPosition(2)).toContain('3 Lực')
+  await show('Khai Sóng Đáp')
+  expect(wake()).toBeNull()
+  await show('Giao lượt cho P')
+  expect(ground(0)).toBe('clouds')
+})
+
+it('Lam Hải · cây nháp dùng SVG theo ID và tên trên sân nhận màu Thiên Đế', async () => {
+  const show = await mount(lamHaiMandate)
+  await show('Đến Cú chính')
+  expect(document.querySelector(badge('law'))).toBeTruthy()
+  expect(document.querySelectorAll('.royal-piece-badge[data-kind="wake"]')).toHaveLength(1)
+  await show('Vệt sau Cú chính')
+  expect(document.querySelectorAll('.royal-piece-badge[data-kind="wake"]')).toHaveLength(2)
+  await show('Đọc · Cây Hải Khẩu Đế')
+  const art = Array.from(document.querySelectorAll('dialog[open] .sky-map .form-art'), (node) =>
+    node.getAttribute('href'),
+  )
+  expect(art).toEqual(['LH-F1', 'LH-F2', 'LH-V-TD'].map(formArt))
+  await show('Lên Hải Khẩu Đế')
+  expect(document.querySelector('[data-lane="0"] [data-form-rank="emperor"]')?.textContent).toBe(
+    'Hải Khẩu Đế',
+  )
+  expect(document.querySelector(badge('law'))).toBeNull()
+})
+
+it('Lam Hải · cảnh nháp yêu cầu vệt gắn với quân đã dùng lượt bơi đúng phe', () => {
+  const [start] = lamHaiSwim.steps
+  expect(() => readStoryboard({ ...lamHaiSwim, steps: [{ ...start, wakes: ['P3'] }] })).toThrow(
+    'Vệt Triều cần quân',
+  )
+  expect(() =>
+    readStoryboard({
+      ...lamHaiSwim,
+      steps: [{ ...start, floods: [{ until: 6, spent: ['Q3'] }, null] }],
+    }),
+  ).toThrow('Cầu đã bơi phải thuộc phe đang ngập')
+})
+
+it('Lam Hải · cả sáu clip khớp với legal → step từ thế Studio', () => {
+  let state = lamHaiScenario('lh-open')
+  const play = (kind: string, targets: number[] = [], steps?: number) => {
+    const action = engine.legal(state).find((a) => {
+      if (a.kind === 'cast') return a.code === kind && a.a.join() === targets.join()
+      if (a.kind === 'promote') return a.form === kind
+      return a.kind === kind && (targets.length === 0 || a.i === targets[0]) && a.n === steps
+    })
+    if (!action) throw Error(`${state.turn} · ${state.phase} · ${state.at}: ${kind} ${targets}`)
+    state = engine.step(state, action)
+  }
+  const cast = (code: string, targets?: number[]) => {
+    play(code, targets)
+    play('allow')
+  }
+  const pass = () => {
+    play('pass')
+    play('pass')
+  }
+  const verify = (data: unknown, title?: string) => {
+    const { scenes } = readStoryboard(data)
+    const expected = (title ? scenes.find((scene) => scene.title === title) : scenes.at(-1))!.after
+    expect(state.men.map((m) => [m.id, m.p, m.n, m.f])).toEqual(
+      expected.pieces.map((m) => [m.id, m.position, m.force, m.revealed]),
+    )
+    if (state.won < 0) {
+      expect(state.lhWakes ?? []).toEqual(expected.wakes ?? [])
+      expect(state.fields ?? []).toEqual(expected.fields ?? [])
+    }
+    expect(state.seals).toEqual(expected.seals)
+    expect(state.cmd).toEqual(lanes.indexOf(expected.order as (typeof lanes)[number]))
+    expect([state.turn, state.who, state.won]).toEqual([
+      expected.turn,
+      expected.side,
+      expected.winner,
+    ])
+  }
+
+  play('open', [2])
+  cast('LH-V:0')
+  pass()
+  play('move', [2], 1)
+  cast('LH-T1:0', [2])
+  play('pass')
+  cast('LH-T1:0L', [2])
+  play('pass')
+  cast('LH-T2:0', [2, 2])
+  pass()
+  verify(lamHaiOpen)
+
+  state = lamHaiScenario('lh-breaker')
+  cast('LH-V:0')
+  pass()
+  play('move', [1], 1)
+  cast('LH-T1:0', [1])
+  play('pass')
+  const shared = state
+  cast('LH-T1:0L', [3])
+  verify(lamHaiAttack, 'Hiện Vệt Triều')
+  play('pass')
+  const fork = state
+  cast('LH-T2:3', [3])
+  pass()
+  verify(lamHaiAttack)
+
+  state = fork
+  play(lhForms.shell)
+  play('pass')
+  cast('LH-T2-VS:0', [3])
+  pass()
+  verify(lamHaiAscend)
+
+  state = shared
+  play('LH-T1:0L', [3])
+  play('decree')
+  verify(lamHaiBlock, 'Q dùng Kháng Chỉ')
+  cast('LH-T1:1', [0])
+  pass()
+  verify(lamHaiBlock)
+  play('LT-P:1', [2])
+  play('swim', [2])
+  verify(lamHaiSwim, 'Bơi để lại Vệt Triều')
+  cast('LH-V:2', [2])
+  pass()
+  play('move', [2], 1)
+  pass()
+  verify(lamHaiSwim)
+
+  state = lamHaiScenario('lh-mandate')
+  cast('LH-F2:0', [1])
+  pass()
+  play('move', [6], 1)
+  cast('LH-T1-VS:0', [2])
+  verify(lamHaiMandate, 'Vệt sau Cú chính')
+  play('pass')
+  play(lhForms.emperor)
+  expect(state.winReason).toBe('closeHarbor')
+  expect(state.men[0].form).toBe(lhForms.emperor)
+  verify(lamHaiMandate)
+})
 
 for (const [preset, data] of [
   ['ts-relay', chuyenCo],

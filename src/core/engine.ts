@@ -8,6 +8,7 @@ import {
   fieldKey,
   raiseField,
   spendSwim,
+  swimAvailable,
   swimTargets,
   terrainOf,
 } from './fieldEffects.ts'
@@ -69,6 +70,17 @@ import {
   tideReplyLane,
 } from './hoiTrieu.ts'
 import {
+  closeHarborCode,
+  hasLamHai,
+  inRows,
+  keepWakes,
+  leaveWake,
+  lhForms,
+  lhPromotionMet,
+  loseWakeLaw,
+  wakeLawSource,
+} from './lamHai.ts'
+import {
   closePaletteCode,
   hasTuSac,
   markColor,
@@ -123,6 +135,7 @@ const immediateMandates: Readonly<Record<string, string | undefined>> = {
   [tcForms.emperor]: sealThreeGatesCode,
   [tsForms.emperor]: closePaletteCode,
   [htForms.emperor]: closeTideCode,
+  [lhForms.emperor]: closeHarborCode,
 }
 const automaticCodes = new Set(Object.values(immediateMandates))
 const isImmediateMandate = (code: string) => automaticCodes.has(code)
@@ -268,6 +281,10 @@ export function createArena(books: SetInfo[]) {
     if (branch.set === 'HT') {
       if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
       return htPromotionMet(s, i, id) ? '' : branch.condition
+    }
+    if (branch.set === 'LH') {
+      if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
+      return lhPromotionMet(s, i, id) ? '' : branch.condition
     }
     return promotionError(id, u.id, i, u.n, {
       p: s.men.map((x) => x.p),
@@ -456,6 +473,8 @@ export function createArena(books: SetInfo[]) {
       s.mandateReady ?? 0,
       s.ltMandate ?? 0,
       ...(s.htMandate ? [JSON.stringify(s.htMandate)] : []),
+      ...(s.lhMandate !== undefined ? [`lh:${s.lhMandate}`] : []),
+      ...(s.lhWakes ? [JSON.stringify(s.lhWakes)] : []),
       ...(s.fields?.length ? [fieldKey(s)] : []),
       ...(weather ? [weather] : []),
       a.i,
@@ -487,6 +506,7 @@ export function createArena(books: SetInfo[]) {
       signature.push(
         JSON.stringify([s.htLines, s.htRigged, s.htSupply, s.men.map((m) => m.htRetreat)]),
       )
+    if (s.lhSupply) signature.push(`lhSupply:${s.lhSupply}`)
     return signature.join('/')
   }
   function rememberCast(s: State, a: CastAction) {
@@ -516,7 +536,6 @@ export function createArena(books: SetInfo[]) {
       m = s.men,
       t = s.at,
       { kind, i } = a,
-      swimming = kind === 'swim' ? i : undefined,
       log =
         history || record
           ? (
@@ -530,6 +549,7 @@ export function createArena(books: SetInfo[]) {
               if (record) record(fork(s), text, fx, targets, from, detail)
             }
           : null
+    let swimming = kind === 'swim' ? i : undefined
     delete s.drawWindow
     const label = (j: number) => seats[side(j)] + ' ' + colours[j % 4],
       val = (j: number) => m[j].p,
@@ -592,7 +612,7 @@ export function createArena(books: SetInfo[]) {
         s.steps = 0
       }
     }
-    function fresh() {
+    function fresh(keepPreWakes = false) {
       s.pass = false
       delete s.recentCasts
       delete s.ltMain
@@ -600,6 +620,12 @@ export function createArena(books: SetInfo[]) {
       delete s.tsRelayed
       delete s.htLines
       delete s.htRigged
+      if (keepPreWakes) {
+        if (s.lhWakes) {
+          const laws = [wakeLawSource(m, 0), wakeLawSource(m, 1)]
+          keepWakes(s, (wake) => wake.phase === 'pre' && laws[side(wake.lane)] >= 0)
+        }
+      } else delete s.lhWakes
       for (const j of all) {
         clear(j)
         delete m[j].rescue
@@ -638,6 +664,30 @@ export function createArena(books: SetInfo[]) {
           'recharge',
         )
     }
+    function markWake(j: number, mode: 'glide' | 'swim') {
+      if (!leaveWake(s, j, mode)) return false
+      log?.(
+        label(j) + ' để lại Vệt Triều' + (mode === 'glide' ? ' sau Lướt' : ' sau Bơi né'),
+        'note',
+        [j],
+      )
+      return true
+    }
+    function wakeSupply(owner: Side, freshLanes: number) {
+      const flag = 1 << owner
+      if (!freshLanes || s.won >= 0 || (s.lhSupply ?? 0) & flag) return
+      if (!s.lhWakes?.some((w) => freshLanes & (1 << w.lane) && inRows(w.position, 2, 3))) return
+      const king = indices[owner].find(
+        (j) =>
+          inRows(val(j), 1, 3) &&
+          m[j].n < 3 &&
+          (m[j].form === lhForms.holy || m[j].form === lhForms.divine),
+      )
+      if (king === undefined) return
+      s.lhSupply = (s.lhSupply ?? 0) | flag
+      log?.('Nước Lên Đèn · Vua nhận 1 Lực sau khi có vệt mới', 'spell', [king], king, 'passive')
+      force(king, 1)
+    }
     function expose(j: number, trigger = true) {
       const h = m[j]
       if (j === swimming || h.f || s.won >= 0) return
@@ -652,6 +702,8 @@ export function createArena(books: SetInfo[]) {
       delete s.tsMandate
       delete s.htSupply
       delete s.htMandate
+      delete s.lhSupply
+      delete s.lhMandate
       if (s.tcSiege && s.turn > s.tcSiege.turn + 1) delete s.tcSiege
       if (s.stormReadyTurn !== undefined && s.stormReadyTurn <= s.turn) delete s.stormReadyTurn
       for (const effect of weatherTypes[weatherOf(s)].effects)
@@ -683,6 +735,8 @@ export function createArena(books: SetInfo[]) {
         const king = tideLawSource(m, s.who)
         if (king !== -1) s.htMandate = { lane: king }
       }
+      const floodKing = wakeLawSource(m, s.who)
+      if (floodKing >= 0) s.lhMandate = floodKing
       if (remember && s.won < 0) trackStart(s)
     }
     function changeWeather(id: WeatherId, announce = true) {
@@ -746,6 +800,8 @@ export function createArena(books: SetInfo[]) {
       if (to === old) return false
       invalidateLtMain(j)
       if (s.htLines) cutTideAt(s, j)
+      if (s.lhWakes) keepWakes(s, (wake) => wake.lane !== j)
+      if (to > 4 && h.form === lhForms.divine) loseWakeLaw(s, j)
       if (s.htMandate) {
         invalidateTideFall(s, j)
         if (to > 4 && s.htMandate.lane === j) delete s.htMandate
@@ -874,6 +930,8 @@ export function createArena(books: SetInfo[]) {
     function defeatKing(j: number) {
       if (s.htLines) cutTideAt(s, j)
       if (s.htMandate?.lane === j) delete s.htMandate
+      if (s.lhWakes) keepWakes(s, (wake) => wake.lane !== j)
+      if (m[j].form === lhForms.divine) loseWakeLaw(s, j)
       clear(j)
       m[j].p = 6
       checkSiege()
@@ -938,6 +996,11 @@ export function createArena(books: SetInfo[]) {
         setTideLine(s, q)
         log?.('Tháo Dây triều', 'note', [act.tide.anchor, act.tide.returning], j)
       }
+      const wakes = ruleFor(act.code).wakeCosts?.(act)
+      if (wakes?.length) {
+        keepWakes(s, (wake) => !wakes.includes(wake.lane))
+        log?.('Dùng Vệt Triều', 'note', wakes, j)
+      }
       if (log)
         log(
           r.type === 'M'
@@ -977,6 +1040,7 @@ export function createArena(books: SetInfo[]) {
           : undefined
       let connected = false
       let singleHit = false
+      let newWakes = 0
       const push = (k: number, n: number) => {
         const before = val(k)
         const fallen = move(k, before + n, hits.length === 1 ? 'hit' : 'pushed', false, owner)
@@ -1043,6 +1107,20 @@ export function createArena(books: SetInfo[]) {
         defeatKing,
         rescue,
         intoLine,
+        glide: (lane) => {
+          if (
+            s.won >= 0 ||
+            lane === swimming ||
+            !inRows(val(lane), 0, 3) ||
+            !swimAvailable(s, lane)
+          )
+            return false
+          const to = val(lane) + 1
+          spendSwim(s, lane)
+          move(lane, to, 'up')
+          if (markWake(lane, 'glide')) newWakes |= 1 << lane
+          return true
+        },
         raiseField: (id, scope, turns) => {
           raiseField(s, id, owner, scope, turns)
           log?.(fieldEffects[id].name + ' · Phe ' + seats[owner] + ' tạo hiệu ứng sân', 'spell')
@@ -1071,6 +1149,7 @@ export function createArena(books: SetInfo[]) {
         seats,
       })
       movingFor = undefined
+      wakeSupply(owner, newWakes)
       if (singleHit && singleTarget !== undefined) noteRelay(owner, singleTarget)
       if (connected && act.relay) relaySuccess(owner, markColor(act.relay))
       const flag = 1 << owner
@@ -1132,7 +1211,7 @@ export function createArena(books: SetInfo[]) {
         )
           throw Error('Cú chính không hợp lệ với lệnh hiện tại.')
         if (remember) s.recent = [...(s.recent ?? []).slice(-23), moveSignature(s, a)]
-        fresh()
+        fresh(true)
         const w = m[i],
           to = w.p + a.n,
           fromPair = mirrorAt(m, i)
@@ -1167,6 +1246,19 @@ export function createArena(books: SetInfo[]) {
           }
         }
         s.cmd = command
+        if (s.lhWakes && log && s.won < 0) {
+          for (const owner of [0, 1] as const) {
+            const lanes = s.lhWakes.filter((w) => side(w.lane) === owner).map((w) => w.lane)
+            if (lanes.length)
+              log(
+                'Luật Dư Triều · Giữ vệt qua Cú chính',
+                'spell',
+                lanes,
+                wakeLawSource(m, owner),
+                'law',
+              )
+          }
+        }
         if (side(i) !== t && !dropped) noteRelay(t, i)
         if (log && tideReply !== undefined)
           log(
@@ -1201,7 +1293,7 @@ export function createArena(books: SetInfo[]) {
           s.at = opposite(t)
           break
         }
-        fresh()
+        fresh(s.phase === 'pre')
         if (s.phase === 'pre') {
           s.at = s.who
           s.phase = 'move'
@@ -1231,6 +1323,7 @@ export function createArena(books: SetInfo[]) {
           unit = m[i]
         expose(i, false)
         force(i, -unit.n)
+        if (unit.form === lhForms.divine) loseWakeLaw(s, i)
         unit.form = a.form
         if (s.htMandate?.lane === i && a.form !== htForms.divine) delete s.htMandate
         checkSiege()
@@ -1263,6 +1356,8 @@ export function createArena(books: SetInfo[]) {
       }
       case 'reset': {
         const w = m[i]
+        if (s.lhWakes) keepWakes(s, (wake) => wake.lane !== i)
+        if (w.form === lhForms.divine) loseWakeLaw(s, i)
         if (s.htLines) cutTideAt(s, i)
         if (s.htMandate?.lane === i) delete s.htMandate
         else invalidateTideFall(s, i)
@@ -1325,6 +1420,10 @@ export function createArena(books: SetInfo[]) {
           log?.(label(i) + ' bơi né ' + castSkill(cards, pending).name, 'swim', [i])
         }
         resolve(pending)
+        if (kind === 'swim') {
+          swimming = undefined
+          if (hasLamHai(s.teams[t]) && markWake(i, 'swim')) wakeSupply(t, 1 << i)
+        }
         finish(t)
         break
       }
@@ -1395,6 +1494,7 @@ export function createArena(books: SetInfo[]) {
         s.mandateReady,
         s.ltMandate,
         s.htMandate && `ht:${s.htMandate.lane}`,
+        s.lhMandate !== undefined && `lh:${s.lhMandate}`,
         s.tcSiege && !s.tcSiege.lost && `tc:${s.tcSiege.lane}:${s.turn - s.tcSiege.turn}`,
       ]
         .filter(Boolean)

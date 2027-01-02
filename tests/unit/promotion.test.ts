@@ -52,9 +52,11 @@ it.each(kings)('$id · chuyển dạng, hồi VU, giữ màu, lưu, QN và trở
   expect(E.visible(t, 1).men[0].form).toBe(f.id)
   expect(E.legal(t).some((x) => x.kind === 'decree')).toBe(false)
   const back = play(t, 'pass')
-  expect(E.legal(back).some((x) => x.kind === 'promote' || x.code?.startsWith(f.base + ':'))).toBe(
-    false,
-  )
+  expect(
+    E.legal(back).some(
+      (x) => (x.kind === 'promote' && x.i === 0) || x.code?.startsWith(f.base + ':'),
+    ),
+  ).toBe(false)
   back.ult[0] = true
   store('duel.v1', { s: back, me: 0, bot: 'LT', history: [], difficulty: 'normal' })
   expect(restoreMatch()?.s).toEqual(back)

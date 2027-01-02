@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import type { Effect as ArenaEffect, State } from '../../src/core/model.ts'
 import { CHOOSE_P, CHOOSE_Q } from '../../src/core/orders.ts'
-import { formsOf } from '../../src/core/promotion.ts'
+import { formsOf, promotionRank } from '../../src/core/promotion.ts'
 import { by, uyName } from '../../src/domain/catalog'
 import { royalSkillLabels } from '../../src/domain/types'
 import { beatDuration } from '../../src/features/duel/effects'
@@ -13,6 +13,7 @@ import {
   type ScriptedReview,
 } from '../../src/features/duel/presentation'
 import { usePlayback, type PlaybackBeat } from '../../src/features/replay/useReplay'
+import { formArt } from '../../src/ui/formArt'
 import {
   lanes,
   royalCardsOn,
@@ -50,9 +51,15 @@ const effect: Record<Effect['kind'], ArenaEffect> = {
   mandate: 'ult',
   law: 'spell',
   passive: 'spell',
+  swim: 'swim',
 }
 
 const laneIndex = (lane: Lane) => lanes.indexOf(lane)
+const draftArt = import.meta.glob<string>('./forms/*.svg', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
 
 function catalogFormId(piece: Board['pieces'][number], form: string | null = piece.form) {
   if (form) return formsOf(piece.id).find((entry) => entry.name === form)?.id
@@ -73,6 +80,8 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
     tsMarks: board.tsMarks,
     htLines: board.htLines,
     htRigged: board.htRigged,
+    fields: board.fields,
+    lhWakes: board.wakes,
     seals: board.seals,
     won: board.winner,
     cmd:
@@ -90,6 +99,8 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
       n: piece.force,
       f: piece.revealed,
       known: piece.revealed,
+      form: catalogFormId(piece),
+      swam: piece.swam,
     })
   }
   const skills = new Map<number, RoyalPieceSkills>()
@@ -107,6 +118,9 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
         {
           name: piece.form ?? piece.name,
           formId: catalogFormId(piece),
+          formTone:
+            piece.formRank &&
+            promotionRank({ king: piece.number === 1, tag: piece.formRank })?.tone,
           showForce: piece.showForce,
           royalSkills: skills.get(i),
         },
@@ -159,9 +173,11 @@ function displayPromotion(promotion: Promotion, board: Board): PresentedPromotio
   const piece = board.pieces[from]
   const base = by(piece.id)
   const formId = (i: number) => `${base.id}-draft-${i + 1}`
-  const forms = promotion.path.map(({ name, need, when, role }, i) => ({
+  const forms = promotion.path.map(({ name, need, when, role, artId }, i) => ({
     id: formId(i),
-    artId: catalogFormId(piece, name),
+    art: artId
+      ? (draftArt[`./forms/${artId}.svg`] ?? formArt(artId))
+      : formArt(catalogFormId(piece, name)),
     base: base.id,
     parent: i ? formId(i - 1) : undefined,
     name,

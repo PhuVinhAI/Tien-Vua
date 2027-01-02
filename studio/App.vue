@@ -25,6 +25,7 @@ import StormBackdrop from '../src/features/duel/weather/StormBackdrop.vue'
 import { weatherOf } from '../src/core/weather.ts'
 import { markColor, relayMark } from '../src/core/tuSac.ts'
 import { canRigTide, hasHoiTrieu, tideLine } from '../src/core/hoiTrieu.ts'
+import { wakeAt } from '../src/core/lamHai.ts'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
@@ -96,6 +97,8 @@ const fixedTeams = computed(() =>
     'ht-recover',
     'ht-mandate',
     'lh-flood',
+    'lh-breaker',
+    'lh-mandate',
     'pb-storm',
     'pb-recall',
     'pb-edge',
@@ -122,7 +125,7 @@ function reset() {
     left.value = 'HT'
     right.value = preset.value === 'ht-retreat' ? 'XP' : 'TC'
   }
-  if (preset.value === 'lh-flood') {
+  if (preset.value.startsWith('lh-') || f?.set === 'LH') {
     left.value = 'LH'
     right.value = 'LT'
   }
@@ -283,6 +286,9 @@ function save() {
               </strong>
               <span>{{ where(current.men[i].p) }} · {{ current.men[i].n }} Lực</span>
               <b v-if="relayLabels.has(i)" class="studio-relay">{{ relayLabels.get(i) }}</b>
+              <b v-if="current.won < 0 && wakeAt(current, i)" class="studio-tide">
+                Vệt Triều · {{ wakeAt(current, i)?.mode === 'glide' ? 'Lướt' : 'Bơi' }}
+              </b>
               <b v-if="tides[t]?.anchor === i || tides[t]?.returning === i" class="studio-tide">
                 {{ tides[t]?.anchor === i ? 'Đầu giữ' : 'Đầu về' }}
               </b>

@@ -36,6 +36,7 @@ import type { FieldEffect } from './fieldEffects.ts'
 import type { Storm, WeatherId } from './weather.ts'
 import type { RelayMark } from './tuSac.ts'
 import type { TideLine } from './hoiTrieu.ts'
+import type { TideWake } from './lamHai.ts'
 export interface Man {
   form?: string
   promotedTurn?: number
@@ -166,7 +167,11 @@ export interface State extends Repetition {
   htRigged?: number
   htSupply?: number
   htMandate?: Readonly<{ lane: number; withdrawn?: number; fallen?: number }>
-  winReason?: 'closeFormation' | 'sealThreeGates' | 'closePalette' | 'closeTide'
+  lhWakes?: readonly TideWake[]
+  /** Nước Lên Đèn uses one bit per side. Khép Hải Khẩu tracks the divine ruler from turn start. */
+  lhSupply?: number
+  lhMandate?: number
+  winReason?: 'closeFormation' | 'sealThreeGates' | 'closePalette' | 'closeTide' | 'closeHarbor'
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */

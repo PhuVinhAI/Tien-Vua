@@ -3,10 +3,11 @@ import { xpForms } from '../src/core/xungPhong.ts'
 import { closingFormation, ltForms } from '../src/core/lienTran.ts'
 import { tcForms } from '../src/core/thuThanh.ts'
 import { htForms, rigTide } from '../src/core/hoiTrieu.ts'
+import { leaveWake, lhForms } from '../src/core/lamHai.ts'
 import { afterFall, choiceSide } from '../src/core/orders.ts'
 import { tsForms } from '../src/core/tuSac.ts'
 import { castSkill, castStepText, opposite } from '../src/core/model.ts'
-import { raiseField } from '../src/core/fieldEffects.ts'
+import { raiseField, spendSwim } from '../src/core/fieldEffects.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
 import { createArena, type Action, type State } from '../src/core/engine.ts'
 import type { Profile } from '../src/core/ai.ts'
@@ -38,6 +39,8 @@ export const presets = [
   { id: 'ht-recover', name: 'Hồi Triều · Kéo dây phản công' },
   { id: 'ht-mandate', name: 'Hồi Triều · Đóng Cửa Triều' },
   { id: 'lh-flood', name: 'Lam Hải · Triều Dâng' },
+  { id: 'lh-breaker', name: 'Lam Hải · Lướt ép Ấn' },
+  { id: 'lh-mandate', name: 'Lam Hải · Khép Hải Khẩu' },
   { id: 'pb-storm', name: 'Phục Bão · Gọi Bão và Kéo Bão' },
   { id: 'pb-recall', name: 'Phục Bão · Gọi bão lần nữa' },
   { id: 'pb-edge', name: 'Phục Bão · Hai Vua ở mép' },
@@ -194,6 +197,71 @@ export function floodScenario(owner: Side = 0): State {
   s.men[opposing + 3].n = 2
   return s
 }
+export function lamHaiScenario(
+  id: 'lh-open' | 'lh-breaker' | 'lh-mandate',
+  owner: Side = 0,
+): State {
+  const s = owner ? initial('LT', 'LH') : initial('LH', 'LT')
+  const home = owner * 4
+  const foe = opposite(owner) * 4
+  const [king, ...officers] = s.men.slice(foe, foe + 4)
+  s.men.splice(foe, 4, ...officers, king)
+  const lane = (i: number) => i ^ home
+  if (id === 'lh-open') return s
+  const mandate = id === 'lh-mandate'
+  const positions = mandate ? [2, 1, 1, 2, 1, 3, 2, 2] : [1, 0, 2, 1, 1, 2, 2, 3]
+  const forces = mandate ? [2, 1, 2, 1, 0, 0, 0, 1] : [2, 2, 3, 2, 0, 0, 1, 1]
+  Object.assign(s, {
+    turn: mandate ? 11 : 5,
+    who: owner,
+    at: owner,
+    phase: 'pre',
+    cmd: lane(mandate ? 6 : 1),
+  })
+  s.seals[owner] = mandate ? 2 : 3
+  s.seals[opposite(owner)] = mandate ? 0 : 1
+  for (const [i, p] of positions.entries()) {
+    const revealed = i !== 7 && (mandate || i >= 2)
+    Object.assign(s.men[lane(i)], { p, n: forces[i], f: revealed, known: revealed })
+  }
+  if (mandate) {
+    s.men[home].form = lhForms.divine
+    s.men[home + 1].form = lhForms.buoy
+    s.lhMandate = home
+  }
+  return s
+}
+
+function lamHaiPromotionScenario(id: string) {
+  const s = lamHaiScenario(id === lhForms.emperor ? 'lh-mandate' : 'lh-breaker')
+  const f = formById(id)!
+  const unit = s.men.find((m) => m.id === f.base)!
+  const mark = (i: number) => {
+    spendSwim(s, i)
+    leaveWake(s, i, 'glide')
+  }
+  raiseField(s, 'flood', 0, 'own', 2)
+  unit.n = f.min
+  if (f.parent) Object.assign(unit, { form: f.parent, f: true, known: true })
+  if (id === lhForms.emperor) {
+    s.men[1].p = 2
+    mark(1)
+    s.phase = 'post'
+    s.cmd = 1
+    s.men[2].p = 2
+    s.men[6].p = 3
+    mark(2)
+  } else {
+    if (id === lhForms.divine) {
+      unit.p = 2
+      Object.assign(s.men[2], { form: lhForms.shell, f: true, known: true })
+    }
+    if (id === lhForms.buoy || id === lhForms.guard) unit.p = 2
+    if (id === lhForms.guard) s.men[2].p = 3
+    mark(2)
+  }
+  return s
+}
 export function stormScenario(owner: Side = 0): State {
   const s = owner === 0 ? initial('PB', 'LT') : initial('LT', 'PB')
   const home = owner * 4
@@ -273,6 +341,8 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
   const f = formById(id)
   if (id === 'tc-counter' || id === 'tc-hold') return wallScenario(id)
   if (id === 'ht-rig' || id === 'ht-recover' || id === 'ht-mandate') return tideScenario(id)
+  if (id === 'lh-breaker' || id === 'lh-mandate') return lamHaiScenario(id)
+  if (f?.set === 'LH') return lamHaiPromotionScenario(id)
   if (id === 'ht-rescue') {
     const s = initial('HT', 'TC')
     ;[s.men[4], s.men[6]] = [s.men[6], s.men[4]]
@@ -347,8 +417,6 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       [htForms.anchor]: [1, 3, 4, 1, 0, 0, 3, 0],
       [htForms.diver]: [1, 4, 2, 2, 0, 0, 3, 0],
       [htForms.pilot]: [1, 2, 3, 1, 0, 0, 3, 0],
-      'LH-F1': [1, 2, 2, 0, 2, 2, 2, 1],
-      'LH-F2': [2, 2, 1, 0, 2, 3, 1, 0],
       'PB-F1': [1, 1, 2, 0, 3, 3, 2, 0],
       'PB-F2': [2, 1, 3, 2, 2, 1, 2, 3],
     }
@@ -409,7 +477,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       id === htForms.diver
     )
       rigTide(s, { anchor: 1, returning: 2, mode: id === htForms.emperor ? 'rescue' : 'withdraw' })
-    if (id === 'LH-F1' || id === 'PB-F2') raiseField(s, 'flood', 0, 'own', 2)
+    if (id === 'PB-F2') raiseField(s, 'flood', 0, 'own', 2)
     if (id === 'PB-F1') {
       s.weather = 'storm'
       s.storm = { owner: 0, remaining: 2, pulled: 0 }

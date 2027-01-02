@@ -46,6 +46,8 @@ Với Tứ Sắc, `tuSac.ts` dùng vị trí để xét màu giữ, dấu chuy�
 
 Với Hồi Triều, `hoiTrieu.ts` giữ hai đầu dây theo cầu, cách về và lần dựng của mỗi phe trong đợt. `engine.ts` xóa dây khi một đầu đổi ô hoặc Quy Nguyên, tiêu dây ở lúc khai đòn dùng dây và cấp Nước Bù sau khi chiêu dựng giải quyết. `mainCommand` dùng cùng kết quả Luật Đối Lưu cho Cú chính và dự báo. Mốc dây rút trước Cú chính và Tướng thực sự rơi do Cú chính dùng để xét Đóng Cửa Triều. Ván lưu, từng nhịp PvP và replay mang hai cầu công khai, với thân phận theo quyền của người xem. [Ca Hồi Triều](QA.md#thử-luật-và-ván-lưu)
 
+Với Lam Hải, `fieldEffects.ts` giữ lượt Bơi dùng chung cho Lướt. `lamHai.ts` giữ Vệt Triều theo cầu, ô, cách tạo và đợt. `engine.ts` chỉ cấp Nước Lên Đèn sau khi giải quyết chiêu và dùng dấu theo phe để giới hạn một lần mỗi lượt. Dư Triều giữ vệt trước Cú chính, rồi bỏ vệt trên cầu thực sự đổi ô. Ván lưu, PvP và replay giữ vệt công khai theo từng nhịp. Huy hiệu lấy từ `publicPieceEffects` và dùng cùng cụm ô với Thánh Tính và Thần Luật. [Ca Lam Hải](QA.md#thử-luật-và-ván-lưu)
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

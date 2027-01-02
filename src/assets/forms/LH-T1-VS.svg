@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Phao Dẫn Luồng</title>
+  <path d="M48 8 61 31v24L48 67 35 55V31z" fill="#175652" stroke="#A0F1DF" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M35 31h26M35 50h26M48 17v8" stroke="#D5FFF4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 72c12-8 19-8 28-3l10 6 10-6c9-5 16-5 28 3M17 83c8-4 15-4 24 0m14 0c9-4 16-4 24 0" stroke="#5CD6C8" stroke-width="4" stroke-linecap="round"/>
+</svg>

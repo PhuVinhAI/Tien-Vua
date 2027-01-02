@@ -18,9 +18,11 @@ import { isMirror, ltForms } from '../src/core/lienTran.ts'
 import { tcForms } from '../src/core/thuThanh.ts'
 import { closePaletteCode, tsForms } from '../src/core/tuSac.ts'
 import { closeTideCode, htForms } from '../src/core/hoiTrieu.ts'
+import { closeHarborCode, lhForms } from '../src/core/lamHai.ts'
 import { scenario } from '../studio/scenarios.ts'
 import { signalCases, signalFixture } from './tuSacCases.ts'
 import { tideCases, tideFixture } from './hoiTrieuCases.ts'
+import { lamHaiCases, lamHaiFixture } from './lamHaiCases.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -51,7 +53,7 @@ const coverage: Record<string, number> = {},
     .flatMap(slotsOf)
     .map((slot) => slot.code),
   promoted = branches
-    .filter((f) => ['XP', 'LT', 'TC', 'TS', 'HT'].includes(f.set) && f.skills[0].type !== 'M')
+    .filter((f) => ['XP', 'LT', 'TC', 'TS', 'HT', 'LH'].includes(f.set) && f.skills[0].type !== 'M')
     .flatMap(slotsOf)
     .map((slot) => slot.code)
 let tests = 0
@@ -237,6 +239,13 @@ for (const entry of tideCases) {
     exercise(s)
   }
 }
+for (const entry of lamHaiCases) {
+  for (const side of [0, 1] as const) {
+    const { s, matches } = lamHaiFixture(entry, side)
+    assert(legal(s).some(matches), entry.code)
+    exercise(s)
+  }
+}
 const tide = scenario(htForms.emperor)
 const ascend = legal(tide).find((a) => a.kind === 'promote' && a.form === htForms.emperor)!
 assert(ascend)
@@ -253,23 +262,29 @@ assert.equal(victory.winReason, 'closePalette')
 verify(victory)
 tests++
 coverage[closePaletteCode] = 1
+const harbor = scenario(lhForms.emperor)
+const takeHarbor = legal(harbor).find((a) => a.kind === 'promote' && a.form === lhForms.emperor)!
+assert(takeHarbor)
+const sealedHarbor = step(harbor, takeHarbor)
+assert.equal(sealedHarbor.winReason, 'closeHarbor')
+verify(sealedHarbor)
+tests++
+coverage[closeHarborCode] = 1
+const expected = [...all, ...promoted, closePaletteCode, closeTideCode, closeHarborCode]
 console.log(
   tests,
   'transitions,',
   Object.keys(coverage).length,
   'tested; missing',
-  [...all, ...promoted, closePaletteCode, closeTideCode].filter((x) => !coverage[x]),
+  expected.filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
 assert.equal(all.filter((code) => /^(XP|LT|TC)-/.test(code)).length, 54)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 18)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 20)
-assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
+assert.equal(all.filter((code) => code.startsWith('LH-')).length, 20)
 assert.equal(all.filter((code) => code.startsWith('PB-')).length, 17)
-assert.deepEqual(
-  Object.keys(coverage).sort(),
-  [...all, ...promoted, closePaletteCode, closeTideCode].sort(),
-)
+assert.deepEqual(Object.keys(coverage).sort(), expected.sort())
 function base(i = 0, j = 1) {
   let a = [stock[i], stock[j]],
     s = init(a, a.flat())

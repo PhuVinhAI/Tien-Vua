@@ -1,6 +1,8 @@
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
+import type { FieldEffect } from '../../src/core/fieldEffects.ts'
 import type { Side, State } from '../../src/core/model.ts'
 import type { TideLine } from '../../src/core/hoiTrieu.ts'
+import type { TideWake } from '../../src/core/lamHai.ts'
 import { guarding, guards, markColor } from '../../src/core/tuSac.ts'
 import type { RoyalSkillKind, SkillTheme } from '../../src/domain/types.ts'
 
@@ -33,14 +35,18 @@ const effectNames = [
   'mandate',
   'law',
   'passive',
+  'swim',
 ] as const
 
+const formRanks = ['TV1', 'TV2', 'TV3'] as const
 type PieceState = {
   position: number
   force: number
   revealed: boolean
   form: string | null
+  formRank?: (typeof formRanks)[number]
   showForce: boolean
+  swam: boolean
 }
 export type Piece = PieceState & { id: string; name: string; number: number }
 export type Effect = { kind: (typeof effectNames)[number]; source?: Lane; targets: Lane[] }
@@ -62,7 +68,7 @@ export type Card = {
 type RoyalFormCard = { form: string; card: Card & { theme: RoyalSkillKind } }
 export type Promotion = {
   source: Lane
-  path: { name: string; need: number; when: string; role?: string }[]
+  path: { name: string; need: number; when: string; role?: string; artId?: string }[]
   summary: string
   seconds: number
 }
@@ -81,6 +87,8 @@ export type Board = {
   tsMarks?: State['tsMarks']
   htLines?: State['htLines']
   htRigged?: number
+  fields?: FieldEffect[]
+  wakes?: readonly TideWake[]
 }
 export type Scene = {
   title: string
@@ -116,7 +124,7 @@ declare global {
   }
 }
 
-const pieceFields = ['position', 'force', 'revealed', 'form', 'showForce']
+const pieceFields = ['position', 'force', 'revealed', 'form', 'formRank', 'showForce', 'swam']
 const units = catalog.flatMap((set) => set.members)
 const defaults = ['XP', 'HT'].map((id) => catalog.find((set) => set.id === id)!.members)
 
@@ -187,6 +195,18 @@ function readSeals(value: unknown, path: string) {
 }
 
 function pieceState(data: Record<string, unknown>, path: string, prior: Piece): Piece {
+  const form =
+    data.form === undefined
+      ? prior.form
+      : data.form === null
+        ? null
+        : words(data.form, `${path}.form`)
+  let formRank = form === prior.form ? prior.formRank : undefined
+  if (data.formRank !== undefined) {
+    formRank = formRanks.find((rank) => rank === data.formRank)
+    if (!form || !formRank || (prior.number !== 1 && formRank !== 'TV1'))
+      fail(`${path}.formRank`, 'Ghi TV1, TV2 hoặc TV3 cho dạng Vua. Vô Song dùng TV1.')
+  }
   return {
     ...prior,
     showForce:
@@ -198,12 +218,9 @@ function pieceState(data: Record<string, unknown>, path: string, prior: Piece): 
     force: data.force === undefined ? prior.force : integer(data.force, 0, 3, `${path}.force`),
     revealed:
       data.revealed === undefined ? prior.revealed : flag(data.revealed, `${path}.revealed`),
-    form:
-      data.form === undefined
-        ? prior.form
-        : data.form === null
-          ? null
-          : words(data.form, `${path}.form`),
+    form,
+    formRank,
+    swam: data.swam === undefined ? prior.swam : flag(data.swam, `${path}.swam`),
   }
 }
 
@@ -243,6 +260,7 @@ function readPieces(value: unknown): Piece[] {
         revealed: false,
         form: null,
         showForce: true,
+        swam: false,
       })
     })
     for (const key of ['number', 'name', 'id'] as const) {
@@ -256,6 +274,25 @@ function readPieces(value: unknown): Piece[] {
 function readTargets(value: unknown, path: string) {
   if (!Array.isArray(value)) fail(path, 'Cần danh sách cầu.')
   return [...new Set(value.map((target, i) => lane(target, `${path}[${i}]`)))]
+}
+
+function readFloods(value: unknown, path: string, turn: number): FieldEffect[] {
+  return pair(value, path, (entry, at) => {
+    if (entry === null) return null
+    const data = object(entry, at, ['until', 'spent'])
+    return {
+      expires: integer(data.until, turn, Number.MAX_SAFE_INTEGER - 1, `${at}.until`) + 1,
+      spent: readTargets(data.spent ?? [], `${at}.spent`),
+    }
+  }).flatMap((flood, owner) => {
+    if (!flood) return []
+    const indexes = flood.spent.map((target) => lanes.indexOf(target))
+    if (indexes.some((i) => i >> 2 !== owner)) fail(path, 'Cầu đã bơi phải thuộc phe đang ngập.')
+    const spent = indexes.reduce((mask, i) => mask | (1 << i), 0)
+    return [
+      { id: 'flood', owner: owner === 0 ? 0 : 1, scope: 'own', expires: flood.expires, spent },
+    ]
+  })
 }
 
 function readEffects(value: unknown, path: string): Effect[] {
@@ -355,12 +392,15 @@ function readPromotion(value: unknown, path: string): Promotion {
     fail(`${path}.path`, 'Ghi các dạng theo thứ tự đi lên.')
   const forms = data.path.map((raw, i) => {
     const at = `${path}.path[${i}]`
-    const entry = object(raw, at, ['name', 'need', 'when', 'role'])
+    const entry = object(raw, at, ['name', 'need', 'when', 'role', 'artId'])
+    const artId = entry.artId === undefined ? undefined : words(entry.artId, `${at}.artId`)
+    if (artId && !/^[A-Z][A-Z0-9_-]*$/.test(artId)) fail(`${at}.artId`, 'Cần ID tệp SVG dạng.')
     return {
       name: words(entry.name, `${at}.name`),
       need: integer(entry.need, 0, 3, `${at}.need`),
       when: words(entry.when, `${at}.when`),
       role: entry.role === undefined ? undefined : words(entry.role, `${at}.role`),
+      artId,
     }
   })
   if (new Set(forms.map((form) => form.name)).size !== forms.length)
@@ -435,6 +475,8 @@ export function readStoryboard(raw: unknown): Storyboard {
     'pass',
     'marks',
     'tides',
+    'floods',
+    'wakes',
   ]
   const steps = data.steps.flatMap((raw, index) => {
     const path = `steps[${index}]`
@@ -505,12 +547,45 @@ export function readStoryboard(raw: unknown): Storyboard {
     }
     const effects = readEffects(step.effects ?? [], `${path}.effects`)
     const cut = step.cut === undefined ? false : flag(step.cut, `${path}.cut`)
+    const sameWindow = before.turn === board.turn && before.phase === board.phase
     const pieces = board.pieces.map((piece, i) => {
       const key = lanes[i]
-      const value = changes[key]
       const at = `${path}.changes.${key}`
-      return value === undefined ? piece : pieceState(object(value, at, pieceFields), at, piece)
+      const value = changes[key] === undefined ? {} : object(changes[key], at, pieceFields)
+      const next = pieceState(value, at, piece)
+      if (value.swam === undefined && (!sameWindow || next.position !== piece.position))
+        next.swam = false
+      return next
     })
+    const fields =
+      step.floods === undefined
+        ? board.fields?.filter((field) => field.expires > before.turn)
+        : readFloods(step.floods, `${path}.floods`, before.turn)
+    const canShowWake = (i: number) => {
+      return (
+        pieces[i].position >= 1 &&
+        pieces[i].position <= 4 &&
+        fields?.some((field) => field.spent & (1 << i))
+      )
+    }
+    const nextWakes =
+      step.wakes === undefined
+        ? sameWindow
+          ? board.wakes?.filter(
+              (w) => canShowWake(w.lane) && w.position === pieces[w.lane].position,
+            )
+          : undefined
+        : readTargets(step.wakes, `${path}.wakes`).map((target): TideWake => {
+            const lane = lanes.indexOf(target)
+            if (!canShowWake(lane))
+              fail(`${path}.wakes`, 'Vệt Triều cần quân ở ô 1–4 đã dùng lượt bơi trên Cầu Ngập.')
+            const { position, swam } = pieces[lane]
+            const previous = board.wakes?.find((w) => w.lane === lane && w.position === position)
+            if (previous) return previous
+            if (phase !== 'pre' && phase !== 'post')
+              fail(`${path}.wakes`, 'Đặt vệt mới trong đợt chiêu.')
+            return { lane, position, phase, mode: swam ? 'swim' : 'glide' }
+          })
     const marks =
       step.marks === undefined
         ? board.tsMarks
@@ -531,7 +606,6 @@ export function readStoryboard(raw: unknown): Storyboard {
       )
         fail(`${path}.marks[${owner}]`, 'Chọn địch còn trên ô mang dấu, có quân nhà giữ màu ấy.')
     }
-    const sameWindow = before.turn === board.turn && before.phase === board.phase
     const tides =
       step.tides === undefined
         ? sameWindow && board.htLines
@@ -584,6 +658,8 @@ export function readStoryboard(raw: unknown): Storyboard {
     board = {
       ...before,
       pieces,
+      fields,
+      wakes: nextWakes,
       ...(marks?.some(Boolean) ? { tsMarks: marks } : { tsMarks: undefined }),
       ...(htRigged || board.htRigged || step.tides !== undefined
         ? { htLines: htLines.some(Boolean) ? htLines : undefined, htRigged: htRigged || undefined }

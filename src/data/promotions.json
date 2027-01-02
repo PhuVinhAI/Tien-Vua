@@ -1341,99 +1341,313 @@
   },
   {
     "id": "LH-F1",
+    "base": "LH-V",
+    "set": "LH",
+    "tag": "TV1",
     "name": "Tịnh Triều Vương",
     "king": true,
-    "role": "Giữ nước và tiếp sức cho tuyến cầu",
+    "min": 2,
+    "condition": "Vua ở ô 1–2 trên Cầu Ngập. Cần một Tướng nhà ở ô 2–3 có Vệt Triều.",
+    "role": "Mở thế",
+    "secondaryRole": "Nối đòn",
+    "traits": [
+      "Đổi sân",
+      "Cấp Lực"
+    ],
     "skills": [
       {
         "type": "X",
         "name": "Nối Triều",
-        "brief": "Tạo Cầu Ngập bên nhà đến hết lượt này.",
-        "cost": 0,
-        "text": "Khi sân nhà chưa ngập và có đồng minh khác Vua nằm ngoài gốc trên cầu, tạo Triều Dâng bên nhà tới hết lượt mình."
+        "brief": "Mở nước khi sân khô. Trên nước, cho Tướng Lướt.",
+        "text": "Khi sân khô, cần có một Tướng nhà ô 1–3 để tạo nước tới hết lượt đối thủ, không cần chọn đích. Khi sân ngập, chọn một Tướng ô 0–1 còn quyền Bơi để Lướt. Vua đã lộ dùng được.",
+        "cost": 0
       },
       {
         "type": "U",
         "name": "Đèn Phao",
-        "brief": "Tiếp 1 Lực cho đồng minh vừa bơi. Vua lùi 1 bước.",
-        "cost": 1,
-        "text": "Chọn đồng minh khác Vua vừa Bơi né và đang dưới 3 Lực. Quân đó nhận 1 Lực, rồi Vua lùi 1 bước nếu đang ngoài gốc."
+        "brief": "Tiêu vệt để cấp 1 Lực rồi Vua lùi 1.",
+        "text": "Chọn đồng minh có vệt, Lực dưới 3. Tiêu vệt, đồng minh +1 Lực rồi Vua lùi 1 nếu đang ngoài gốc.",
+        "cost": 1
       },
       {
         "type": "X",
         "name": "Giữ Triều",
-        "brief": "Cấp 1 Lực và giữ nước đến hết lượt đối thủ.",
-        "cost": 1,
-        "text": "Trên Cầu Ngập, chọn một đồng minh khác Vua đứng ngoài gốc và dưới 3 Lực. Cho quân đó 1 Lực, rồi giữ Triều Dâng bên nhà đến hết lượt đối thủ. Quân đã bơi trong đợt nước giữ dấu đã dùng."
+        "brief": "Cho Tướng Lướt, tiếp Lực rồi gia hạn nước.",
+        "text": "Chọn một Tướng nhà ô 0–2 trên Cầu Ngập còn quyền Bơi né. Tướng Lướt Triều rồi nhận 1 Lực nếu còn chỗ. Giữ nước đến hết lượt đối thủ. Sau đó xét Nước Lên Đèn.",
+        "cost": 1
       },
       {
         "type": "X",
         "name": "Hàng Nước",
-        "brief": "Trên Cầu Ngập, đẩy hai địch đối diện cùng một hàng nhà 2 bước.",
-        "cost": 2,
-        "text": "Trên Cầu Ngập, chọn hai quân nhà cùng hàng ở ô 2 hoặc 3. Mỗi quân cần có địch đối diện ngoài gốc trên cầu. Đẩy hai địch đối diện 2 bước."
+        "brief": "Tiêu hai vệt, đẩy hai địch đối diện 2 bước.",
+        "text": "Chọn hai quân nhà khác nhau ô 2–4 đang có vệt. Hai địch đối diện đều ở ô 2–4. Tiêu hai vệt, đẩy hai địch 2.",
+        "cost": 2
       },
       {
         "type": "B",
         "name": "Đê Nước",
-        "brief": "Hai quân nhà thoát mép. Đẩy hai địch đối diện 3 bước.",
-        "cost": 3,
-        "text": "Trên Cầu Ngập, chọn hai quân nhà cùng hàng ở ô 3 hoặc 4 có địch đối diện ngoài gốc trên cầu. Đưa cả hai quân nhà về ô 1 rồi đẩy hai địch đối diện 3 bước."
+        "brief": "Tiêu một vệt. Đẩy hai cầu kề 2 bước rồi rút nguồn vệt.",
+        "text": "Chọn quân nhà có vệt ô 2–4 rồi một quân nhà khác ở cầu kề, ô 2–4. Hai địch đối diện ở ô 2–4. Tiêu vệt thứ nhất, đẩy hai địch 2. Nếu ván tiếp thì quân có vệt lùi 1.",
+        "cost": 3
       }
     ],
-    "base": "LH-V",
-    "set": "LH",
-    "tag": "TV1-A",
-    "min": 2,
-    "condition": "Vua ở ô 0–2 trên Cầu Ngập. Cần hai đồng minh khác Vua cùng hàng ở ô 2 hoặc ô 3."
+    "royalSkills": {
+      "passive": {
+        "name": "Nước Lên Đèn",
+        "when": "Vừa hoàn tất Lướt hoặc Bơi để lại vệt ở ô 2–3. Vua ở ô 1–3 và còn chỗ nhận Lực.",
+        "text": "Sau khi chiêu giải quyết, Vua nhận 1 Lực. Mỗi phe nhận một lần mỗi lượt, kể cả khi đổi dạng. Vua đầy Lực giữ cơ hội cho vệt mới sau đó."
+      }
+    }
   },
   {
     "id": "LH-F2",
+    "base": "LH-V",
+    "parent": "LH-F1",
+    "set": "LH",
+    "tag": "TV2",
     "name": "Phá Đê Vương",
     "king": true,
-    "role": "Dồn hai cầu qua mép",
+    "min": 3,
+    "condition": "Vua ở ô 2–3 trên Cầu Ngập. Cần một Tướng Vô Song ở ô 2–4 có Vệt Triều.",
+    "role": "Mở thế",
+    "secondaryRole": "Chốt đòn",
+    "traits": [
+      "Lướt Triều",
+      "Ép Ấn"
+    ],
     "skills": [
       {
         "type": "X",
         "name": "Đặt Sào",
-        "brief": "Từ hàng có đồng minh, Vua tiến 1 và nhận 1 Lực.",
-        "cost": 0,
-        "text": "Nếu Vua ở ô 0–2 và có quân nhà khác đứng ngang hàng, Vua tiến 1 bước rồi nhận 1 Lực."
+        "brief": "Mở nước nếu cần, rồi cho Tướng Lướt.",
+        "text": "Chọn Tướng nhà ở ô 0–2. Nếu sân khô, cần có một Tướng nhà ở ô 1–3 để mở Triều Dâng đến hết lượt đối thủ. Sau đó cho Tướng đã chọn Lướt Triều. Khi sân đã ngập, đích cần còn quyền Bơi né.",
+        "cost": 0
       },
       {
         "type": "X",
         "name": "Dồn Cầu",
-        "brief": "Từ ô 2–4, Vua đẩy địch đối diện 2 bước.",
-        "cost": 1,
-        "text": "Khi Vua ở ô 2–4, đẩy địch đối diện ngoài gốc còn trên cầu 2 bước."
+        "brief": "Tiêu một vệt, đẩy địch đối diện 2 bước.",
+        "text": "Vua ô 1–4, chọn một quân nhà mang vệt và địch đối diện ô 1–4. Tiêu vệt, đẩy địch 2.",
+        "cost": 1
       },
       {
         "type": "U",
         "name": "Đập Bờ",
-        "brief": "Đẩy thêm 2 bước địch vừa đi Cú chính tới ô 2–3.",
-        "cost": 1,
-        "text": "Chọn địch vừa đi Cú chính và đang ở ô 2–3 nếu có quân nhà đối diện ngoài gốc còn trên cầu. Đẩy địch đó 2 bước."
+        "brief": "Đẩy thêm 3 bước địch vừa nhận Cú chính qua một vệt.",
+        "text": "Sau Cú chính, chọn quân nhà có vệt đối diện địch vừa nhận Cú chính và còn ở ô 2–4. Tiêu vệt, đẩy địch 3.",
+        "cost": 1
       },
       {
         "type": "X",
         "name": "Khóa Vịnh",
-        "brief": "Hai cầu ép lệch nhịp. Sau đòn, Vua lùi 1.",
-        "cost": 2,
-        "text": "Chọn đồng minh ngang hàng Vua ở ô 2–4 khi cả hai có địch đối diện ngoài gốc trên cầu. Đẩy địch đối diện Vua 2 bước và địch trên cầu kia 3 bước theo thứ tự màu. Vua lùi 1 bước nếu ván còn tiếp."
+        "brief": "Tiêu hai vệt, đẩy hai địch đối diện 3 bước.",
+        "text": "Chọn hai quân nhà có Vệt Triều ở ô 2–4. Hai địch đối diện cần ở ô 2–4. Tiêu hai vệt khi khai, đẩy mỗi địch 3 bước.",
+        "cost": 2
       },
       {
         "type": "B",
         "name": "Vỡ Đê",
-        "brief": "Hai địch gần mép chịu 3 bước. Vua rút về ô 1.",
-        "cost": 3,
-        "text": "Khi Vua và địch đối diện ở ô 3–4, chọn thêm một địch khác ở ô 3–4. Đẩy hai địch 3 bước theo thứ tự màu rồi đưa Vua về ô 1 nếu ván còn tiếp."
+        "brief": "Tiêu một vệt, đẩy hai cầu kề 3 bước rồi Vua về ô 1.",
+        "text": "Vua ở ô 2–3. Chọn quân nhà ở ô 2–4 mang vệt rồi chọn quân nhà ở ô 2–4 trên cầu kề. Hai địch đối diện đều ở ô 2–4. Tiêu vệt của đích đầu khi khai, đẩy hai địch 3 bước. Vua về ô 1 nếu ván còn tiếp.",
+        "cost": 3
       }
     ],
+    "royalSkills": {
+      "passive": {
+        "name": "Nước Lên Đèn",
+        "when": "Vừa hoàn tất Lướt hoặc Bơi để lại vệt ở ô 2–3. Vua ở ô 1–3 và còn chỗ nhận Lực.",
+        "text": "Sau khi chiêu giải quyết, Vua nhận 1 Lực. Mỗi phe nhận một lần mỗi lượt, kể cả khi đổi dạng. Vua đầy Lực giữ cơ hội cho vệt mới sau đó."
+      },
+      "law": {
+        "name": "Luật Dư Triều",
+        "when": "Phá Đê Vương còn trên cầu khi đợt trước khép và Cú chính giải quyết.",
+        "text": "Giữ Vệt Triều của phe nhà tạo trước Cú chính sang đợt sau nếu quân giữ vệt vẫn đứng nguyên ô. Vệt được giữ qua Cú chính mất khi Vua rời dạng, khép lượt hoặc khi mất điều kiện của vệt."
+      }
+    }
+  },
+  {
+    "id": "LH-V-TD",
     "base": "LH-V",
+    "parent": "LH-F2",
     "set": "LH",
-    "tag": "TV1-B",
+    "tag": "TV3",
+    "name": "Hải Khẩu Đế",
+    "king": true,
     "min": 3,
-    "condition": "Vua ở ô 2–4, có đồng minh ngang hàng và địch đối diện ở ô 2–4."
+    "condition": "Giữ Phá Đê Vương từ đầu lượt nhà, ở ô 2–3 sau Cú chính. Hai Tướng ở ô 2–3 trên hai cầu kề, một Vô Song trở lên, có vệt từ hai đợt khác nhau. Hai địch đối diện đều ở ô 3–4.",
+    "role": "Chốt đòn",
+    "traits": [
+      "Khép thế"
+    ],
+    "skills": [
+      {
+        "type": "M",
+        "name": "Khép Hải Khẩu",
+        "brief": "Thắng bằng hai cầu kề giữ Vệt Triều.",
+        "text": "Tự khai ngay lúc lên Hải Khẩu Đế. Lam Hải thắng tại chỗ. Giữ vị trí, vùng, lệnh, Lực của các quân khác và số Ấn.",
+        "cost": 0
+      }
+    ]
+  },
+  {
+    "id": "LH-T1-VS",
+    "base": "LH-T1",
+    "set": "LH",
+    "tag": "TV1",
+    "name": "Phao Dẫn Luồng",
+    "king": false,
+    "min": 3,
+    "condition": "Phao Tiêu ở ô 1–3 trên Cầu Ngập. Cần đồng minh khác ở ô 2–3 có Vệt Triều.",
+    "role": "Nối đòn",
+    "secondaryRole": "Mở thế",
+    "traits": [
+      "Lướt Triều",
+      "Cấp Lực"
+    ],
+    "skills": [
+      {
+        "type": "X",
+        "name": "Ném Phao Xa",
+        "brief": "Cho đồng minh ô 0–2 Lướt.",
+        "text": "Chọn đồng minh ô 0–2 trên nước còn quyền bơi rồi cho Lướt. Phao Dẫn Luồng đã lộ dùng được.",
+        "cost": 0
+      },
+      {
+        "type": "X",
+        "name": "Phao Cặp",
+        "brief": "Kéo đồng minh lùi 1 và tiếp 1 Lực.",
+        "text": "Chọn một đồng minh ở ô 1–4 có dưới 3 Lực. Lùi quân đã chọn 1 bước rồi cho nhận 1 Lực.",
+        "cost": 1
+      },
+      {
+        "type": "U",
+        "name": "Chia Phao",
+        "brief": "Tiêu một vệt, rút quân và tiếp Lực cho hai đích.",
+        "text": "Chọn đồng minh có vệt ô 2–4, rồi một quân nhà khác đích đầu dưới 3 Lực, kể cả nguồn. Tiêu vệt, cho quân đầu lùi 1 và nhận 1 Lực nếu còn chỗ. Quân thứ hai nhận 1 Lực.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Vượt Lạch",
+        "brief": "Rút mũi trước 2 rồi cho mũi sau Lướt và nhận Lực.",
+        "text": "Chọn đồng minh ô 3–4 rồi đồng minh khác ô 0–2 còn quyền bơi và dưới 3 Lực. Quân trước lùi 2. Quân sau Lướt rồi +1 Lực.",
+        "cost": 2
+      },
+      {
+        "type": "T",
+        "name": "Đèn Hai Cầu",
+        "brief": "Cho hai đồng minh Lướt và tiếp Lực.",
+        "text": "Chọn hai đồng minh khác nhau ô 0–2 còn quyền bơi. Lần lượt cho từng quân Lướt rồi +1 Lực nếu còn chỗ.",
+        "cost": 3
+      }
+    ]
+  },
+  {
+    "id": "LH-T2-VS",
+    "base": "LH-T2",
+    "set": "LH",
+    "tag": "TV1",
+    "name": "Ốc Triều Âm",
+    "king": false,
+    "min": 3,
+    "condition": "Ốc Ngọc ở ô 2–3 trên Cầu Ngập. Cần quân nhà có Vệt Triều ở ô 2–4 và địch đối diện cũng ở ô 2–4.",
+    "role": "Chốt đòn",
+    "secondaryRole": "Nối đòn",
+    "traits": [
+      "Ép Ấn",
+      "Cấp Lực"
+    ],
+    "skills": [
+      {
+        "type": "U",
+        "name": "Nghe Dòng",
+        "brief": "Khi cạn Lực, dùng vệt làm mốc để nạp 1.",
+        "text": "Nếu bản thân đúng 0 Lực và có vệt nhà, chọn vệt làm mốc để tự nhận 1 Lực. Vệt còn nguyên.",
+        "cost": 0
+      },
+      {
+        "type": "U",
+        "name": "Rẽ Sóng Xa",
+        "brief": "Tiêu một vệt để đẩy địch đối diện 2 bước.",
+        "text": "Chọn quân nhà mang Vệt Triều và đối diện một địch ở ô 1–4. Tiêu vệt khi khai, đẩy địch 2 bước.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Tạt Ngang",
+        "brief": "Đẩy địch 2. Trên nước đánh được sang cầu kề.",
+        "text": "Chọn địch ô 1–4 để đẩy 2. Ốc Triều Âm ô 2–4 nhắm đối diện. Trên nước, từ ô 1 cũng mở và có thể chọn địch ở cầu kề nếu quân nhà đối diện địch ấy ở ô 1–4.",
+        "cost": 1
+      },
+      {
+        "type": "U",
+        "name": "Xoáy Vệt",
+        "brief": "Tiêu vệt, rút 1 Lực của địch rồi đẩy 3.",
+        "text": "Ốc Triều Âm ở ô 2–4. Chọn đồng minh mang vệt ở ô 2–4 và có địch đối diện cũng ở ô 2–4. Tiêu vệt khi khai, rút 1 Lực của địch nếu có rồi đẩy địch 3 bước.",
+        "cost": 2
+      },
+      {
+        "type": "T",
+        "name": "Sóng Dồn Khơi",
+        "brief": "Tiêu vệt. Đẩy địch đối diện 3 và địch kề ở mép 1 bước.",
+        "text": "Ốc ở ô 2–4. Chọn một quân nhà có vệt, địch đối diện ở ô 2–4, rồi một địch khác ở ô 4 trên cầu kề. Tiêu vệt, đẩy địch đầu 3 và địch kề 1 theo thứ tự màu.",
+        "cost": 3
+      }
+    ]
+  },
+  {
+    "id": "LH-T3-VS",
+    "base": "LH-T3",
+    "set": "LH",
+    "tag": "TV1",
+    "name": "Thạch Đê",
+    "king": false,
+    "min": 3,
+    "condition": "Gác Bờ ở ô 2–3 trên Cầu Ngập. Cần đồng minh khác ở ô 3–4 có Vệt Triều.",
+    "role": "Giữ thế",
+    "secondaryRole": "Chốt đòn",
+    "traits": [
+      "Rút quân",
+      "Chặn Uy"
+    ],
+    "skills": [
+      {
+        "type": "U",
+        "name": "Rút Sào",
+        "brief": "Đưa một quân nhà từ mép về ô 3.",
+        "text": "Chọn quân nhà ở ô 4, kể cả bản thân. Đưa về ô 3.",
+        "cost": 0
+      },
+      {
+        "type": "X",
+        "name": "Sào Kè",
+        "brief": "Đẩy đối diện mạnh hơn trên nước, hoặc tự Lướt Triều.",
+        "text": "Chọn địch đối diện ở ô 1–4 khi Thạch Đê đứng ngoài gốc, rồi đẩy 1 bước. Trên Cầu Ngập, Thạch Đê ô 2–3 đẩy địch ô 3–4 hai bước. Thạch Đê ô 1–3 còn quyền bơi có thể chọn chính mình để Lướt Triều.",
+        "cost": 1
+      },
+      {
+        "type": "C",
+        "name": "Giữ Bãi",
+        "brief": "Chặn đẩy đơn thường, rút quân có vệt một bước.",
+        "text": "Chọn đúng quân nhà ô 3–4 có vệt đang là đích của chiêu đẩy đơn thường. Chặn toàn chiêu và đưa quân đó lùi 1, nên mất vệt.",
+        "cost": 1
+      },
+      {
+        "type": "X",
+        "name": "Ép Hai Mỏm",
+        "brief": "Tiêu vệt, đẩy hai địch 2 bước rồi rút hai quân nhà.",
+        "text": "Chọn đồng minh ở cầu kề có vệt ô 2–4. Nguồn cũng ở ô 2–4, hai địch đối diện vẫn cần ô 3–4. Tiêu vệt, đẩy mỗi địch 2 rồi lùi cả hai quân nhà 1 nếu ván tiếp.",
+        "cost": 2
+      },
+      {
+        "type": "K",
+        "name": "Chắn Đê",
+        "brief": "Chặn đẩy đơn trên nước, kể cả Uy và Tuyệt Kỹ.",
+        "text": "Sân nhà ngập, Thạch Đê ở ô 2–4. Chọn quân nhà ô 3–4 bị chiêu đẩy đơn nhắm, trên cầu mình hoặc cầu kề. Chặn cả Uy hay Tuyệt Kỹ chủ động đẩy đơn, rồi quân bị nhắm lùi 1.",
+        "cost": 3,
+        "blocksBP": true
+      }
+    ]
   },
   {
     "id": "PB-F1",

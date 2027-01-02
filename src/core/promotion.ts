@@ -56,18 +56,6 @@ export function qualifies(id: string, i: number, { p, terrain, stormRemaining }:
         terrain === 'water' &&
         [1, 3].every((rank) => allies.some((j) => j !== i && p[j] === rank))
       )
-    case 'LH-F1': {
-      const escorts = allies.filter((j) => j !== i)
-      return (
-        terrain === 'water' &&
-        p[i] <= 2 &&
-        [2, 3].some((rank) => escorts.filter((j) => p[j] === rank).length >= 2)
-      )
-    }
-    case 'LH-F2':
-      return (
-        p[i] >= 2 && p[i ^ 4] >= 2 && p[i ^ 4] <= 4 && allies.some((j) => j !== i && p[j] === p[i])
-      )
     default:
       return false
   }

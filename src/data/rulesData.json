@@ -64,7 +64,7 @@
       "Mỗi phe có một loại sân. Sân mặc định là Cầu Mây. Một hiệu ứng sân có thể tác động lên phe tạo, phe địch hoặc cả hai. Bấm huy hiệu cạnh tên phe để xem loại sân, hiệu ứng đang tác động, phe tạo và lượt hết hạn.",
       "Gọi Nước của Lam Hải tạo Triều Dâng bên nhà, đổi loại sân thành Cầu Ngập đến hết lượt đối thủ. Vua còn ẩn có thể gọi lại ở lượt mình kế tiếp. Nước đã tạo giữ nguyên thời hạn qua Thăng Vị, Hộ Giá và Quy Nguyên.",
       "Khi đáp chiêu địch đang nhắm vào quân trên Cầu Ngập, chọn một quân nhà còn quyền Bơi né. Quân giữ ô, Lực và Ẩn/Lộ trước phần chiêu nhắm vào nó. Các phần khác vẫn giải quyết và nguồn chiêu giữ phí đã trả. Cú chính, Hộ Giá và Vương Uy đi theo luật riêng.",
-      "Mỗi quân được Bơi né một lần mỗi đợt nước. Gia hạn nước hoặc Quy Nguyên giữ dấu đã dùng. Dấu vừa bơi dùng cho chiêu nối trong cùng đợt và mất khi quân đổi ô, Quy Nguyên hoặc bước sang đợt khác."
+      "Mỗi quân được Bơi né một lần mỗi đợt nước. Lướt Triều dùng cùng quyền này. Gia hạn nước, Thăng Vị hoặc Quy Nguyên giữ dấu đã dùng. Dấu vừa bơi mất khi quân đổi ô, Quy Nguyên hoặc sang đợt khác."
     ],
     [
       "Thời tiết",
@@ -108,12 +108,12 @@
     [
       "Quy ước ký hiệu",
       "VL là Vương Lệnh của Vua gốc, miễn phí và giữ kín màu. L0–L3 là các chiêu thường cần tối thiểu 0–3 Lực. Phí thực trả ghi riêng trên thẻ. Khi Vua lên TV1, chiêu đầu tiên chuyển thành L0.",
-      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc và Hồi Triều dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn lại có thể dùng nhánh như TV1-A và TV1-B.",
+      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều và Lam Hải dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Phục Bão dùng hai nhánh TV1-A và TV1-B.",
       "TK là Tuyệt Kỹ của Tướng Vô Song. TM là Thiên Mệnh, chiêu duy nhất của Thiên Đế. Xem lộ trình từng quân trong Sổ quân. Đội hình luôn dùng ID gốc."
     ],
     [
       "Thăng Vị (TV)",
-      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc và Hồi Triều có thể lên Vô Song. Bá Vương, Vua Gương, Nhân Vương, Kỳ Vương và Triều Vương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
+      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong, Liên Trận, Thủ Thành, Tứ Sắc, Hồi Triều và Lam Hải có thể lên Vô Song. Vua các bộ này lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
       "Thăng Vị giữ màu, vị trí, số quân và Ấn. Quân công khai dạng mới và tiêu hết Lực. Khi lên Thiên Đế, xử lý Thiên Mệnh trước khi chuyển quyền. Các dạng khác chuyển quyền cho đối thủ ngay sau khi lên.",
       "Vua nhận quyền Uy của dạng mới. Tướng Vô Song nhận một Tuyệt Kỹ phí 3 Lực. Hồi Lực, sang lượt và kéo từ Vực giữ dấu Tuyệt Kỹ. Quy Nguyên đưa quân về dạng gốc, ẩn và 0 Lực. Lên lại Vô Song sau Quy Nguyên cấp lại Tuyệt Kỹ.",
       "Phá Quan Vương có Thánh Tính Dẫn Lối. Song Kích Vương kế thừa Dẫn Lối và có Thần Luật Lệch Hàng. Cả hai phe xem được huy hiệu trên Vua đã lộ.",
@@ -121,6 +121,7 @@
       "Trấn Vương có Thánh Tính Hậu Tuyến. Liên Lũy Vương kế thừa Hậu Tuyến và có Luật Chuyển Ca.",
       "Tụ Kỳ Vương có Thánh Tính Tiếng Cờ. Tán Kỳ Vương kế thừa Tiếng Cờ và có Luật Hồi Kỳ.",
       "Hải Đăng Vương có Thánh Tính Nước Bù. Nghịch Triều Vương kế thừa Nước Bù và có Luật Đối Lưu.",
+      "Tịnh Triều Vương có Thánh Tính Nước Lên Đèn. Phá Đê Vương kế thừa Nước Lên Đèn và có Luật Dư Triều.",
       "Hộ Giá đưa Vua về dạng gốc với lượng Lực, dấu có sẵn và quyền Uy của dạng vừa rời. Lên lại cần đúng dạng liền trước, đủ Lực và thế trên sân."
     ],
     [
@@ -160,6 +161,13 @@
       "Nước Bù cho Vua đã lên Thánh Vương hoặc Thần Vương 1 Lực sau chiêu phe nhà dựng dây thành công. Vua phải ở ô 1–3 và còn chỗ nhận Lực. Mỗi phe nhận một lần mỗi lượt. Nếu Vua đầy Lực, vẫn còn lần cấp khi dựng dây khác.",
       "Luật Đối Lưu chốt lệnh vào địch đối diện nếu Thần Vương còn trên cầu, Cú chính đẩy đúng 2 bước làm Tướng nhà rơi từ ô 3 và địch đối diện còn trên cầu. Dùng quân thực sự chịu đẩy sau khi xét Bước gương và Luật Chuyển Ca. Kéo Tướng lên vẫn giữ lệnh đã chốt.",
       "Hồi Triều Đế cần Nghịch Triều Vương từ đầu lượt, có 3 Lực ở ô 2–3 sau Cú chính. Trước Cú chính đã dựng dây rút. Sau Cú chính có dây kéo đúng Tướng vừa rơi vì cú đẩy đó, khác đầu về của dây trước. Cần một đầu Vô Song và địch đối diện đầu về ở ô 3–4. Đóng Cửa Triều tự khai rồi thắng tại chỗ, giữ vị trí, vùng, lệnh và Ấn."
+    ],
+    [
+      "Lam Hải · Vệt Triều và Khép Hải Khẩu",
+      "Lướt Triều cho quân nhà ở ô 0–3 trên Cầu Ngập tiến một ô, dùng luôn quyền Bơi né và đặt Vệt Triều ở ô mới. Chiêu bị chặn giữ ô và quyền Bơi của đích. Khi phe có quân Lam Hải, Bơi né ở ô 1–4 để lại Vệt Triều sau khi chiêu địch giải quyết. Bơi ở gốc chỉ phòng thủ.",
+      "Vệt Triều công khai theo cầu, ô và cách tạo trong cụm huy hiệu của quân, kể cả khi quân còn ẩn. Vệt mất khi quân đổi ô, rời cầu, Quy Nguyên, hết nước hoặc khép đợt. Thăng Vị tại chỗ giữ vệt. Chiêu ghi tiêu vệt dùng ngay lúc khai, kể cả khi bị chặn hoặc đích Bơi né.",
+      "Nước Lên Đèn cho Vua 1 Lực nếu chiêu vừa giải quyết tạo vệt ở ô 2–3, Vua ở ô 1–3 và còn chỗ nhận. Mỗi phe nhận một lần mỗi lượt. Vua đầy Lực giữ cơ hội cho vệt mới sau đó. Luật Dư Triều giữ vệt của đợt trước qua Cú chính khi Phá Đê Vương còn trên cầu và quân mang vệt đứng nguyên. Vệt đã giữ qua mất nếu Phá Đê Vương rời dạng hoặc rời cầu.",
+      "Hải Khẩu Đế cần giữ Phá Đê Vương từ đầu lượt, có 3 Lực ở ô 2–3 sau Cú chính. Hai Tướng ở ô 2–3 trên hai cầu nhà kề nhau, có một Vô Song trở lên. Một vệt từ đợt trước được giữ qua Cú chính và một vệt được tạo ở đợt sau. Hai địch đối diện ở ô 3–4. Khép Hải Khẩu tự khai và thắng tại chỗ, giữ vị trí, vùng, lệnh và Ấn."
     ],
     [
       "Hòa và lặp thế đầu lượt",

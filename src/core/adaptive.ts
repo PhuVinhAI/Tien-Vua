@@ -5,6 +5,7 @@ import type { Action, Side, State } from './model.ts'
 import { signalPlan, signalShape } from './signalStrategy.ts'
 import { tidePlan, tideValue } from './tideStrategy.ts'
 import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
+import { hasLamHai } from './lamHai.ts'
 import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
 import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
 import { lienTranPlan, lienTranShape } from './lienTranStrategy.ts'
@@ -28,7 +29,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       const tc = thuThanhPlan(s, a, t, cards)
       const ts = signalPlan(s, a, t)
       const ht = tidePlan(s, a)
-      if (a.kind !== 'cast') return xp + lt + tc + ts + ht
+      const lh = lamHaiPlan(s, a)
+      if (a.kind !== 'cast') return xp + lt + tc + ts + ht + lh
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
@@ -40,7 +42,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
         ht +
-        lamHaiPlan(s, a) +
+        lh +
         phucBaoPlan(s, a, cards)
       )
     },
@@ -48,7 +50,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       const home = indices[t]
       let v = signalShape(s, t)
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
-      if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
+      if (hasLamHai(s.teams[t])) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('XP-'))) v += xungPhongShape(s, t, cards)
       v += lienTranShape(s, t) + thuThanhShape(s, t)

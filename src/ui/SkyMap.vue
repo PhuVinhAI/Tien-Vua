@@ -12,7 +12,7 @@ import { computed, watch, ref } from 'vue'
 import './promotionName.css'
 
 const p = defineProps<{
-  units: (Unit & { artId?: string })[]
+  units: (Unit & { art?: string })[]
   selected: string
   full: boolean
   detail: boolean
@@ -45,7 +45,7 @@ const nodes = computed(() =>
       rank: promotionRank(branch),
       blocked,
       can: !!branch && !!p.check && !blocked,
-      art: formArt(unit.artId ?? unit.id),
+      art: unit.art ?? formArt(unit.id),
     }
   }),
 )

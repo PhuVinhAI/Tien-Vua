@@ -1,14 +1,17 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { State } from '../../core/model.ts'
-import { formById } from '../../core/promotion'
+import { formById, type promotionRank } from '../../core/promotion'
 import { markedGate, siegeAt, tcForms, threeGates } from '../../core/thuThanh'
 import { tsForms } from '../../core/tuSac'
 import { htForms, tideLine } from '../../core/hoiTrieu'
+import { lhForms, wakeAt, wakeLawSource } from '../../core/lamHai'
+import { sideOf } from '../../core/model'
 import { colors } from '../../domain/catalog'
 import { royalSkillLabels } from '../../domain/types'
 import passiveMark from '../../assets/thanh-tinh.svg'
 import lawMark from '../../assets/than-luat.svg'
 import tideMark from '../../assets/day-trieu.svg'
+import wakeMark from '../../assets/vet-trieu.svg'
 import type { PromotionPreview, RoyalSkillKind, Skill, SkillDisplay } from '../../domain/types'
 import { royalFormCard } from '../../ui/royalForm'
 import type { usePlayback } from '../replay/useReplay'
@@ -16,6 +19,7 @@ import type { usePlayback } from '../replay/useReplay'
 export type PresentedPiece = {
   name: string
   formId?: string
+  formTone?: NonNullable<ReturnType<typeof promotionRank>>['tone']
   showForce?: boolean
   royalSkills?: RoyalPieceSkills
   effects?: readonly PieceBadge[]
@@ -64,6 +68,25 @@ export function publicPieceEffects(state: State, lane: number): PieceBadge[] {
     if (card) effects.push({ id, icon, label: royalSkillLabels[id], tone: 'benefit', card })
   }
   const man = state.men[lane]
+  const wake = state.won < 0 ? wakeAt(state, lane) : undefined
+  if (wake) {
+    const kept = wake.phase === 'pre' && wakeLawSource(state.men, sideOf(lane)) >= 0
+    effects.push({
+      id: 'wake',
+      label: 'Vệt Triều',
+      icon: wakeMark,
+      public: true,
+      tone: 'benefit',
+      description:
+        'Có thể dùng để tiếp Lực hoặc đánh sang cầu đối diện. Mất khi đổi ô, rời cầu, Quy Nguyên hoặc hết nước.',
+      facts: [
+        { label: 'Cách tạo', value: wake.mode === 'glide' ? 'Lướt Triều' : 'Bơi né' },
+        { label: 'Vị trí', value: `Ô ${wake.position}` },
+        { label: 'Bơi né', value: 'Đã dùng trong đợt nước' },
+        { label: 'Hạn', value: kept ? 'Qua Cú chính nhờ Luật Dư Triều, đến hết lượt' : 'Hết đợt' },
+      ],
+    })
+  }
   const line = tideLine(state, lane < 4 ? 0 : 1)
   if (line?.anchor === lane || line?.returning === lane) {
     const anchor = line.anchor === lane
@@ -179,7 +202,9 @@ export function publicRoyalSkills(state: State, lane: number): RoyalPieceSkills 
           ? state.tcSupply
           : form.id === htForms.holy || form.id === htForms.divine
             ? state.htSupply
-            : undefined
+            : form.id === lhForms.holy || form.id === lhForms.divine
+              ? state.lhSupply
+              : undefined
     const supplied = id === 'passive' && (supply ?? 0) & (1 << (lane >> 2))
     const card = royalFormCard(
       id,

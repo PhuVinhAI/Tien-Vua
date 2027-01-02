@@ -135,7 +135,8 @@ const seen = (i: number) => known(p.s, p.viewer ?? p.match.me, i)
 const name = (i: number) => identity(p.s, p.viewer ?? p.match.me, i)
 const formTone = (i: number) =>
   seen(i)
-    ? promotionRank(formById(presentPiece(p.s, i)?.formId ?? p.s.men[i].form))?.tone
+    ? (presentPiece(p.s, i)?.formTone ??
+      promotionRank(formById(presentPiece(p.s, i)?.formId ?? p.s.men[i].form))?.tone)
     : undefined
 const effectsAt = (i: number) => p.pieceEffects?.[i]
 const effectLabels = (i: number) =>

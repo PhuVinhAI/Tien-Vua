@@ -3,6 +3,7 @@ import { signalPlan, signalShape } from '../signalStrategy.ts'
 import { lienTranPlan, lienTranShape } from '../lienTranStrategy.ts'
 import { inWatchRange, markedGate, watchEnemy } from '../thuThanh.ts'
 import { tidePlan, tideValue } from '../tideStrategy.ts'
+import { lamHaiPlan } from '../lamHaiStrategy.ts'
 import type { TrialId } from './encounters.ts'
 
 type PositionScore = (s: State, side: Side) => number
@@ -226,5 +227,6 @@ export const trialPlans: Record<TrialId, Plan> = {
       'TC-C:2': 14,
     },
     position: archer,
+    move: lamHaiPlan,
   },
 }

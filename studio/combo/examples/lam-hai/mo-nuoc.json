@@ -1,0 +1,529 @@
+{
+  "title": "Lam Hải · Mở nước từ 0 Lực",
+  "teams": ["Lam Hải", "Liên Trận"],
+  "pieces": {
+    "P1": {
+      "id": "LH-V",
+      "number": 1,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "P2": {
+      "id": "LH-T1",
+      "number": 2,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "P3": {
+      "id": "LH-T2",
+      "number": 3,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "P4": {
+      "id": "LH-T3",
+      "number": 4,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q1": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q2": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q3": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q4": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    }
+  },
+  "seals": [3, 3],
+  "viewFrom": "P",
+  "steps": [
+    {
+      "title": "Đầu lượt 1",
+      "caption": "Tám quân ở gốc, đều 0 Lực. Q chỉ P3 mở màn.",
+      "turn": 1,
+      "side": "P",
+      "actor": "P",
+      "order": "P3",
+      "phase": "pre",
+      "clock": 45,
+      "effects": [
+        {
+          "kind": "order",
+          "targets": ["P3"]
+        }
+      ],
+      "seconds": 2.3
+    },
+    {
+      "title": "Gọi Nước",
+      "caption": "Hải Lưu Vương gọi nước khi còn ẩn.",
+      "actor": "P",
+      "card": {
+        "name": "Gọi Nước",
+        "rank": "VL",
+        "kind": "Vương Lệnh",
+        "source": "P1",
+        "targets": [],
+        "need": 0,
+        "fee": "Miễn phí",
+        "when": "Vua TV0 còn ẩn và chưa ra lệnh trong lượt.",
+        "text": "Tạo Triều Dâng trên cầu nhà đến hết lượt đối thủ. Vua giữ kín màu.",
+        "cooldown": "Một lần mỗi lượt mình khi đủ cửa.",
+        "counter": "Kháng Chỉ hoặc chiêu Chặn hợp lệ.",
+        "seconds": 3.8
+      },
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Khai Gọi Nước",
+          "caption": "Hải Lưu Vương gọi nước khi còn ẩn.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P1",
+              "targets": []
+            }
+          ],
+          "seconds": 0.85
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Xét Kháng Chỉ, Chặn và Bơi né theo đích của chiêu.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.35
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Triều Dâng",
+          "caption": "Cầu P ngập đến hết lượt đối thủ. Cầu Q vẫn là Cầu Mây.",
+          "floods": [
+            {
+              "until": 2
+            },
+            null
+          ],
+          "effects": [
+            {
+              "kind": "spell",
+              "targets": ["P1", "P2", "P3", "P4"]
+            }
+          ],
+          "seconds": 1.9
+        },
+        {
+          "title": "Quyền về Q",
+          "caption": "Q có thể chen trước Cú chính.",
+          "actor": "Q",
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Quyền chuyển sang phe bên kia.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.8
+    },
+    {
+      "title": "P nhường",
+      "caption": "Hai lần nhường khép đợt.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.8
+    },
+    {
+      "title": "Đến Cú chính",
+      "caption": "Lệnh đã chốt trên cầu được đánh dấu.",
+      "actor": "P",
+      "phase": "move",
+      "order": "P3",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": ["P3"]
+        }
+      ],
+      "seconds": 1
+    },
+    {
+      "title": "Cú chính mở thế",
+      "caption": "P3 lên ô 1. Ô đáp màu Hồng chốt lệnh kế vào P4.",
+      "changes": {
+        "P3": {
+          "position": 1
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["P3"]
+        }
+      ],
+      "seconds": 1.35,
+      "phase": "post",
+      "actor": "P",
+      "order": "P4"
+    },
+    {
+      "title": "Thả Phao",
+      "caption": "Ốc Ngọc vừa ra ô 1, còn 0 Lực.",
+      "actor": "P",
+      "card": {
+        "name": "Thả Phao",
+        "rank": "L0",
+        "kind": "Sân · Ứng",
+        "source": "P2",
+        "targets": ["P3"],
+        "need": 0,
+        "fee": "Miễn phí",
+        "when": "Quân nhà vừa được Cú chính đẩy 1 bước tới ô 1 và còn chỗ nhận Lực.",
+        "text": "Quân được chọn nhận 1 Lực.",
+        "cooldown": "Sân cần Phao Tiêu còn ẩn.",
+        "counter": "Kháng Chỉ hoặc chiêu Chặn hợp lệ.",
+        "seconds": 3.8
+      },
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Khai Thả Phao",
+          "caption": "Ốc Ngọc vừa ra ô 1, còn 0 Lực.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 0.85
+        },
+        {
+          "title": "Lộ Phao Tiêu",
+          "caption": "Phao Tiêu công khai số khi khai Sân.",
+          "changes": {
+            "P2": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P2"
+            }
+          ],
+          "seconds": 1.2
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Xét Kháng Chỉ, Chặn và Bơi né theo đích của chiêu.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.35
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Thả Phao cấp Lực",
+          "caption": "P3 lên 1 Lực. Phao Tiêu còn cửa Lộ trong đợt.",
+          "changes": {
+            "P3": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 1.25
+        },
+        {
+          "title": "Q nhường",
+          "caption": "Quyền chuyển sang phe bên kia.",
+          "actor": "Q",
+          "pass": false,
+          "effects": [
+            {
+              "kind": "pass"
+            }
+          ],
+          "seconds": 0.8
+        }
+      ]
+    },
+    {
+      "title": "Buộc Phao",
+      "caption": "Phao Tiêu chọn P3 ở ô 1 để Lướt Triều.",
+      "actor": "P",
+      "card": {
+        "name": "Buộc Phao",
+        "rank": "L0",
+        "kind": "Lộ",
+        "source": "P2",
+        "targets": ["P3"],
+        "need": 0,
+        "fee": "Miễn phí",
+        "when": "Phao Tiêu vừa lộ trong đợt. Đồng minh ô 0–1 còn quyền Bơi né trên nước.",
+        "text": "Quân đó tiến 1 ô, dùng lượt Bơi né và để lại Vệt Triều.",
+        "cooldown": "Một lần trong đợt vừa lộ.",
+        "counter": "Kháng Chỉ hoặc chiêu Chặn hợp lệ.",
+        "seconds": 3.8
+      },
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Khai Buộc Phao",
+          "caption": "Phao Tiêu chọn P3 ở ô 1 để Lướt Triều.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 0.85
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Xét Kháng Chỉ, Chặn và Bơi né theo đích của chiêu.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.35
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Tiến bằng Lướt Triều",
+          "caption": "P3 từ ô 1 lên ô 2.",
+          "changes": {
+            "P3": {
+              "position": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 1.35,
+          "floods": [
+            {
+              "until": 2,
+              "spent": ["P3"]
+            },
+            null
+          ]
+        },
+        {
+          "title": "Hiện Vệt Triều",
+          "caption": "P3 đã dùng lượt Bơi né. Vệt mở đòn sang cầu đối diện.",
+          "wakes": ["P3"],
+          "effects": [
+            {
+              "kind": "spell",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 1.65
+        },
+        {
+          "title": "Q nhường",
+          "caption": "Quyền chuyển sang phe bên kia.",
+          "actor": "Q",
+          "pass": false,
+          "effects": [
+            {
+              "kind": "pass"
+            }
+          ],
+          "seconds": 0.8
+        }
+      ]
+    },
+    {
+      "title": "Nghe Sóng",
+      "caption": "P3 đang giữ vệt. Nguồn chiêu tự nạp Lực.",
+      "actor": "P",
+      "card": {
+        "name": "Nghe Sóng",
+        "rank": "L0",
+        "kind": "Sân · Ứng",
+        "source": "P3",
+        "targets": ["P3"],
+        "need": 0,
+        "fee": "Miễn phí",
+        "when": "Ốc Ngọc còn ẩn. Có vệt nhà và người nhận còn chỗ.",
+        "text": "Chọn Ốc Ngọc hoặc quân mang vệt nhận 1 Lực. Vệt giữ nguyên.",
+        "cooldown": "Sân cần Ốc Ngọc còn ẩn.",
+        "counter": "Kháng Chỉ hoặc chiêu Chặn hợp lệ.",
+        "seconds": 3.8
+      },
+      "seconds": 0.85,
+      "beats": [
+        {
+          "title": "Khai Nghe Sóng",
+          "caption": "P3 đang giữ vệt. Nguồn chiêu tự nạp Lực.",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P3",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 0.85
+        },
+        {
+          "title": "Lộ Ốc Ngọc",
+          "caption": "Ốc Ngọc khai Sân và công khai số.",
+          "changes": {
+            "P3": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "source": "P3"
+            }
+          ],
+          "seconds": 1.2
+        },
+        {
+          "title": "Q tới cửa đáp",
+          "caption": "Xét Kháng Chỉ, Chặn và Bơi né theo đích của chiêu.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.35
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Nghe Sóng cấp Lực",
+          "caption": "P3 lên 2 Lực. Vệt còn trong đợt.",
+          "changes": {
+            "P3": {
+              "force": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "targets": ["P3"]
+            }
+          ],
+          "seconds": 1.25
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Quyền chuyển sang phe bên kia.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.8
+    },
+    {
+      "title": "P nhường",
+      "caption": "Hai lần nhường khép đợt.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.8
+    },
+    {
+      "title": "Giao lượt cho Q",
+      "caption": "Quân Q còn ở gốc. Ốc Ngọc giữ 2 Lực. P còn nước, vệt đã hết.",
+      "turn": 2,
+      "side": "Q",
+      "actor": "Q",
+      "order": "P4",
+      "phase": "pre",
+      "clock": 45,
+      "seconds": 2.5
+    }
+  ]
+}

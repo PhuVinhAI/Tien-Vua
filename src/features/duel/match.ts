@@ -204,6 +204,10 @@ export function specificCaption(s: State, a: CastAction) {
     ' về ô 2'
   const give = (targets: number[]) => tags(targets) + ' · +1 Lực mỗi quân'
   const anchorBack = () => (a.tide ? 'Tháo dây · ' + mark(a.tide.anchor) + ' về ô 3 · ' : '')
+  const glide = (lane: number) =>
+    mark(lane) + ' · Lướt tới ô ' + (p(lane) + 1) + ' · Dùng lượt Bơi né'
+  const throughWake = (steps: number) =>
+    'Dùng vệt · ' + a.hits.map((j) => hit(j, steps)).join(' · ')
   switch (a.code) {
     case 'PB-V:0':
       return 'Bão Biển · 3 nhịp từ đầu lượt sau'
@@ -223,25 +227,87 @@ export function specificCaption(s: State, a: CastAction) {
       return tags(a.a) + ' về gốc · Đẩy 2 → ' + tags(a.hits)
     case 'LH-V:0':
       return 'Cầu phe mình thành Cầu Ngập đến hết lượt đối thủ'
+    case 'LH-V:1':
+      return mark(x) + ' tiến 1 · +1 Lực'
     case 'LH-V:3':
-      return mark(x) + ' · Lùi 1 · Đẩy 2 → ' + mark(a.hits[0])
+      return mark(x) + ' lùi 1 · ' + hit(a.hits[0], 2)
+    case 'LH-V:2':
+    case 'LH-F2:1':
+    case 'LH-T2-VS:1':
+      return throughWake(2)
     case 'LH-V:4':
-      return 'Đẩy ' + (terrainOf(s, sideOf(a.i)) === 'water' ? 3 : 2) + ' → ' + tags(a.hits)
+    case 'LH-F2:2':
+    case 'LH-F2:3':
+      return throughWake(3)
+    case 'LH-T1:0L':
+    case 'LH-T1-VS:0':
+      return glide(x)
+    case 'LH-T1:1':
+    case 'LH-T1:2':
+    case 'LH-T1-VS:1':
+      return mark(x) + ' lùi 1 · +1 Lực'
     case 'LH-T1:3':
       return mark(x) + ' · Lùi 2 · ' + mark(y) + ' · Tiến 1 và +1 Lực'
+    case 'LH-T2:0':
+      return mark(y) + ' · +1 Lực'
+    case 'LH-T2:0L':
+      return 'Ép lộ ' + mark(x)
+    case 'LH-T2:1':
+      return throughWake(1)
+    case 'LH-T2:2':
+    case 'LH-T2-VS:2':
+      return hit(x, 2)
     case 'LH-T2:3':
-      return 'Đẩy 3 → ' + mark(a.hits[0]) + ' · ' + mark(x) + ' lùi 1'
+      return throughWake(3) + ' · Ốc Ngọc lùi 1'
+    case 'LH-T3:1':
+      return x === a.i ? glide(x) : hit(x, 1)
+    case 'LH-T3:0L':
+    case 'LH-T3-VS:0':
+      return mark(x) + ' về ô 3'
     case 'LH-T3:2':
       return mark(x) + ' · Về ô ' + (terrainOf(s, sideOf(a.i)) === 'water' ? 2 : 3)
     case 'LH-T3:3':
+      return throughWake(2) + ' · Gác Bờ lùi 1'
+    case 'LH-F1:0':
+      return x === undefined ? 'Mở Cầu Ngập đến hết lượt đối thủ' : glide(x)
+    case 'LH-F1:1':
+      return 'Dùng vệt · ' + mark(x) + ' +1 Lực · Vua lùi nếu ngoài gốc'
+    case 'LH-F1:2':
+      return glide(x) + ' · +1 Lực nếu còn chỗ · Gia hạn nước'
     case 'LH-F1:3':
-      return 'Đẩy 2 → ' + tags(a.hits)
+      return throughWake(2)
     case 'LH-F1:4':
-      return tags(a.a) + ' · Về ô 1 · Đẩy 3 → ' + tags(a.hits)
-    case 'LH-F2:3':
-      return 'Đẩy 2 → ' + mark(a.hits[0]) + ' · Đẩy 3 → ' + mark(a.hits[1]) + ' · Vua lùi 1'
+      return throughWake(2) + ' · ' + mark(x) + ' lùi 1'
+    case 'LH-F2:0':
+      return (terrainOf(s, sideOf(a.i)) === 'water' ? '' : 'Mở Cầu Ngập · ') + glide(x)
     case 'LH-F2:4':
-      return 'Đẩy 3 → ' + tags(a.hits) + ' · Vua về ô 1'
+      return throughWake(3) + ' · Vua về ô 1'
+    case 'LH-T1-VS:2':
+      return 'Dùng vệt · ' + mark(x) + ' lùi 1 và nhận Lực nếu còn chỗ · ' + mark(y) + ' +1 Lực'
+    case 'LH-T1-VS:3':
+      return mark(x) + ' lùi 2 · ' + glide(y) + ' · +1 Lực'
+    case 'LH-T1-VS:4':
+      return a.a.map(glide).join(' · ') + ' · +1 Lực mỗi quân nếu còn chỗ'
+    case 'LH-T2-VS:0':
+      return 'Ốc Triều Âm +1 Lực'
+    case 'LH-T2-VS:3':
+      return throughWake(3) + ' · Rút 1 Lực của đích trước khi đẩy'
+    case 'LH-T2-VS:4':
+      return 'Dùng vệt · ' + hit(a.hits[0], 3) + ' · ' + hit(y, 1)
+    case 'LH-T3-VS:1':
+      return x === a.i
+        ? glide(x)
+        : hit(
+            x,
+            terrainOf(s, sideOf(a.i)) === 'water' && p(a.i) >= 2 && p(a.i) <= 3 && p(x) >= 3
+              ? 2
+              : 1,
+          )
+    case 'LH-T3-VS:2':
+    case 'LH-T3-VS:4':
+      return 'Chặn đòn · ' + mark(x) + ' lùi 1'
+    case 'LH-T3-VS:3':
+      return throughWake(2) + ' · Hai quân nhà lùi 1'
     case 'HT-V:0': {
       return mark(x) + (p(x) >= 3 ? ' về ô 2' : ' tiến 1') + ' · +1 Lực'
     }

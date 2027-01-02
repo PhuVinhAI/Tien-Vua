@@ -18,6 +18,8 @@ import { formById } from './promotion.ts'
 import { signalThrone } from './signalStrategy.ts'
 import { tsForms } from './tuSac.ts'
 import { htForms, htPromotionMet, tideLine } from './hoiTrieu.ts'
+import { lhForms } from './lamHai.ts'
+import { lamHaiThrone } from './lamHaiStrategy.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
 export interface Decision {
@@ -89,24 +91,9 @@ export function createStrategists(E: Engine) {
         return (
           123 + (tideLine(s, t as Side) ? 21 : 0) + (htPromotionMet(s, i, htForms.emperor) ? 90 : 0)
         )
-      case 'LH-F1': {
-        const water = terrainOf(s, i < 4 ? 0 : 1) === 'water'
-        const nearEdge = home.filter((k) => p(k) >= 3 && p(k ^ 4) > 0 && p(k ^ 4) < 5)
-        const paired = nearEdge.some((k) => nearEdge.some((j) => j !== k && p(j) === p(k)))
-        return 101 + (water ? 10 : 0) + (water && charged && paired ? 55 : 0)
-      }
-      case 'LH-F2':
-        return (
-          103 +
-          (p(i) >= 2 && p(i ^ 4) >= 2 && p(i ^ 4) < 5 ? 14 : 0) +
-          (charged &&
-          p(i) >= 3 &&
-          p(i ^ 4) >= 3 &&
-          p(i ^ 4) < 5 &&
-          enemies.filter((j) => p(j) >= 3).length >= 2
-            ? 51
-            : 0)
-        )
+      case lhForms.holy:
+      case lhForms.divine:
+        return lamHaiThrone(s, t as Side, i)
       case 'PB-F1': {
         const brink = enemies.filter((k) => p(k) >= 3)
         const pair = brink.some((k) => brink.some((j) => neighboringBridges(k, j)))

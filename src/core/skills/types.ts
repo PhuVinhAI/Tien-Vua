@@ -1,7 +1,7 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 import type { WeatherId } from '../weather.ts'
-export const RULES_REVISION = 99
+export const RULES_REVISION = 100
 export const stoppedRulesText = 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.'
 export const currentRules = (data: {
   rulesRevision?: number
@@ -79,6 +79,7 @@ export interface EffectContext {
   defeatKing: (index: number) => void
   rescue: (index: number) => void
   intoLine: (index: number) => void
+  glide: (index: number) => boolean
   raiseField: (id: FieldEffectId, scope: FieldScope, turns: number) => void
   setWeather: (id: WeatherId) => void
   callStorm: (turns: 2 | 3) => void
@@ -99,6 +100,8 @@ export interface SkillRule {
   relayTarget?: (action: CastAction) => number
   /** Consume the current Dây triều before opening the reply window. */
   spendsTide?: true
+  /** Vệt Triều lanes consumed when the skill is declared. */
+  wakeCosts?: (action: CastAction) => number[]
   /** Actual affected lanes for skills whose selections contain anchor lanes. */
   affected?: (action: CastAction) => number[]
   targets: (ctx: TargetContext) => void

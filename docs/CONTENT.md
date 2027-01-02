@@ -97,8 +97,12 @@ Dùng Node và Chrome hoặc Edge hỗ trợ H.264. Video mặc định nằm �
 | `royalPassives` và `laws` ở đầu tệp | Ghi `form` hoặc `forms` và `card`. Thánh Tính dùng `theme: "passive"`, Thần Luật dùng `theme: "law"`. Huy hiệu theo quân Vua tại `card.source` khi lộ dạng trên sân. Trong nhịp, `passive` hoặc `law` nhận mã cầu nguồn để mở đúng thẻ trước hiệu ứng |
 | `changes`, `seals`, `winner` trong nhịp | Ghi thế sau nhịp. `position` từ 0–4 trên cầu, 5 ở Vực, 6 ở khu trục xuất. `force` là số Lực, `revealed` là trạng thái lộ, `form` là biệt danh dạng mới và `showForce: false` giấu thanh Lực của Thiên Đế. Dùng `form: null` để về tên gốc. Đặt `winner` là `P`, `Q` hoặc `draw` ở nhịp phân thắng thua, rồi thêm nhịp giữ cảnh kết trận |
 | `effects` trong nhịp | Ghi `kind` và cầu ở `source` hoặc `targets`. Dùng `cast`, `spend`, `allow`, `hit`, `spell`, `move`, `charge`, `recharge` cho từng nhịp dùng chiêu. Dùng `promote`, `mandate`, `law`, `passive` để gọi hiệu ứng tương ứng của Vân Hải. Dùng `order`, `pass`, `reveal`, `block`, `ult`, `fall`, `abyss`, `seal`, `return`, `finish` theo diễn biến |
+| Cầu Ngập và Vệt Triều | Ghi `floods` theo thứ tự P, Q. Mỗi phe dùng `null` hoặc `{ "until": 6, "spent": ["P3"] }` với lượt cuối còn nước và các cầu đã dùng Bơi. Ở nhịp Bơi né, dùng `swim` trong `effects` và `swam: true` trên quân. `wakes` liệt kê các cầu đang có Vệt Triều. Khi qua đợt, ghi lại vệt nào còn nhờ Thần Luật. Dùng mảng rỗng để cho thấy vệt đã tiêu khi khai. |
+| SVG và bậc trong phiếu | Đặt `artId` cho nút trong `promotion.path` theo tên SVG nháp ở `studio/combo/forms/`. Khi nhập dạng vào game, dùng `src/assets/forms/`. Dùng `formRank` trong `pieces` hoặc `changes` để hiện màu tên TV1, TV2, TV3 trên sân. Vô Song dùng TV1. |
 
 Kèm video của đường phối hợp chính. Nếu phiếu có đường mở và đường hồi ở các lượt khác nhau, mỗi lượt dùng một clip riêng với thế đầu lượt tương ứng. Ghi tên video và kịch bản ngay tại combo trong phiếu. [Mở thế](../studio/combo/examples/xung-phong-mo-the.json) · [Hồi L2](../studio/combo/examples/xung-phong-hoi-l2.json) · [Thánh Tính và Thần Luật](../studio/combo/examples/xung-phong-than-luat.json) · [Thiên Mệnh](../studio/combo/examples/xung-phong-thien-menh.json)
+
+Để so quyền Bơi, Vệt Triều và cây Thăng Vị, xuất lại `npm run combo:video -- studio/combo/examples/lam-hai/thien-menh.json`. So vệt trước và sau Cú chính, ba SVG trong cây và hai huy hiệu Vua. [Báo cáo Lam Hải](QA.md#lam-hải--pelagia-và-mốc-luật-100)
 
 ## 1A. Sức mạnh Thăng Vị
 
@@ -247,6 +251,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
    Với Dấu chuyền, ghi ô A lúc đáp, khóa đòn Nối khi khai và chỉ tính trúng khi B thực sự chịu đẩy. Thử chiêu đẩy đơn bị Bơi né giữ dấu cũ, đòn Nối bị Bơi né vẫn mất quyền, A đổi ô rồi trở lại và người giữ màu cuối rời màu. So dấu trên sân với hai ghế và khán giả ở từng nhịp. Trong kịch bản video, `marks` ghi cầu mang dấu theo thứ tự phe đặt P, Q. Dùng `null` cho phe đã mất dấu. Lặp lại bằng `npm run test:unit -- tests/unit/tuSac.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts`.
 
    Với Dây triều, ghi hai đầu khi việc rút hoặc kéo đã xong. Khi tháo, giữ hai đầu trong hành động đang chờ đáp để phần còn lại xử lý đúng cầu. Thử chặn lúc dựng, Bơi né lúc tháo, Quy Nguyên một đầu và khác biệt giữa rơi do Cú chính với rơi do chiêu. Trong video, `tides` ghi lần lượt dây của P, Q. Mỗi dây có `anchor`, `returning`, `mode` là `withdraw` hoặc `rescue`. Dùng `null` để xóa dây của một phe. Lặp lại bằng `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts`.
+
+   Với Vệt Triều, trừ quyền Bơi khi Lướt giải quyết, rồi đặt vệt ở ô đáp. Khi khai chiêu dùng vệt, xóa vệt trước khi mở đáp và giữ đích thật trong `hits`. Kiểm tra đòn hai đích khi một quân Bơi né, hai lần chọn cùng cầu của Nghe Sóng, mốc trước Cú chính bị cắt bởi chính cú đẩy và Thần Vương Thoái Vị. Kiểm huy hiệu ở ô trên quân ẩn từ phía địch và khán giả bằng `npm run test:unit -- tests/unit/lamHai.test.ts tests/unit/comboVideo.test.ts tests/unit/pvp.test.ts`.
 
 ### Các điểm tích hợp
 
