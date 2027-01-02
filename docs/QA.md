@@ -52,13 +52,17 @@ Với Lam Hải chính thức, thử chuỗi **Thả Phao → Gọi Nước → 
 
 Mở **Phục Bão · Gọi Bão và Kéo Bão**. Cho qua Gọi Bão để thấy P còn 3 nhịp. Nhường một lần, dùng **Kéo Bão → Cho qua** rồi kiểm chỉ sân P lên Cầu Ngập và còn 2 nhịp. Nhường hai lần để thấy gió xô đầu lượt Q. Hoàn tác và thử Kháng Chỉ. Ở **Phục Bão · Hai Vua ở mép**, nhường hai lần để xem hòa và đối chiếu Cờ Giông ở mép vẫn giữ ô. Mở hai thế TV1 để thử đổi dạng. Chạy `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts tests/unit/studio.test.ts`.
 
-Với Tứ Sắc, mở thế **Tứ Sắc thiếu tướng** ở `/studio/`. Tứ kỳ khai trận đẩy ba địch trùng màu từ ô 2 lên 3. Địch ở màu Vàng còn trống đứng yên. Hoàn tác để thử Thăng Vị Tán Kỳ. Chạy `npm run test:unit -- tests/unit/tuSac.test.ts` để lặp lại với hai phe, quân ở Vực, đội ghép, Điểm sắc đánh trả và bản ghi của luật hiện hành.
+Với Tứ Sắc, mở **Chuyền cờ ép Ấn** ở `/studio/`. Dùng Phất Hiệu lên P Vàng, Nhuộm Cờ đưa Xạ kỳ lên ô 1 Hồng, rồi đẩy chính Q Vàng +1. Chọn Q Hồng cho Xuyên Sắc và cho qua để thấy Hộ Giá. Ở **Tứ Sắc thiếu tướng**, Tứ Kỳ Khai Trận chọn một địch và đẩy 1 bước khi nhà giữ ba màu.
+
+Mở **Đổi màu sau Kháng Chỉ**. Chặn Nhuộm Cờ rồi dùng Khâu Mối đưa Kỳ vệ về ô 3. Cú chính +1 tạo dấu Xanh dương. Tiếp Kỳ chọn P Hồng để nhận Lực rồi Q Xanh dương để đẩy. Hoàn tác lúc đang chờ đáp để thấy dấu trở lại. Khi mọi quân Tứ Sắc còn ẩn, đổi từ góc nhìn chủ dấu sang đối phương để thử quyền xem.
+
+Mở **Khép Phổ**. Dùng Mồi Tiễn vào Q Xanh nhạt rồi Xuyên Hai Sắc vào Q Vàng. Đẩy chính Q Hồng +2 để Luật Hồi Kỳ gọi lệnh kế P Xanh dương. Dùng Nối Phổ chọn P Xanh nhạt rồi Q Xanh dương, dùng Mở Phổ và lên Tứ Sắc Đế. Vị trí, Vực, Ấn và lệnh giữ nguyên khi Khép Phổ thắng. Chạy `npm run test:unit -- tests/unit/tuSac.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts` để lặp lại luật, hai ghế, khán giả và video.
 
 Với Hồi Triều, mở thế **Hồi Triều · Kéo Thợ lặn** ở `/studio/`. Đẩy Thợ lặn rơi rồi khai Kéo dây từ ô 2. Sau khi cho qua, nhường để thấy Đòn ngược hoặc dùng Rút Về Cửa lùi Nhân Vương từ hàng 3 về ô 2 để cắt đòn. Ở thế **Hồi Triều · Rút về gốc**, dùng Dẫn triều cho một quân ở ô 3–4. Cho qua để thấy quân về gốc, nhận 1 Lực và lệnh Cú chính giữ nguyên. Hoàn tác để thử Kháng Chỉ. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/promotion.test.ts tests/unit/studio.test.ts` để lặp lại với hai phe, đội ghép Cung thủ và bản ghi đang chờ đáp.
 
 Ở thế **Hồi Triều · Dẫn triều**, chọn Mỏ neo đã lộ ở ô 1 rồi cho qua. Mỏ neo lên ô 2, nhận 1 Lực và đẩy địch đối diện từ gốc lên ô 2. Hoàn tác để thử Kháng Chỉ và thử Dẫn triều lên Thợ lặn đang ẩn, khi đó chỉ quân nhà di chuyển và nhận Lực. Chạy `npm run test:unit -- tests/unit/hoiTrieu.test.ts tests/unit/opening.test.ts tests/unit/studio.test.ts` để so hai phe, Hộ Giá, dự báo đích và phát lại lệnh ở luật hiện hành.
 
-Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.ts tests/unit/controls.test.ts`. So hai phe từ thế đối chứng, kiểm Dệt lối khi cùng một đích có cả ô tiến lẫn ô lùi. So lại đích, Lực, dấu lùi và lịch sử ở hai ghế PvP.
+Với đợt chỉnh combo, chạy `npm run test:unit -- tests/unit/combo.test.ts tests/unit/controls.test.ts`. So hai phe từ thế đối chứng. Với Dệt Hai Lối, chọn đồng minh đầu và ô đáp rồi chọn đồng minh thứ hai. Lùi từng bước chọn, đổi ô đầu và kiểm dự báo, phí cùng hai vị trí sau khi xác nhận.
 
 Với Liên Trận, mở **Liên Trận · Dàn hàng cho Đồng án**. Khai Song chỉnh vào Vàng và Xanh nhạt, Chấm son vào Phán quan, rồi thử đổi hai đích của Đồng án. Cho qua để thấy đích chọn trước đi 2 bước, hoặc Kháng Chỉ để giữ vị trí và thấy phí vẫn mất. Làm lại từ cùng thế, chặn Kẻ vạch rồi dùng Tô nét dựng hàng 1 và lên Thánh Vương.
 
@@ -340,3 +344,39 @@ Thay thành viên ở Nghênh tiễn, Tiếp vó, Chủ Vân Môn, Đồng sắc
 | Chrome cục bộ | Ở 320 × 568, 844 × 390 và 1366 × 768, tìm Hợp Binh trong Thư viện không ra kết quả. Đội hình vẫn có Tứ Sắc và trang không tràn ngang. |
 | `npm run league:vault` theo `XP-V` và `LT-V` | Tổng cộng 2.660 đội ghép và 7.980 quyết định hợp lệ ở ba mức khó. Mẫu còn 21 Tướng để ghép, thay cho 25 trước khi gỡ. |
 | `npm run build`, `npm run build:studio`, `npm run cf:build` | Dựng web, Studio và Worker dry-run đạt. PvP được kiểm với SQLite tạm. |
+
+### Tứ Sắc · Vexillia và mốc luật 98
+
+Đội chuẩn dùng `TS-V`, `TS-D`, `TS-X`, `TS-H`. Kỳ Vương nối đòn, Thợ dệt dời người giữ màu, Xạ kỳ ép Ấn, Kỳ vệ giữ thế. Khi che tên và hình, vẫn nhận ra đường đẩy địch A vào màu có người giữ rồi nối sang địch B khác, cùng lựa chọn giữa trả Lực đánh ngay và Thăng Vị. Dời A, B hoặc người giữ cuối cùng, chặn cú Nối, hoặc phá một màu nhà trước Thiên Mệnh để ngắt tuyến. [Luật chơi](../src/data/rulesData.json) · [Chỉ mục chiêu](SKILLS.md#tứ-sắc--ts)
+
+Đế Lộ đi từ Kỳ Vương qua Tụ Kỳ Vương, Tán Kỳ Vương và Tứ Sắc Đế. Các Tướng lên Cẩm Kỳ, Liên Vũ và Hộ Sắc. Mức thiết kế của toàn dạng lần lượt là 175%, 230%, thắng bằng thế, và 200% cho mỗi Tướng so với TV0 của quân đó. Mỗi dạng có điều kiện, cách nạp Lực, cửa đáp và SVG riêng. Tiếng Cờ, Luật Hồi Kỳ và Khép Phổ dùng chung luật trận, lệnh xem trước và từng nhịp phát lại.
+
+| Lần chạy | Kết quả |
+|---|---|
+| Đối chứng mốc 97 | Kiểm tra nội dung có 240 mã. Hai tệp Tứ Sắc và Studio đạt 51 ca. Lưu thế và hạt giống cho 78 ván so độ khó. |
+| `npm ci --ignore-scripts` và `npm run dev` | Cài 130 gói theo lockfile. Vite phục vụ Studio và PvP dùng SQLite tạm. |
+| `npm run content:check` | Đối chiếu 257 mã toàn game, trong đó 44 mã Tứ Sắc. Đạt 8 ca nội dung. Lượt đầu phát hiện ca thử còn ghép mã Thiên Mệnh theo số ô. Đã chuyển sang dùng `skillCode()`. |
+| Ca luật, chọn đích và PvP | Hai phe đi đủ 44 mã và 6 dạng. Kiểm Kháng Chỉ vẫn mở Lộ, Chặn và Bơi né vẫn tiêu quyền Nối, Tiếng Cờ giữ lần cấp khi Vua đầy Lực, Bước gương và Luật Chuyển Ca, Hộ Giá, Quy Nguyên, tải lại và xuất replay. Hai ghế và khán giả xem dấu theo từng nhịp. |
+| `npm run test:game` | Đạt 30.806 chuyển trạng thái và đủ 224 mã trong mẫu. Thêm thế cố định cho Lộ, Nối, Uy, Tuyệt Kỹ và Thiên Mệnh. |
+| `npm run league:vault` | Chia theo từng Vua và từng đoạn của cùng danh sách thế. Đạt 9.310 đội ghép, 27.930 quyết định hợp lệ ở ba độ khó. Riêng `TS-V` đạt 1.330 đội và 3.990 quyết định. |
+| `npm run format`, `git diff --check` và `npm run release` | Đạt 921 ca unit trong 42 tệp. Kiểm TypeScript, dựng web, Studio và Worker dry-run đều đạt. |
+| Chrome 320 × 568, 844 × 390 và 1366 × 768 | Chọn hai đích và ô đáp, lùi từng bước chọn, kiểm dấu của từng phe và sáu SVG giữa cây và tab Mô tả. Lặp tuyến Kháng Chỉ và hoàn tác dấu trong Studio. |
+| `npm run combo:video` | Ba MP4 H.264 1280 × 720. Thời lượng theo thứ tự bên dưới là 51,17 giây, 47,83 giây và 85,63 giây. Chrome đọc được đầu, giữa và cuối cả ba clip. Ca tự động đối chiếu thế mở, dấu và kết quả trong JSON với `legal` → `step`. |
+
+Kịch bản lưu trong Studio. Dựng lại bằng `npm run combo:video` với đường dẫn JSON. [Chuyền cờ ép Ấn](../studio/combo/examples/tu-sac/chuyen-co.json) · [Đổi màu sau Kháng Chỉ](../studio/combo/examples/tu-sac/noi-lai.json) · [Khép Phổ](../studio/combo/examples/tu-sac/khep-pho.json)
+
+`npm run league:levels -- --deck=TS --detail` dùng cùng 26 thế mỗi cặp độ khó, gồm hai ván Tứ Sắc tự đấu. So màu kín và thứ tự đội theo từng hạt giống. Kết quả tính cả hai lượt đổi bên.
+
+| Cặp độ khó | Số ván thắng luật 97 → 98 | Tứ Sắc gặp bộ khác, số thắng–thua luật 97 → 98 |
+|---|---|---|
+| Dễ–Vừa | 1–25 → 2–24 | 13–11 → 14–10 |
+| Dễ–Khó | 0–26 → 0–26 | 12–12 → 12–12 |
+| Vừa–Khó | 11–15 → 6–19, một ván dở | 23–1 → 18–5, một ván dở |
+
+Bản luật 98 có 0 ván hòa trong mẫu. Ván dở là Tứ Sắc–Liên Trận ở lượt 30 khi chạm giới hạn 460 hành động. Chạy Vừa–Khó theo từng ván với cùng thế và ngân sách để đếm 137 dấu, 35 lần khai Nối, 6 lần bị Kháng Chỉ và 13 lần Tiếng Cờ nạp Lực. Dấu đầu xuất hiện từ lượt 2 đến 16, trung vị lượt 7. Ghi 9 lần lên Tụ Kỳ Vương, 5 lần lên Tán Kỳ Vương và 64 lần lên các Tướng Vô Song. Đường Khép Phổ đạt trong thế kiểm soát. Mẫu tự đấu chưa ghi nhận Thiên Mệnh này.
+
+Hai ca chạy đủ trận Đấu máy Tứ Sắc bằng luồng dự phòng đã qua ở mức Khó khi chạy riêng với giới hạn 180 giây. Khi chạy toàn kho cùng mô phỏng, hai ca chạm giới hạn 120 giây. Ca lặp trong bộ unit dùng mức Vừa để kiểm kết thúc, khôi phục và giữ kho đội. Mức Khó vẫn có mẫu độ khó, quét đội ghép, và các thế chiến thuật xác định.
+
+Luật 98 dùng đòn Nối có cửa bị cắt và phải dàn lại màu. Mức Khó tìm nhiều nút hơn trong mẫu Dễ–Khó, trung bình từ 10.761 lên 12.962. Tỷ số phản ánh cả luật và chiến thuật AI cùng thay đổi. Giữ phí và giới hạn trong phiếu. Việc xác nhận cân bằng qua chơi giữa người, D1 thật và bản công khai còn mở.
+
+Đã xóa phiếu sau khi chuyển kết quả vào báo cáo và giữ ba kịch bản có thể dựng lại. Sau khi xóa, sáu ca kiểm tra tài liệu và `git diff --check` đạt.

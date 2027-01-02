@@ -1,0 +1,469 @@
+{
+  "title": "Tứ Sắc · Chuyền cờ ép Ấn",
+  "teams": [
+    "Tứ Sắc",
+    "Hồi Triều"
+  ],
+  "pieces": {
+    "P1": {
+      "id": "TS-V",
+      "number": 1,
+      "position": 1
+    },
+    "P2": {
+      "id": "TS-D",
+      "number": 2,
+      "position": 2
+    },
+    "P3": {
+      "id": "TS-X",
+      "number": 3,
+      "position": 0,
+      "force": 1
+    },
+    "P4": {
+      "id": "TS-H",
+      "number": 4,
+      "position": 2
+    },
+    "Q1": {
+      "id": "HT-N",
+      "number": 2,
+      "position": 2
+    },
+    "Q2": {
+      "id": "HT-L",
+      "number": 3,
+      "position": 2
+    },
+    "Q3": {
+      "id": "HT-H",
+      "number": 4,
+      "position": 0
+    },
+    "Q4": {
+      "id": "HT-V",
+      "number": 1,
+      "position": 4,
+      "force": 1
+    }
+  },
+  "seals": [
+    3,
+    2
+  ],
+  "viewFrom": "P",
+  "steps": [
+    {
+      "title": "Đầu lượt 5 · chuẩn bị màu Hồng",
+      "caption": "Xạ kỳ có 1 Lực. Q còn 2 Ấn và có một quân ở mép Hồng.",
+      "turn": 5,
+      "order": "Q1",
+      "phase": "pre",
+      "clock": 140,
+      "seconds": 3.4
+    },
+    {
+      "title": "Phất Hiệu",
+      "caption": "Chọn P1. P1 sẽ đến màu Xanh dương đang có P3 ở gốc.",
+      "actor": "P",
+      "card": {
+        "name": "Phất Hiệu",
+        "kind": "Vương Lệnh",
+        "rank": "VL",
+        "source": "P1",
+        "targets": [
+          "P1"
+        ],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Vua còn ẩn. Ô kế của quân được chọn cùng màu với một quân nhà khác, kể cả ở gốc.",
+        "text": "Quân đã chọn tiến 1, rồi nhận 1 Lực. Giữ kín nguồn Vương Lệnh.",
+        "cooldown": "Một lần mỗi lượt mình. Quy Nguyên chính Vua mở lại.",
+        "counter": "Kháng Chỉ, Chặn hợp lệ hoặc Bơi né ở đích đủ điều kiện.",
+        "seconds": 4.8
+      },
+      "effects": [
+        {
+          "kind": "cast",
+          "targets": [
+            "P1"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quyền đáp của Q",
+      "caption": "Q chọn đáp chiêu hoặc Cho qua.",
+      "actor": "Q",
+      "reply": true,
+      "seconds": 1.25
+    },
+    {
+      "title": "Q cho qua",
+      "caption": "Chiêu bắt đầu giải quyết.",
+      "actor": "Q",
+      "reply": false,
+      "effects": [
+        {
+          "kind": "allow"
+        }
+      ]
+    },
+    {
+      "title": "Phất Hiệu có hiệu lực",
+      "caption": "P1 tiến 1. Thân phận trên cầu giữ kín.",
+      "effects": [
+        {
+          "kind": "move",
+          "targets": [
+            "P1"
+          ]
+        }
+      ],
+      "changes": {
+        "P1": {
+          "position": 2
+        }
+      }
+    },
+    {
+      "title": "Nhận 1 Lực",
+      "caption": "P1 có 1 Lực. Vương Lệnh giữ nguyên lệnh Cú chính.",
+      "effects": [
+        {
+          "kind": "charge",
+          "targets": [
+            "P1"
+          ]
+        }
+      ],
+      "changes": {
+        "P1": {
+          "force": 1
+        }
+      }
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "P có quyền khai chiêu tiếp.",
+      "actor": "P",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ]
+    },
+    {
+      "title": "Nhuộm Cờ",
+      "caption": "Đưa Xạ kỳ từ gốc tới màu Hồng của Thợ dệt.",
+      "actor": "P",
+      "card": {
+        "name": "Nhuộm Cờ",
+        "kind": "Sân",
+        "rank": "L0",
+        "source": "P2",
+        "targets": [
+          "P3"
+        ],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Thợ dệt còn ẩn. Ô cách đồng minh một bước trong 1–4 trùng màu của Thợ dệt.",
+        "text": "Đưa đồng minh tới ô đó, rồi cấp 1 Lực.",
+        "cooldown": "Một lần lúc ẩn. Khai là lộ Thợ dệt.",
+        "counter": "Kháng Chỉ, Chặn hợp lệ hoặc Bơi né ở đích đủ điều kiện.",
+        "seconds": 4.8
+      },
+      "effects": [
+        {
+          "kind": "cast",
+          "source": "P2",
+          "targets": [
+            "P3"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lộ nguồn",
+      "caption": "Công khai quân khai chiêu.",
+      "changes": {
+        "P2": {
+          "revealed": true
+        }
+      },
+      "effects": [
+        {
+          "kind": "reveal",
+          "source": "P2"
+        }
+      ]
+    },
+    {
+      "title": "Quyền đáp của Q",
+      "caption": "Q chọn đáp chiêu hoặc Cho qua.",
+      "actor": "Q",
+      "reply": true,
+      "seconds": 1.25
+    },
+    {
+      "title": "Q cho qua",
+      "caption": "Chiêu bắt đầu giải quyết.",
+      "actor": "Q",
+      "reply": false,
+      "effects": [
+        {
+          "kind": "allow"
+        }
+      ]
+    },
+    {
+      "title": "Nhuộm Cờ có hiệu lực",
+      "caption": "Xạ kỳ lên ô 1 Hồng.",
+      "effects": [
+        {
+          "kind": "move",
+          "source": "P2",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "changes": {
+        "P3": {
+          "position": 1
+        }
+      }
+    },
+    {
+      "title": "Nhận 1 Lực",
+      "caption": "Xạ kỳ có đủ 2 Lực. Giữ để lên Vô Song hoặc dùng Xuyên Sắc khi có dấu.",
+      "effects": [
+        {
+          "kind": "charge",
+          "source": "P2",
+          "targets": [
+            "P3"
+          ]
+        }
+      ],
+      "changes": {
+        "P3": {
+          "force": 2
+        }
+      }
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "P có quyền khai chiêu tiếp.",
+      "actor": "P",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ]
+    },
+    {
+      "title": "Hai phe nhường · tới Cú chính",
+      "caption": "P đẩy theo lệnh đã chốt.",
+      "actor": "P",
+      "phase": "move",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 1.7
+    },
+    {
+      "title": "Cú chính +1",
+      "caption": "Q1 vào Hồng. Có P2 và P3 giữ Hồng nên P ghi dấu chuyền trên Q1.",
+      "actor": "P",
+      "phase": "post",
+      "pass": false,
+      "order": "P4",
+      "changes": {
+        "Q1": {
+          "position": 3
+        }
+      },
+      "effects": [
+        {
+          "kind": "hit",
+          "targets": [
+            "Q1"
+          ]
+        },
+        {
+          "kind": "move",
+          "targets": [
+            "Q1"
+          ]
+        }
+      ],
+      "seconds": 2.6,
+      "marks": [
+        "Q1",
+        null
+      ]
+    },
+    {
+      "title": "Xuyên Sắc",
+      "caption": "Q1 mang dấu. Q4 đứng ở mép Hồng là đích chịu đẩy.",
+      "actor": "P",
+      "card": {
+        "name": "Xuyên Sắc",
+        "kind": "Chủ động",
+        "rank": "L2",
+        "source": "P3",
+        "targets": [
+          "Q4"
+        ],
+        "need": 2,
+        "fee": "2 Lực",
+        "when": "Xạ kỳ cùng màu dấu. Chọn địch ngoài gốc đứng trên màu dấu, khác quân đang mang dấu.",
+        "text": "Tiêu dấu và lượt Nối khi khai. Đẩy địch đã chọn 2 bước.",
+        "cooldown": "Sang lượt hoặc khi đèn của bậc tắt rồi sáng lại.",
+        "counter": "Kháng Chỉ, Chặn hợp lệ hoặc Bơi né ở đích đủ điều kiện.",
+        "seconds": 4.8
+      },
+      "effects": [
+        {
+          "kind": "cast",
+          "source": "P3",
+          "targets": [
+            "Q4"
+          ]
+        }
+      ],
+      "marks": [
+        null,
+        null
+      ]
+    },
+    {
+      "title": "Lộ nguồn",
+      "caption": "Công khai quân khai chiêu.",
+      "changes": {
+        "P3": {
+          "revealed": true
+        }
+      },
+      "effects": [
+        {
+          "kind": "reveal",
+          "source": "P3"
+        }
+      ]
+    },
+    {
+      "title": "Trả Lực",
+      "caption": "Xuyên Sắc đã tính là khai.",
+      "changes": {
+        "P3": {
+          "force": 0
+        }
+      },
+      "effects": [
+        {
+          "kind": "spend",
+          "source": "P3"
+        }
+      ]
+    },
+    {
+      "title": "Quyền đáp của Q",
+      "caption": "Q chọn đáp chiêu hoặc Cho qua.",
+      "actor": "Q",
+      "reply": true,
+      "seconds": 1.25
+    },
+    {
+      "title": "Q cho qua",
+      "caption": "Chiêu bắt đầu giải quyết.",
+      "actor": "Q",
+      "reply": false,
+      "effects": [
+        {
+          "kind": "allow"
+        }
+      ]
+    },
+    {
+      "title": "Vượt mép",
+      "caption": "Quân bị đẩy vượt ô 4 và lộ thân phận.",
+      "effects": [
+        {
+          "kind": "fall",
+          "source": "P3",
+          "targets": [
+            "Q4"
+          ]
+        }
+      ],
+      "changes": {
+        "Q4": {
+          "revealed": true
+        }
+      }
+    },
+    {
+      "title": "Hộ Giá · trừ 1 Ấn",
+      "caption": "Q dùng 1 Ấn cứu Triều Vương.",
+      "seals": [
+        3,
+        1
+      ],
+      "effects": [
+        {
+          "kind": "seal",
+          "source": "Q4"
+        }
+      ],
+      "seconds": 1.8
+    },
+    {
+      "title": "Hộ Giá · về gốc",
+      "caption": "Triều Vương về ô 0, giữ 1 Lực.",
+      "changes": {
+        "Q4": {
+          "position": 0,
+          "form": null
+        }
+      },
+      "effects": [
+        {
+          "kind": "return",
+          "source": "Q4"
+        }
+      ],
+      "seconds": 2.1
+    },
+    {
+      "title": "Q nhường quyền",
+      "caption": "P có quyền khai chiêu tiếp.",
+      "actor": "P",
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ]
+    },
+    {
+      "title": "Giao lượt 6 cho Q",
+      "caption": "Q còn 1 Ấn. Lệnh kế gọi cầu Hồng của P theo Cú chính.",
+      "turn": 6,
+      "side": "Q",
+      "actor": "Q",
+      "phase": "pre",
+      "pass": true,
+      "seconds": 3.2,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ]
+    }
+  ]
+}

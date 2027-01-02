@@ -29,11 +29,16 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-it('28 quân, 119 ô, 3 L0 kép và không còn Tự Lộ', () => {
+it('28 quân, 119 ô và 4 Sân có Lộ, giữ đúng cửa lật quân', () => {
   const cards = Object.values(E.cards)
   expect(cards).toHaveLength(28)
   expect(cards.flatMap((c) => c.skills)).toHaveLength(119)
-  expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual(['XP-K', 'LT-C', 'TC-L'])
+  expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
+    'XP-K',
+    'LT-C',
+    'TC-L',
+    'TS-D',
+  ])
   for (const c of cards) {
     expect(c.skills[0].cost).toBe(0)
     expect(c.king ? 'I' : 'ASNL').toContain(c.skills[0].type)

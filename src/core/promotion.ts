@@ -1,4 +1,3 @@
-import { gathering, spreadColors } from './tileFormation.ts'
 import data from '../data/promotions.json' with { type: 'json' }
 import type { Unit } from './model.ts'
 import type { TerrainId } from './fieldEffects.ts'
@@ -73,10 +72,6 @@ export function qualifies(id: string, i: number, { p, terrain, stormRemaining }:
       return home.some((x) => p[x] === 5) && allies.some((x) => x !== i && p[x] === 3)
     case 'HT-B':
       return allies.some((x) => x !== i && p[x] === 4 && p[x ^ 4] >= 3 && p[x ^ 4] < 5)
-    case 'TS-A':
-      return gathering((k) => p[k], i, allies, foe)
-    case 'TS-B':
-      return !!spreadColors((k) => p[k], allies, 2, 3)
     default:
       return false
   }

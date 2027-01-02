@@ -20,6 +20,7 @@ import { formById } from '../../core/promotion.ts'
 import { choiceSide, fixedBridge } from '../../core/orders.ts'
 import { currentRules, RULES_REVISION } from '../../core/skills/types.ts'
 import { victoryTexts } from '../../core/victory.ts'
+import type { RelayMark } from '../../core/tuSac.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
 // Lineups are fixed throughout a match. Store them once with the result and keep
@@ -48,6 +49,10 @@ export type ReplayBoard = {
   peerUlt?: number
   tcSiege?: State['tcSiege']
   tcSupply?: number
+  tsMarks?: State['tsMarks']
+  tsRelayed?: number
+  tsSupply?: number
+  tsMandate?: State['tsMandate']
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -108,7 +113,8 @@ export function captureBoard(s: State): ReplayBoard {
           (Number(m.known) << 1) |
           (Number(!!m.swam) << 2) |
           (Number(!!m.tcRetreat) << 3) |
-          (Number(!!m.tcPushed) << 4),
+          (Number(!!m.tcPushed) << 4) |
+          (Number(!!m.tsShoved) << 5),
         m.used,
       ]
       if (m.form) lane[4] = m.form
@@ -134,6 +140,10 @@ export function captureBoard(s: State): ReplayBoard {
     ...(peerUlt ? { peerUlt } : {}),
     ...(s.tcSiege ? { tcSiege: s.tcSiege } : {}),
     ...(s.tcSupply ? { tcSupply: s.tcSupply } : {}),
+    ...(s.tsMarks ? { tsMarks: s.tsMarks } : {}),
+    ...(s.tsRelayed ? { tsRelayed: s.tsRelayed } : {}),
+    ...(s.tsSupply ? { tsSupply: s.tsSupply } : {}),
+    ...(s.tsMandate ? { tsMandate: s.tsMandate } : {}),
   }
 }
 
@@ -184,6 +194,7 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(flags & 4 ? { swam: true as const } : {}),
     ...(flags & 8 ? { tcRetreat: true as const } : {}),
     ...(flags & 16 ? { tcPushed: true as const } : {}),
+    ...(flags & 32 ? { tsShoved: true as const } : {}),
     ...((b.peerUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
     d: '',
     l: false,
@@ -217,6 +228,10 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(b.winReason ? { winReason: b.winReason } : {}),
     ...(b.tcSiege ? { tcSiege: b.tcSiege } : {}),
     ...(b.tcSupply ? { tcSupply: b.tcSupply } : {}),
+    ...(b.tsMarks ? { tsMarks: b.tsMarks } : {}),
+    ...(b.tsRelayed ? { tsRelayed: b.tsRelayed } : {}),
+    ...(b.tsSupply ? { tsSupply: b.tsSupply } : {}),
+    ...(b.tsMandate ? { tsMandate: b.tsMandate } : {}),
   }
 }
 
@@ -288,7 +303,7 @@ function readLane(value: unknown, id: string): Lane {
   if (
     !integer(p, 0, 6) ||
     !integer(n, 0, 3) ||
-    !integer(flags, 0, 31) ||
+    !integer(flags, 0, 63) ||
     !integer(used, 0, 15) ||
     (value.length !== 4 && value.length !== 5) ||
     (form !== undefined && (typeof form !== 'string' || formById(form)?.base !== id))
@@ -340,6 +355,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     peerUlt,
     tcSiege,
     tcSupply,
+    tsMarks,
+    tsRelayed,
+    tsSupply,
+    tsMandate,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -366,6 +385,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (winReason !== undefined && (!member(Object.keys(victoryTexts), winReason) || !side(won))) ||
     (peerUlt !== undefined && !integer(peerUlt, 1, 255)) ||
     (tcSupply !== undefined && !integer(tcSupply, 1, 3)) ||
+    (tsRelayed !== undefined && !integer(tsRelayed, 1, 3)) ||
+    (tsSupply !== undefined && !integer(tsSupply, 1, 3)) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
@@ -391,8 +412,44 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     if (!side(owner) || !integer(remaining, 1, 3) || !integer(pulled, 0, 3)) return invalid()
     activeStorm = { owner, remaining, pulled }
   }
+  const pieces = lanes.map((lane, i) => readLane(lane, lineup[i]))
+  let marks: State['tsMarks']
+  if (tsMarks !== undefined) {
+    if (!Array.isArray(tsMarks) || tsMarks.length !== 2) return invalid()
+    const readMark = (mark: unknown, owner: Side): RelayMark | null => {
+      if (mark === null) return null
+      if (
+        !record(mark) ||
+        !integer(mark.lane, 0, 7) ||
+        !integer(mark.position, 1, 4) ||
+        mark.lane >> 2 === owner ||
+        pieces[mark.lane][0] !== mark.position ||
+        (tsRelayed ?? 0) & (1 << owner)
+      )
+        return invalid()
+      return { lane: mark.lane, position: mark.position }
+    }
+    marks = [readMark(tsMarks[0], 0), readMark(tsMarks[1], 1)]
+  }
+  let proof: State['tsMandate']
+  if (tsMandate !== undefined) {
+    if (
+      !record(tsMandate) ||
+      !integer(tsMandate.lane, 0, 7) ||
+      tsMandate.lane >> 2 !== who ||
+      pieces[tsMandate.lane][4] !== 'TS-B' ||
+      (tsMandate.pre !== undefined && !integer(tsMandate.pre, 0, 3)) ||
+      (tsMandate.post !== undefined && !integer(tsMandate.post, 0, 3))
+    )
+      return invalid()
+    proof = {
+      lane: tsMandate.lane,
+      ...(tsMandate.pre === undefined ? {} : { pre: tsMandate.pre }),
+      ...(tsMandate.post === undefined ? {} : { post: tsMandate.post }),
+    }
+  }
   return {
-    lanes: lanes.map((lane, i) => readLane(lane, lineup[i])),
+    lanes: pieces,
     turn,
     who,
     at,
@@ -413,6 +470,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(peerUlt ? { peerUlt } : {}),
     ...(siege ? { tcSiege: siege } : {}),
     ...(tcSupply ? { tcSupply } : {}),
+    ...(marks ? { tsMarks: marks } : {}),
+    ...(tsRelayed ? { tsRelayed } : {}),
+    ...(tsSupply ? { tsSupply } : {}),
+    ...(proof ? { tsMandate: proof } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

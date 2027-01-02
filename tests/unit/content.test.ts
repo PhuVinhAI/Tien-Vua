@@ -12,7 +12,7 @@ import {
 import books from '../../src/data/catalog.json'
 import { identities } from '../../src/domain/identities'
 import { branches } from '../../src/core/promotion'
-import { slotsOf } from '../../src/core/skills/slots'
+import { skillCode, slotsOf } from '../../src/core/skills/slots'
 import { profiles } from '../../src/core/strategies'
 import { matchesOrigin, profileOf } from '../../src/domain/origins'
 import { teamCode, parseTeamCodes } from '../../src/domain/codes'
@@ -133,7 +133,7 @@ it('Có đủ chiêu trong chỉ mục và đường Thăng Vị có thể thự
     .map((slot) => slot.code)
   expect(
     skills.value
-      .map(({ u, r, b }) => (u.skillKey ?? u.id) + ':' + b + (u.skills[b].reveal === r ? 'L' : ''))
+      .map(({ u, r, b }) => skillCode(u, b) + (u.skills[b].reveal === r ? 'L' : ''))
       .sort(),
   ).toEqual(expected.sort())
   for (const f of branches) {

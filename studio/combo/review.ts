@@ -69,6 +69,7 @@ function displayBoard(board: Board, royalCards: Storyboard['royalCards']): State
     phase: board.phase,
     ask: board.reply ? 'block' : '',
     pass: board.pass,
+    tsMarks: board.tsMarks,
     seals: board.seals,
     won: board.winner,
     cmd:

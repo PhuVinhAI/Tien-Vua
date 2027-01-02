@@ -1,7 +1,7 @@
 import type { CastAction, Man, Side, State, Unit, Effect, EffectDetail } from '../model.ts'
 import type { FieldEffectId, FieldScope } from '../fieldEffects.ts'
 import type { WeatherId } from '../weather.ts'
-export const RULES_REVISION = 97
+export const RULES_REVISION = 98
 export const stoppedRulesText = 'Ván đã dừng vì dùng phiên bản luật khác. Hãy bắt đầu ván mới.'
 export const currentRules = (data: {
   rulesRevision?: number
@@ -40,7 +40,12 @@ export interface TargetContext {
   paired: (index: number, pool: number[]) => boolean
   previewRetreats: () => Set<number>
   previewMoves: () => Set<number>
-  add: (targets?: number[], hits?: number[], distance?: CastAction['distance']) => void
+  add: (
+    targets?: number[],
+    hits?: number[],
+    distance?: CastAction['distance'],
+    cells?: CastAction['cells'],
+  ) => void
   one: (options: number[]) => void
   push: (options: number[]) => void
   rows: (options: number[], fn: (row: number[]) => void) => void
@@ -90,6 +95,8 @@ export interface EffectContext {
   seats: string[]
 }
 export interface SkillRule {
+  /** Selects the actual first enemy pushed by a Nối action. */
+  relayTarget?: (action: CastAction) => number
   /** Actual affected lanes for skills whose selections contain anchor lanes. */
   affected?: (action: CastAction) => number[]
   targets: (ctx: TargetContext) => void

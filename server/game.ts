@@ -2,6 +2,7 @@ import { currentRules, stoppedRulesText } from '../src/core/skills/types.ts'
 import { decisivePush } from '../src/core/farewell.ts'
 import { stormDrawText, stormOf } from '../src/core/weather.ts'
 import { victoryText } from '../src/core/victory.ts'
+import { projectRelay } from '../src/core/tuSac.ts'
 import { createArena } from '../src/core/engine.ts'
 import {
   resolvingCast,
@@ -310,7 +311,7 @@ function finishedReplay(r: Room, s: State): Battle['replay'] {
 function project(s: State, side: Viewer): State {
   if (side === -1) {
     const view = slim(s)
-    return {
+    const observed = {
       ...view,
       orders: (view.announced ?? view.orders).slice(),
       pending: publicAction(view.pending),
@@ -321,6 +322,8 @@ function project(s: State, side: Viewer): State {
         ids.map((id) => (s.men.some((m, i) => i >> 2 === t && m.f && m.id === id) ? id : '')),
       ),
     }
+    projectRelay(observed, side)
+    return observed
   }
   const view = rules.visible(slim(s), side)
   return {

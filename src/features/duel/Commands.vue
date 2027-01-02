@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { tileColor } from '../../core/orders'
-import { casterId, castStepText, sideOf } from '../../core/model'
-import { colorVolleySteps } from '../../core/skills/deckTS'
+import { casterId } from '../../core/model'
+import { markColor } from '../../core/tuSac'
 import type { CastAction, State } from '../../core/model'
-import { bname, colors, costText, sides } from '../../domain/catalog'
-import { E, skillOf, specificCaption, identity } from './match'
+import { bname, colors, costText, label, sides } from '../../domain/catalog'
+import { castCells, skillOf, specificCaption, identity } from './match'
 import CommandCard from './CommandCard.vue'
 const p = defineProps<{
   s: State
@@ -29,25 +29,15 @@ const effect = computed(() => {
     return p.draft!.path.length ? p.draft!.hint : spell.value.brief || spell.value.text
   if (p.outcome) return p.outcome
   const a = p.action
-  if (p.draft && (a.code === 'TS-V:4' || a.code === 'TS-B:4')) {
-    const steps = colorVolleySteps(a.code, (i) => p.s.men[i].p, E.indices[sideOf(a.i)])
+  if (a.code === 'TS-V:4' || a.code === 'TS-B:4') {
+    const steps = a.code === 'TS-B:4' ? 3 : a.hits.length
     return a.hits.length + ' địch · Đẩy mỗi quân ' + steps + ' bước'
   }
-  if (p.draft && a.code === 'TS-V:1' && p.s.who !== sideOf(a.i))
-    return 'Đánh trả · Ép lộ rồi đẩy 1 bước'
-  if (p.draft && (a.code === 'TS-D:0' || a.code === 'TS-X:1')) {
-    return specificCaption(p.s, a) + (a.code === 'TS-D:0' ? ' · +1 Lực' : '')
-  }
-  if (p.draft && a.code === 'TS-D:2') {
-    const x = a.a[0]
-    const dest = p.s.men[x].p + (a.distance ?? 1)
-    return castStepText(a) + ' · Ô ' + dest + ' ' + colors[tileColor(x, dest)] + ' · +1 Lực'
-  }
-  if (p.draft && (a.code === 'TS-X:3' || a.code === 'TS-V:0')) {
+  const placement = castCells(a)
+  if (placement) return placement + ' · ' + (spell.value.brief || spell.value.text)
+  if (p.draft && a.code === 'TS-V:0') {
     const i = a.a[0]
-    const n = a.code === 'TS-X:3' ? 2 : 1
-    const hue = colors[tileColor(i, p.s.men[i].p + n)]
-    return n === 2 ? 'Màu ô đáp của đích đầu · ' + hue : 'Tiến 1 đến ô ' + hue + ' · +1 Lực'
+    return 'Tiến 1 đến ô ' + colors[tileColor(i, p.s.men[i].p + 1)] + ' · +1 Lực'
   }
   if (a.code === 'TC-V:0' && a.distance) return 'Lùi ' + a.distance + ' bước'
   return spell.value.brief || spell.value.text
@@ -59,21 +49,12 @@ const targets = computed(() => {
     return p.draft!.path.length ? { lanes: p.draft!.path } : { summary: p.draft!.hint }
   const a = p.action
   switch (a.code) {
-    case 'TS-D:0':
-    case 'TS-X:1':
-      if (p.draft) return { lanes: a.a }
-      break
-    case 'TS-B:0':
-      return { lanes: [a.i] }
     case 'TC-V:0':
-    case 'TS-D:2':
     case 'TC-L:0':
     case 'TC-L:1':
     case 'TC-L:2':
     case 'TC-L:3':
       return { lanes: a.a }
-    case 'TS-A:4':
-      return { lanes: a.hits }
   }
   const summary = specificCaption(p.s, a)
   return summary ? { summary } : { lanes: a.hits.length ? a.hits : a.a }
@@ -96,6 +77,9 @@ const targets = computed(() => {
   >
     <template #badge>{{ bname(action.b, spell, casterId(action)) }}</template>
     <span v-if="draft" class="spell-price">{{ costText(spell) }} ·</span>
+    <span v-if="action.relay" class="spell-price">
+      Dấu {{ colors[markColor(action.relay)] }} · {{ label(action.relay.lane) }} ·
+    </span>
     {{ effect }}
   </CommandCard>
 </template>

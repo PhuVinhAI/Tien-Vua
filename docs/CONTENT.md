@@ -244,6 +244,8 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 
    Với Bão Biển, dùng `callStorm` và `pullStorm` để giữ lượt gió và hạn gọi theo phe. Nhịp gió phát sinh khi nhường khép lượt phải có nhật ký và hình trong ván lưu, PvP và replay. Lặp lại với `npm run test:unit -- tests/unit/phucBao.test.ts tests/unit/pvp.test.ts tests/unit/match.test.ts`.
 
+   Với Dấu chuyền, ghi ô A lúc đáp, khóa đòn Nối khi khai và chỉ tính trúng khi B thực sự chịu đẩy. Thử chiêu đẩy đơn bị Bơi né giữ dấu cũ, đòn Nối bị Bơi né vẫn mất quyền, A đổi ô rồi trở lại và người giữ màu cuối rời màu. So dấu trên sân với hai ghế và khán giả ở từng nhịp. Trong kịch bản video, `marks` ghi cầu mang dấu theo thứ tự phe đặt P, Q. Dùng `null` cho phe đã mất dấu. Lặp lại bằng `npm run test:unit -- tests/unit/tuSac.test.ts tests/unit/combo.test.ts tests/unit/comboVideo.test.ts`.
+
 ### Các điểm tích hợp
 
 | Phần | Nơi làm việc | Dấu hiệu hoàn tất |

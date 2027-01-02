@@ -1,6 +1,7 @@
 import type { SkillCode } from '../../core/skills/index.ts'
 import { castStepText, type Action, type CastAction, type State } from '../../core/model.ts'
 import { E, known } from './match'
+import { placementLane } from '../../core/tuSac'
 
 // The engine already enumerates every legal action. Keep the original objects for
 // useMatch, which rejects reconstructed actions. For unordered pairs, any tap order is valid.
@@ -103,19 +104,47 @@ const profiles = {
     orderedRoles: ['Rời mép', 'Lên mép'],
   },
   'TS-V:2': {
-    hints: ['Chọn bạn cùng màu ô với Vua', 'Chọn địch cùng màu ô với Vua'],
-    orderedRoles: ['Nhận Lực', 'Đẩy 2'],
+    hints: ['Chọn đồng minh giữ màu dấu để nạp Lực', 'Chọn đích Nối khác quân mang dấu'],
+    orderedRoles: ['Nhận Lực', 'Đích Nối'],
+  },
+  'TS-A:2': {
+    hints: ['Chọn người giữ màu dấu hoặc màu liền sau', 'Chọn đích Nối khác quân mang dấu'],
+    orderedRoles: ['Nhận Lực', 'Đích Nối'],
+  },
+  'TS-B:2': {
+    hints: ['Chọn đồng minh ngoài gốc để nạp Lực', 'Chọn đích Nối khác quân mang dấu'],
+    orderedRoles: ['Nhận Lực', 'Đích Nối'],
   },
   'TS-X:3': {
-    hints: ['Chọn địch cùng màu ô ở 0–2', 'Chọn địch đứng trên màu ô đáp'],
-    orderedRoles: ['Đẩy 2', 'Đẩy 3'],
+    hints: ['Chọn đích Nối ở ô 1–3', 'Chọn địch trên màu ô đáp của đích Nối'],
+    orderedRoles: ['Đẩy 1', 'Đẩy 2'],
   },
-  'TS-D:0': { hints: ['Chọn đồng minh cần đổi màu ô'] },
+  'TS-X-VS:3': {
+    hints: ['Chọn đích Nối ở ô 1–3', 'Chọn địch trên màu ô đáp của đích Nối'],
+    orderedRoles: ['Đẩy 1', 'Đẩy 3'],
+  },
+  'TS-X-VS:4': {
+    hints: ['Chọn đích Nối', 'Chọn địch trên màu khác đang được nhà giữ'],
+    orderedRoles: ['Đẩy 3', 'Đẩy 2'],
+  },
+  'TS-D:0': { hints: ['Chọn đồng minh dời một ô về màu Thợ dệt'] },
+  'TS-D:0L': { hints: ['Chọn đồng minh cùng màu để dời sang màu trống'] },
   'TS-D:2': { hints: ['Chọn đồng minh có đường tới màu còn thiếu'] },
-  'TS-D:3': { hints: ['Chọn quân nhà ngoài gốc', 'Chọn quân thứ hai cùng màu ô'] },
+  'TS-D:3': {
+    hints: ['Chọn quân ở ô 3–4', 'Có thể chọn quân thứ hai khác màu'],
+    orderedRoles: ['Rút · Có thể nhận Lực', 'Rút'],
+  },
+  'TS-D-VS:2': {
+    hints: ['Chọn đồng minh thứ nhất và ô đáp', 'Chọn đồng minh thứ hai tới màu trống khác'],
+    orderedRoles: ['Dời & cấp Lực', 'Dời & cấp Lực'],
+  },
+  'TS-D-VS:3': { hints: ['Chọn quân ở ô 2–4', 'Có thể chọn quân thứ hai khác màu'], prefix: 2 },
   'TS-V:1': { hints: ['Chọn địch cùng màu ô với Vua'] },
   'TS-V:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai có quân nhà'] },
-  'TS-A:4': { hints: ['Chọn bạn cùng màu ô với Vua', 'Chọn bạn thứ hai cùng màu ô'] },
+  'TS-A:4': {
+    hints: ['Chọn địch cùng màu ô với Vua', 'Chọn địch trên màu liền sau'],
+    orderedRoles: ['Đẩy 3', 'Đẩy 1'],
+  },
   'TS-B:3': { hints: ['Chọn địch ở màu ô phe nhà có', 'Chọn màu thứ hai', 'Chọn màu thứ ba'] },
   'LT-V:0': { hints: ['Chọn quân nhà để ghép cặp', 'Chọn quân nhà ở cầu thứ hai'] },
   'LT-V:2': { hints: ['Chọn một quân nhà', 'Chọn quân nhà để đổi ô và tạo cặp'] },
@@ -190,7 +219,6 @@ const profiles = {
   'TC-S-VS:4': watchSwap,
 } satisfies Partial<Record<SkillCode, AimProfile>>
 const aimProfiles: Readonly<Record<string, AimProfile | undefined>> = profiles
-// The forward Dệt lối keeps its original action key, which omits distance.
 const optionalStep = new Set<string>([
   'XP-V94:3',
   'XP-K94:3',
@@ -202,11 +230,8 @@ const optionalStep = new Set<string>([
   'XP-GVS:2',
 ])
 export const choiceDistance = (a: Action) =>
-  a.n ??
-  a.distance ??
-  (a.code === 'TS-D:2' ? 1 : a.code && optionalStep.has(a.code) ? 0 : undefined)
+  a.n ?? a.distance ?? (a.code && optionalStep.has(a.code) ? 0 : undefined)
 export function castChoiceLabel(a: CastAction) {
-  if (a.code === 'TS-D:2') return a.distance === -1 ? 'Lùi 1' : 'Tiến 1'
   if (optionalStep.has(a.code)) return a.distance ? castStepText(a) : 'Giữ ô'
   return '−' + a.distance
 }
@@ -244,6 +269,42 @@ export function narrowAim(list: Action[], sequential: boolean | number, path: nu
     } else for (const j of r.slice(prefix)) if (!path.includes(j)) next.add(j)
   }
   return { exact, next: [...next], candidates, sequential }
+}
+export type CellChoice = { lane: number; cell: number }
+
+export function aimCells(
+  list: Action[],
+  sequential: boolean | number,
+  path: number[],
+  chosen: number[],
+) {
+  const take = (prefix: number[]) =>
+    narrowAim(
+      list.filter((a) => prefix.every((cell, n) => cell === a.cells?.[n])),
+      sequential,
+      path,
+    )
+  const cells = chosen.slice()
+  let field = take(cells)
+  for (let n = cells.length; n < path.length; n++) {
+    const sample = field.candidates.find((a): a is CastAction => a.kind === 'cast' && !!a.cells)
+    if (!sample) break
+    const options = [...new Set(field.candidates.flatMap((a) => a.cells?.[n] ?? []))]
+    if (options.length > 1) {
+      const lane = placementLane(sample, n)
+      return {
+        ...field,
+        next: [],
+        exact: [],
+        cells,
+        options: options.map((cell) => ({ lane, cell })),
+      }
+    }
+    if (!options.length) break
+    cells.push(options[0])
+    field = take(cells)
+  }
+  return { ...field, cells, options: [] as CellChoice[] }
 }
 export function roleBadges(a: Action | undefined, path: number[], next: number[], fixed: boolean) {
   const badges = new Map<number, string>()

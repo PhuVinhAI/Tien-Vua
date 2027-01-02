@@ -23,6 +23,7 @@ import SwimWake from '../src/features/duel/fields/SwimWake.vue'
 import WorldInfo from '../src/features/duel/WorldInfo.vue'
 import StormBackdrop from '../src/features/duel/weather/StormBackdrop.vue'
 import { weatherOf } from '../src/core/weather.ts'
+import { markColor, relayMark } from '../src/core/tuSac.ts'
 
 const left = ref<Profile>('XP'),
   right = ref<Profile>('LT')
@@ -48,6 +49,15 @@ const options = computed(() => E.legal(current.value))
 const effects = computed(() => snapshots.value.at(-1)?.notes ?? [])
 const fields = computed(() => activeFields(current.value))
 const boardSides = [0, 1] as const
+const relayLabels = computed(() => {
+  const state = visible.value
+  const labels = new Map<number, string>()
+  for (const owner of boardSides) {
+    const mark = relayMark(state, owner)
+    if (mark) labels.set(mark.lane, 'Dấu ' + side(owner) + ' · ' + E.colours[markColor(mark)])
+  }
+  return labels
+})
 const sideFields = computed(() =>
   boardSides.map((t) => fields.value.filter((field) => coversSide(field, t))),
 )
@@ -74,6 +84,9 @@ const fixedTeams = computed(() =>
     'lt-hold',
     'tc-counter',
     'tc-hold',
+    'ts-relay',
+    'ts-recover',
+    'ts-mandate',
     'lh-flood',
     'pb-storm',
     'pb-recall',
@@ -93,6 +106,10 @@ function reset() {
   }
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
   if (preset.value === 'ts-missing') left.value = 'TS'
+  if (['ts-relay', 'ts-recover', 'ts-mandate'].includes(preset.value)) {
+    left.value = 'TS'
+    right.value = 'HT'
+  }
   if (preset.value === 'ht-rescue' || preset.value === 'ht-retreat') left.value = 'HT'
   if (preset.value === 'ht-rescue') right.value = 'TC'
   if (preset.value === 'ht-retreat') right.value = 'XP'
@@ -245,6 +262,7 @@ function save() {
                 }}
               </strong>
               <span>{{ where(current.men[i].p) }} · {{ current.men[i].n }} Lực</span>
+              <b v-if="relayLabels.has(i)" class="studio-relay">{{ relayLabels.get(i) }}</b>
               <div class="track">
                 <i v-for="n in 5" :key="n" :class="{ on: n - 1 === current.men[i].p }">
                   <SwimWake
@@ -262,8 +280,8 @@ function save() {
           <button @click="save">Xuất thế cờ</button>
         </div>
         <p>
-          Góc nhìn chỉ che tên quân trên cầu. Nhật ký và tệp xuất chứa dữ liệu giả lập của cả hai
-          phe.
+          Góc nhìn che tên quân và dấu chuyền trên cầu. Nhật ký và tệp xuất dùng dữ liệu giả lập của
+          hai phe.
         </p>
         <StormBackdrop v-if="weatherOf(current) === 'storm'" />
       </section>

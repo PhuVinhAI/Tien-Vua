@@ -609,160 +609,202 @@
     "kind": "deck",
     "name": "Tứ Sắc",
     "style": "vexillum",
-    "tagline": "Kỳ Vương · 3 tướng",
+    "tagline": "Dấu chuyền · Đổi màu ô",
     "members": [
       {
         "id": "TS-V",
         "name": "Kỳ Vương",
         "king": true,
-        "role": "Điều quân theo màu ô",
+        "role": "Nối đòn",
         "skills": [
           {
             "type": "I",
-            "name": "Phất hiệu",
-            "brief": "Tiến 1 để ghép màu ô · Nhận 1 Lực",
+            "name": "Phất Hiệu",
+            "brief": "Tiến 1 · +1 Lực · giữ kín Vua",
+            "text": "Cho quân đã chọn tiến 1 rồi nhận 1 Lực. Có thể chọn chính Vua mà vẫn giữ kín nguồn. Lệnh Cú chính giữ nguyên.",
             "cost": 0,
-            "text": "Chọn một quân nhà có thể tiến 1 bước trên cầu để đứng cùng màu ô với ít nhất một quân nhà khác. Cho quân đã chọn tiến 1 bước rồi nhận 1 Lực."
+            "when": "Chọn quân nhà ở ô 0–3 có ô kế cùng màu một quân nhà khác, tính cả gốc."
           },
           {
-            "type": "U",
-            "name": "Điểm sắc",
-            "brief": "Ép lộ rồi đẩy 1 bước",
+            "type": "X",
+            "name": "Điểm Sắc",
+            "brief": "Đẩy 1 · tìm màu đáp",
+            "text": "Đẩy địch đã chọn 1 bước. Màu đáp có quân nhà giữ thì ghi dấu chuyền.",
             "cost": 1,
-            "text": "Khi đến quyền trong lượt mình, chọn một địch cùng màu ô với Vua. Ép lộ rồi đẩy địch đó 1 bước. Trong lượt địch, được khai khi đúng một tướng nhà ở Vực hoặc đã trục xuất và có quân nhà trên cầu vừa bị đẩy trong đợt này, chưa di chuyển thêm."
+            "when": "Vua ngoài gốc. Địch ở ô 0–3 cùng màu ô với Vua."
           },
           {
             "type": "X",
-            "name": "Hợp kỳ",
-            "brief": "Đồng minh +1 Lực · Đẩy địch 2",
-            "cost": 2,
-            "text": "Chọn một đồng minh và một địch đều đứng cùng màu ô với Vua. Cho đồng minh 1 Lực rồi đẩy địch 2 bước."
+            "name": "Tiếp Kỳ",
+            "brief": "Nối · đẩy 2 · cấp 1 Lực",
+            "text": "Chọn đồng minh trước, rồi chọn địch chịu đẩy. Tiêu dấu và lượt Nối khi khai. Đẩy địch 2 bước. Nếu thực sự trúng và ván còn tiếp, đồng minh nhận 1 Lực.",
+            "cost": 1,
+            "when": "Có dấu chuyền, một đồng minh dưới 3 Lực giữ màu dấu và một địch khác quân mang dấu đứng ngoài gốc trên màu đó."
           },
           {
             "type": "X",
-            "name": "Song tuyến",
-            "brief": "Hai màu khác nhau · Đẩy mỗi địch 2",
+            "name": "Chẻ Sắc",
+            "brief": "Đẩy hai màu · mỗi đích 1",
+            "text": "Chọn hai địch, đẩy mỗi quân 1 bước theo thứ tự màu cầu.",
             "cost": 2,
-            "text": "Chọn hai địch đứng trên hai màu ô khác nhau. Mỗi màu đó phải có quân nhà đứng trên cầu. Đẩy mỗi địch đã chọn 2 bước."
+            "when": "Hai địch ngoài gốc ở hai màu khác nhau mà nhà đang giữ."
           },
           {
             "type": "B",
-            "name": "Tứ kỳ khai trận",
-            "brief": "Bốn màu đẩy mọi địch 2 · Ba màu đẩy địch trùng màu 1",
+            "name": "Tứ Kỳ Khai Trận",
+            "brief": "Bốn màu đẩy 2 đích · ba màu đẩy 1 đích",
+            "text": "Đủ bốn màu thì chọn hai địch trên hai màu khác nhau và đẩy mỗi quân 2 bước. Còn ba màu thì chọn một địch và đẩy 1 bước.",
             "cost": 3,
-            "text": "Cần ít nhất hai quân nhà ngoài gốc. Bốn quân đứng trên bốn màu ô khác nhau thì đẩy mọi địch trên cầu 2 bước. Nếu chỉ còn đúng ba quân nhà trên cầu và mỗi quân giữ một màu khác nhau, đẩy 1 bước mỗi địch đang đứng trên một trong ba màu đó. Cần ít nhất một đích."
+            "when": "Còn ba hoặc bốn quân nhà trên cầu, mỗi quân một màu. Ít nhất hai quân ngoài gốc. Có đủ địch ngoài gốc trên các màu nhà đang giữ."
           }
+        ],
+        "traits": [
+          "Cấp Lực",
+          "Dấu chuyền"
         ]
       },
       {
         "id": "TS-D",
         "name": "Thợ dệt",
         "king": false,
-        "role": "Gom và tách màu ô",
+        "role": "Mở thế",
         "skills": [
           {
             "type": "A",
-            "name": "Nhuộm cờ",
-            "brief": "Đặt bạn cùng màu ô · Bạn +1 Lực",
+            "name": "Nhuộm Cờ",
+            "brief": "Dời đồng minh 1 ô · +1 Lực",
+            "text": "Chọn đồng minh và ô đáp. Dời đúng một ô rồi cho đồng minh 1 Lực.",
             "cost": 0,
-            "text": "Chọn một đồng minh khác màu ô với bản thân. Đặt đồng minh vào ô 1–4 trên cầu của họ có cùng màu ô với bản thân rồi cho họ 1 Lực."
+            "when": "Đồng minh khác màu có thể dời một bước tới ô 1–4 cùng màu Thợ dệt. Xét cả nguồn ở gốc.",
+            "reveal": {
+              "type": "L",
+              "name": "Khâu Mối",
+              "brief": "Tách màu · Thợ dệt +1 Lực",
+              "text": "Dời đồng minh đúng một bước tới màu chưa có quân nhà ngoài gốc. Thợ dệt nhận 1 Lực.",
+              "cost": 0,
+              "when": "Vừa lộ trên cầu. Đồng minh ngoài gốc cùng màu với Thợ dệt có ô kế hoặc ô trước ở 1–4 trên màu trống."
+            }
           },
           {
             "type": "U",
-            "name": "Rút chỉ",
-            "brief": "Bạn lùi 1 và nhận 1 Lực",
+            "name": "Rút Chỉ",
+            "brief": "Đồng minh lùi 1 · +1 Lực",
+            "text": "Lùi đồng minh đã chọn một bước rồi cấp 1 Lực nếu còn chỗ.",
             "cost": 1,
-            "text": "Chọn một đồng minh ngoài gốc đứng cùng màu ô với bản thân và chưa đủ 3 Lực. Cho họ lùi 1 bước rồi nhận 1 Lực."
+            "when": "Thợ dệt ngoài gốc và có đồng minh cùng màu ở ô 2–4."
           },
           {
             "type": "X",
-            "name": "Dệt lối",
-            "brief": "Sang màu còn thiếu · Bạn +1 Lực",
+            "name": "Dệt Lối",
+            "brief": "Dời 1 ô tới màu trống · đồng minh +1 Lực",
+            "text": "Chọn đồng minh rồi ô tiến hoặc lùi. Dời quân và cấp 1 Lực cho quân đó.",
             "cost": 1,
-            "text": "Chọn một đồng minh đi 1 bước trên cầu tới màu ô chưa có quân nhà. Có thể tiến, hoặc lùi nếu đồng minh đang cùng màu ô với Thợ dệt. Sau khi đi, đồng minh nhận 1 Lực."
+            "when": "Có đồng minh dời được một bước tới ô 1–4 trên màu chưa có quân nhà ngoài gốc."
           },
           {
             "type": "X",
-            "name": "Thu lụa",
-            "brief": "Cặp cùng màu về gốc · Mỗi quân +1 Lực",
+            "name": "Thu Lụa",
+            "brief": "Rút một hoặc hai cánh khỏi mép",
+            "text": "Lùi mỗi quân một bước theo thứ tự chọn. Quân chọn trước nhận 1 Lực nếu chỉ mình giữ màu mới.",
             "cost": 2,
-            "text": "Chọn hai quân nhà ngoài gốc có cùng màu ô, có thể gồm bản thân. Đưa cả hai về gốc rồi cho mỗi quân 1 Lực."
+            "when": "Chọn một hay hai quân nhà ở ô 3–4. Hai quân phải khác màu ô."
           }
+        ],
+        "traits": [
+          "Đổi màu ô",
+          "Cấp Lực"
         ]
       },
       {
         "id": "TS-X",
         "name": "Xạ kỳ",
         "king": false,
-        "role": "Bắn đón màu ô",
+        "role": "Chốt đòn",
         "skills": [
           {
             "type": "S",
-            "name": "Đón gió",
-            "brief": "Địch vừa bị đẩy · Đẩy thêm 1, nhận 1 Lực",
+            "name": "Đón Gió",
+            "brief": "Tiến vào màu dấu · Xạ kỳ +1 Lực",
+            "text": "Xạ kỳ tiến một bước rồi nhận 1 Lực. Giữ dấu cho đòn Nối.",
             "cost": 0,
-            "text": "Chọn một địch vừa bị đẩy trong đợt này, chưa di chuyển thêm và đang cùng màu ô với bản thân. Đẩy địch đó 1 bước rồi bản thân nhận 1 Lực."
+            "when": "Có dấu chuyền của phe nhà. Ô kế trên cầu Xạ kỳ mang màu dấu."
           },
           {
             "type": "X",
-            "name": "Canh sắc",
-            "brief": "Đến ô trùng màu với địch",
+            "name": "Tên Mồi",
+            "brief": "Đẩy 1 để tạo dấu chuyền",
+            "text": "Đẩy địch 1 bước. Ghi dấu chuyền khi địch đến ô đáp hợp lệ.",
             "cost": 1,
-            "text": "Chọn một địch khác màu ô với bản thân. Đặt bản thân vào ô 1–4 trên cầu của mình có cùng màu ô với địch đó."
+            "when": "Xạ kỳ ngoài gốc. Địch ở ô 0–3 cùng màu Xạ kỳ, và ô địch sắp tới có màu nhà đang giữ."
           },
           {
             "type": "X",
-            "name": "Xuyên sắc",
-            "brief": "Trùng màu ô · Đẩy 3 bước",
+            "name": "Xuyên Sắc",
+            "brief": "Nối cùng màu · đẩy 2",
+            "text": "Tiêu dấu và lượt Nối khi khai. Đẩy địch đã chọn 2 bước.",
             "cost": 2,
-            "text": "Chọn một địch có cùng màu ô với bản thân. Đẩy địch đó 3 bước."
+            "when": "Xạ kỳ giữ màu dấu. Có địch khác quân mang dấu ở ngoài gốc trên màu đó."
           },
           {
             "type": "X",
-            "name": "Liên tiễn",
-            "brief": "Địch đầu +2 · Địch ở màu đáp +3",
+            "name": "Liên Tiễn",
+            "brief": "Nối · đẩy đích đầu 1, đích sau 2",
+            "text": "Chọn đích đầu rồi một địch ngoài gốc khác ở màu đích đầu sẽ tới sau một bước. Cả hai khác quân mang dấu. Tiêu dấu khi khai. Đẩy đích đầu 1, rồi đẩy đích sau 2 nếu đích đầu tới đúng ô và ván còn tiếp.",
             "cost": 2,
-            "text": "Chọn một địch ở ô 0–2 cùng màu ô với bản thân và một địch khác đứng trên màu ô mà địch đầu sẽ đến nếu tiến 2 bước. Đẩy địch đầu 2 bước và địch kia 3 bước."
+            "when": "Xạ kỳ giữ màu dấu hoặc màu liền trước. Đích đầu ngoài gốc ở ô 1–3, cùng màu dấu và khác quân mang dấu."
           }
+        ],
+        "traits": [
+          "Dấu chuyền",
+          "Ép Ấn"
         ]
       },
       {
         "id": "TS-H",
         "name": "Kỳ vệ",
         "king": false,
-        "role": "Cứu viện và phản đẩy",
+        "role": "Giữ thế",
         "skills": [
           {
             "type": "N",
-            "name": "Che cờ",
-            "brief": "Chặn chiêu nhắm bạn cùng màu ô",
+            "name": "Che Cờ",
+            "brief": "Lộ và chặn đòn đẩy thường",
+            "text": "Chọn đồng minh trong các đích chịu đẩy. Chặn toàn bộ chiêu.",
             "cost": 0,
-            "text": "Khi chiêu địch nhắm đẩy một đồng minh đứng cùng màu ô với bản thân, chọn đồng minh đó. Chặn toàn bộ chiêu."
+            "when": "Kỳ vệ ẩn ngoài gốc. Chiêu đẩy thường nhắm ít nhất một đồng minh ngoài gốc cùng màu."
           },
           {
             "type": "X",
-            "name": "Tiếp viện",
-            "brief": "Bản thân tiến 1 · Bạn +1 Lực",
+            "name": "Đón Cờ",
+            "brief": "Tiến vào màu đồng minh · đồng minh +1 Lực",
+            "text": "Chọn đồng minh. Kỳ vệ tiến một bước rồi cho đồng minh 1 Lực nếu còn chỗ.",
             "cost": 0,
-            "text": "Chọn một đồng minh chưa đủ 3 Lực có màu ô trùng với ô ngay trước bản thân. Bản thân tiến 1 bước trên cầu, đồng minh nhận 1 Lực."
+            "when": "Ô kế trong 1–4 của Kỳ vệ cùng màu với đồng minh ngoài gốc."
           },
           {
             "type": "C",
-            "name": "Ứng viện",
-            "brief": "Chặn đẩy đơn · Đến màu ô của bạn",
+            "name": "Ứng Cờ",
+            "brief": "Chặn đẩy đơn · Kỳ vệ dời 1 ô",
+            "text": "Chọn đồng minh bị nhắm và ô đáp của Kỳ vệ. Chặn toàn bộ đòn rồi dời Kỳ vệ.",
             "cost": 1,
-            "text": "Khi chiêu địch chỉ nhắm đẩy một đồng minh khác màu ô với bản thân, chặn chiêu. Đặt bản thân vào ô 1–4 có cùng màu ô với đồng minh đó."
+            "when": "Chiêu thường đẩy đúng một đồng minh ở ô 2–4 khác màu Kỳ vệ. Kỳ vệ có thể dời một bước vào ô 1–4 cùng màu."
           },
           {
             "type": "U",
-            "name": "Dội cờ",
-            "brief": "Đẩy địch đối diện đồng minh 3 bước",
+            "name": "Dội Cờ",
+            "brief": "Quân vừa bị đẩy lùi 1 · +1 Lực",
+            "text": "Lùi đồng minh đó một bước rồi cho 1 Lực.",
             "cost": 2,
-            "text": "Chọn một đồng minh vừa bị đẩy trong đợt này, chưa di chuyển thêm, đang cùng màu ô với bản thân và có địch đối diện. Đẩy địch đối diện đồng minh ấy 3 bước."
+            "when": "Đồng minh ở ô 2–4 cùng màu Kỳ vệ ngoài gốc. Quân đó vừa thực sự bị Cú chính hoặc chiêu địch đẩy trong đợt này và chưa đổi ô thêm."
           }
+        ],
+        "traits": [
+          "Chặn đẩy",
+          "Rút quân"
         ]
       }
-    ]
+    ],
+    "plan": "Giữ màu địch sắp tới, tạo dấu rồi chuyển đòn sang quân khác cùng màu."
   },
   {
     "id": "HT",

@@ -2,6 +2,8 @@ import type { ComputedRef, Ref } from 'vue'
 import type { State } from '../../core/model.ts'
 import { formById } from '../../core/promotion'
 import { markedGate, siegeAt, tcForms, threeGates } from '../../core/thuThanh'
+import { tsForms } from '../../core/tuSac'
+import { colors } from '../../domain/catalog'
 import { royalSkillLabels } from '../../domain/types'
 import passiveMark from '../../assets/thanh-tinh.svg'
 import lawMark from '../../assets/than-luat.svg'
@@ -97,6 +99,23 @@ export function publicPieceEffects(state: State, lane: number): PieceBadge[] {
       ],
     })
   }
+  if (man.form === tsForms.divine && man.f && state.won < 0) {
+    const proof = state.tsMandate?.lane === lane ? state.tsMandate : undefined
+    const named = (color?: number) => (color === undefined ? 'Chưa Nối' : colors[color])
+    effects.push({
+      id: 'ts-mandate',
+      label: 'Khép Phổ',
+      icon: lawMark,
+      public: true,
+      tone: 'benefit',
+      description:
+        'Trong lượt đã bắt đầu ở dạng Tán Kỳ Vương, Nối thành công trên hai màu khác nhau ở hai đợt.',
+      facts: [
+        { label: 'Trước Cú chính', value: named(proof?.pre) },
+        { label: 'Sau Cú chính', value: named(proof?.post) },
+      ],
+    })
+  }
   return effects.concat(presentPiece(state, lane)?.effects ?? [])
 }
 
@@ -110,10 +129,13 @@ export function publicRoyalSkills(state: State, lane: number): RoyalPieceSkills 
   const cards: RoyalPieceSkills = {}
   for (const { id } of royalMarks) {
     const data = form.royalSkills[id]
-    const supplied =
-      id === 'passive' &&
-      (form.id === tcForms.holy || form.id === tcForms.divine) &&
-      (state.tcSupply ?? 0) & (1 << (lane >> 2))
+    const supply =
+      form.id === tsForms.holy || form.id === tsForms.divine
+        ? state.tsSupply
+        : form.id === tcForms.holy || form.id === tcForms.divine
+          ? state.tcSupply
+          : undefined
+    const supplied = id === 'passive' && (supply ?? 0) & (1 << (lane >> 2))
     const card = royalFormCard(
       id,
       supplied && data ? { ...data, when: data.when + ' Phe đã nhận Lực trong lượt này.' } : data,

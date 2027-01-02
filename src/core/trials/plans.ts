@@ -1,5 +1,5 @@
 import { sideOf, type Action, type Side, type State } from '../model.ts'
-import { tileColor } from '../orders.ts'
+import { signalPlan, signalShape } from '../signalStrategy.ts'
 import { lienTranPlan, lienTranShape } from '../lienTranStrategy.ts'
 import { inWatchRange, markedGate, watchEnemy } from '../thuThanh.ts'
 import type { TrialId } from './encounters.ts'
@@ -22,13 +22,6 @@ const force = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.n 
 const row = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.p ?? 6
 const onBridge = (p: number) => p < 5
 const allies = (s: State, side: Side) => s.men.slice(4 * side, 4 * side + 4)
-
-function colors(s: State, side: Side) {
-  const occupied = new Set<number>()
-  for (const [i, man] of allies(s, side).entries())
-    if (onBridge(man.p)) occupied.add(tileColor(i, man.p))
-  return occupied.size
-}
 
 function archer(s: State, side: Side) {
   const bow = lane(s, side, 'TC-C')
@@ -116,8 +109,9 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.65,
     seal: 0.97,
     reply: 0.17,
-    casts: { 'TS-V:0': 8, 'TS-D:0': 9, 'TS-D:2': 6, 'TS-X:0': 8, 'TS-X:2': 11 },
-    position: (s, t) => colors(s, t) * 7 + force(s, t, 'TS-X') * 7,
+    casts: { 'TS-V:0': 8, 'TS-D:0': 9, 'TS-D:0L': 8, 'TS-X:1': 10, 'TS-X:2': 11 },
+    position: (s, t) => signalShape(s, t) + force(s, t, 'TS-X') * 7,
+    move: (s, a) => signalPlan(s, a, s.at),
   },
   'keo-trieu': {
     order: 0.4,
@@ -138,15 +132,18 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.85,
     seal: 1.1,
     reply: 0.28,
-    casts: { 'TS-V:0': 11, 'TS-V:2': 8, 'TS-V:4': 25, 'TS-D:2': 8, 'TS-H:1': 9 },
-    position: (s, t) => colors(s, t) * (s.ult[t] ? 2 : 16) + force(s, t, 'TS-V') * 10,
+    casts: { 'TS-V:0': 9, 'TS-V:2': 11, 'TS-V:4': 18, 'TS-A:0': 16, 'TS-B:2': 18 },
+    position: (s, t) => signalShape(s, t) + force(s, t, 'TS-V') * 10,
+    move: (s, a) => signalPlan(s, a, s.at),
   },
   'che-co': {
     order: 0.55,
     seal: 1.29,
     reply: 0.22,
-    casts: { 'TS-V:1': 16, 'TS-H:0': 14, 'TS-H:2': 14, 'TS-H:3': 13 },
-    position: (s, t) => (onBridge(row(s, t, 'TS-H')) ? 10 * force(s, t, 'TS-H') : 0),
+    casts: { 'TS-H:0': 14, 'TS-H:2': 14, 'TS-H:3': 13, 'TS-H-VS:4': 21 },
+    position: (s, t) =>
+      signalShape(s, t) + (onBridge(row(s, t, 'TS-H')) ? 10 * force(s, t, 'TS-H') : 0),
+    move: (s, a) => signalPlan(s, a, s.at),
   },
   'song-nguoc': {
     order: 0.53,
@@ -214,8 +211,9 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.77,
     seal: 1.14,
     reply: 0.36,
-    casts: { 'LT-C:0': 11, 'TS-D:2': 10, 'TS-X:2': 12, 'TS-V:4': 24 },
-    position: (s, t) => colors(s, t) * (s.ult[t] ? 3 : 13) + force(s, t, 'TS-X') * 8,
+    casts: { 'LT-C:0': 11, 'TS-D:2': 10, 'TS-X:1': 11, 'TS-X:2': 12, 'TS-V:2': 10 },
+    position: (s, t) => signalShape(s, t) + force(s, t, 'TS-X') * 8,
+    move: (s, a) => signalPlan(s, a, s.at),
   },
   'doi-duong': {
     order: 0.97,

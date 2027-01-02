@@ -24,6 +24,8 @@ import SwimBadge from './fields/SwimBadge.vue'
 import SwimWake from './fields/SwimWake.vue'
 import { activeFields, coversSide, terrainOf } from '../../core/fieldEffects'
 import type { Side } from '../../core/model'
+import { markColor, publicRelay, relayMark } from '../../core/tuSac'
+import type { CellChoice } from './targeting'
 import '../../ui/promotionName.css'
 const p = defineProps<{
   t: Side
@@ -32,6 +34,7 @@ const p = defineProps<{
   guided?: boolean
   turn?: { yours: boolean; label: string }
   viewer?: number
+  relayViewer?: number
   match: Match
   s: State
   ready: number[]
@@ -39,6 +42,7 @@ const p = defineProps<{
   picks: number[]
   badges: Map<number, string>
   landings: Map<number, number>
+  cellOptions?: CellChoice[]
   steps: Extract<Action, { kind: 'move' }>[]
   hit: number[]
   focus?: number
@@ -57,6 +61,7 @@ const emit = defineEmits<{
   inspect: [number]
   info: [number]
   step: [number, number]
+  'cell-choice': [number, number]
   effects: [i: number, id?: string]
 }>()
 // Every legal destination has a single distance from its current square.
@@ -70,11 +75,25 @@ function landing(i: number, j: number) {
   return n > 0 && moves.value[i] & (1 << n) ? n : 0
 }
 function position(i: number, j: number) {
+  if (choiceAt(i, j)) {
+    emit('cell-choice', i, j)
+    return
+  }
   const a = landing(i, j)
   if (a) emit('step', i, a)
   else if (j === p.s.men[i].p) inspectRoad(i)
   else emit('inspect', i)
 }
+const choiceAt = (i: number, j: number) =>
+  p.cellOptions?.some(({ lane, cell }) => lane === i && cell === j)
+const signal = computed(() => {
+  const owner = (1 - p.t) as Side
+  if ((p.relayViewer ?? p.viewer ?? p.match.me) !== owner && !publicRelay(p.s.men, owner)) return
+  const mark = relayMark(p.s, owner)
+  if (!mark) return
+  const hue = markColor(mark)
+  return { ...mark, hue, label: 'Dấu ' + sides[owner] + ' · ' + colors[hue] }
+})
 function inspectRoad(i: number) {
   if (!p.targeting && i >> 2 !== p.match.me && effectsAt(i)?.length) emit('effects', i)
   else emit('inspect', i)
@@ -148,6 +167,9 @@ const infoLabel = (i: number) =>
       <span class="dv-level-tag" v-else-if="!guided && !cue?.tag && bot">
         {{ levelNames[bot.difficulty] }}
       </span>
+      <span v-if="signal" class="relay-summary" :style="{ color: inks[signal.hue] }">
+        {{ signal.label }}
+      </span>
       <span class="dd-rule"></span>
       <span
         v-if="
@@ -194,6 +216,8 @@ const infoLabel = (i: number) =>
           pinned(i),
           s.phase,
           badges.get(i),
+          signal?.lane === i ? signal.label : undefined,
+          cellOptions,
           ready.includes(i),
           targets.includes(i),
           picks.indexOf(i),
@@ -264,7 +288,11 @@ const infoLabel = (i: number) =>
           </span>
           <span v-if="s.men[i].p <= 4" class="dv-piece-meta">
             <span class="dv-pos">{{ zones[s.men[i].p] }}</span>
-            <RoleLabel v-if="seen(i)" :role="activeUnit(s, i).role" compact />
+            <RoleLabel
+              v-if="seen(i)"
+              :role="(formById(presentPiece(s, i)?.formId) ?? activeUnit(s, i)).role"
+              compact
+            />
           </span>
         </button>
         <button
@@ -279,6 +307,7 @@ const infoLabel = (i: number) =>
               label(i),
               pinned(i) ? marker(i) : '',
               badges.get(i),
+              signal?.lane === i ? signal.label : '',
               name(i),
               effectLabels(i),
               zones[s.men[i].p],
@@ -315,6 +344,7 @@ const infoLabel = (i: number) =>
               'dv-here': s.men[i].p === j,
               'has-step': landing(i, j),
               'ghost-step': landings.get(i) === j,
+              'cast-cell-option': choiceAt(i, j),
             }"
             @click.stop="position(i, j)"
             :style="{
@@ -324,6 +354,7 @@ const infoLabel = (i: number) =>
           >
             <i>{{ j }}</i>
             <span v-if="landing(i, j)" class="step-mark">+{{ landing(i, j) }}</span>
+            <span v-else-if="choiceAt(i, j)" class="step-mark">{{ j }}</span>
             <span v-else-if="landings.get(i) === j" class="step-ghost">
               <Icon name="target" :size="17" />
               {{ j }}
@@ -339,6 +370,14 @@ const infoLabel = (i: number) =>
             />
             <SwimWake v-if="swimmer === i && s.men[i].p === j" :still="lite" />
             <StormWake v-if="gusting?.includes(i) && s.men[i].p === j" />
+            <span
+              v-if="signal?.lane === i && signal.position === j"
+              class="relay-flag"
+              :title="signal.label"
+              :aria-label="signal.label"
+            >
+              <Icon name="target" :size="14" />
+            </span>
             <SwimBadge
               v-if="s.men[i].swam && s.men[i].p === j"
               class="step-swim-mark"
@@ -376,6 +415,30 @@ const infoLabel = (i: number) =>
 </template>
 
 <style scoped>
+.cast-cell-option {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--tile);
+}
+.relay-summary {
+  font-size: clamp(10px, 1.1vw, 13px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.relay-flag {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  display: grid;
+  place-items: center;
+  width: clamp(16px, 1.7vw, 22px);
+  aspect-ratio: 1;
+  border: 1px solid var(--tile);
+  border-radius: 4px;
+  background: #19243a;
+  color: var(--tile);
+  z-index: 4;
+  pointer-events: none;
+}
 .dv-bridge .dv-unit strong[data-form-rank] {
   white-space: normal;
   text-wrap: balance;

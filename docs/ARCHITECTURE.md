@@ -42,6 +42,8 @@ Với Liên Trận, `lienTran.ts` dùng vị trí công khai để xét cặp ng
 
 Với Thủ Thành, `thuThanh.ts` dùng chung vị trí công khai để xét Cửa gác, tầm bắn, Thăng Vị và Luật Chuyển Ca. Bộ luật ghi mốc rút và mốc bị địch đẩy theo lần đổi ô thực tế. Sau chiêu nhà, Hậu Tuyến xét các mốc vừa tạo để cấp Lực tối đa một lần mỗi phe mỗi lượt. Mốc Tam Môn xét từ đầu lượt địch, mất ngay khi một cửa bị phá dù được dựng lại. `legal` và `step` dùng cùng tập Cú chính. Mốc công khai và kết quả Khóa Tam Môn đi cùng trạng thái PvP và từng nhịp replay.
 
+Với Tứ Sắc, `tuSac.ts` dùng vị trí để xét màu giữ, dấu chuyền và Luật Hồi Kỳ. `engine.ts` tiêu dấu khi khai Nối, ghi màu cho Khép Phổ và xét Tiếng Cờ sau khi đích B thực sự bị đẩy. Hạn dấu và quyền Nối theo đợt. Hạn Tiếng Cờ và mốc Khép Phổ theo lượt. Dự báo lệnh lấy cùng đích chịu đẩy với Cú chính. `projectRelay` lọc dấu theo ghế và khán giả trước khi gửi trạng thái và từng nhịp PvP. Replay lưu dấu cùng ô và trạng thái lộ để sân áp dụng lại quyền xem. [Ca Tứ Sắc](QA.md#thử-luật-và-ván-lưu)
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

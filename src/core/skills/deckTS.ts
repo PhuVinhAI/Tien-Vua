@@ -1,64 +1,204 @@
-import { flagSquare, tileColor } from '../orders.ts'
-import { palette, sameShade, shade, spreadColors } from '../tileFormation.ts'
+import type { CastAction } from '../model.ts'
+import { tileColor } from '../orders.ts'
 import { subsets } from '../promotion.ts'
-import type { Man } from '../model.ts'
-import { other, pairs, blockOnly, pushAllTwo } from './shared.ts'
+import {
+  followingColor,
+  guarding,
+  guards,
+  heldColors,
+  markColor,
+  onColor,
+  oneStepCells,
+  relayMark,
+  relayTargets,
+} from '../tuSac.ts'
+import { blockOnly, pushTwo } from './shared.ts'
 import type { SkillRule, SkillTable, TargetContext } from './types.ts'
 
-const justPushed = (direction: Man['d']) => direction === 'hit' || direction === 'pushed'
-export const canRespondWithDiemSac = (
-  friendly: readonly number[],
-  men: readonly Pick<Man, 'd'>[],
-) => friendly.length === 3 && friendly.some((i) => justPushed(men[i].d))
-export const crossFire =
-  (count: 2 | 3): SkillRule['targets'] =>
-  ({ pos, friendly, enemies, add }) => {
-    const colors = palette(pos, friendly)
-    const covered = enemies.filter((k) => colors.has(shade(pos, k)))
-    for (const line of subsets(covered, count))
-      if (palette(pos, line).size === count) add(line, line)
-  }
-type Volley = 'TS-V:4' | 'TS-B:4'
-export function colorVolleySteps(code: Volley, pos: (i: number) => number, home: number[]) {
-  const fullSteps = code === 'TS-V:4' ? 2 : 3
-  return home.filter((i) => pos(i) < 5).length === 3 ? fullSteps - 1 : fullSteps
+export const pushOne: SkillRule['resolve'] = ({ x, push }) => {
+  push(x, 1)
 }
-export function colorVolley(code: Volley): SkillRule {
+export const ownColor = ({ caster, pos }: TargetContext) => tileColor(caster, pos(caster))
+export const markOf = ({ state, team }: TargetContext) => relayMark(state, team)
+const shadeOf = (c: TargetContext, i: number) => tileColor(i, c.pos(i))
+
+export function hitOnColors(c: TargetContext, counts: number[]) {
+  const colors = heldColors(c.pos, c.friendly)
+  const enemies = c.advanced.filter((i) => colors.has(shadeOf(c, i)))
+  for (const count of counts)
+    for (const list of subsets(enemies, count))
+      if (heldColors(c.pos, list).size === count) c.add(list, list)
+}
+export function rainbow(c: TargetContext, minimum: number) {
+  return (
+    c.friendly.length >= minimum &&
+    new Set(c.friendly.map((i) => shadeOf(c, i))).size === c.friendly.length
+  )
+}
+export function kingOpener(c: TargetContext, acrossColor: boolean) {
+  if (!guarding(c.actor.p)) return
+  const source = ownColor(c)
+  const next = followingColor(source)
+  const extra = acrossColor && guards(c.pos, c.allies, next)
+  c.push(
+    c.enemies.filter(
+      (i) => c.pos(i) <= 3 && (shadeOf(c, i) === source || (extra && shadeOf(c, i) === next)),
+    ),
+  )
+}
+export function archerOpener(c: TargetContext, wide: boolean) {
+  if (!guarding(c.actor.p)) return
+  const colors = heldColors(c.pos, c.friendly)
+  const source = ownColor(c)
+  c.push(
+    c.enemies.filter(
+      (i) =>
+        c.pos(i) <= 3 &&
+        (wide ? colors.has(shadeOf(c, i)) : shadeOf(c, i) === source) &&
+        colors.has(tileColor(i, c.pos(i) + 1)),
+    ),
+  )
+}
+
+export function relaySupply(scope: 'color' | 'next' | 'all'): SkillRule {
   return {
-    targets({ pos, friendly, enemies, add }) {
-      const colors = spreadColors(pos, friendly, code === 'TS-B:4' ? 'all' : 2, 3)
-      if (!colors) return
-      const hits = enemies.filter((i) => colors.has(shade(pos, i)))
-      if (hits.length) add(hits, hits)
+    relayTarget: (a) => a.a[1],
+    targets(c) {
+      const mark = markOf(c)!
+      const color = markColor(mark)
+      const allies = c.allies.filter(
+        (i) =>
+          c.low(i) &&
+          guarding(c.pos(i)) &&
+          (scope === 'all' ||
+            shadeOf(c, i) === color ||
+            (scope === 'next' && shadeOf(c, i) === followingColor(color))),
+      )
+      for (const ally of allies)
+        for (const target of relayTargets(c.men, mark)) c.add([ally, target], [target])
     },
-    resolve({ pos, caster, own, multi }) {
-      multi(colorVolleySteps(code, pos, own(caster)))
+    resolve({ x, y, pos, push, force }) {
+      const before = pos(y)
+      if (push(y, 2) || pos(y) !== before) force(x, 1)
     },
   }
 }
-function intoEmptyColor({ pos, friendly, allies }: TargetContext, step: 1 | -1) {
-  const colors = palette(pos, friendly)
-  return allies.filter((i) => {
-    const dest = pos(i) + step
-    return dest >= 0 && dest <= 4 && !colors.has(tileColor(i, dest))
-  })
+
+const firstTarget = (action: CastAction) => action.a[0]
+export function sighted(c: TargetContext, adjacent: boolean) {
+  const mark = markOf(c)!
+  const color = markColor(mark)
+  return guarding(c.actor.p) &&
+    (ownColor(c) === color || (adjacent && followingColor(ownColor(c)) === color))
+    ? relayTargets(c.men, mark)
+    : []
 }
-export const fillColor =
-  (step: 1 | -1): SkillRule['targets'] =>
-  (ctx) =>
-    ctx.one(intoEmptyColor(ctx, step))
-const followColor: SkillRule['resolve'] = ({ caster, x, pos, move }) => {
-  move(caster, flagSquare(caster, shade(pos, x)))
+export function followArrow(extra: 2 | 3): SkillRule {
+  return {
+    relayTarget: firstTarget,
+    targets(c) {
+      const mark = markOf(c)!
+      for (const target of sighted(c, true)) {
+        if (c.pos(target) === 4) continue
+        const landing = tileColor(target, c.pos(target) + 1)
+        for (const next of c.advanced)
+          if (next !== mark.lane && next !== target && shadeOf(c, next) === landing)
+            c.add([target, next], [target, next])
+      }
+    },
+    resolve({ x, y, pos, push }) {
+      const landing = pos(x) + 1
+      push(x, 1)
+      if (pos(x) === landing) push(y, extra)
+    },
+  }
 }
+
+export function tintCells(
+  c: TargetContext,
+  existing: 'same' | 'blank' | 'either',
+  matching = false,
+) {
+  const color = ownColor(c)
+  const colors = heldColors(c.pos, c.friendly)
+  for (const i of c.allies) {
+    const shade = shadeOf(c, i)
+    if (matching && (!guarding(c.pos(i)) || shade !== color)) continue
+    if (existing === 'same' && shade === color) continue
+    for (const cell of oneStepCells(c.pos(i))) {
+      const destination = tileColor(i, cell)
+      if (
+        (existing !== 'blank' &&
+          destination === color &&
+          (existing === 'same' || guarding(c.actor.p))) ||
+        (existing !== 'same' && !colors.has(destination))
+      )
+        c.add([i], [], undefined, [cell])
+    }
+  }
+}
+export function tintMove(target: 'caster' | 'ally'): SkillRule['resolve'] {
+  return ({ action, x, caster, move, force }) => {
+    move(x, action.cells![0])
+    force(target === 'caster' ? caster : x, 1)
+  }
+}
+export const drawThread: SkillRule['resolve'] = ({ x, pos, move, force }) => {
+  move(x, pos(x) - 1)
+  force(x, 1)
+}
+export function gatherRibbons(minimum: number, both: boolean): SkillRule {
+  return {
+    targets(c) {
+      const forward = c.friendly.filter((i) => c.pos(i) >= minimum)
+      c.one(forward)
+      for (const first of forward)
+        for (const second of forward)
+          if (shadeOf(c, first) !== shadeOf(c, second)) c.add([first, second])
+    },
+    resolve({ caster, list, pos, move, force, own }) {
+      for (const i of list) move(i, pos(i) - 1)
+      for (const i of both ? list : list.slice(0, 1))
+        if (!own(caster).some((j) => j !== i && onColor(pos, j, tileColor(i, pos(i))))) force(i, 1)
+    },
+  }
+}
+export function guardedHits(c: TargetContext, count: number, royal = false) {
+  const hits = c.pending?.hits ?? []
+  if ((!royal && c.pending?.b === 4) || hits.length > count) return []
+  return hits.filter((i) => c.allies.includes(i))
+}
+export function guardCells(c: TargetContext, ally: number, hold: boolean) {
+  const cells = oneStepCells(c.actor.p)
+  if (hold && guarding(c.actor.p)) cells.unshift(c.actor.p)
+  return cells.filter((p) => tileColor(c.caster, p) === shadeOf(c, ally))
+}
+export function coverStep(wide: boolean): SkillRule {
+  return {
+    targets(c) {
+      for (const i of guardedHits(c, wide ? 2 : 1)) {
+        if (c.pos(i) < 2 || (!wide && ownColor(c) === shadeOf(c, i))) continue
+        for (const cell of guardCells(c, i, wide)) c.add([i], [], undefined, [cell])
+      }
+    },
+    resolve({ caster, action, move }) {
+      move(caster, action.cells![0])
+    },
+  }
+}
+export const recoveringAllies = (c: TargetContext) =>
+  guarding(c.actor.p)
+    ? c.allies.filter((i) => c.pos(i) >= 2 && onColor(c.pos, i, ownColor(c)) && c.men[i].tsShoved)
+    : []
+
 export const deckTS = {
-  // Kỳ Vương. Public order choices must not depend on the hidden king's lane.
   'TS-V:0': {
     targets({ friendly, pos, one }) {
       one(
         friendly.filter(
           (i) =>
             pos(i) < 4 &&
-            friendly.some((j) => j !== i && shade(pos, j) === tileColor(i, pos(i) + 1)),
+            friendly.some((j) => j !== i && tileColor(j, pos(j)) === tileColor(i, pos(i) + 1)),
         ),
       )
     },
@@ -67,138 +207,63 @@ export const deckTS = {
       force(x, 1)
     },
   },
-  'TS-V:1': {
-    targets({ state, team, friendly, men, enemies, pos, caster, push }) {
-      if (state.who !== team && !canRespondWithDiemSac(friendly, men)) return
-      push(enemies.filter((i) => sameShade(pos, i, caster)))
+  'TS-V:1': { targets: (c) => kingOpener(c, false), resolve: pushOne },
+  'TS-V:2': relaySupply('color'),
+  'TS-V:3': { targets: (c) => hitOnColors(c, [2]), resolve: ({ multi }) => multi(1) },
+  'TS-V:4': {
+    targets(c) {
+      if (rainbow(c, 3) && c.friendly.filter((i) => guarding(c.pos(i))).length >= 2)
+        hitOnColors(c, [c.friendly.length === 4 ? 2 : 1])
     },
-    resolve({ x, expose, push }) {
-      expose(x)
-      push(x, 1)
-    },
+    resolve: ({ hits, multi }) => multi(hits.length),
   },
-  'TS-V:2': {
-    targets({ caster, allies, enemies, pos, add }) {
-      for (const i of allies)
-        if (sameShade(pos, caster, i))
-          for (const j of enemies) if (sameShade(pos, caster, j)) add([i, j], [j])
-    },
-    resolve({ x, y, force, push }) {
-      force(x, 1)
-      push(y, 2)
-    },
-  },
-  'TS-V:3': { targets: crossFire(2), resolve: pushAllTwo },
-  'TS-V:4': colorVolley('TS-V:4'),
-  // Thợ dệt
-  'TS-D:0': {
-    targets({ allies, pos, caster, one }) {
-      one(allies.filter((i) => !sameShade(pos, i, caster)))
-    },
-    resolve({ caster, x, pos, move, force }) {
-      move(x, flagSquare(x, shade(pos, caster)))
-      force(x, 1)
-    },
-  },
+  'TS-D:0': { targets: (c) => tintCells(c, 'same'), resolve: tintMove('ally') },
+  'TS-D:0L': { targets: (c) => tintCells(c, 'blank', true), resolve: tintMove('caster') },
   'TS-D:1': {
-    targets({ allies, caster, pos, low, one }) {
-      one(allies.filter((i) => pos(i) > 0 && low(i) && sameShade(pos, i, caster)))
+    targets(c) {
+      if (guarding(c.actor.p))
+        c.one(c.allies.filter((i) => c.pos(i) >= 2 && onColor(c.pos, i, ownColor(c))))
     },
-    resolve({ x, pos, move, force }) {
-      move(x, pos(x) - 1)
-      force(x, 1)
-    },
+    resolve: drawThread,
   },
-  'TS-D:2': {
-    targets(ctx) {
-      const { caster, pos, one, add } = ctx
-      one(intoEmptyColor(ctx, 1))
-      for (const x of intoEmptyColor(ctx, -1)) if (sameShade(pos, x, caster)) add([x], [], -1)
-    },
-    resolve({ action, x, pos, move, force }) {
-      move(x, pos(x) + (action.distance ?? 1))
-      force(x, 1)
-    },
-  },
-  'TS-D:3': {
-    targets({ friendly, pos, out, add }) {
-      pairs(friendly.filter(out), (x, y) => {
-        if (sameShade(pos, x, y)) add([x, y])
-      })
-    },
-    resolve({ list, move, force }) {
-      for (const x of list) move(x, 0)
-      for (const x of list) force(x, 1)
-    },
-  },
-  // Xạ kỳ
+  'TS-D:2': { targets: (c) => tintCells(c, 'blank'), resolve: tintMove('ally') },
+  'TS-D:3': gatherRibbons(3, false),
   'TS-X:0': {
-    targets({ men, caster, pos, enemies, push }) {
-      push(enemies.filter((i) => justPushed(men[i].d) && sameShade(pos, caster, i)))
+    targets(c) {
+      const mark = markOf(c)
+      const cell = c.actor.p + 1
+      if (mark && guarding(cell) && tileColor(c.caster, cell) === markColor(mark)) c.add()
     },
-    resolve({ caster, x, push, force }) {
-      push(x, 1)
+    resolve({ caster, pos, move, force }) {
+      move(caster, pos(caster) + 1)
       force(caster, 1)
     },
   },
-  'TS-X:1': {
-    targets({ caster, enemies, pos, one }) {
-      one(enemies.filter((i) => !sameShade(pos, caster, i)))
-    },
-    resolve: followColor,
-  },
+  'TS-X:1': { targets: (c) => archerOpener(c, false), resolve: pushOne },
   'TS-X:2': {
-    targets({ caster, enemies, pos, push }) {
-      push(enemies.filter((i) => sameShade(pos, caster, i)))
-    },
-    resolve({ x, push }) {
-      push(x, 3)
-    },
+    relayTarget: firstTarget,
+    targets: (c) => c.push(sighted(c, false)),
+    resolve: pushTwo,
   },
-  'TS-X:3': {
-    targets({ caster, enemies, pos, add }) {
-      for (const i of enemies)
-        if (pos(i) <= 2 && sameShade(pos, caster, i)) {
-          const landing = tileColor(i, pos(i) + 2)
-          for (const j of enemies) if (i !== j && shade(pos, j) === landing) add([i, j], [i, j])
-        }
-    },
-    resolve({ x, multi }) {
-      multi((i) => (i === x ? 2 : 3))
-    },
-  },
-  // Kỳ vệ
+  'TS-X:3': followArrow(2),
   'TS-H:0': {
-    targets({ pending, allies, caster, pos, one }) {
-      one(pending?.hits.filter((i) => allies.includes(i) && sameShade(pos, caster, i)) ?? [])
+    targets(c) {
+      if (guarding(c.actor.p))
+        c.one(guardedHits(c, 4).filter((i) => onColor(c.pos, i, ownColor(c))))
     },
     resolve: blockOnly,
   },
   'TS-H:1': {
-    targets({ caster, allies, low, pos, one }) {
-      if (pos(caster) < 4)
-        one(allies.filter((i) => low(i) && shade(pos, i) === tileColor(caster, pos(caster) + 1)))
+    targets(c) {
+      const next = c.actor.p + 1
+      if (guarding(next))
+        c.one(c.allies.filter((i) => onColor(c.pos, i, tileColor(c.caster, next))))
     },
-    resolve({ x, caster, pos, move, force }) {
+    resolve({ caster, x, pos, move, force }) {
       move(caster, pos(caster) + 1)
       force(x, 1)
     },
   },
-  'TS-H:2': {
-    targets({ caster, pending, allies, pos, add }) {
-      if (pending?.hits.length !== 1) return
-      const x = pending.hits[0]
-      if (allies.includes(x) && !sameShade(pos, x, caster)) add([x])
-    },
-    resolve: followColor,
-  },
-  'TS-H:3': {
-    targets({ men, allies, caster, pos, on, add }) {
-      for (const i of allies)
-        if (justPushed(men[i].d) && sameShade(pos, caster, i) && on(other(i))) add([i], [other(i)])
-    },
-    resolve({ x, push }) {
-      push(other(x), 3)
-    },
-  },
+  'TS-H:2': coverStep(false),
+  'TS-H:3': { targets: (c) => c.one(recoveringAllies(c)), resolve: drawThread },
 } satisfies SkillTable

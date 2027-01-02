@@ -1,5 +1,6 @@
 import catalog from '../../src/data/catalog.json' with { type: 'json' }
 import type { Side, State } from '../../src/core/model.ts'
+import { guarding, guards, markColor } from '../../src/core/tuSac.ts'
 import type { RoyalSkillKind, SkillTheme } from '../../src/domain/types.ts'
 
 export const lanes = ['P1', 'P2', 'P3', 'P4', 'Q1', 'Q2', 'Q3', 'Q4'] as const
@@ -75,6 +76,7 @@ export type Board = {
   clock: number
   reply: boolean
   pass: boolean
+  tsMarks?: State['tsMarks']
 }
 export type Scene = {
   title: string
@@ -427,6 +429,7 @@ export function readStoryboard(raw: unknown): Storyboard {
     'law',
     'passive',
     'pass',
+    'marks',
   ]
   const steps = data.steps.flatMap((raw, index) => {
     const path = `steps[${index}]`
@@ -503,6 +506,26 @@ export function readStoryboard(raw: unknown): Storyboard {
       const at = `${path}.changes.${key}`
       return value === undefined ? piece : pieceState(object(value, at, pieceFields), at, piece)
     })
+    const marks =
+      step.marks === undefined
+        ? board.tsMarks
+        : pair(step.marks, `${path}.marks`, (value, at) => {
+            if (value === null) return null
+            const target = lanes.indexOf(lane(value, at))
+            return { lane: target, position: pieces[target].position }
+          })
+    for (const owner of [0, 1] as const) {
+      const mark = marks?.[owner]
+      if (!mark) continue
+      const from = owner * 4
+      if (
+        mark.lane >> 2 === owner ||
+        !guarding(mark.position) ||
+        pieces[mark.lane].position !== mark.position ||
+        !guards((i) => pieces[i].position, [from, from + 1, from + 2, from + 3], markColor(mark))
+      )
+        fail(`${path}.marks[${owner}]`, 'Chọn địch còn trên ô mang dấu, có quân nhà giữ màu ấy.')
+    }
     const ascending = effects.some((effect) => effect.kind === 'promote')
     if (ascending && !activePromotion)
       fail(`${path}.promotion`, 'Điền lộ trình và điều kiện để mở cửa sổ Thăng Vị.')
@@ -524,6 +547,7 @@ export function readStoryboard(raw: unknown): Storyboard {
     board = {
       ...before,
       pieces,
+      ...(marks?.some(Boolean) ? { tsMarks: marks } : { tsMarks: undefined }),
       seals: step.seals === undefined ? board.seals : readSeals(step.seals, `${path}.seals`),
       winner:
         step.winner === undefined

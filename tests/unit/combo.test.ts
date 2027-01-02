@@ -4,6 +4,9 @@ import type { Action, CastAction, Side, State } from '../../src/core/model'
 
 import { RULES_REVISION } from '../../src/core/skills/types'
 import { E, list } from '../../src/features/duel/match'
+import { relayMark, tsForms } from '../../src/core/tuSac'
+import { decodeReplays, displayBoard, encodeReplays } from '../../src/features/replay/format'
+import { scenario, signalScenario } from '../../studio/scenarios'
 import { apply, create, present, rules } from '../../server/game'
 const assertAction = (a: Action | undefined, label: string) => {
   if (!a) throw Error('Không có nước hợp lệ · ' + label)
@@ -73,60 +76,82 @@ for (const side of [0, 1] as const) {
     delete man(back, 2).tcRetreat
     expect(skills(back, 'TC-V:1')).toHaveLength(0)
   })
-
-  it(seat + ' · Dệt lối tách màu ở mép và giữ được quyền lên Tán Kỳ', () => {
-    const { s, lane, man, aim } = setup('TS', 'XP', '01400123', side)
-    man(s, 0).n = 3
-    man(s, 1).n = man(s, 2).n = 2
-    expect(aim(s, 'TS-X:2', 7)).toBeDefined()
-    const t = ready(s, cast(s, 'TS-D:2', [lane(2)], -1))
-    expect(man(t, 2)).toMatchObject({ p: 3, n: 3, d: 'back' })
-    expect(skills(t, 'TS-V:4')).toHaveLength(1)
-    expect(E.legal(t).some((a) => a.kind === 'promote' && a.form === 'TS-B')).toBe(true)
-    expect(E.legal(t).some((a) => a.kind === 'promote' && a.form === 'TS-A')).toBe(false)
-    const denied = blocked(s, cast(s, 'TS-D:2', [lane(2)], -1))
-    expect(man(denied, 2)).toMatchObject({ p: 4, n: 2 })
-    expect(skills(denied, 'TS-V:4')).toHaveLength(0)
-    expect(aim(denied, 'TS-X:2', 7)).toBeDefined()
-    expect(aim(s, 'TS-D:2', 0)).toBeDefined()
-    const both = setup('TS', 'XP', '10100000', side).s
-    man(both, 1).n = 2
-    const forward = aim(both, 'TS-D:2', 0)
-    const back = cast(both, 'TS-D:2', [lane(0)], -1)
-    expect(E.actionKey(forward)).not.toBe(E.actionKey(back))
-    expect(man(resolve(both, forward), 0).p).toBe(2)
-    expect(man(resolve(both, back), 0).p).toBe(0)
-    man(both, 1).p = 2
-    expect(skills(both, 'TS-D:2').some((a) => a.distance === -1 && a.a?.[0] === lane(0))).toBe(
-      false,
-    )
-    const cluster = setup('TS', 'XP', '10300000', side).s
-    man(cluster, 0).n = 3
-    expect(E.legal(cluster).some((a) => a.kind === 'promote' && a.form === 'TS-A')).toBe(true)
-    expect(aim(cluster, 'TS-V:2', 1, 5)).toBeDefined()
-  })
 }
 
-it('PvP nhận đúng hướng Dệt lối và phát lại với góc nhìn riêng của hai ghế và khán giả', () => {
-  const { s } = setup('TS', 'XP', '10100000', 0)
-  s.men[1].n = 2
+it.each([0, 1] as const)(
+  'PvP phe %i · dấu kín theo từng nhịp, công khai sau khi lộ và giữ trong tệp replay',
+  (side) => {
+    const s = signalScenario('ts-recover', side)
+    const home = side * 4
+    const foe = 4 - home
+    s.phase = 'move'
+    s.men[home + 3].p = 3
+    const room = create('P')
+    room.seats.push({ name: 'Q' })
+    room.first = 0
+    room.game = s
+    const move = rules.legal(s).find((a) => a.kind === 'move' && a.n === 1)!
+    apply(room, side, { op: 'play', key: rules.actionKey(move) })
+    const mark = { lane: foe, position: 2 }
+    const board = (viewer: -1 | Side) => present(room, viewer, 'TEST', 1, 0).battle!
+    for (const viewer of [-1, 0, 1] as const) {
+      const battle = board(viewer)
+      expect(relayMark(battle.s, side)).toEqual(viewer === side ? mark : undefined)
+      expect(
+        battle.events.flatMap((e) => e.frames).every((f) => !f.text.includes('Dấu chuyền')),
+      ).toBe(true)
+    }
+    const a = cast(room.game, 'TS-V:2', [home + 3, foe + 2], undefined, rules)
+    apply(room, side, { op: 'play', key: rules.actionKey(a) })
+    expect(room.game.ask).toBe('block')
+    for (const viewer of [-1, 0, 1] as const) {
+      const battle = board(viewer)
+      expect(battle.s.pending).toMatchObject({ code: 'TS-V:2', relay: mark })
+      expect(relayMark(battle.s, side)).toBeUndefined()
+      for (const f of battle.events.flatMap((e) => e.frames)) {
+        if (viewer !== side && !f.state.men[home].f) {
+          expect(relayMark(f.state, side)).toBeUndefined()
+          expect(f.state.men[home].id).toBe('')
+        }
+      }
+    }
+    apply(room, (1 - side) as Side, { op: 'play', key: rules.actionKey({ kind: 'allow' }) })
+    expect(room.game.men[foe + 2].p).toBe(5)
+    expect(room.tape.every((entry) => entry.before.rulesRevision === RULES_REVISION)).toBe(true)
+    apply(room, (1 - side) as Side, { op: 'resign' })
+    expect(board(-1).replay).toBeUndefined()
+    const archive = decodeReplays(encodeReplays([board(side).replay!]))[0]
+    const markBeat = archive.beats.find((b) => b.board.tsMarks?.[side])
+    expect(markBeat).toBeDefined()
+    const saved = displayBoard(markBeat!.board, archive)
+    expect(relayMark(saved, side)).toEqual(mark)
+    expect(relayMark(E.visible(saved, (1 - side) as Side), side)).toBeUndefined()
+  },
+)
+
+it('PvP xuất chiến thắng Khép Phổ với số Ấn, lệnh và vị trí trước lúc lên', () => {
+  const s = scenario(tsForms.emperor)
   const room = create('P')
   room.seats.push({ name: 'Q' })
   room.first = 0
   room.game = s
-  const a = cast(s, 'TS-D:2', [0], -1)
+  const a = rules.legal(s).find((v) => v.kind === 'promote' && v.form === tsForms.emperor)!
   apply(room, 0, { op: 'play', key: rules.actionKey(a) })
-  expect(room.game!.ask).toBe('block')
-  apply(room, 1, { op: 'play', key: rules.actionKey({ kind: 'allow' }) })
-  expect(room.game!.men[0]).toMatchObject({ p: 0, n: 1, f: false })
-  expect(room.tape.slice(0, 2).map((entry) => entry.before.rulesRevision)).toEqual([
-    RULES_REVISION,
-    RULES_REVISION,
-  ])
-  for (const seat of [-1, 0, 1] as const) {
-    const battle = present(room, seat, 'TEST', 1, 0).battle!
-    const frames = battle.events.flatMap((event) => event.frames)
-    expect(frames.at(-1)!.state.men[0].p).toBe(0)
-    expect(frames.at(-1)!.state.men[0].id).toBe(seat === 0 ? 'TS-V' : '')
+  for (const viewer of [-1, 0, 1] as const) {
+    const battle = present(room, viewer, 'TEST', 1, 0).battle!
+    expect(battle.outcome).toContain('Khép Phổ')
+    expect(battle.s).toMatchObject({
+      won: 0,
+      winReason: 'closePalette',
+      cmd: s.cmd,
+      seals: s.seals,
+    })
+    expect(battle.s.men.map((m) => m.p)).toEqual(s.men.map((m) => m.p))
+    expect(battle.events.flatMap((e) => e.frames).some((f) => f.detail === 'mandate')).toBe(true)
+    if (viewer === -1) expect(battle.replay).toBeUndefined()
+    else {
+      const archive = decodeReplays(encodeReplays([battle.replay!]))[0]
+      expect(archive.beats.at(-1)?.board).toMatchObject({ won: 0, winReason: 'closePalette' })
+    }
   }
 })

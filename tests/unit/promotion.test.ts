@@ -211,21 +211,11 @@ const cases = [
   ['HT-B:2', '10400030', '10300050'],
   ['HT-B:3', '10500030', '10500050'],
   ['HT-B:4', '10200020', '10200050'],
-  ['TS-A:0', '10000000', '10000000'],
-  ['TS-A:1', '10000000', '10001000'],
-  ['TS-A:2', '10000000', '10000200'],
-  ['TS-A:3', '10001000', '10003200'],
-  ['TS-A:4', '10300000', '00303330'],
-  ['TS-B:0', '11110000', '11110000'],
-  ['TS-B:1', '01000000', '00000000'],
-  ['TS-B:2', '11000000', '11000000'],
-  ['TS-B:3', '00000000', '00002220'],
-  ['TS-B:4', '11110000', '11113333'],
 ]
-it('Mỗi chiêu của các nhánh trước Lam Hải có một thế kiểm tra riêng', () => {
+it('Mỗi chiêu của các nhánh Hồi Triều có một thế kiểm tra riêng', () => {
   expect(cases.map(([code]) => code).sort()).toEqual(
     branches
-      .filter((f) => ['HT', 'TS'].includes(f.set))
+      .filter((f) => f.set === 'HT')
       .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
       .sort(),
   )
@@ -251,9 +241,8 @@ it.each(cases)(
     if (['HT-A:2', 'HT-B:1', 'HT-B:4'].includes(code)) s.men[2].rescue = 'fresh'
     if (f.skills[+b].type === 'C') {
       s.who = 1
-      const target = code === 'TS-B:2' ? 0 : 1
       s.ask = 'block'
-      s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [target ^ 4], hits: [target] }
+      s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [5], hits: [1] }
     }
     const action = choice(s, code)
     const originalState = JSON.stringify(s)

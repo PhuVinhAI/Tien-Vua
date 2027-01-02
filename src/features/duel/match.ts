@@ -3,10 +3,11 @@ import type { Difficulty } from '../../core/difficulty'
 import type { TrialId } from '../../core/trials/encounters'
 import { isProfile, type BotProfile } from '../../core/strategies'
 import { createArena } from '../../core/engine.ts'
-import { castSkill, castStepText, type CastAction, type EffectDetail } from '../../core/model.ts'
+import { castSkill, type CastAction, type EffectDetail } from '../../core/model.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 import { formById } from '../../core/promotion'
-import { nextCommand, flagSquare, tileColor } from '../../core/orders.ts'
+import { tileColor } from '../../core/orders.ts'
+import { placementLane, relayCommand } from '../../core/tuSac.ts'
 import { terrainOf } from '../../core/fieldEffects.ts'
 import { sideOf } from '../../core/model.ts'
 import type { TurnRecord } from './recording'
@@ -161,7 +162,7 @@ export function caption(s: State, me: number, a: Action) {
     return (
       (end > 4 ? 'Rơi' : 'Đến ô ' + end) +
       ' · Lệnh sau → ' +
-      orderLabel(nextCommand(s.who, a.i, a.n, end))
+      orderLabel(relayCommand(s, s.who, a.i, a.n))
     )
   }
   if (a.kind === 'promote') return formById(a.form)!.name + ' · ' + label(a.i)
@@ -171,6 +172,14 @@ export function caption(s: State, me: number, a: Action) {
 }
 
 // Preserve the roles of different targets and any distance chosen by the caster.
+export function castCells(a: CastAction) {
+  return a.cells
+    ?.map((cell, n) => {
+      const lane = placementLane(a, n)
+      return label(lane) + ' → ô ' + cell + ' ' + colors[tileColor(lane, cell)]
+    })
+    .join(' · ')
+}
 export function specificCaption(s: State, a: CastAction) {
   const [x, y] = a.a
   const mark = label
@@ -259,28 +268,25 @@ export function specificCaption(s: State, a: CastAction) {
     case 'HT-B:4':
       return 'Theo ' + mark(x) + ' · Đẩy ' + mark(x ^ 4)
     case 'TS-V:2':
-      return mark(x) + ' +1 Lực · Đẩy ' + mark(y) + ' 2 bước'
+    case 'TS-A:2':
+    case 'TS-B:2':
+      return 'Đẩy ' + mark(y) + ' 2 bước · ' + mark(x) + ' +1 Lực nếu đòn trúng'
     case 'TS-X:3':
-      return mark(x) + ' +2 · ' + mark(y) + ' +3'
-    case 'TS-X:1':
-    case 'TS-D:0': {
-      const source = a.code === 'TS-X:1' ? x : a.i
-      const who = a.code === 'TS-X:1' ? a.i : x
-      const hue = tileColor(source, s.men[source].p)
-      return mark(who) + ' → ' + colors[hue] + ' · Ô ' + flagSquare(who, hue)
-    }
-    case 'TS-D:2':
-      return mark(x) + ' · ' + castStepText(a) + ' · +1 Lực'
+    case 'TS-X-VS:3':
+      return mark(x) + ' +1 · Sau đó ' + mark(y) + (a.code === 'TS-X:3' ? ' +2' : ' +3')
+    case 'TS-X-VS:4':
+      return mark(x) + ' +3 · ' + mark(y) + ' +2'
     case 'TS-H:3':
-      return 'Phản đòn cho ' + mark(x) + ' · Đẩy ' + mark(x ^ 4) + ' 3 bước'
+      return 'Lùi ' + mark(x) + ' 1 bước · +1 Lực'
     case 'TS-H:0':
     case 'TS-H:2':
-    case 'TS-B:2':
+    case 'TS-H-VS:2':
+    case 'TS-H-VS:4':
       return 'Bảo vệ ' + mark(x)
     case 'TS-A:4':
-      return 'Vua về gốc · Đẩy ' + tags(a.hits)
+      return mark(x) + ' +3 rồi ' + mark(y) + ' +1'
     case 'TS-B:0':
-      return 'Đếm màu ô phe nhà'
+      return x == null ? 'Vua +1 Lực' : 'Vua và ' + mark(x) + ' mỗi quân +1 Lực nếu còn chỗ'
     case 'TC-V:2':
     case 'TC-V:4':
     case 'TC-A:2':

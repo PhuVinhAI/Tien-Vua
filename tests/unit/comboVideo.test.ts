@@ -7,7 +7,13 @@ import thienMenh from '../../studio/combo/examples/xung-phong-thien-menh.json'
 import thanLuat from '../../studio/combo/examples/xung-phong-than-luat.json'
 import khepTran from '../../studio/combo/examples/lien-tran/khep-tran.json'
 import moThe from '../../studio/combo/examples/xung-phong-mo-the.json'
+import chuyenCo from '../../studio/combo/examples/tu-sac/chuyen-co.json'
+import noiLai from '../../studio/combo/examples/tu-sac/noi-lai.json'
+import khepPho from '../../studio/combo/examples/tu-sac/khep-pho.json'
 import { nextCommand } from '../../src/core/orders.ts'
+import type { State } from '../../src/core/model'
+import { tsForms } from '../../src/core/tuSac'
+import { engine, signalScenario } from '../../studio/scenarios'
 import { xpForms } from '../../src/core/xungPhong'
 import Arena from '../../src/features/duel/Arena.vue'
 import RoyalPieceBadges from '../../src/features/duel/RoyalPieceBadges.vue'
@@ -48,6 +54,98 @@ async function click(selector: string) {
   control?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   await nextTick()
 }
+
+for (const [preset, data] of [
+  ['ts-relay', chuyenCo],
+  ['ts-recover', noiLai],
+  ['ts-mandate', khepPho],
+] as const) {
+  it('Kịch bản ' + preset + ' khớp thế và dấu chuyền khi đi bằng luật game', () => {
+    const { scenes } = readStoryboard(data)
+    let state = signalScenario(preset)
+    const check = (s: State, title: string) => {
+      const scene = scenes.find((scene) => scene.title === title)!
+      expect(
+        scene.after.pieces.map(({ id, position, force, revealed }) => [
+          id,
+          position,
+          force,
+          revealed,
+        ]),
+      ).toEqual(s.men.map(({ id, p, n, f }) => [id, p, n, f]))
+      expect(scene.after.tsMarks).toEqual(s.tsMarks)
+      expect(scene.after.seals).toEqual(s.seals)
+      expect(scene.after.winner).toBe(s.won)
+      expect(scene.after.turn).toBe(s.turn)
+      expect(scene.after.side).toBe(s.who)
+      expect(typeof scene.after.order === 'string' ? lanes.indexOf(scene.after.order) : -1).toBe(
+        s.cmd,
+      )
+    }
+    const action = (code: string, targets: number[] = [], cells?: number[]) => {
+      const legal = engine
+        .legal(state)
+        .find((a) =>
+          a.kind === 'cast'
+            ? a.code === code && a.a.join() === targets.join() && a.cells?.join() === cells?.join()
+            : a.kind === code || (a.kind === 'promote' && a.form === code),
+        )
+      if (!legal) throw Error(code + ' · ' + targets)
+      state = engine.step(state, legal)
+    }
+    const cast = (code: string, targets: number[], cells?: number[]) => {
+      action(code, targets, cells)
+      action('allow')
+    }
+    check(state, scenes[0].title)
+    if (preset === 'ts-relay') {
+      cast('TS-V:0', [0])
+      action('pass')
+      cast('TS-D:0', [2], [1])
+    } else if (preset === 'ts-recover') {
+      action('TS-D:0', [2], [1])
+      action('decree')
+      check(state, 'Q dùng Kháng Chỉ')
+      cast('TS-D:0L', [3], [3])
+    } else {
+      cast('TS-X-VS:1', [5])
+      check(state, 'Dấu chuyền Xanh nhạt')
+      action('pass')
+      cast('TS-X-VS:2', [4])
+      check(state, 'Nhận 1 Lực')
+    }
+    action('pass')
+    action('pass')
+    const n = preset === 'ts-mandate' ? 2 : 1
+    const main = engine.legal(state).find((a) => a.kind === 'move' && a.n === n)!
+    state = engine.step(state, main)
+    check(state, 'Cú chính +' + n)
+    if (preset === 'ts-mandate') {
+      cast('TS-B:2', [1, 6])
+      action('pass')
+      cast('TS-B:0', [2])
+      action('pass')
+      action(tsForms.emperor)
+    } else {
+      if (preset === 'ts-relay') cast('TS-X:2', [7])
+      else cast('TS-V:2', [3, 6])
+      action('pass')
+      action('pass')
+    }
+    check(state, scenes.at(-1)!.title)
+  })
+}
+
+it('Cảnh Tứ Sắc hiện dấu trên ô đáp và xóa lúc khai Tiếp Kỳ', async () => {
+  const show = await mount(noiLai)
+  await show('Cú chính +1')
+  const flag = () => document.querySelector('[data-lane="4"] .dv-step.dv-here .relay-flag')
+  expect(flag()?.getAttribute('aria-label')).toBe('Dấu P · Xanh dương')
+  await show('Đọc · Tiếp Kỳ')
+  expect(flag()).toBeTruthy()
+  await show('Tiếp Kỳ')
+  expect(flag()).toBeNull()
+})
 
 it('Lấy Đà cấp một Lực tại ô 1 sau khi Mở Cầu', async () => {
   const show = await mount(moThe)

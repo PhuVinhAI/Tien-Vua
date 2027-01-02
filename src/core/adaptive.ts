@@ -2,7 +2,7 @@
 // positions and events, without assuming which colour or slot holds a role.
 import type { Engine } from './engine.ts'
 import type { Action, Side, State } from './model.ts'
-import { signalValue } from './signalStrategy.ts'
+import { signalPlan, signalShape } from './signalStrategy.ts'
 import { tidePlan, tideValue } from './tideStrategy.ts'
 import { lamHaiPlan, lamHaiValue } from './lamHaiStrategy.ts'
 import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
@@ -26,13 +26,15 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       const xp = xungPhongPlan(s, a, cards)
       const lt = lienTranPlan(s, a, t)
       const tc = thuThanhPlan(s, a, t, cards)
-      if (a.kind !== 'cast') return xp + lt + tc
+      const ts = signalPlan(s, a, t)
+      if (a.kind !== 'cast') return xp + lt + tc + ts
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
         xp +
         lt +
         tc +
+        ts +
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
@@ -42,10 +44,8 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       )
     },
     shape(s, t) {
-      const home = indices[t],
-        away = indices[1 - t]
-      let v = 0
-      for (const i of home) if (s.men[i].id.startsWith('TS-')) v += signalValue(s, i, home, away)
+      const home = indices[t]
+      let v = signalShape(s, t)
       if (s.teams[t].some((id) => id.startsWith('HT-'))) v += tideValue(s, home)
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
@@ -97,10 +97,11 @@ export function* partnerPlays(
   const origin = first.kind === 'cast' ? first.i : -2
   for (const a of E.legal(s)) {
     if (a.kind !== 'cast' || existing.has(E.actionKey(a))) continue
-    if (a.i === origin) continue
+    if (a.i === origin && !a.relay) continue
     // A Vương Lệnh has no public source lane. Do not mistake the same
     // king's other skill for a different unit.
-    if (first.kind === 'cast' && a.code.split(':')[0] === first.code.split(':')[0]) continue
+    if (first.kind === 'cast' && !a.relay && a.code.split(':')[0] === first.code.split(':')[0])
+      continue
     yield { before: s, action: a, risk }
   }
 }

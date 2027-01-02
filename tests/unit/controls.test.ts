@@ -749,29 +749,28 @@ it.each(['Đấu máy', 'PvP'])('%s · Rút Về Cửa chọn cầu và lùi đ�
   expect(m.playing).toBeUndefined()
 })
 
-it.each(['Đấu máy', 'PvP'])('%s · Dệt lối chọn riêng ô tiến và ô lùi', async (mode) => {
+it.each(['Đấu máy', 'PvP'])('%s · Dệt Lối chọn một trong hai ô trống', async (mode) => {
   const m = game('open')
   m.s = initial('TS', 'XP')
   Object.assign(m.s, { phase: 'pre', at: 0, cmd: 0 })
-  m.s.men[0].p = 1
+  m.s.men[0].p = 2
   m.s.men[1].n = 2
-  m.s.men[2].p = 1
   if (mode === 'PvP') await mountOnline(m)
   else await mount(m)
   await tap('[data-lane="1"] .dv-road')
   await useSkill('.quick-rune:nth-child(3)')
   await tap('[data-lane="0"] .dv-road')
-  expect(text('.spell-effect')).toContain('Chọn tiến hay lùi')
+  expect(text('.spell-effect')).toContain('Chọn ô đáp')
   expect(get('.tray-commit')).toBeNull()
-  await tap('.distance[aria-label="Tiến 1 bước"]')
-  expect(text('.spell-effect')).toContain('Ô 2 Xanh dương')
-  expect(get('.distance[aria-pressed="true"]')?.getAttribute('aria-label')).toBe('Tiến 1 bước')
-  await tap('.distance[aria-label="Lùi 1 bước"]')
-  expect(text('.spell-effect')).toContain('Ô 0 Vàng')
-  expect(get('.distance[aria-pressed="true"]')?.getAttribute('aria-label')).toBe('Lùi 1 bước')
+  await tap('.distance[aria-label$="Ô 3 Hồng"]')
+  expect(text('.spell-effect')).toContain('ô 3 Hồng')
+  await tap('.tray-back')
+  expect(get('.tray-commit')).toBeNull()
+  await tap('.distance[aria-label$="Ô 1 Xanh nhạt"]')
+  expect(text('.spell-effect')).toContain('ô 1 Xanh nhạt')
   expect(get('.tray-commit')).toBeTruthy()
   await tap('.tray-close')
-  expect(m.s.men[0].p).toBe(1)
+  expect(m.s.men[0].p).toBe(2)
 })
 
 for (const mode of ['Đấu máy', 'PvP']) {

@@ -23,7 +23,7 @@ export interface Strategy {
 export function createProfiles({ cards, indices }: Engine): Record<Profile, Strategy> {
   // Each general evaluates different future formations, and orders its own tactical lines.
   const generals: Record<Profile, Strategy> = {
-    TS: signalStrategy(indices),
+    TS: signalStrategy(),
     HT: tideStrategy(indices),
     LH: lamHaiStrategy(indices),
     PB: phucBaoStrategy({ cards, indices }),

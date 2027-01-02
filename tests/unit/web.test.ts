@@ -1011,7 +1011,7 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     roster.origin = search.origin = land
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
     expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(
-      ['Fulminia', 'Vitrea', 'Vigilia'].includes(land) ? 26 : 10,
+      land === 'Aestuaria' ? 10 : 26,
     )
   }
   for (const region of realms.flatMap((w) => w.regions))
@@ -1027,7 +1027,20 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
   search.set = 'TS'
   expect(
     new Set(skillRows.value.filter(({ u }) => u.id.startsWith('TS-')).map(({ u }) => u.name)),
-  ).toEqual(new Set(['Kỳ Vương', 'Thợ dệt', 'Xạ kỳ', 'Kỳ vệ', 'Tụ Kỳ Vương', 'Tán Kỳ Vương']))
+  ).toEqual(
+    new Set([
+      'Kỳ Vương',
+      'Thợ dệt',
+      'Xạ kỳ',
+      'Kỳ vệ',
+      'Tụ Kỳ Vương',
+      'Tán Kỳ Vương',
+      'Tứ Sắc Đế',
+      'Cẩm Kỳ',
+      'Liên Vũ',
+      'Hộ Sắc',
+    ]),
+  )
   search.origin = 'Vitrea'
   expect(skillRows.value).toHaveLength(0)
   roster.origin = ''
@@ -1107,7 +1120,7 @@ it('Tìm bộ, quân và chiêu theo quốc gia Vexillia', async () => {
   await searchTeam('serica')
   expect(all('.draft-piece')).toHaveLength(1)
   await at('.draft-info')
-  expect(all('.profile-tabs button')).toHaveLength(2)
+  expect(all('.profile-tabs button')).toHaveLength(3)
   expect(all('.unit-origin')).toHaveLength(0)
   expect(all('.rune-row button')).toHaveLength(4)
   await click('Mô tả', '.profile-tabs button')

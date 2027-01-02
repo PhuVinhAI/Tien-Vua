@@ -2,7 +2,8 @@ import { branches, formById } from '../src/core/promotion.ts'
 import { xpForms } from '../src/core/xungPhong.ts'
 import { closingFormation, ltForms } from '../src/core/lienTran.ts'
 import { tcForms } from '../src/core/thuThanh.ts'
-import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
+import { afterFall, choiceSide } from '../src/core/orders.ts'
+import { relayCommand, tsForms } from '../src/core/tuSac.ts'
 import { castSkill, castStepText, opposite } from '../src/core/model.ts'
 import { raiseField } from '../src/core/fieldEffects.ts'
 import sets from '../src/data/catalog.json' with { type: 'json' }
@@ -26,6 +27,9 @@ export const presets = [
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
+  { id: 'ts-relay', name: 'Tứ Sắc · Chuyền cờ ép Ấn' },
+  { id: 'ts-recover', name: 'Tứ Sắc · Đổi màu sau Kháng Chỉ' },
+  { id: 'ts-mandate', name: 'Tứ Sắc · Khép Phổ' },
   { id: 'ht-rescue', name: 'Hồi Triều · Kéo Thợ lặn' },
   { id: 'ht-retreat', name: 'Hồi Triều · Rút về gốc' },
   { id: 'ht-order', name: 'Hồi Triều · Dẫn triều' },
@@ -43,6 +47,43 @@ export type Preset = (typeof presets)[number]['id']
 export function initial(p: Profile = 'XP', q: Profile = 'LT') {
   const teams = [p, q].map((id) => decks.find((d) => d.id === id)!.members.map((u) => u.id))
   return engine.init(teams, teams.flat())
+}
+
+export function signalScenario(id: 'ts-relay' | 'ts-recover' | 'ts-mandate', owner: Side = 0) {
+  const s = owner === 0 ? initial('TS', 'HT') : initial('HT', 'TS')
+  const home = 4 * owner
+  const foe = 4 * opposite(owner)
+  const king = s.men[foe]
+  s.men.splice(foe, 4, ...s.men.slice(foe + 1, foe + 4), king)
+  const actual = (i: number) => i ^ home
+  const layout = {
+    'ts-relay': [1, 2, 0, 2, 2, 2, 0, 4],
+    'ts-recover': [1, 2, 0, 4, 1, 2, 4, 0],
+    'ts-mandate': [2, 2, 2, 2, 1, 3, 4, 1],
+  }[id]
+  Object.assign(s, {
+    turn: id === 'ts-relay' ? 5 : id === 'ts-recover' ? 7 : 13,
+    who: owner,
+    at: owner,
+    phase: 'pre',
+    cmd: actual(id === 'ts-mandate' ? 7 : 4),
+  })
+  layout.forEach((pos, i) => {
+    s.men[actual(i)].p = pos
+  })
+  s.seals[opposite(owner)] = 2
+  if (id === 'ts-relay') {
+    s.men[actual(2)].n = 1
+    s.men[actual(7)].n = 1
+  } else if (id === 'ts-recover') s.men[home].n = 2
+  else {
+    s.seals[owner] = 2
+    for (const i of [0, 1, 2, 3]) Object.assign(s.men[actual(i)], { f: true, known: true })
+    Object.assign(s.men[home], { form: tsForms.divine, n: 2 })
+    Object.assign(s.men[actual(2)], { form: tsForms.archer, n: 3 })
+    s.tsMandate = { lane: home }
+  }
+  return s
 }
 
 export function wallScenario(id: 'tc-counter' | 'tc-hold', owner: Side = 0): State {
@@ -121,6 +162,7 @@ export function stormRecallScenario(owner: Side = 0): State {
   return s
 }
 export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): State {
+  if (id === 'ts-relay' || id === 'ts-recover' || id === 'ts-mandate') return signalScenario(id)
   if (id === 'lh-flood') return floodScenario()
   if (id === 'pb-storm') return stormScenario()
   if (id === 'pb-recall') return stormRecallScenario()
@@ -231,8 +273,12 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       [tcForms.guard]: [2, 2, 1, 0, 0, 0, 0, 0],
       [tcForms.archer]: [2, 1, 1, 0, 0, 3, 0, 0],
       [tcForms.herald]: [2, 1, 0, 2, 0, 3, 0, 0],
-      'TS-A': [1, 0, 3, 0, 1, 1, 2, 3],
-      'TS-B': [1, 1, 1, 1, 0, 1, 2, 3],
+      [tsForms.holy]: [1, 0, 3, 0, 1, 4, 2, 3],
+      [tsForms.divine]: [1, 1, 1, 1, 0, 1, 2, 3],
+      [tsForms.emperor]: [2, 2, 2, 2, 4, 4, 5, 3],
+      [tsForms.weaver]: [2, 2, 0, 2, 0, 0, 0, 0],
+      [tsForms.archer]: [0, 2, 1, 2, 3, 2, 1, 0],
+      [tsForms.guard]: [3, 0, 0, 4, 3, 0, 0, 0],
       'HT-A': [1, 3, 5, 1, 1, 0, 3, 0],
       'HT-B': [1, 3, 4, 1, 0, 2, 3, 0],
       'LH-F1': [1, 2, 2, 0, 2, 2, 2, 1],
@@ -274,6 +320,15 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     if (id === tcForms.emperor) {
       s.turn = 11
       s.tcSiege = { lane: 0, turn: 10 }
+    }
+    if (id === tsForms.holy) s.tsMarks = [{ lane: 4, position: 1 }, null]
+    if (id === tsForms.archer) s.tsMarks = [{ lane: 4, position: 3 }, null]
+    if (id === tsForms.divine || id === tsForms.emperor)
+      Object.assign(s.men[2], { form: tsForms.archer, f: true, known: true })
+    if (id === tsForms.emperor) {
+      s.phase = 'post'
+      s.tsMandate = { lane: 0, pre: 1, post: 2 }
+      s.tsRelayed = 1
     }
     if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
     if (id === 'LH-F1' || id === 'PB-F2') raiseField(s, 'flood', 0, 'own', 2)
@@ -340,7 +395,7 @@ export function describe(s: State, a: Action) {
   if (a.kind === 'promote') return 'Thăng Vị · ' + formById(a.form)!.name + ' · ' + from
   if (a.kind === 'cast') {
     const skill = castSkill(engine.cards, a)
-    const distance = castStepText(a)
+    const distance = a.cells ? a.cells.map((cell) => 'Ô ' + cell).join(' → ') : castStepText(a)
     return (
       skill.name +
       (distance ? ' · ' + distance : '') +
@@ -350,7 +405,7 @@ export function describe(s: State, a: Action) {
     )
   }
   if (a.kind === 'move') {
-    const cmd = nextCommand(s.who, a.i, a.n, s.men[a.i].p + a.n)
+    const cmd = relayCommand(s, s.who, a.i, a.n)
     const t = choiceSide(cmd)
     return (
       'Đẩy ' +
@@ -370,7 +425,6 @@ export function describe(s: State, a: Action) {
       allow: 'Cho qua',
       pass: 'Nhường',
       gift: 'Trao Lực',
-      pick: 'Chịu đẩy',
       swim: 'Bơi né',
     }[a.kind] + (from ? ' · ' + from : '')
   )

@@ -2,7 +2,8 @@
 import type { Cue } from '../learn/course'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { castStepText, type State, type Action, type CastAction } from '../../core/model'
-import { by, inks, bname, costText, types } from '../../domain/catalog'
+import { by, colors, inks, label, bname, costText, types } from '../../domain/catalog'
+import { tileColor } from '../../core/orders'
 import { formById, formsOf } from '../../core/promotion'
 import { forecastMove, lockHint } from './prompts'
 import { glyph } from '../../ui/skillGlyph'
@@ -11,7 +12,7 @@ import Commands from './Commands.vue'
 import OrderPreview from './OrderPreview.vue'
 import { quickSkills } from './quickSkills'
 import { activeUnit, caption, titles } from './match'
-import { castChoiceLabel, choiceDistance } from './targeting'
+import { castChoiceLabel, choiceDistance, type CellChoice } from './targeting'
 const p = defineProps<{
   s: State
   guide?: Cue['action']
@@ -26,6 +27,8 @@ const p = defineProps<{
   anchor: number
   docked?: boolean
   fixed?: boolean
+  canUndo?: boolean
+  cellOptions?: CellChoice[]
   effectCount?: number
 }>()
 defineEmits<{
@@ -39,6 +42,7 @@ defineEmits<{
   tv: [branch?: string]
   effects: []
   distance: [n: number]
+  'cell-choice': [lane: number, cell: number]
 }>()
 const unit = computed(() => activeUnit(p.s, p.source))
 const m = computed(() => p.s.men[p.source])
@@ -292,7 +296,7 @@ onBeforeUnmount(() => {
           <button
             v-if="chosen.kind === 'cast'"
             class="tray-back"
-            :disabled="fixed || !path.length"
+            :disabled="canUndo === undefined ? fixed || !path.length : !canUndo"
             @click="$emit('undo')"
           >
             <Icon name="back" :size="16" />
@@ -319,6 +323,19 @@ onBeforeUnmount(() => {
             @click="$emit('distance', a.n)"
           >
             +{{ a.n }}
+          </button>
+        </template>
+        <template v-else-if="cellOptions?.length">
+          <button
+            v-for="{ lane, cell } in cellOptions"
+            :key="cell"
+            class="distance"
+            type="button"
+            :aria-label="label(lane) + ' · Ô ' + cell + ' ' + colors[tileColor(lane, cell)]"
+            @click="$emit('cell-choice', lane, cell)"
+          >
+            {{ cell === s.men[lane].p ? 'Giữ ô' : 'Ô ' + cell }} ·
+            {{ colors[tileColor(lane, cell)] }}
           </button>
         </template>
         <template v-else-if="castDirections.length > 1 && chosen.kind === 'cast'">
@@ -356,15 +373,7 @@ onBeforeUnmount(() => {
           {{ commit }}
         </button>
         <button v-else-if="docked" class="wait-target" disabled>
-          {{
-            chosen.kind === 'move'
-              ? 'Chọn bước'
-              : exact.length > 1
-                ? chosen.code === 'TS-D:2'
-                  ? 'Chọn hướng'
-                  : 'Chọn cự ly'
-                : 'Thi triển'
-          }}
+          {{ chosen.kind === 'move' ? 'Chọn bước' : exact.length > 1 ? 'Chọn cự ly' : 'Thi triển' }}
         </button>
         <span v-else-if="chosen.kind === 'move'" class="select-distance">
           Chạm +1 hoặc +2 trên cầu

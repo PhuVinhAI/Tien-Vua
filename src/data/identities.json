@@ -185,11 +185,11 @@
     "mark": "M5 26h22M8 22l-4-12 8 5 4-11 4 11 8-5-4 12zM16 13l3 4-3 4-3-4z",
     "emblem": "M16 72L9 30l24 14L48 12l15 32 24-14-7 42zM19 82h58M48 34L62 53 48 68 34 53ZM48 35v32M35 53h26",
     "needs": [
-      "Tiến 1 sẽ trùng màu ô với quân nhà khác",
-      "Địch cùng màu ô với Vua",
-      "Đồng minh và địch cùng màu ô với Vua",
-      "Hai màu ô khác nhau đều có quân hai phe",
-      "Mỗi quân trên cầu giữ một màu, còn 3–4 quân và ít nhất 2 quân ngoài gốc. Thiếu tướng thì cần địch trùng màu nhà."
+      "Chọn quân nhà ở ô 0–3 có ô kế cùng màu một quân nhà khác, tính cả gốc.",
+      "Vua ngoài gốc. Địch ở ô 0–3 cùng màu ô với Vua.",
+      "Có dấu chuyền, một đồng minh dưới 3 Lực giữ màu dấu và một địch khác quân mang dấu đứng ngoài gốc trên màu đó.",
+      "Hai địch ngoài gốc ở hai màu khác nhau mà nhà đang giữ.",
+      "Còn ba hoặc bốn quân nhà trên cầu, mỗi quân một màu. Ít nhất hai quân ngoài gốc. Có đủ địch ngoài gốc trên các màu nhà đang giữ."
     ]
   },
   "TS-D": {
@@ -199,11 +199,12 @@
     "mark": "M4 10l12-6 12 6-12 6zM4 16l12 6 12-6M4 22l12 6 12-6M16 4v12",
     "emblem": "M12 27L48 9l36 18-36 18zM12 44l36 18 36-18M12 61l36 18 36-18M48 9v36M28 20l38 18M70 20L31 38",
     "needs": [
-      "Đồng minh khác màu ô với Thợ dệt",
-      "Bạn cùng màu ô, ngoài gốc và thiếu Lực",
-      "Cần bạn có thể tiến hoặc lùi tới màu trống",
-      "Hai quân nhà cùng màu ô, đều ngoài gốc"
-    ]
+      "Đồng minh khác màu có thể dời một bước tới ô 1–4 cùng màu Thợ dệt. Xét cả nguồn ở gốc.",
+      "Thợ dệt ngoài gốc và có đồng minh cùng màu ở ô 2–4.",
+      "Có đồng minh dời được một bước tới ô 1–4 trên màu chưa có quân nhà ngoài gốc.",
+      "Chọn một hay hai quân nhà ở ô 3–4. Hai quân phải khác màu ô."
+    ],
+    "revealNeed": "Vừa lộ trên cầu. Đồng minh ngoài gốc cùng màu với Thợ dệt có ô kế hoặc ô trước ở 1–4 trên màu trống."
   },
   "TS-X": {
     "realName": "Sagitta",
@@ -212,10 +213,10 @@
     "mark": "M5 27L26 6M17 6h9v9M6 7q18 1 19 19L6 7zM5 21v6h6",
     "emblem": "M14 82L80 16M55 16h25v25M16 19Q71 23 77 80ZM14 63v19h19M23 54v19h19",
     "needs": [
-      "Địch vừa bị đẩy đến cùng màu ô",
-      "Địch khác màu ô với Xạ kỳ",
-      "Địch cùng màu ô với Xạ kỳ",
-      "Địch cùng màu ô ở 0–2 và địch ở màu đáp"
+      "Có dấu chuyền của phe nhà. Ô kế trên cầu Xạ kỳ mang màu dấu.",
+      "Xạ kỳ ngoài gốc. Địch ở ô 0–3 cùng màu Xạ kỳ, và ô địch sắp tới có màu nhà đang giữ.",
+      "Xạ kỳ giữ màu dấu. Có địch khác quân mang dấu ở ngoài gốc trên màu đó.",
+      "Xạ kỳ giữ màu dấu hoặc màu liền trước. Đích đầu ngoài gốc ở ô 1–3, cùng màu dấu và khác quân mang dấu."
     ]
   },
   "TS-H": {
@@ -225,32 +226,30 @@
     "mark": "M16 3L28 8v7q0 8-12 14Q4 23 4 15V8zM16 8v15M9 13h14M10 19l6-6 6 6",
     "emblem": "M48 8L82 23v23Q82 69 48 87Q14 69 14 46V23ZM48 21v51M26 38h44M29 56l19-18 19 18",
     "needs": [
-      "Đồng minh cùng màu ô bị nhắm đẩy",
-      "Tiến 1 sẽ trùng màu ô với bạn thiếu Lực",
-      "Đẩy đơn nhắm bạn khác màu ô",
-      "Bạn vừa bị đẩy tới cùng màu ô, có địch đối diện"
+      "Kỳ vệ ẩn ngoài gốc. Chiêu đẩy thường nhắm ít nhất một đồng minh ngoài gốc cùng màu.",
+      "Ô kế trong 1–4 của Kỳ vệ cùng màu với đồng minh ngoài gốc.",
+      "Chiêu thường đẩy đúng một đồng minh ở ô 2–4 khác màu Kỳ vệ. Kỳ vệ có thể dời một bước vào ô 1–4 cùng màu.",
+      "Đồng minh ở ô 2–4 cùng màu Kỳ vệ ngoài gốc. Quân đó vừa thực sự bị Cú chính hoặc chiêu địch đẩy trong đợt này và chưa đổi ô thêm."
     ]
   },
   "TS-A": {
     "formName": "Vexilius Concordis",
-    "emblem": "M48 8v80M20 16l28 11 28-11v34L48 62 20 50ZM9 29v32l29 12M87 29v32L58 73M39 87h18M48 27L36 43l12 18 12-18Z",
     "needs": [
-      "Bạn đứng cùng màu ô với Vua",
-      "Địch tiến 1 tới màu ô của Vua",
-      "Địch và đồng minh cùng màu ô với Vua",
-      "Ít nhất 2 địch cùng màu ô với Vua",
-      "Vua và 2 bạn cùng màu ô, đủ 3 địch đối diện"
+      "Vua ngoài gốc có đồng minh ngoài gốc cùng màu. Ít nhất một người còn chỗ nhận Lực.",
+      "Vua ngoài gốc. Địch ở ô 0–3 cùng màu với Vua.",
+      "Có dấu chuyền và một đồng minh ngoài gốc dưới 3 Lực trên màu dấu hoặc màu liền sau.",
+      "Hai địch ngoài gốc trên hai màu khác nhau đều có quân nhà giữ.",
+      "Vua và một Tướng nhà ngoài gốc cùng màu. Nhà giữ thêm màu liền sau. Mỗi màu có một địch ngoài gốc."
     ]
   },
   "TS-B": {
     "formName": "Vexilius Versicolor",
-    "emblem": "M48 7L62 29 48 43 34 29ZM89 48L67 62 53 48 67 34ZM48 89L34 67 48 53 62 67ZM7 48L29 34 43 48 29 62ZM48 8v20M88 48H68M48 88V68M8 48h20",
     "needs": [
-      "Phe nhà đứng trên ít nhất 3 màu ô",
-      "Đồng minh lùi 1 đến màu phe nhà chưa có",
-      "Đẩy nhắm quân nhà đứng riêng một màu ô",
-      "Ba màu ô khác nhau đều có quân hai phe",
-      "Còn 3–4 quân trên cầu, đều ngoài gốc và khác màu ô. Thiếu tướng thì cần địch trùng màu nhà."
+      "Vua ở ngoài gốc. Nhà giữ ít nhất ba màu và có người nhận Lực.",
+      "Vua ngoài gốc. Địch ô 0–3 cùng màu Vua hoặc ở màu liền sau đang có đồng minh giữ.",
+      "Có dấu chuyền và ít nhất một đồng minh ngoài gốc dưới 3 Lực.",
+      "Có từ hai địch ngoài gốc ở các màu khác nhau mà quân nhà đang giữ.",
+      "Bốn quân nhà trên cầu giữ bốn màu, ít nhất ba ngoài gốc. Có hai địch ngoài gốc khác màu trên các màu nhà giữ."
     ]
   },
   "HT-V": {
@@ -625,6 +624,42 @@
       "Cần một Cửa gác để đổi ca",
       "Cần đồng minh thuộc Cửa mở còn chỗ",
       "Cần một Cửa gác để đổi ca"
+    ]
+  },
+  "TS-V-TD": {
+    "formName": "Vexilius Quadrivexus",
+    "needs": [
+      "Tự khai khi vừa lên Tứ Sắc Đế, trước khi chuyển quyền."
+    ]
+  },
+  "TS-D-VS": {
+    "formName": "Serica Contextrix",
+    "needs": [
+      "Có đồng minh dời một bước tới ô 1–4 cùng màu Cẩm Kỳ ngoài gốc hoặc tới màu trống.",
+      "Đồng minh ở ô 2–4 cùng màu Cẩm Kỳ ngoài gốc hoặc đang giữ màu dấu.",
+      "Hai đồng minh khác nhau, mỗi người có ô đáp cách một bước trong 1–4, trên hai màu trống khác nhau ngay lúc khai.",
+      "Chọn một hoặc hai quân nhà ô 2–4. Hai quân được chọn phải khác màu.",
+      "Hai Tướng nhà ô 1–4 ở khác số ô. Đổi số ô của họ phải giữ ít nhất ba màu nhà ngoài gốc."
+    ]
+  },
+  "TS-X-VS": {
+    "formName": "Sagitta Bicolor",
+    "needs": [
+      "Liên Vũ có thể đứng nguyên hoặc dời một bước trong ô 1–4 tới màu dấu hay màu có đồng minh khác giữ.",
+      "Liên Vũ ngoài gốc. Có địch ô 0–3 mà cả màu hiện tại và màu đáp +1 đều có quân nhà giữ.",
+      "Liên Vũ giữ màu dấu hoặc màu liền trước. Có địch ngoài gốc khác quân mang dấu trên màu dấu.",
+      "Liên Vũ giữ màu dấu hoặc màu liền trước. Đích đầu ở ô 1–3 cùng màu dấu.",
+      "Liên Vũ ngoài gốc. Có địch khác quân mang dấu trên màu dấu và địch khác ở một màu nhà đang giữ."
+    ]
+  },
+  "TS-H-VS": {
+    "formName": "Custos Vexillorum",
+    "needs": [
+      "Có đồng minh ngoài gốc cùng màu Hộ Sắc ở ô hiện tại hay một ô cách đúng một bước trong 1–4.",
+      "Có đồng minh ngoài gốc dưới 3 Lực cùng màu với ô cách Hộ Sắc một bước trong 1–4.",
+      "Chiêu đẩy thường nhắm một hoặc hai đích. Có đồng minh ô 2–4 bị nhắm trên màu Hộ Sắc có thể giữ tại chỗ hoặc dời một ô để tới.",
+      "Đồng minh ô 2–4 vừa bị Cú chính hoặc chiêu địch đẩy, chưa đổi ô và cùng màu Hộ Sắc ngoài gốc.",
+      "Chiêu đẩy nhắm tối đa hai đích. Ít nhất một đích là đồng minh ô 3–4 cùng màu Hộ Sắc ngoài gốc."
     ]
   }
 }

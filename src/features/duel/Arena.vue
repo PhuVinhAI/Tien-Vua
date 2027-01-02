@@ -37,11 +37,12 @@ import {
 } from './prompts'
 import FieldTray from './FieldTray.vue'
 import { casterId, opposite, royalEffect } from '../../core/model'
+import { markColor, onColor } from '../../core/tuSac'
 import {
   roleHint,
   aimOptions,
+  aimCells,
   choiceDistance,
-  narrowAim,
   landings,
   route,
   roleBadges,
@@ -338,6 +339,7 @@ const hand = ref<number>()
 const bookRank = ref(0),
   startForm = ref<string>()
 const path = ref<number[]>([])
+const placed = ref<number[]>([])
 const distance = ref(0)
 const ownKing = computed(() => E.indices[me].find((i) => by(s.value.men[i].id).king)!)
 const sourceFor = (a: Action) => (a.i === -1 ? ownKing.value : a.i)
@@ -363,8 +365,8 @@ const initialAim = computed(() =>
 )
 const field = computed(() =>
   aim.value && selected.value && path.value.length
-    ? narrowAim(initialAim.value.candidates, initialAim.value.sequential, path.value)
-    : initialAim.value,
+    ? aimCells(initialAim.value.candidates, initialAim.value.sequential, path.value, placed.value)
+    : { ...initialAim.value, cells: [], options: [] },
 )
 const target = computed(() => {
   const list = field.value.exact
@@ -377,9 +379,23 @@ const solePath = computed(() => {
   const list = initialAim.value.candidates
   return !!list.length && list.every((v) => String(v.a) === String(list[0].a))
 })
-const badges = computed(() =>
-  roleBadges(target.value ?? selected.value, path.value, field.value.next, solePath.value),
-)
+const relay = computed(() => (aim.value ? selected.value?.relay : undefined))
+const badges = computed(() => {
+  const labels = roleBadges(
+    target.value ?? selected.value,
+    path.value,
+    field.value.next,
+    solePath.value,
+  )
+  const mark = relay.value
+  if (mark) {
+    labels.set(mark.lane, 'Mang dấu')
+    for (const lane of E.indices[me])
+      if (!labels.has(lane) && onColor((i) => s.value.men[i].p, lane, markColor(mark)))
+        labels.set(lane, 'Giữ màu')
+  }
+  return labels
+})
 const highlights = computed(() =>
   aim.value
     ? [...new Set([...path.value, ...field.value.next, ...(target.value?.hits ?? [])])]
@@ -450,8 +466,8 @@ const marks = computed(() => {
 const hint = computed(() => {
   const a = selected.value
   if (!a) return ''
-  if (field.value.exact.length > 1 && !target.value)
-    return a.code === 'TS-D:2' ? 'Chọn tiến hay lùi' : 'Chọn số bước'
+  if (field.value.options.length) return 'Chọn ô đáp sáng trên cầu'
+  if (field.value.exact.length > 1 && !target.value) return 'Chọn số bước'
   if (target.value && a.kind !== 'cast') return 'Xác nhận'
   if (a.kind === 'cast') {
     if (target.value) return field.value.next.length ? 'Có thể chọn thêm' : 'Xác nhận đích'
@@ -504,17 +520,24 @@ function pickLane(i: number) {
   const chosen = selected.value
   if (!chosen) return
   if (solePath.value) return
+  if (field.value.options.length) return
   if (field.value.next.includes(i)) path.value = [...path.value, i]
   else if (path.value.includes(i)) return
   else {
     const start = initialAim.value
-    if (start.next.includes(i)) path.value = [i]
-    else {
+    if (start.next.includes(i)) {
+      path.value = [i]
+      placed.value = []
+    } else {
       say('Chọn một cầu đang sáng.')
       return
     }
   }
   distance.value = 0
+}
+function chooseCell(i: number, cell: number) {
+  if (field.value.options.some((option) => option.lane === i && option.cell === cell))
+    placed.value = [...field.value.cells, cell]
 }
 function chooseStep(i: number, n: number) {
   const a = steps.value.find((v) => v.i === i && v.n === n)
@@ -524,9 +547,20 @@ function chooseStep(i: number, n: number) {
   }
 }
 function undoTarget() {
+  const earlierCells = placed.value.slice(0, -1)
+  if (
+    placed.value.length === path.value.length &&
+    placed.value.length &&
+    aimCells(initialAim.value.candidates, initialAim.value.sequential, path.value, earlierCells)
+      .options.length
+  ) {
+    placed.value = earlierCells
+    return
+  }
   if (solePath.value) return
   distance.value = 0
   path.value = path.value.slice(0, -1)
+  placed.value = placed.value.slice(0, path.value.length)
 }
 function spellState(b: number) {
   return castAt(b) ? '' : lockHint(s.value, index.value, b, canAct.value)
@@ -972,6 +1006,7 @@ function cancel() {
   aim.value = false
   distance.value = 0
   path.value = []
+  placed.value = []
   selected.value = undefined
   dialog.value = ''
 }
@@ -993,6 +1028,7 @@ function pick(a: Action | false | undefined) {
   aim.value = true
   if (a.kind === 'cast') {
     hand.value = sourceFor(a)
+    placed.value = []
     path.value = solePath.value ? [...a.a] : []
   } else path.value = route(a)
 }
@@ -1346,6 +1382,7 @@ function hold() {
             :t="t"
             :match="match"
             :viewer="viewer"
+            :relay-viewer="archive ? me : viewer"
             :cue="cue"
             :guided="guided"
             :turn="bankTurn?.side === t ? bankTurn : undefined"
@@ -1353,6 +1390,7 @@ function hold() {
             :picks="path"
             :badges="badges"
             :landings="marks"
+            :cell-options="field.options"
             :steps="steps"
             :hit="
               script?.reading
@@ -1360,6 +1398,7 @@ function hold() {
                 : (target?.hits ?? s.pending?.hits ?? emptyLanes)
             "
             @step="chooseStep"
+            @cell-choice="chooseCell"
             :targets="highlights"
             :source="
               script?.reading
@@ -1594,6 +1633,8 @@ function hold() {
         :key="aim ? 'dock' : 'menu'"
         :docked="!training && aim"
         :fixed="solePath"
+        :can-undo="!!placed.length || (!solePath && !!path.length)"
+        :cell-options="field.options"
         @detail="detail"
         :s="s"
         :me="me"
@@ -1616,6 +1657,7 @@ function hold() {
         @tv="tree"
         @effects="openEffects(source)"
         @distance="distance = $event"
+        @cell-choice="chooseCell"
       />
       <div
         v-if="

@@ -32,7 +32,7 @@
       "Mỗi lượt có ba phần. Mở đợt chiêu trước cú chính, đẩy chính đúng một lần, mở đợt chiêu sau cú chính. Hai bên thay phiên làm chủ lượt. Lệnh chỉ ra màu và phe của quân phải đẩy, kể cả quân bên kia.",
       "Khi hai bên cùng nhường liên tiếp ở đợt trước, kiểm tra quân nhận lệnh. Nếu hợp lệ, phải đẩy đúng quân đó 1 hoặc 2 bước. Ở ô 4 chỉ đi 1. Vượt ô 4 là rơi. Không thể chặn cú chính.",
       "Nếu quân nhận lệnh không thể đẩy (đang ở Vực, đã trục xuất hoặc bị cấm đẩy), chủ lượt chỉ được chọn một quân hợp lệ của phe đối diện quân đó. Ví dụ, lệnh là Q · Hồng nhưng quân này đang ở Vực thì chọn màu phe P. Nếu Q · Hồng Quy Nguyên kịp trước cú chính thì phải đẩy đúng Q · Hồng.",
-      "Khi có ô đáp, lấy màu lót ở đó làm màu lệnh kế. Đẩy 1 bước thì lệnh thuộc phe người vừa đi. Đẩy 2 bước thì lệnh thuộc phe đối thủ của người vừa đi, kể cả khi đẩy quân bên kia.",
+      "Khi có ô đáp, lấy màu lót ở đó làm màu lệnh kế. Đẩy 1 bước thì lệnh thuộc phe người vừa đi. Đẩy 2 bước thì lệnh thuộc phe đối thủ của người vừa đi, trừ khi Luật Hồi Kỳ áp dụng.",
       "Nếu cú chính làm quân rơi, không có ô đáp. Lượt kế chọn một màu hợp lệ thuộc phe đối diện quân rơi, bất kể ai đẩy và đẩy mấy bước. Quân P rơi thì chọn Q, quân Q rơi thì chọn P. Lệnh này giữ nguyên kể cả khi Vua được Hộ Giá hoặc quân rơi được Quy Nguyên.",
       "Chỉ cú chính đổi lệnh. Kỹ năng làm quân rơi hoặc đổi chỗ đều giữ nguyên lệnh. Ví dụ P đẩy Vàng từ ô 1 đến 3 bằng hai bước, lượt Q nhận lệnh đẩy quân Hồng của Q."
     ],
@@ -108,17 +108,18 @@
     [
       "Quy ước ký hiệu",
       "VL là Vương Lệnh của Vua gốc, miễn phí và giữ kín màu. L0–L3 là các chiêu thường cần tối thiểu 0–3 Lực. Phí thực trả ghi riêng trên thẻ. Khi Vua lên TV1, chiêu đầu tiên chuyển thành L0.",
-      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong, Liên Trận và Thủ Thành dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn lại có thể dùng nhánh như TV1-A và TV1-B.",
+      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong, Liên Trận, Thủ Thành và Tứ Sắc dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn lại có thể dùng nhánh như TV1-A và TV1-B.",
       "TK là Tuyệt Kỹ của Tướng Vô Song. TM là Thiên Mệnh, chiêu duy nhất của Thiên Đế. Xem lộ trình từng quân trong Sổ quân. Đội hình luôn dùng ID gốc."
     ],
     [
       "Thăng Vị (TV)",
-      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong, Liên Trận và Thủ Thành có thể lên Vô Song. Bá Vương, Vua Gương và Nhân Vương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
+      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong, Liên Trận, Thủ Thành và Tứ Sắc có thể lên Vô Song. Bá Vương, Vua Gương, Nhân Vương và Kỳ Vương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
       "Thăng Vị giữ màu, vị trí, số quân và Ấn. Quân công khai dạng mới và tiêu hết Lực. Khi lên Thiên Đế, xử lý Thiên Mệnh trước khi chuyển quyền. Các dạng khác chuyển quyền cho đối thủ ngay sau khi lên.",
       "Vua nhận quyền Uy của dạng mới. Tướng Vô Song nhận một Tuyệt Kỹ phí 3 Lực. Hồi Lực, sang lượt và kéo từ Vực giữ dấu Tuyệt Kỹ. Quy Nguyên đưa quân về dạng gốc, ẩn và 0 Lực. Lên lại Vô Song sau Quy Nguyên cấp lại Tuyệt Kỹ.",
       "Phá Quan Vương có Thánh Tính Dẫn Lối. Song Kích Vương kế thừa Dẫn Lối và có Thần Luật Lệch Hàng. Cả hai phe xem được huy hiệu trên Vua đã lộ.",
       "Minh Kính Vương có Thánh Tính Dư âm. Định Trận Vương kế thừa Dư âm và có Thần Luật Bước gương.",
       "Trấn Vương có Thánh Tính Hậu Tuyến. Liên Lũy Vương kế thừa Hậu Tuyến và có Luật Chuyển Ca.",
+      "Tụ Kỳ Vương có Thánh Tính Tiếng Cờ. Tán Kỳ Vương kế thừa Tiếng Cờ và có Luật Hồi Kỳ.",
       "Hộ Giá đưa Vua về dạng gốc với lượng Lực, dấu có sẵn và quyền Uy của dạng vừa rời. Lên lại cần đúng dạng liền trước, đủ Lực và thế trên sân."
     ],
     [
@@ -142,6 +143,14 @@
       "Hậu Tuyến cấp Vua 1 Lực sau một chiêu nhà vừa đưa Tướng về làm hậu vệ của Vua. Mỗi phe dùng một lần mỗi lượt đấu. Vua đã đủ 3 Lực giữ quyền cho lần sau.",
       "Luật Chuyển Ca áp dụng khi đối thủ có lệnh cố định đẩy Liên Lũy Vương ở ô 3 và ít nhất hai Tướng nhà ở ô 2. Có thể đẩy Vua một bước hoặc chọn một trong các Tướng ấy chịu đẩy hai bước nếu hợp lệ. Xét Bước gương trên Vua trước rồi trên đích đổi. Lệnh kế lấy từ quân thực sự bị đẩy.",
       "Thế Tam Môn cần Liên Lũy Vương ở ô 3, ba Tướng nhà ở ô 2, tối thiểu một Vô Song. Ba địch đối diện các Tướng ở ô 3–4. Giữ thế từ đầu lượt địch, qua toàn bộ lượt đó tới lúc lên Tam Môn Đế trong lượt nhà. Chỉ cần một lần thế bị phá thì mất mốc, kể cả đã dựng lại. Khi lên cần 3 Lực."
+    ],
+    [
+      "Tứ Sắc · Dấu chuyền và Khép Phổ",
+      "Phe có quân Tứ Sắc đặt dấu khi Cú chính hoặc chiêu đẩy đơn thường đưa địch A tới ô 1–4 cùng màu với một quân nhà ngoài gốc. Cú chính đặt dấu vào đợt sau. Đòn đẩy đơn mới thay dấu nếu đáp đúng màu, hoặc xóa dấu nếu địch đã di chuyển nhưng thiếu người giữ màu. Phe đặt luôn thấy dấu. Địch và khán giả thấy khi phe đặt còn quân Tứ Sắc đã lộ trên cầu.",
+      "Đòn Nối chọn địch B khác A, đứng ở ô 1–4 cùng màu dấu. Mỗi phe khai Nối một lần mỗi đợt. Khai tiêu ngay dấu và quyền Nối, kể cả bị Kháng Chỉ, Chặn hay Bơi né. A đổi ô, rời cầu, Quy Nguyên, hoặc mất quân nhà giữ màu cuối cùng làm mất dấu. Khép đợt xóa dấu và mở lại quyền Nối.",
+      "Tiếng Cờ cấp Vua 1 Lực khi đòn Nối thực sự đẩy được B và ván còn tiếp. Vua đầy Lực giữ cơ hội. Mỗi phe nhận tối đa một lần mỗi lượt, kể cả khi đổi giữa Tụ Kỳ Vương và Tán Kỳ Vương.",
+      "Luật Hồi Kỳ đổi lệnh kế về cầu của phe vừa đi theo màu ô đáp, khi phe có Tán Kỳ Vương đẩy chính địch 2 bước và đặt được dấu. Xét quân chịu đẩy thực tế sau Bước gương và Luật Chuyển Ca. Chủ lượt sau vẫn đổi phe.",
+      "Tứ Sắc Đế cần Tán Kỳ Vương giữ dạng từ đầu lượt, có 3 Lực ở ô 2–3 sau Cú chính. Bốn quân nhà ngoài gốc giữ đủ bốn màu, có một Tướng Vô Song trở lên. Phe nhà đã đẩy trúng B bằng hai đòn Nối ở hai đợt, trên hai màu khác nhau. Khép Phổ tự khai khi lên dạng và thắng tại chỗ, giữ nguyên vị trí, vùng, lệnh và Ấn."
     ],
     [
       "Hòa và lặp thế đầu lượt",

@@ -11,8 +11,6 @@ export const afterFall = (fallen: Side) => (fallen === 0 ? CHOOSE_Q : CHOOSE_P)
 
 /** Shared by movement, the painted board and skills. Call only for cells 0–4. */
 export const tileColor = (lane: number, pos: number) => (lane + pos) % 4
-// The base and edge repeat a colour. The matched square is always outside the base.
-export const flagSquare = (lane: number, color: number) => (color - (lane % 4) + 4) % 4 || 4
 
 /** Normal landings use the player who pushed. A fall uses the owner of the piece. */
 export function nextCommand(actor: number, i: number, steps: number, destination: number) {

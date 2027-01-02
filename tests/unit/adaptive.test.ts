@@ -39,10 +39,16 @@ function next(s: State, action: Action) {
   expect(E.legal(s).map(E.actionKey)).toContain(E.actionKey(action))
   return E.step(s, action)
 }
+function signalTeam() {
+  const setup = position(['TC-V', 'TS-D', 'TS-X', 'XP-K'], [0, 2, 0, 0, 2, 0, 0, 4], [0, 0, 1], [0])
+  ;[setup.men[4].id, setup.men[7].id] = [setup.men[7].id, setup.men[4].id]
+  Object.assign(setup, { cmd: 4, phase: 'move' })
+  return next(setup, { kind: 'move', i: 4, n: 1 })
+}
 const cases = [
   {
-    name: 'Nhuộm cờ đưa Xạ kỳ vào màu để dùng Xuyên sắc',
-    s: position(['TC-V', 'TS-D', 'TS-X', 'XP-K'], [0, 2, 0, 0, 3], [0, 0, 1], [0]),
+    name: 'Nhuộm Cờ đưa Xạ kỳ vào màu dấu để dùng Xuyên Sắc',
+    s: signalTeam(),
     line: ['TS-D:0', 'TS-X:2'],
   },
   {

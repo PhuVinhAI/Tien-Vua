@@ -40,6 +40,7 @@ import {
 import {
   closeFormationCode,
   closingFormation,
+  isUnrivaled,
   ltForms,
   ltLawSource,
   ltPassiveSource,
@@ -55,6 +56,21 @@ import {
   xpPromotionMet,
 } from './xungPhong.ts'
 import { nextCommand, resolveCommand, choiceSide, commandSide, fixedBridge } from './orders.ts'
+import {
+  closePaletteCode,
+  hasTuSac,
+  markColor,
+  projectRelay,
+  publicRelay,
+  relayCommand,
+  relayMark,
+  setRelay,
+  trackRelayPush,
+  tsForms,
+  tsLawSource,
+  tsPromotionMet,
+  updateRelayOnMove,
+} from './tuSac.ts'
 import {
   opposite,
   canRescue,
@@ -89,6 +105,14 @@ export type {
   Unit,
 } from './model.ts'
 export type Engine = ReturnType<typeof createArena>
+
+const immediateMandates: Readonly<Record<string, string | undefined>> = {
+  [ltForms.emperor]: closeFormationCode,
+  [tcForms.emperor]: sealThreeGatesCode,
+  [tsForms.emperor]: closePaletteCode,
+}
+const automaticCodes = new Set(Object.values(immediateMandates))
+const isImmediateMandate = (code: string) => automaticCodes.has(code)
 
 function requirePending(s: State): CastAction {
   if (!s.pending) throw Error('Không có chiêu đang chờ.')
@@ -151,11 +175,20 @@ export function createArena(books: SetInfo[]) {
   }
   /** Only this projection can be passed to the search and worker. */
   function visible(s: State, t: Side): Masked {
-    const x: Observation = fork(s)
+    const x = fork(s)
+    projectRelay(x, t)
+    if (s.recentCasts?.some((cast) => typeof cast !== 'string')) {
+      const casts = s.recentCasts.flatMap((cast) =>
+        typeof cast === 'string' ? [cast] : cast.viewers & (1 << t) ? [cast.key] : [],
+      )
+      if (casts.length) x.recentCasts = casts
+      else delete x.recentCasts
+    }
     x.orders[1 - t] = (s.announced ?? s.orders)[1 - t]
-    for (const i of indices[1 - t]) if (!x.men[i].known) x.men[i].id = null
+    const observed: Observation = x
+    for (const i of indices[1 - t]) if (!observed.men[i].known) observed.men[i].id = null
     // The brand is type-only. All unseen opposing IDs have been removed above.
-    return x as Masked
+    return observed as Masked
   }
   function currentOrder(s: Observation) {
     return resolveCommand(s.cmd, (i) => s.men[i].p < 5)
@@ -211,6 +244,10 @@ export function createArena(books: SetInfo[]) {
     if (branch.set === 'TC') {
       if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
       return tcPromotionMet(s, i, id) ? '' : branch.condition
+    }
+    if (branch.set === 'TS') {
+      if (u.n < branch.min) return 'Cần ít nhất ' + branch.min + ' Lực.'
+      return tsPromotionMet(s, i, id, isUnrivaled) ? '' : branch.condition
     }
     return promotionError(id, u.id, i, u.n, {
       p: s.men.map((x) => x.p),
@@ -294,7 +331,7 @@ export function createArena(books: SetInfo[]) {
         op = other(i),
         allies = f.filter((j) => j !== i),
         beside = allies.filter((j) => same(i, j))
-      for (const { type: c, tier: b, code, targets, skill } of skills[id]) {
+      for (const { type: c, tier: b, code, targets, relayTarget, skill } of skills[id]) {
         if (block !== isBlockSkill(c)) continue
         if (royal && !skill.blocksBP) continue
         if (
@@ -316,7 +353,14 @@ export function createArena(books: SetInfo[]) {
           (isPeerUltimate(c) && u.usedUltimate)
         )
           continue
-        const add = (a: number[] = [], hits: number[] = [], distance?: CastAction['distance']) =>
+        const relay = relayTarget ? relayMark(s, t) : undefined
+        if (relayTarget && !relay) continue
+        const add: import('./skills/types.ts').TargetContext['add'] = (
+          a = [],
+          hits = [],
+          distance,
+          cells,
+        ) =>
           res.push({
             kind: 'cast',
             i: c === 'I' ? -1 : i,
@@ -325,6 +369,8 @@ export function createArena(books: SetInfo[]) {
             a,
             hits,
             ...(distance ? { distance } : {}),
+            ...(cells ? { cells } : {}),
+            ...(relay ? { relay } : {}),
           })
         const one = (list: number[]) => {
             for (const x of list) add([x])
@@ -402,7 +448,29 @@ export function createArena(books: SetInfo[]) {
       signature.push(
         `${s.tcSupply ?? 0}:${s.men.map((m) => Number(!!m.tcRetreat) + 2 * Number(!!m.tcPushed)).join('')}`,
       )
+    if (s.tsMarks || s.tsMandate || s.tsRelayed || s.tsSupply || s.men.some((m) => m.tsShoved))
+      signature.push(
+        JSON.stringify([
+          s.tsMarks,
+          s.tsMandate,
+          s.tsRelayed,
+          s.tsSupply,
+          s.men.reduce((mask, man, i) => (man.tsShoved ? mask | (1 << i) : mask), 0),
+        ]),
+      )
     return signature.join('/')
+  }
+  function rememberCast(s: State, a: CastAction) {
+    const key = castSignature(s, a)
+    let viewers = 3
+    for (const owner of [0, 1] as const) {
+      const hasRelayState =
+        s.tsMarks?.[owner] ||
+        (s.tsRelayed ?? 0) & (1 << owner) ||
+        indices[owner].some((i) => s.men[i].tsShoved)
+      if (hasRelayState && !publicRelay(s.men, owner)) viewers &= 1 << owner
+    }
+    s.recentCasts = [...(s.recentCasts ?? []).slice(-15), viewers === 3 ? key : { key, viewers }]
   }
   /** Resolve one legal action. The UI may record intermediate snapshots. */
   function step(
@@ -439,11 +507,37 @@ export function createArena(books: SetInfo[]) {
       own = (j: number) => indices[side(j)]
     const paired = (j: number) => own(j).some((k) => k !== j && val(k) === val(j) && val(k) < 5)
     const thuThanh = s.teams.some((team) => team.some((id) => id.startsWith('TC-')))
+    const tuSac = s.teams.map(hasTuSac)
     let movingFor: Side | undefined
     let retreats = 0
     function checkSiege() {
       const siege = s.tcSiege
       if (siege && !siege.lost && !threeGates(s, siege.lane)) s.tcSiege = { ...siege, lost: true }
+    }
+    function checkRelay(j: number, moved = true) {
+      if (moved && s.tsMarks) updateRelayOnMove(s, j)
+      if (s.tsMandate?.lane === j && (m[j].p > 4 || m[j].form !== tsForms.divine))
+        delete s.tsMandate
+    }
+    function noteRelay(owner: Side, j: number) {
+      if (!tuSac[owner]) return
+      const mark = trackRelayPush(s, owner, j)
+      if (mark && log && publicRelay(m, owner))
+        log('Dấu chuyền ' + colours[markColor(mark)] + ' · Phe ' + seats[owner], 'note', [j])
+    }
+    function relaySuccess(owner: Side, color: number) {
+      if (s.won >= 0) return
+      const proof = s.tsMandate
+      if (proof && s.who === owner && (s.phase === 'pre' || s.phase === 'post'))
+        s.tsMandate = { ...proof, [s.phase]: color }
+      if ((s.tsSupply ?? 0) & (1 << owner)) return
+      const king = indices[owner].find(
+        (j) => val(j) < 5 && (m[j].form === tsForms.holy || m[j].form === tsForms.divine),
+      )
+      if (king === undefined || m[king].n === 3) return
+      s.tsSupply = (s.tsSupply ?? 0) | (1 << owner)
+      log?.('Tiếng Cờ · Vua nhận 1 Lực sau đòn Nối', 'spell', [king], king, 'passive')
+      force(king, 1)
     }
     function invalidateLtMain(j: number) {
       if (!s.ltMain) return
@@ -459,6 +553,7 @@ export function createArena(books: SetInfo[]) {
       delete h.swam
       delete h.tcRetreat
       delete h.tcPushed
+      delete h.tsShoved
       if (h.rescue) h.rescue = 'spent'
       h.d = ''
       if (s.main === j) {
@@ -470,6 +565,8 @@ export function createArena(books: SetInfo[]) {
       s.pass = false
       delete s.recentCasts
       delete s.ltMain
+      delete s.tsMarks
+      delete s.tsRelayed
       for (const j of all) {
         clear(j)
         delete m[j].rescue
@@ -518,6 +615,8 @@ export function createArena(books: SetInfo[]) {
     }
     function startTurn() {
       delete s.tcSupply
+      delete s.tsSupply
+      delete s.tsMandate
       if (s.tcSiege && s.turn > s.tcSiege.turn + 1) delete s.tcSiege
       if (s.stormReadyTurn !== undefined && s.stormReadyTurn <= s.turn) delete s.stormReadyTurn
       for (const effect of weatherTypes[weatherOf(s)].effects)
@@ -540,6 +639,10 @@ export function createArena(books: SetInfo[]) {
         delete s.ltMandate
         const king = indices[s.who].find((j) => m[j].form === ltForms.divine && m[j].f)
         if (king !== undefined) s.ltMandate = closingFormation(m, king)
+      }
+      if (tuSac[s.who]) {
+        const king = tsLawSource(m, s.who)
+        if (king !== undefined) s.tsMandate = { lane: king }
       }
       if (remember && s.won < 0) trackStart(s)
     }
@@ -605,6 +708,11 @@ export function createArena(books: SetInfo[]) {
       invalidateLtMain(j)
       previewMove?.(j)
       delete h.swam
+      if (tuSac[q]) {
+        delete h.tsShoved
+        if (to <= 4 && pushedBy !== undefined && (kind === 'move' || pushedBy !== q))
+          h.tsShoved = true
+      }
       if (thuThanh) {
         delete h.tcRetreat
         delete h.tcPushed
@@ -621,6 +729,7 @@ export function createArena(books: SetInfo[]) {
         if (to < old) previewRetreat?.(j)
         h.p = to
         checkSiege()
+        checkRelay(j)
         if (log && !gustMove)
           log(
             label(j) +
@@ -637,6 +746,7 @@ export function createArena(books: SetInfo[]) {
           )
         return false
       }
+      if (s.tsMarks) updateRelayOnMove(s, j, true)
       if (record && log && old < 4) {
         h.p = 4
         log(label(j) + ' · Tới mép cầu', 'travel', [j], old)
@@ -647,6 +757,7 @@ export function createArena(books: SetInfo[]) {
       if (!cards[h.id].king) {
         h.p = 5
         checkSiege()
+        checkRelay(j)
         h.r = h.n
         h.fallen = true
         if (log) log(label(j) + ' rơi vào Vực', 'abyss', [j])
@@ -655,10 +766,12 @@ export function createArena(books: SetInfo[]) {
         if (log) log('Hộ Giá · Phe ' + seats[q] + ' dùng 1 Ấn', 'seal', [j], -1, 'guard')
         h.p = 0
         checkSiege()
+        checkRelay(j)
         if (h.form) {
           // Hộ Giá removes the branch only. Keep current Force, cooldowns and VU.
           const previous = h.form
           delete h.form
+          checkRelay(j)
           if (log)
             log(
               label(j) +
@@ -680,6 +793,7 @@ export function createArena(books: SetInfo[]) {
       } else {
         h.p = 6
         checkSiege()
+        checkRelay(j)
         h.n = 0
         if (!previewRetreat && !gustMove) s.won = opposite(q)
         if (log && !gustMove)
@@ -703,6 +817,7 @@ export function createArena(books: SetInfo[]) {
       clear(j)
       m[j].p = 6
       checkSiege()
+      checkRelay(j)
       m[j].n = 0
       s.reward = side(j)
       if (log) log(label(j) + ' bị trục xuất', 'abyss', [j])
@@ -711,6 +826,7 @@ export function createArena(books: SetInfo[]) {
       clear(j)
       m[j].p = 6
       checkSiege()
+      checkRelay(j)
       m[j].n = 0
       s.won = opposite(side(j))
       log?.('Hợp Kích Tiễn Vua · ' + label(j) + ' bị trục xuất', 'end', [j])
@@ -722,6 +838,7 @@ export function createArena(books: SetInfo[]) {
       clear(j)
       h.p = 2
       checkSiege()
+      checkRelay(j)
       h.rescue = 'fresh'
       if (log) log(label(j) + ' được kéo từ Vực lên ô 2 · giữ ' + h.n + ' Lực', 'rescue', [j])
     }
@@ -762,6 +879,10 @@ export function createArena(books: SetInfo[]) {
       const h = m[j],
         q = side(j)
       expose(j)
+      if (act.relay) {
+        setRelay(s, q)
+        s.tsRelayed = (s.tsRelayed ?? 0) | (1 << q)
+      }
       if (log)
         log(
           r.type === 'M'
@@ -771,7 +892,7 @@ export function createArena(books: SetInfo[]) {
                 r.name +
                 (act.a.length ? ' · ' + act.a.map(label).join(' + ') : ''),
           b === 4 || r.type === 'M' ? 'ult' : 'cast',
-          act.code === closeFormationCode || act.code === sealThreeGatesCode ? all : [j, ...act.a],
+          r.type === 'M' && isImmediateMandate(act.code) ? all : [j, ...act.a],
           j,
           r.type === 'M' ? 'mandate' : undefined,
         )
@@ -787,8 +908,28 @@ export function createArena(books: SetInfo[]) {
       const { i: j, code, a: list, hits } = act,
         [x, y] = list,
         owner = j < 0 ? opposite(t) : side(j)
-      const push = (k: number, n: number) =>
-        move(k, val(k) + n, hits.length === 1 ? 'hit' : 'pushed', false, owner)
+      const rule = ruleFor(code)
+      const relayTarget = act.relay ? rule.relayTarget?.(act) : undefined
+      const singleTarget =
+        !blocked &&
+        tuSac[owner] &&
+        !act.relay &&
+        act.b < 4 &&
+        hits.length === 1 &&
+        side(hits[0]) !== owner
+          ? hits[0]
+          : undefined
+      let connected = false
+      let singleHit = false
+      const push = (k: number, n: number) => {
+        const before = val(k)
+        const fallen = move(k, before + n, hits.length === 1 ? 'hit' : 'pushed', false, owner)
+        if (fallen || val(k) !== before) {
+          if (k === relayTarget) connected = true
+          if (k === singleTarget) singleHit = true
+        }
+        return fallen
+      }
       const multi = (n: number | ((k: number) => number), fn?: (k: number) => void) => {
         for (const k of hits.slice().sort((a, b) => (a % 4) - (b % 4))) {
           if (s.won >= 0) break
@@ -801,8 +942,7 @@ export function createArena(books: SetInfo[]) {
       const intoLine = (k: number) => {
         if (val(other(k)) < 5) move(k, val(other(k)))
       }
-      const rule = ruleFor(code)
-      if (log && !blocked && code !== closeFormationCode && code !== sealThreeGatesCode)
+      if (log && !blocked && !isImmediateMandate(code))
         log(
           'Thi triển ' + castSkill(cards, act).name,
           hits.length ? 'strike' : act.b === 4 ? 'ult' : 'spell',
@@ -875,6 +1015,8 @@ export function createArena(books: SetInfo[]) {
         seats,
       })
       movingFor = undefined
+      if (singleHit && singleTarget !== undefined) noteRelay(owner, singleTarget)
+      if (connected && act.relay) relaySuccess(owner, markColor(act.relay))
       if (retreats && s.won < 0 && !((s.tcSupply ?? 0) & (1 << owner))) {
         const king = indices[owner].find(
           (j) => m[j].form === tcForms.holy || m[j].form === tcForms.divine,
@@ -918,6 +1060,7 @@ export function createArena(books: SetInfo[]) {
         const w = m[i],
           to = w.p + a.n,
           fromPair = mirrorAt(m, i)
+        const command = tuSac[t] ? relayCommand(s, t, i, a.n) : nextCommand(t, i, a.n, to)
         if (law !== undefined) log?.('Bước gương · Cú chính đi 1 bước', 'spell', [i], law, 'law')
         if (fixedBridge(s.cmd) && s.cmd !== i && a.n === 2 && shiftWatch(s, s.cmd).includes(i))
           log?.(
@@ -945,7 +1088,10 @@ export function createArena(books: SetInfo[]) {
             }
           }
         }
-        s.cmd = nextCommand(t, i, a.n, to)
+        s.cmd = command
+        if (side(i) !== t && !dropped) noteRelay(t, i)
+        if (log && command !== nextCommand(t, i, a.n, to))
+          log('Luật Hồi Kỳ · Lệnh kế ' + label(command), 'spell', [i], tsLawSource(m, t), 'law')
         if (log && dropped && s.won < 0)
           log(
             'Quân ' +
@@ -1001,6 +1147,7 @@ export function createArena(books: SetInfo[]) {
         force(i, -unit.n)
         unit.form = a.form
         checkSiege()
+        checkRelay(i, false)
         unit.used = 0
         unit.l = false
         if (branch.king) {
@@ -1011,12 +1158,7 @@ export function createArena(books: SetInfo[]) {
           delete unit.usedUltimate
         }
         if (log) log(label(i) + ' · Thăng Vị thành ' + branch.name, 'promote', [i], i)
-        const immediate =
-          branch.id === ltForms.emperor
-            ? closeFormationCode
-            : branch.id === tcForms.emperor
-              ? sealThreeGatesCode
-              : undefined
+        const immediate = immediateMandates[branch.id]
         if (immediate) {
           const mandate: CastAction = {
             kind: 'cast',
@@ -1041,6 +1183,7 @@ export function createArena(books: SetInfo[]) {
         w.used = 0
         delete w.form
         checkSiege()
+        checkRelay(i)
         delete w.promotedTurn
         delete w.usedUltimate
         clear(i)
@@ -1096,10 +1239,8 @@ export function createArena(books: SetInfo[]) {
         break
       }
       case 'cast':
-        if (a.code === closeFormationCode || a.code === sealThreeGatesCode)
-          throw Error('Thiên Mệnh này tự khai khi lên Thiên Đế.')
-        if (remember && a.b > 0 && a.i >= 0 && !a.hits.length && !s.ask)
-          s.recentCasts = [...(s.recentCasts ?? []).slice(-15), castSignature(s, a)]
+        if (isImmediateMandate(a.code)) throw Error('Thiên Mệnh này tự khai khi lên Thiên Đế.')
+        if (remember && a.b > 0 && a.i >= 0 && !a.hits.length && !s.ask) rememberCast(s, a)
         pay(a)
         if (s.ask === 'block') {
           const pending = requirePending(s)
@@ -1193,6 +1334,7 @@ export function createArena(books: SetInfo[]) {
       a.kind === 'promote' ? a.form : a.code?.endsWith(':0L') ? '0L' : a.b,
       a.n ?? a.distance,
       ...(a.a || []),
+      ...(a.cells ? ['ô', ...a.cells] : []),
     ].join('/')
   }
   return {

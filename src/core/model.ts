@@ -34,6 +34,7 @@ import { formById } from './promotion.ts'
 import { xpSkillUnit } from './xungPhong.ts'
 import type { FieldEffect } from './fieldEffects.ts'
 import type { Storm, WeatherId } from './weather.ts'
+import type { RelayMark } from './tuSac.ts'
 export interface Man {
   form?: string
   promotedTurn?: number
@@ -57,6 +58,8 @@ export interface Man {
   /** A one-step retreat due to an allied skill, or a hostile push, in this window. */
   tcRetreat?: true
   tcPushed?: true
+  /** Cú chính or a hostile push reached this cell during the current window. */
+  tsShoved?: true
   r: number
 }
 
@@ -69,8 +72,11 @@ export interface CastAction {
   b: number
   code: string
   a: number[]
-  /** Dệt lối uses -1 for a retreat. */
   distance?: -1 | 1 | 2
+  /** Landing choices in selection order, including holds at the current square. */
+  cells?: readonly number[]
+  /** The public lane and square of the mark consumed by a Nối action. */
+  relay?: RelayMark
   hits: number[]
   n?: never
 }
@@ -87,7 +93,6 @@ export function castStepText(action: CastAction) {
   if (action.code === 'XP-GVS:2') return action.distance ? 'Cho đồng minh lùi 1 bước' : ''
   if (action.code === 'XP-GVS:0')
     return action.distance === 1 ? 'Tiến 1 bước' : action.distance === -1 ? 'Lùi 1 bước' : ''
-  if (action.code === 'TS-D:2') return action.distance === -1 ? 'Lùi 1 bước' : 'Tiến 1 bước'
   return action.distance ? 'Lùi ' + action.distance + ' bước' : ''
 }
 interface NoSkill {
@@ -95,6 +100,8 @@ interface NoSkill {
   b?: never
   a?: never
   distance?: never
+  cells?: never
+  relay?: never
   hits?: never
 }
 /** Each variant requires its own payload. Optional never forbids unrelated fields. */
@@ -128,8 +135,8 @@ export interface State extends Repetition {
   seals: number[]
   /** Recent public board positions at the main push. Contains no IDs. */
   recent?: string[]
-  /** Public cast signatures in the current skill window, for the bot. */
-  recentCasts?: string[]
+  /** Cast signatures in the current skill window. Private entries are filtered before search. */
+  recentCasts?: (string | Readonly<{ key: string; viewers: number }>)[]
   orders: boolean[]
   ult: boolean[]
   /** Lanes that met the public Thiên Đế formation at this turn's start. */
@@ -142,7 +149,13 @@ export interface State extends Repetition {
   tcSiege?: Readonly<{ lane: number; turn: number; lost?: true }>
   /** Sides that have received Hậu Tuyến in this turn. */
   tcSupply?: number
-  winReason?: 'closeFormation' | 'sealThreeGates'
+  tsMarks?: readonly [RelayMark | null, RelayMark | null]
+  /** Window quota and turn quota use one bit per side. */
+  tsRelayed?: number
+  tsSupply?: number
+  /** Only recorded for the divine ruler that was present at the start of its own turn. */
+  tsMandate?: Readonly<{ lane: number; pre?: number; post?: number }>
+  winReason?: 'closeFormation' | 'sealThreeGates' | 'closePalette'
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */

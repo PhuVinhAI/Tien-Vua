@@ -1,5 +1,4 @@
 // Search is shared by the Web Worker and the cooperative main-thread fallback.
-import { palette, sameShade, shade, spreadColors } from './tileFormation.ts'
 import { activeFields, coversSide, terrainOf } from './fieldEffects.ts'
 import type { Action, Man, Masked, Side, State } from './model.ts'
 import type { Engine } from './engine.ts'
@@ -16,6 +15,8 @@ import { lienTranThrone } from './lienTranStrategy.ts'
 import { tcForms } from './thuThanh.ts'
 import { thuThanhThrone } from './thuThanhStrategy.ts'
 import { formById } from './promotion.ts'
+import { signalThrone } from './signalStrategy.ts'
+import { tsForms } from './tuSac.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
 export interface Decision {
@@ -75,28 +76,9 @@ export function createStrategists(E: Engine) {
       case ltForms.holy:
       case ltForms.divine:
         return lienTranThrone(s, i)
-      case 'TS-A': {
-        const gathered = home.filter((k) => sameShade(p, k, i))
-        const pressure = enemies.filter((k) => sameShade(p, k, i)).length
-        return (
-          102 +
-          11 * gathered.length +
-          10 * pressure +
-          (charged && p(i ^ 4) < 5 && gathered.filter((k) => p(k ^ 4) < 5).length >= 3 ? 60 : 0)
-        )
-      }
-      case 'TS-B': {
-        const formation = charged ? spreadColors(p, home, 'all') : undefined
-        const volley = !formation
-          ? 0
-          : formation.size === 4
-            ? 62
-            : enemies.reduce(
-                (score, k) => score + (formation.has(shade(p, k)) ? (p(k) >= 3 ? 16 : 7) : 0),
-                0,
-              )
-        return 91 + 13 * palette(p, home).size + volley
-      }
+      case tsForms.holy:
+      case tsForms.divine:
+        return signalThrone(s, t, i)
       case tcForms.holy:
       case tcForms.divine:
         return thuThanhThrone(s, i)

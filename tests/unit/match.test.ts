@@ -3,8 +3,9 @@ import { createApp, defineComponent, nextTick, ref } from 'vue'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { useMatch, restoreMatch } from '../../src/features/duel/useMatch'
 import { E, start, type Match } from '../../src/features/duel/match'
-import { scenario } from '../../studio/scenarios'
+import { scenario, signalScenario } from '../../studio/scenarios'
 import type { Side } from '../../src/core/engine.ts'
+import { relayMark } from '../../src/core/tuSac'
 
 import { profiles } from '../../src/core/strategies'
 import { read, store } from '../../src/domain/storage'
@@ -186,23 +187,19 @@ it('Phản ứng Kháng Chỉ ở giao diện dọc không bỏ qua bước ch�
   await click('.tray-commit')
   expect(m.playing?.kind).toBe('decree')
 })
-it('Tải lại giữa Điểm sắc đánh trả giữ đích, phí và quyền chặn', () => {
-  const s = scenario('ts-missing', 'TS', 'XP')
-  s.phase = 'post'
-  s.at = 0
-  s.who = 1
-  s.seals[0] = 0
-  s.men[0].n = 1
-  s.men[2].d = 'pushed'
-  s.men[4].p = 1
-  const m: Match = { difficulty: 'normal', me: 0, bot: 'XP', s, history: [] }
+it('Tải lại giữa Tiếp Kỳ giữ dấu trong chiêu, phí, hai đích và quyền chặn', () => {
+  const setup = signalScenario('ts-recover')
+  setup.phase = 'move'
+  setup.men[3].p = 3
+  const s = E.step(setup, E.legal(setup).find((a) => a.kind === 'move' && a.n === 1)!)
+  const m: Match = { difficulty: 'normal', me: 0, bot: 'HT', s, history: [] }
   const game = mount(m)
-  game.play(game.choices.value.find((a) => a.code === 'TS-V:1')!)
-  expect(m.playing?.code).toBe('TS-V:1')
+  game.play(game.choices.value.find((a) => a.code === 'TS-V:2')!)
+  expect(m.playing?.code).toBe('TS-V:2')
   release()
 
   const resumed = restoreMatch()!
-  expect(resumed.playing?.code).toBe('TS-V:1')
+  expect(resumed.playing).toMatchObject({ code: 'TS-V:2', relay: { lane: 4, position: 2 } })
   const resumedGame = mount(resumed)
   for (let i = 0; i < 12 && resumed.playing; i++) resumedGame.nextBeat()
   expect(resumed.playing).toBeUndefined()
@@ -210,13 +207,21 @@ it('Tải lại giữa Điểm sắc đánh trả giữ đích, phí và quyền
   const saved = restoreMatch()!.s
   expect(saved.ask).toBe('block')
   expect(saved.at).toBe(1)
-  expect(saved.pending).toMatchObject({ code: 'TS-V:1', a: [4] })
-  expect(saved.men[0].n).toBe(0)
-  expect(saved.men[4].known).toBe(false)
+  expect(saved.pending).toMatchObject({
+    code: 'TS-V:2',
+    a: [3, 6],
+    hits: [6],
+    relay: { lane: 4, position: 2 },
+  })
+  expect(saved.men[0].n).toBe(1)
+  expect(saved.men[6].known).toBe(false)
+  expect(saved.tsRelayed).toBe(1)
+  expect(relayMark(saved, 0)).toBeUndefined()
   const allow = E.legal(saved).find((a) => a.kind === 'allow')!
   const done = E.step(saved, allow)
-  expect(done.men[0].n).toBe(0)
-  expect(done.men[4]).toMatchObject({ p: 2, known: true })
+  expect(done.men[0].n).toBe(1)
+  expect(done.men[3].n).toBe(1)
+  expect(done.men[6]).toMatchObject({ p: 5, known: true })
   expect(done.ult).toEqual(s.ult)
 })
 for (const me of [0, 1] as Side[])
@@ -236,7 +241,8 @@ for (const me of [0, 1] as Side[])
           origin: 'custom',
           ids: ['LT-V', 'LT-C', 'PB-T1', 'LH-T1'],
           hues: [1, 3, 0, 2],
-          difficulty: 'hard',
+          // Full Hard games for Tứ Sắc also run in the seeded league.
+          difficulty: bot === 'TS' ? 'normal' : 'hard',
         })
         if (bot === 'custom') m.s = E.init(m.s.teams, m.s.teams.flat())
         const game = mount(m)

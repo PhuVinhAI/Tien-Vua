@@ -16,7 +16,7 @@ afterEach(() => {
 
 async function click(label: string, buttons = 'button') {
   const btn = Array.from(document.querySelectorAll<HTMLButtonElement>(buttons)).find((x) =>
-    x.textContent?.includes(label),
+    buttons.startsWith('nav') ? x.textContent?.trim() === label : x.textContent?.includes(label),
   )
   if (!btn) throw new Error(label)
   btn.click()
@@ -55,21 +55,20 @@ it('Tra mã chiêu và đổi góc nhìn', async () => {
   expect(unknown).toHaveLength(4)
 })
 it('Thế chặn và VU lấy hành động từ engine', async () => {
-  await click('Kháng Chỉ')
+  await click('Kháng Chỉ', 'nav[aria-label="Chọn thế cờ"] button')
   expect(document.querySelector('.actions')?.textContent).toContain('Kháng Chỉ')
   await click('Vương Uy')
   await click('Phá Quan ·', '.actions button')
   expect(document.querySelector('ol')?.textContent).toContain('Phá Quan')
   expect(document.querySelector('.actions')?.textContent).not.toContain('Kháng Chỉ')
 })
-it('Thế Tứ Sắc thiếu tướng cho khai Vương Uy ba màu hoặc lên Tán Kỳ', async () => {
+it('Thế Tứ Sắc thiếu tướng cho khai Vương Uy ba màu vào đúng một đích', async () => {
   await click('Tứ Sắc thiếu tướng')
-  expect(document.querySelector('.actions')?.textContent).toContain('Tán Kỳ Vương')
-  await click('Tứ kỳ khai trận')
-  expect(document.querySelector('ol')?.textContent).toContain('Tứ kỳ khai trận')
-  expect(document.querySelector('ol')?.textContent).not.toContain('Q Xanh dương · Tiến')
+  await click('Tứ Kỳ Khai Trận · P Vàng → Q Vàng', '.actions button')
+  expect(document.querySelector('ol')?.textContent).toContain('Q Vàng · Tiến từ ô 2 đến ô 3')
+  expect(document.querySelector('ol')?.textContent).not.toContain('Q Xanh nhạt · Tiến')
   await click('Hoàn tác')
-  expect(document.querySelector('.actions')?.textContent).toContain('Tán Kỳ Vương')
+  expect(document.querySelector('.actions')?.textContent).toContain('Tứ Kỳ Khai Trận')
 })
 it('Thế Hồi Triều cho kéo Thợ lặn, phản công và hoàn tác', async () => {
   await click('Hồi Triều · Kéo Thợ lặn')

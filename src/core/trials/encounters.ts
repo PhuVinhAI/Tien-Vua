@@ -110,7 +110,7 @@ export const trialEncounters = [
     team: tuSac,
     after: 'giu-ben',
     difficulty: 'normal',
-    hint: 'Thợ dệt và Xạ kỳ đọc màu lót dưới chân. Nhìn màu ô bên cạnh vị trí của quân.',
+    hint: 'Tứ Sắc đẩy địch vào màu có người giữ rồi Nối sang một quân khác. Dời một trong hai đích để cắt đường Nối.',
     lesson: 'nuoc-dau',
   },
   {
@@ -146,7 +146,7 @@ export const trialEncounters = [
     team: tuSac,
     after: 'doi-trieu',
     difficulty: 'normal',
-    hint: 'Đọc bốn màu ô nhà địch và Lực của Kỳ Vương để phá thế trước Tứ kỳ khai trận.',
+    hint: 'Kỳ Vương giữ Lực để lên dạng hoặc khai Uy. Khi Tán Kỳ Vương đã Nối trước Cú chính, phá màu đáp hoặc chặn đòn Nối ở đợt sau.',
     lesson: 'ho-gia',
   },
   {
@@ -158,7 +158,7 @@ export const trialEncounters = [
     team: tuSac,
     after: 'doc-sac',
     difficulty: 'normal',
-    hint: 'Kỳ vệ giữ Lực cho chiêu Chặn, còn Kỳ Vương tận dụng quân trùng màu để đánh trả.',
+    hint: 'Kỳ vệ gác theo màu ô. Hộ Sắc đủ 3 Lực có thể đỡ cả Uy hoặc Tuyệt Kỹ nhắm đồng minh sát mép cùng màu.',
     lesson: 'mau-lenh',
   },
   {
@@ -230,7 +230,7 @@ export const trialEncounters = [
     team: ['TS-V', 'TS-D', 'TS-X', 'LT-C'],
     after: 'nghenh-tien',
     difficulty: 'hard',
-    hint: 'Người vẽ cầu dùng Kẻ vạch dời quân nhà sang hàng khác, đổi màu ô để Xạ kỳ và Kỳ Vương tìm đích.',
+    hint: 'Kẻ vạch của Người vẽ cầu dời quân giữ màu. Xạ kỳ chờ Cú chính hoặc Tên Mồi mở dấu trên màu ấy.',
     lesson: 'ho-gia',
   },
   {
