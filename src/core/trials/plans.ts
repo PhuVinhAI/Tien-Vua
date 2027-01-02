@@ -1,6 +1,7 @@
 import { sideOf, type Action, type Side, type State } from '../model.ts'
 import { tileColor } from '../orders.ts'
 import { lienTranPlan, lienTranShape } from '../lienTranStrategy.ts'
+import { inWatchRange, markedGate, watchEnemy } from '../thuThanh.ts'
 import type { TrialId } from './encounters.ts'
 
 type PositionScore = (s: State, side: Side) => number
@@ -21,7 +22,6 @@ const force = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.n 
 const row = (s: State, side: Side, id: string) => s.men[lane(s, side, id)]?.p ?? 6
 const onBridge = (p: number) => p < 5
 const allies = (s: State, side: Side) => s.men.slice(4 * side, 4 * side + 4)
-const foes = (s: State, side: Side) => allies(s, side === 0 ? 1 : 0)
 
 function colors(s: State, side: Side) {
   const occupied = new Set<number>()
@@ -30,11 +30,14 @@ function colors(s: State, side: Side) {
   return occupied.size
 }
 
-const archer = (s: State, side: Side) =>
-  onBridge(row(s, side, 'TC-C'))
-    ? force(s, side, 'TC-C') * 5 +
-      foes(s, side).filter((m) => m.p < 5 && m.p > row(s, side, 'TC-C')).length * 4
-    : 0
+function archer(s: State, side: Side) {
+  const bow = lane(s, side, 'TC-C')
+  if (bow < 0 || !onBridge(s.men[bow].p)) return 0
+  let score = s.men[bow].n * 5
+  for (let j = side * 4; j < side * 4 + 4; j++)
+    if (watchEnemy(s, j) && inWatchRange(s, bow, j)) score += markedGate(s, j) ? 14 : 4
+  return score
+}
 const rescueLine = (s: State, side: Side) => {
   const anchor = row(s, side, 'HT-N')
   const diver = lane(s, side, 'HT-L')
@@ -77,8 +80,16 @@ export const trialPlans: Record<TrialId, Plan> = {
     order: 0.55,
     seal: 1.2,
     reply: 0.12,
-    casts: { 'TC-V:0': 6, 'TC-S:0': 7, 'TC-C:0': 15, 'TC-C:1': 9, 'TC-C:2': 10 },
-    position: (s, t) => archer(s, t) + (allies(s, t).some((m) => m.d === 'back') ? 8 : 0),
+    casts: {
+      'TC-V:0': 6,
+      'TC-L:0': 8,
+      'TC-L:0L': 12,
+      'TC-S:0': 7,
+      'TC-C:0': 15,
+      'TC-C:1': 9,
+      'TC-C:2': 10,
+    },
+    position: archer,
   },
   'song-kich': {
     order: 0.5,
@@ -191,8 +202,10 @@ export const trialPlans: Record<TrialId, Plan> = {
       if (a.kind !== 'cast') return 0
       const target = s.men[a.a[0]]?.id
       if (a.code === 'HB1-HV:1' && target === 'TC-C') {
-        const bow = row(s, s.at, 'TC-C')
-        const shot = foes(s, s.at).some((m) => m.p < 5 && m.p > bow)
+        const bow = lane(s, s.at, 'TC-C')
+        const shot = allies(s, s.at).some(
+          (_, i) => markedGate(s, s.at * 4 + i) && inWatchRange(s, bow, s.at * 4 + i),
+        )
         return shot && force(s, s.at, 'TC-C') === 1 ? 24 : shot ? 0 : -17
       }
       return lienTranPlan(s, a, s.at)

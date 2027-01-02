@@ -66,24 +66,22 @@ function pushTwo(s: State, i: number) {
 for (const side of [0, 1] as const) {
   const seat = side ? 'Q' : 'P'
 
-  it(seat + ' · Hậu cần lấy mốc về gốc và nạp cho Cung thủ', () => {
-    const { s, lane, man, aim } = setup('TC', 'XP', '12023200', side)
+  it(seat + ' · Hậu Cần lấy mốc cho Cung thủ và phát động Tên Sát Mép', () => {
+    const { s, lane, man, aim } = setup('TC', 'XP', '22223220', side)
     man(s, 0).n = 1
-    Object.assign(man(s, 2), { n: 2, f: true, known: true })
-    const retreat = cast(s, 'TC-V:0', [lane(3)], 2)
+    Object.assign(man(s, 2), { n: 1, f: true, known: true })
+    const retreat = cast(s, 'TC-V:0', [lane(2)], 1)
     expect(skills(blocked(s, retreat), 'TC-V:1')).toHaveLength(0)
     const back = ready(s, retreat)
-    expect(aim(back, 'TC-V:1', 3)).toBeDefined()
+    expect(aim(back, 'TC-V:1', 2)).toBeDefined()
     expect(skills(back, 'TC-C:3')).toHaveLength(0)
     const stocked = ready(back, aim(back, 'TC-V:1', 2))
-    expect(man(stocked, 0).n).toBe(0)
-    expect(man(stocked, 2).n).toBe(3)
-    const rain = resolve(stocked, aim(stocked, 'TC-C:3', 4, 5))
-    expect(rain.seals[1 - side]).toBe(2)
-    expect(man(rain, 5).p).toBe(4)
-    man(back, 3).n = 3
-    expect(skills(back, 'TC-V:1').map((a) => a.a)).toEqual([[lane(2)]])
-    man(back, 3).d = 'up'
+    expect(man(stocked, 0).n).toBe(1)
+    expect(man(stocked, 2).n).toBe(2)
+    const arrow = resolve(stocked, aim(stocked, 'TC-C:2', 2))
+    expect(man(arrow, 6).p).toBe(4)
+    expect(man(arrow, 2).n).toBe(1)
+    delete man(back, 2).tcRetreat
     expect(skills(back, 'TC-V:1')).toHaveLength(0)
   })
 
@@ -132,7 +130,7 @@ for (const side of [0, 1] as const) {
     const t = ready(opening, rescue)
     expect(man(t, 1)).toMatchObject({ p: 0, d: 'back' })
     expect(man(t, 2).n).toBe(1)
-    expect(aim(t, 'TC-C:0', 4)).toBeDefined()
+    expect(skills(t, 'TC-C:0')).toHaveLength(0)
     const reset = act(act(t, 'reset', lane(2)), 'pass')
     expect(reset.seals[side]).toBe(2)
     expect(man(reset, 2)).toMatchObject({ n: 0, f: false })

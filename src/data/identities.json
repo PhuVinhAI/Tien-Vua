@@ -111,11 +111,11 @@
     "bio": "Vị vua sẵn sàng từ bỏ ngai vàng để đưa thần dân trở về.",
     "mark": "M16 27S0 20 4 10Q9 1 16 10 23 1 28 10q4 10-12 17zm-9-11h5l3-4 3 8 2-4h5",
     "needs": [
-      "Cần quân nhà ngoài gốc",
-      "Cần bạn vừa lùi và người nhận ở gốc",
-      "Cần bạn ở ô 3–4",
-      "2 quân nhà ngoài gốc",
-      "Vua ở gốc, 2 bạn ở mép"
+      "Cần bạn cùng ô 2–3",
+      "Cần hậu vệ vừa rút và còn chỗ",
+      "Cần quân nhà ở ô 3–4",
+      "Cần đòn đẩy đơn nhắm Vua hoặc đồng minh cùng cửa",
+      "Cần quân nhà ở ô 3–4"
     ]
   },
   "TC-L": {
@@ -125,11 +125,12 @@
     "mark": "M6 27h20L23 14l4-3V5h-5v4h-4V5h-4v4h-4V5H5v6l4 3zM9 14h14M14 26v-6q2-3 4 0v6",
     "emblem": "M48 10 81 23V44Q81 72 48 87 15 72 15 44V23ZM48 20 70 30V45Q70 62 48 75 26 62 26 45V30ZM48 23V73M29 45H67",
     "needs": [
-      "Chỉ chặn 1 đích",
-      "Bạn bị nhắm ở ô 3–4",
-      "Chỉ chặn 1 đích",
-      "Chỉ chặn 1 đích"
-    ]
+      "Cần còn ẩn ở ô 0–2 và có bạn cùng hàng",
+      "Cần đòn đẩy đơn nhắm hậu vệ",
+      "Cần bạn vừa bị địch đẩy tới cùng hàng 2–3",
+      "Cần đòn đẩy tối đa hai đích có hậu vệ"
+    ],
+    "revealNeed": "Cần vừa lộ và có đồng minh cùng ô 2–3"
   },
   "TC-C": {
     "realName": "Diana",
@@ -138,10 +139,10 @@
     "mark": "M4 9q18-2 19 18zM5 27 28 4m-8 1 8-1-1 8M5 22v5h5",
     "emblem": "M17 22Q82 12 73 79L17 22ZM74 78l5 5M17 22l-5-5M13 84 81 16M63 20 82 14 76 33M28 66 17 66 9 75 20 75 20 86 30 77Z",
     "needs": [
-      "Chờ lùi, địch ngoài gốc",
-      "Chờ lùi đối diện địch ẩn",
-      "Cần địch ở xa gốc hơn",
-      "Lùi về gốc có bạn, địch ngoài gốc"
+      "Cần Cửa mở trong tầm",
+      "Cần địch còn ẩn ở Cửa mở trong tầm",
+      "Cần Cửa mở trong tầm",
+      "Cần địch vừa tự đẩy 2 bước bằng Cú chính trên cầu đối cửa"
     ]
   },
   "TC-S": {
@@ -151,10 +152,10 @@
     "mark": "M5 8h22v17H5zm0 1 11 10L27 9M5 24l7-8m15 8-7-8",
     "emblem": "M15 28H81V73H15ZM16 30 41 51M80 30 55 51M15 72 34 51M81 72 62 51M48 44l9 11-9 11-9-11ZM8 16H45M4 44h4M6 56h2",
     "needs": [
-      "Cần 2 quân khác hàng",
-      "Bạn vừa đổi chỗ và thiếu Lực",
-      "Cần bạn ở phía trước",
-      "Cần 2 quân khác hàng"
+      "Cần một Cửa gác để đổi ca",
+      "Cần Cửa mở và bạn còn chỗ ở hai hàng của cửa",
+      "Cần một Cửa gác để đổi ca",
+      "Cần hai đầu Cửa mở, có người nhận được Lực"
     ]
   },
   "HB1-QS": {
@@ -212,24 +213,22 @@
   },
   "TC-A": {
     "formName": "Lucian Custos",
-    "emblem": "M48 10Q68 23 83 20L79 54Q73 74 48 88 23 74 17 54L13 20Q28 23 48 10ZM28 38V58H68V38H59V46H52V34H44V46H37V38ZM36 64 48 73 60 64",
     "needs": [
-      "Bạn phía trước bị nhắm",
-      "Cần bạn phía trước",
-      "Bạn vừa lùi về sau Vua",
-      "Bạn phía sau có địch đối",
-      "Vua ở mép, 2 bạn ở gốc"
+      "Cần đồng minh ngang Vua ở ô 2–3",
+      "Cần hậu vệ của Vua vừa rút và chưa đầy Lực",
+      "Cần quân nhà ở ô 3–4",
+      "Cần đòn đẩy tối đa hai đích nhắm Vua hoặc hậu vệ",
+      "Cần quân nhà ở ô 3–4"
     ]
   },
   "TC-B": {
     "formName": "Lucian Solus",
-    "emblem": "M63 14A37 37 0 1 0 81 70 35 35 0 0 1 63 14ZM49 38 59 45 67 32 75 45 85 38 80 57H54ZM55 63H80",
     "needs": [
-      "0 Lực, thiếu quân trên cầu",
-      "Ngoài gốc, địch vừa đi cầu trống",
-      "Cần tướng ở Vực",
-      "Cần cầu nhà trống",
-      "Hết Ấn, Vua đơn độc, 2 trục xuất"
+      "Cần đồng minh ngang Vua ở ô 2–3",
+      "Cần hậu vệ vừa rút và có chỗ",
+      "Cần quân nhà ở ô 3–4",
+      "Cần đòn đẩy nhắm Vua hoặc hậu vệ",
+      "Cần quân nhà ở ô 3–4"
     ]
   },
   "TS-V": {
@@ -643,6 +642,42 @@
       "Cần hai cặp cùng hàng hoặc hai cặp có cặp của Chấp Án.",
       "Cần địch đã lộ thuộc cặp ngang ở ô 2–4.",
       "Cần Chấp Án và ít nhất một đồng minh có cặp ngang cùng hàng 2–4."
+    ]
+  },
+  "TC-V-TD": {
+    "formName": "Lucian Imperator",
+    "needs": [
+      "Tự khai khi lên Tam Môn Đế"
+    ]
+  },
+  "TC-L-VS": {
+    "formName": "Titus Incomparabilis",
+    "needs": [
+      "Cần đồng minh cùng ô 2–3",
+      "Cần đòn đẩy đơn nhắm đầu kia của cửa",
+      "Cần bạn vừa bị địch đẩy tới cùng hàng 2–3",
+      "Cần đòn đẩy tối đa hai đích nhắm đầu kia của cửa",
+      "Cần chiêu đẩy nhắm đầu kia của cửa"
+    ]
+  },
+  "TC-C-VS": {
+    "formName": "Diana Incomparabilis",
+    "needs": [
+      "Cần địch còn ẩn ở Cửa mở trong tầm",
+      "Cần Cửa mở trong tầm",
+      "Cần Cửa mở trong tầm",
+      "Cần hai Cửa mở cùng hàng trong tầm",
+      "Cần địch đã lộ ở Cửa mở trong tầm"
+    ]
+  },
+  "TC-S-VS": {
+    "formName": "Seraphina Incomparabilis",
+    "needs": [
+      "Cần đứng ở một đầu Cửa mở có bạn thiếu Lực",
+      "Cần Cửa gác có mốc rút và bạn còn chỗ",
+      "Cần một Cửa gác để đổi ca",
+      "Cần đồng minh thuộc Cửa mở còn chỗ",
+      "Cần một Cửa gác để đổi ca"
     ]
   }
 }

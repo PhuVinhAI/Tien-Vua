@@ -74,7 +74,7 @@ export const trialEncounters = [
     team: thuThanh,
     after: 'xe-hang',
     difficulty: 'easy',
-    hint: 'Từ đây máy dùng đủ quyền. Khi Nhân Vương cho quân nhà lùi, Cung thủ có thể nối Tên đáp.',
+    hint: 'Từ đây máy dùng đủ quyền. Nhân Vương lùi một quân để mở đường Tên Qua Cửa của Cung thủ.',
     lesson: 'mau-lenh',
   },
   {
@@ -182,7 +182,7 @@ export const trialEncounters = [
     team: ['TC-V', 'TC-C', 'HB1-HV', 'XP-K'],
     after: 'bon-ky',
     difficulty: 'normal',
-    hint: 'Hộ vệ dùng Nghênh cứu tạo nhịp lùi cho Tên đáp. Kỵ binh giúp đưa đồng đội lên hàng trước bằng Thay Mũi.',
+    hint: 'Hộ vệ dùng Nghênh cứu tạo nhịp lùi cho Tên Qua Cửa. Kỵ binh giúp đưa đồng đội lên hàng trước bằng Thay Mũi.',
     lesson: 'mau-lenh',
   },
   {
@@ -206,7 +206,7 @@ export const trialEncounters = [
     team: ['HT-V', 'HT-N', 'HT-L', 'TC-C'],
     after: 'tiep-vo',
     difficulty: 'hard',
-    hint: 'Máy dùng Tên dài để ép khi bạn tránh Đòn ngược, rồi dựng lại thế cứu Thợ lặn.',
+    hint: 'Máy dùng Tên Sát Mép khi có Cửa mở, rồi dựng lại thế cứu Thợ lặn nếu bạn tránh Đòn ngược.',
     lesson: 'vuc',
   },
   {
@@ -218,7 +218,7 @@ export const trialEncounters = [
     team: ['LT-V', 'LT-C', 'HB1-HV', 'TC-C'],
     after: 'trieu-tien',
     difficulty: 'hard',
-    hint: 'Chuyền khiên nạp Tên dài. Vua Gương dùng Song chỉnh và Nâng trận để xếp hàng cho Hộ vệ và Cung thủ.',
+    hint: 'Hộ vệ dùng Nghênh cứu để mở cửa rồi Chuyền khiên nạp Tên Sát Mép. Vua Gương dùng Song chỉnh và Nâng trận để xếp hàng.',
     lesson: 'hoi-chieu-vo-tan',
   },
   {
@@ -242,7 +242,7 @@ export const trialEncounters = [
     team: ['TC-V', 'TC-C', 'XP-T', 'HB1-DK'],
     after: 'tiep-vo',
     difficulty: 'hard',
-    hint: 'Thám mã cấp Lực cho Cung thủ, Du kích đổi nhịp. Máy tìm cả cửa Tên đáp lẫn Tên dài.',
+    hint: 'Thám mã cấp Lực cho Cung thủ, Du kích rút một bậc để mở cửa. Máy tìm đường Tên Qua Cửa và Tên Sát Mép.',
     lesson: 'mat-dich',
   },
 ] as const satisfies readonly Encounter[]

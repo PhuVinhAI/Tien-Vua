@@ -103,7 +103,7 @@ const formTone = (i: number) =>
   seen(i)
     ? promotionRank(formById(presentPiece(p.s, i)?.formId ?? p.s.men[i].form))?.tone
     : undefined
-const effectsAt = (i: number) => (seen(i) ? p.pieceEffects?.[i] : undefined)
+const effectsAt = (i: number) => p.pieceEffects?.[i]
 const effectLabels = (i: number) =>
   effectsAt(i)
     ?.map(({ label }) => label)
@@ -245,7 +245,11 @@ const infoLabel = (i: number) =>
           aria-haspopup="dialog"
           :title="infoLabel(i)"
           :aria-label="infoLabel(i) + ' · ' + label(i)"
-          @click.stop="effectsAt(i)?.length && !targeting ? inspectRoad(i) : $emit('info', i)"
+          @click.stop="
+            effectsAt(i)?.length && !targeting && (i >> 2 !== match.me || s.phase !== 'move')
+              ? inspectRoad(i)
+              : $emit('info', i)
+          "
         >
           <span class="dv-color">
             <Icon :name="pinned(i) ? 'target' : 'eye'" :size="14" />

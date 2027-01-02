@@ -45,7 +45,9 @@ it('Dấu rơi không tiết lộ Vua ẩn, không trừ Ấn, không sửa ván
 
   s.phase = 'pre'
   s.men[2].n = 2
-  const a = E.legal(s).find((a) => a.code === 'TC-C:2' && a.a?.[0] === 4)!
+  Object.assign(s.men[0], { p: 1, tcRetreat: true })
+  s.men[1].p = s.men[2].p = 2
+  const a = E.legal(s).find((a) => a.code === 'TC-C:2' && a.a?.[0] === 0)!
   expect(a).toBeTruthy()
   const before = JSON.stringify(s)
   const out = new Map([[4, 5]])
@@ -60,15 +62,15 @@ it('Dấu rơi không tiết lộ Vua ẩn, không trừ Ấn, không sửa ván
   expect(landings(s, a, 0)).toEqual(out)
   expect(s.seals[1]).toBe(1)
 })
-it('Chọn độ lùi cho cùng một quân', () => {
+it('Rút Về Cửa có một cự ly và dự báo theo cầu đã chọn', () => {
   const s = initial('TC', 'XP')
   s.at = 0
   s.cmd = 0
   s.phase = 'pre'
-  s.men[1].p = 3
+  s.men[0].p = s.men[1].p = 3
   const legal = E.legal(s)
   const a = legal.find((a) => a.code === 'TC-V:0')!
   const options = aimOptions(legal, a, [1])
-  expect(options.exact.map((x) => x.distance)).toEqual([1, 2])
-  expect(options.exact.map((x) => landings(s, x, 0).get(1))).toEqual([2, 1])
+  expect(options.exact.map((x) => x.distance)).toEqual([1])
+  expect(options.exact.map((x) => landings(s, x, 0).get(1))).toEqual([2])
 })

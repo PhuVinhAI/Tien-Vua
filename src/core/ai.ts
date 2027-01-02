@@ -13,6 +13,8 @@ import type { Difficulty } from './difficulty.ts'
 import { attackRoads, mandateTarget, xpForms } from './xungPhong.ts'
 import { isUnrivaled, ltForms, ltLawSource } from './lienTran.ts'
 import { lienTranThrone } from './lienTranStrategy.ts'
+import { tcForms } from './thuThanh.ts'
+import { thuThanhThrone } from './thuThanhStrategy.ts'
 import { formById } from './promotion.ts'
 export type { Profile, BotProfile } from './strategies.ts'
 
@@ -95,14 +97,9 @@ export function createStrategists(E: Engine) {
               )
         return 91 + 13 * palette(p, home).size + volley
       }
-      case 'TC-A':
-        return (
-          109 +
-          home.filter((k) => p(k) > king.p).length * 16 +
-          (charged ? home.filter((k) => p(k) < king.p).length * 16 : 0)
-        )
-      case 'TC-B':
-        return 92 + (4 - home.length) * 24 + (!s.seals[t] && charged && home.length === 1 ? 56 : 0)
+      case tcForms.holy:
+      case tcForms.divine:
+        return thuThanhThrone(s, i)
       case 'HT-A':
         return 106 + home.filter((k) => k !== i && p(k) === 3).length * 14 + (charged ? 16 : 0)
       case 'HT-B':

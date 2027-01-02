@@ -80,7 +80,7 @@ it('Thế Hồi Triều cho kéo Thợ lặn, phản công và hoàn tác', asyn
   await click('Nhường')
   expect(document.querySelector('.actions')?.textContent).toContain('Đòn ngược')
   await click('Hoàn tác')
-  await click('Rút quân')
+  await click('Rút Về Cửa · Lùi 1 bước · Vương Lệnh → Q Xanh dương')
   await click('Cho qua')
   expect(document.querySelector('.actions')?.textContent).not.toContain('Đòn ngược')
 })

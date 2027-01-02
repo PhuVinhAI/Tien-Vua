@@ -1,6 +1,6 @@
 import type { Action, Effect, State } from '../../core/model'
 import { stormDrawText } from '../../core/weather'
-import { closeFormationText } from '../../core/lienTran'
+import { victoryText } from '../../core/victory'
 import { currentRules } from '../../core/skills/types'
 import { say } from '../../domain/navigation'
 import { store } from '../../domain/storage'
@@ -57,14 +57,13 @@ export function localReplay(m: Match): ReplayArchive | undefined {
     }
   }
   const winner = m.s.won === 2 ? 'Hai phe hòa.' : 'Phe ' + (m.s.won ? 'Q' : 'P') + ' thắng.'
-  const reason =
-    m.s.winReason === 'closeFormation'
-      ? closeFormationText
-      : m.s.stormDraw
-        ? stormDrawText
-        : m.s.won === 2
-          ? m.history.at(-1)?.text || winner
-          : winner
+  const reason = m.s.winReason
+    ? victoryText(m.s.winReason)!
+    : m.s.stormDraw
+      ? stormDrawText
+      : m.s.won === 2
+        ? m.history.at(-1)?.text || winner
+        : winner
   beats.push(captureBeat(m.s, reason, 'end'))
   const opponent = botTitle(m)
   return {

@@ -3,7 +3,7 @@ import { chargedKingAtEdge, spentKingAtEdge } from './promotionLesson'
 
 export const resetOrDemote: Lesson = {
   id: 'quy-nguyen-hay-thoai-vi',
-  version: 2,
+  version: 3,
   name: 'Quy Nguyên hay Thoái Vị?',
   objective: 'Chọn giữ 3 Lực hoặc dùng Ấn để lấy lại Vương Lệnh và quyền Vương Uy.',
   overview: [
@@ -26,8 +26,8 @@ export const resetOrDemote: Lesson = {
       title: 'Ra Vương Lệnh sau Quy Nguyên',
       ...step(
         retreat(1),
-        'Dùng Rút quân để Lính gác lùi 1 ô khỏi mép.',
-        'Nhân Vương vẫn ẩn. Lính gác lùi về ô 3, giữ lệnh cho cầu Vua.',
+        'Dùng Rút Về Cửa để Lính gác lùi 1 ô khi có bạn cùng hàng 3.',
+        'Nhân Vương vẫn ẩn. Lính gác lùi về ô 2, giữ lệnh cho cầu Vua.',
       ),
     },
     {
@@ -51,9 +51,9 @@ export const resetOrDemote: Lesson = {
     {
       title: 'Dùng 3 Lực vừa giữ',
       ...step(
-        use('TC-V:4', 4, 5, 6, 7),
-        'Hai Tướng nhà vẫn ở mép. Khai Thành bất khuất.',
-        'Vương Uy dùng 3 Lực, đưa quân nhà về gốc và đẩy quân địch 2 bước.',
+        use('TC-V:4', 1, 2),
+        'Hai Tướng nhà vẫn ở ô 3. Khai Thu Tuyến để thu cả hai.',
+        'Vương Uy dùng 3 Lực, lùi hai Tướng về ô 2 và cấp mỗi Tướng 1 Lực.',
       ),
     },
     {
@@ -71,7 +71,7 @@ export const resetOrDemote: Lesson = {
       ...step(
         push(0, 1),
         'Đẩy Trấn Vương qua mép bằng +1 Rơi.',
-        'Nhân Vương giữ 3 Lực và dấu đã dùng Uy. Thành bất khuất vẫn khóa.',
+        'Nhân Vương giữ 3 Lực và dấu đã dùng Uy. Thu Tuyến vẫn khóa.',
       ),
     },
     {

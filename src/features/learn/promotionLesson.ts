@@ -5,7 +5,7 @@ export const chargedKingAtEdge: Example = {
   q: 'LT',
   cmd: 0,
   forms: { 0: 'TC-A' },
-  pos: [4, 4, 4, 0, 1, 1, 1, 0],
+  pos: [4, 3, 3, 0, 1, 1, 1, 0],
   force: { 0: 3 },
   seals: [1, 3],
 }
@@ -21,7 +21,7 @@ const enemyAtEdge: Example = {
 
 export const promotionLesson: Lesson = {
   id: 'ket-tran',
-  version: 3,
+  version: 4,
   name: 'Thăng Vị và Thoái Vị',
   objective: 'Tập đưa Vua lên dạng kế tiếp và theo dõi Ấn, Lực, quyền Vương Uy lúc về TV0.',
   overview: [
@@ -91,9 +91,9 @@ export const promotionLesson: Lesson = {
     {
       title: 'Dùng Lực sau Thoái Vị',
       ...step(
-        use('TC-V:4', 4, 5, 6, 7),
-        'Hai Tướng nhà còn ở mép. Dùng Thành bất khuất khi Nhân Vương về gốc.',
-        'Nhân Vương dùng 3 Lực và đưa hàng quân nhà về gốc để đẩy quân địch.',
+        use('TC-V:4', 1, 2),
+        'Hai Tướng nhà còn ở ô 3. Dùng Thu Tuyến khi Nhân Vương về gốc.',
+        'Nhân Vương dùng 3 Lực và đưa hai Tướng về ô 2. Mỗi Tướng nhận 1 Lực.',
       ),
     },
     {
@@ -102,7 +102,7 @@ export const promotionLesson: Lesson = {
       ...step(
         push(0, 1),
         'Trấn Vương đã dùng Uy và nạp lại 3 Lực. Đẩy Vua qua mép.',
-        'Nhân Vương giữ 3 Lực và dấu đã dùng. Thành bất khuất vẫn khóa.',
+        'Nhân Vương giữ 3 Lực và dấu đã dùng. Thu Tuyến vẫn khóa.',
       ),
     },
     {
@@ -115,7 +115,7 @@ export const promotionLesson: Lesson = {
       ),
     },
     {
-      title: 'Quy Nguyên Minh Kính Vương',
+      title: 'Quy Nguyên Trấn Vương',
       example: spentKingAtEdge,
       ...step(
         action('reset', 0),

@@ -15,6 +15,7 @@ import { slotsOf } from '../src/core/skills/slots.ts'
 import { branches, formsOf } from '../src/core/promotion.ts'
 import { xpForms } from '../src/core/xungPhong.ts'
 import { isMirror, ltForms } from '../src/core/lienTran.ts'
+import { tcForms } from '../src/core/thuThanh.ts'
 const E = createArena(books)
 const B = createStrategists(E)
 const { init, legal, step, visible, cards } = E
@@ -45,7 +46,7 @@ const coverage: Record<string, number> = {},
     .flatMap(slotsOf)
     .map((slot) => slot.code),
   promoted = branches
-    .filter((f) => (f.set === 'XP' || f.set === 'LT') && f.skills[0].type !== 'M')
+    .filter((f) => ['XP', 'LT', 'TC'].includes(f.set) && f.skills[0].type !== 'M')
     .flatMap(slotsOf)
     .map((slot) => slot.code)
 let tests = 0
@@ -121,6 +122,18 @@ for (let r = 0; r < 21000; r++) {
       m.promotedTurn = s.turn - 1
     }
   }
+  if (teams.flat().some((id) => id.startsWith('TC-'))) {
+    for (const [i, m] of s.men.entries()) {
+      if ((m.p === 1 || m.p === 2) && m.d === 'back') m.tcRetreat = true
+      if ((m.p === 2 || m.p === 3) && m.d === 'hit') m.tcPushed = true
+      if (!phucBao || m.p >= 5 || !m.id.startsWith('TC-') || (i + (r >> 1)) % 3 === 0) continue
+      const variants = formsOf(m.id).filter((form) => form.id !== tcForms.emperor)
+      m.form = variants[(r >> 1) % variants.length].id
+      m.f = m.known = true
+      m.l = false
+    }
+    if (r % 3 === 0 && s.main >= 4 && s.ltMain && s.steps === 2) s.who = 1
+  }
   if (phucBao && r % 2 === 0) {
     for (const m of s.men) {
       if (!m.id.startsWith('LT-') || m.p === 6) continue
@@ -176,6 +189,21 @@ savedAlly.men[3].n = 1
 Object.assign(savedAlly.men[5], { p: 4, n: 2 })
 Object.assign(savedAlly.men[7], { rescue: 'fresh', f: true, known: true })
 exercise(savedAlly)
+const crossbow = init(
+  [stock[profiles.indexOf('TC')], lt],
+  [...stock[profiles.indexOf('TC')], ...lt],
+)
+Object.assign(crossbow, { phase: 'pre', at: 0, cmd: 2 })
+for (const [i, p] of [2, 1, 1, 1, 0, 2, 3, 0].entries()) crossbow.men[i].p = p
+Object.assign(crossbow.men[2], {
+  form: tcForms.archer,
+  n: 3,
+  f: true,
+  known: true,
+  tcRetreat: true,
+})
+crossbow.men[1].tcRetreat = true
+exercise(crossbow)
 console.log(
   tests,
   'transitions,',
@@ -184,8 +212,7 @@ console.log(
   [...all, ...promoted].filter((x) => !coverage[x]),
 )
 assert.equal(new Set(all).size, all.length)
-// Retain the original 70 and require every newly registered skill as well.
-assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 70)
+assert.equal(all.filter((code) => /^(XP|LT|TC|HB1)-/.test(code)).length, 71)
 assert.equal(all.filter((code) => code.startsWith('TS-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('HT-')).length, 17)
 assert.equal(all.filter((code) => code.startsWith('LH-')).length, 17)
@@ -221,12 +248,16 @@ s = act(s, 'move')
 assert.equal(s.won, 0)
 s = base(2, 0)
 s.men[5].p = 2
-s.men[1].d = 'back'
+s.men[0].p = 2
+s.men[1].p = 1
+s.men[2].p = 1
+s.men[1].tcRetreat = true
 s = act(s, 'TC-C:0')
 s = act(s, 'decree')
 s = act(s, 'reset', (a) => a.i === 2)
 s = act(s, 'pass')
-assert(legal(s).some((a) => a.code === 'TC-C:0'))
+assert.equal(s.men[1].tcRetreat, true)
+assert(!legal(s).some((a) => a.code === 'TC-C:0'))
 s = base()
 s.men[1].p = s.men[5].p = 1
 s.men[3].n = 0

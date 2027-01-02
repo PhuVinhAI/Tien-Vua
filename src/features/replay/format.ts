@@ -19,6 +19,7 @@ import {
 import { formById } from '../../core/promotion.ts'
 import { choiceSide, fixedBridge } from '../../core/orders.ts'
 import { currentRules, RULES_REVISION } from '../../core/skills/types.ts'
+import { victoryTexts } from '../../core/victory.ts'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 
 // Lineups are fixed throughout a match. Store them once with the result and keep
@@ -45,6 +46,8 @@ export type ReplayBoard = {
   stormDraw?: true
   winReason?: State['winReason']
   peerUlt?: number
+  tcSiege?: State['tcSiege']
+  tcSupply?: number
 }
 export type ReplayBeat = {
   board: ReplayBoard
@@ -101,7 +104,11 @@ export function captureBoard(s: State): ReplayBoard {
       const lane: Lane = [
         m.p,
         m.n,
-        Number(m.f) | (Number(m.known) << 1) | (Number(!!m.swam) << 2),
+        Number(m.f) |
+          (Number(m.known) << 1) |
+          (Number(!!m.swam) << 2) |
+          (Number(!!m.tcRetreat) << 3) |
+          (Number(!!m.tcPushed) << 4),
         m.used,
       ]
       if (m.form) lane[4] = m.form
@@ -125,6 +132,8 @@ export function captureBoard(s: State): ReplayBoard {
     ...(s.stormDraw ? { stormDraw: true as const } : {}),
     ...(s.winReason ? { winReason: s.winReason } : {}),
     ...(peerUlt ? { peerUlt } : {}),
+    ...(s.tcSiege ? { tcSiege: s.tcSiege } : {}),
+    ...(s.tcSupply ? { tcSupply: s.tcSupply } : {}),
   }
 }
 
@@ -173,6 +182,8 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     known: !!(flags & 2),
     f: !!(flags & 1),
     ...(flags & 4 ? { swam: true as const } : {}),
+    ...(flags & 8 ? { tcRetreat: true as const } : {}),
+    ...(flags & 16 ? { tcPushed: true as const } : {}),
     ...((b.peerUlt ?? 0) & (1 << i) ? { usedUltimate: true as const } : {}),
     d: '',
     l: false,
@@ -204,6 +215,8 @@ export function displayBoard(b: ReplayBoard, archive: ReplayArchive): State {
     ...(b.stormReadyTurn ? { stormReadyTurn: b.stormReadyTurn } : {}),
     ...(b.stormDraw ? { stormDraw: b.stormDraw } : {}),
     ...(b.winReason ? { winReason: b.winReason } : {}),
+    ...(b.tcSiege ? { tcSiege: b.tcSiege } : {}),
+    ...(b.tcSupply ? { tcSupply: b.tcSupply } : {}),
   }
 }
 
@@ -275,7 +288,7 @@ function readLane(value: unknown, id: string): Lane {
   if (
     !integer(p, 0, 6) ||
     !integer(n, 0, 3) ||
-    !integer(flags, 0, 7) ||
+    !integer(flags, 0, 31) ||
     !integer(used, 0, 15) ||
     (value.length !== 4 && value.length !== 5) ||
     (form !== undefined && (typeof form !== 'string' || formById(form)?.base !== id))
@@ -325,6 +338,8 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     stormDraw,
     winReason,
     peerUlt,
+    tcSiege,
+    tcSupply,
   } = value
   if (
     !Array.isArray(lanes) ||
@@ -348,12 +363,28 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     (stormReadyTurn !== undefined &&
       (weather === 'storm' || !integer(stormReadyTurn, turn + 1, turn + stormCooldownTurns))) ||
     (stormDraw !== undefined && (stormDraw !== true || won !== 2)) ||
-    (winReason !== undefined && (winReason !== 'closeFormation' || !side(won))) ||
+    (winReason !== undefined && (!member(Object.keys(victoryTexts), winReason) || !side(won))) ||
     (peerUlt !== undefined && !integer(peerUlt, 1, 255)) ||
+    (tcSupply !== undefined && !integer(tcSupply, 1, 3)) ||
     (weather !== 'storm' && storm !== undefined)
   )
     return invalid()
   let activeStorm: Storm | undefined
+  let siege: State['tcSiege']
+  if (tcSiege !== undefined) {
+    if (
+      !record(tcSiege) ||
+      !integer(tcSiege.lane, 0, 7) ||
+      !integer(tcSiege.turn, Math.max(1, turn - 1), turn) ||
+      (tcSiege.lost !== undefined && tcSiege.lost !== true)
+    )
+      return invalid()
+    siege = {
+      lane: tcSiege.lane,
+      turn: tcSiege.turn,
+      ...(tcSiege.lost ? { lost: true as const } : {}),
+    }
+  }
   if (weather === 'storm') {
     if (!record(storm)) return invalid()
     const { owner, remaining, pulled } = storm
@@ -378,8 +409,10 @@ function readBoard(value: unknown, lineup: string[]): ReplayBoard {
     ...(activeStorm ? { storm: activeStorm } : {}),
     ...(stormReadyTurn ? { stormReadyTurn } : {}),
     ...(stormDraw ? { stormDraw } : {}),
-    ...(winReason ? { winReason } : {}),
+    ...(winReason ? { winReason: winReason as State['winReason'] } : {}),
     ...(peerUlt ? { peerUlt } : {}),
+    ...(siege ? { tcSiege: siege } : {}),
+    ...(tcSupply ? { tcSupply } : {}),
   }
 }
 function readBeat(value: unknown, lineup: string[]): ReplayBeat {

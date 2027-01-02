@@ -1,126 +1,211 @@
-import type { SkillTable } from './types.ts'
-import { other } from './shared.ts'
-import { subsets } from '../promotion.ts'
-import { sideOf as side } from '../model.ts'
+import { markedGate, watchEnemy, watchPairs } from '../thuThanh.ts'
+import { sealThreeGatesText } from '../thuThanh.ts'
+import { sideOf } from '../model.ts'
+import { blockOnly, giveOneForce, other } from './shared.ts'
+import {
+  bowGates,
+  bowReveal,
+  bowShot,
+  bowTwo,
+  chooseDuties,
+  chooseRecall,
+  deckTC,
+  finishLowering,
+  guardCover,
+  guardedLanes,
+  kingCover,
+  pullCovered,
+  pullOne,
+  pullWatch,
+  recall,
+  rulerRear,
+  transferWatch,
+  watchChoices,
+  watchSwap,
+} from './deckTC.ts'
+import type { SkillTable, TargetContext } from './types.ts'
+
+const oppositeWatch = (c: TargetContext) => {
+  const options = new Set<number>()
+  for (const { rear, front } of watchPairs(c.state, c.team)) {
+    if (!c.men[rear].tcRetreat || !watchEnemy(c.state, rear)) continue
+    if (rear === c.caster && c.low(front)) options.add(front)
+    if (front === c.caster && c.low(rear)) options.add(rear)
+  }
+  return [...options]
+}
 
 export const promotionTC = {
-  // Trấn Vương
   'TC-A:0': {
-    targets({ team, caster, pending, pos, on, one }) {
-      one(pending?.hits.filter((x) => side(x) === team && on(x) && pos(x) > pos(caster)) ?? [])
-    },
-    resolve({ caster, x, pos, move, force }) {
-      move(x, 0)
-      move(caster, pos(caster) + 1, 'pushed')
-      force(caster, 2)
-    },
+    targets: deckTC['TC-L:0L'].targets,
+    resolve: pullOne,
   },
   'TC-A:1': {
-    targets({ caster, allies, pos, one }) {
-      one(allies.filter((x) => pos(x) > pos(caster)))
+    targets(c) {
+      c.one(rulerRear(c))
     },
-    resolve({ caster, x, pos, swap, force }) {
-      const delta = pos(x) - pos(caster)
-      swap(caster, x)
-      force(x, Math.min(2, delta))
+    resolve({ x, force }) {
+      force(x, 2)
     },
   },
   'TC-A:2': {
-    targets({ caster, across, back, pos, on, add }) {
-      for (const x of back)
-        if (pos(x) < pos(caster)) for (const y of [across, other(x)]) if (on(y)) add([x, y], [y])
-    },
-    resolve({ caster, x, y, pos, move, push }) {
-      const delta = pos(caster) - pos(x)
-      move(caster, pos(x))
-      push(y, delta)
+    targets: deckTC['TC-V:2'].targets,
+    resolve(c) {
+      recall(c, 1, true)
     },
   },
   'TC-A:3': {
-    targets({ caster, allies, pos, on, add }) {
-      for (const row of subsets(allies.filter((x) => pos(x) < pos(caster) && on(other(x)))))
-        add(row, row.map(other))
+    targets(c) {
+      c.one(guardedLanes(c, 2, (j) => kingCover(c, j)))
     },
-    resolve({ caster, pos, multi }) {
-      multi((k) => pos(caster) - pos(other(k)))
-    },
+    resolve: pullCovered,
   },
   'TC-A:4': {
-    targets({ caster, enemies, allies, pos, add }) {
-      if (pos(caster) === 4 && allies.filter((x) => !pos(x)).length >= 2)
-        for (const x of enemies) add([x], enemies)
+    targets(c) {
+      chooseRecall(c, 2)
     },
-    resolve({ caster, x, pos, own, move, multi, force }) {
-      move(caster, 0)
-      multi((k) => (k === x ? 5 - pos(k) : 2))
-      for (const k of own(caster)) if (k !== caster && !pos(k)) force(k, 1)
+    resolve(c) {
+      recall(c, 2)
     },
   },
-
-  // Cô Vương
   'TC-B:0': {
-    targets({ actor, friendly, add }) {
-      if (!actor.n && friendly.length < 4) add()
+    targets(c) {
+      chooseDuties(c, 2)
     },
-    resolve({ caster, empty, move, force }) {
-      const n = empty()
-      move(caster, n)
-      force(caster, n)
-    },
+    resolve: pullWatch,
   },
   'TC-B:1': {
-    targets({ men, caster, enemies, on, out, one }) {
-      if (out(caster))
-        one(enemies.filter((x) => !on(other(x)) && men[x].d !== '' && men[x].d !== 'back'))
+    targets(c) {
+      watchChoices(c, rulerRear(c), 2, true)
     },
-    resolve({ caster, x, pos, own, move, force }) {
-      move(caster, own(caster).filter((k) => pos(k) === 6).length >= 2 ? 0 : pos(caster) - 1)
-      force(x, -1)
+    resolve({ list, force }) {
+      list.forEach((j, i) => force(j, i === 0 ? 2 : 1))
     },
   },
   'TC-B:2': {
-    targets({ home, enemies, pos, add }) {
-      for (const x of home) if (pos(x) === 5) for (const y of enemies) add([x, y], [y])
+    targets(c) {
+      chooseRecall(c, 2)
     },
-    resolve({ state, men, x, y, push, banish }) {
-      push(y, men[x].n + 1)
-      if (state.won < 0) banish(x)
+    resolve(c) {
+      recall(c, 1, true)
     },
   },
   'TC-B:3': {
-    targets({ friendly, enemies, push }) {
-      if (friendly.length < 4) push(enemies)
+    targets(c) {
+      watchChoices(
+        c,
+        guardedLanes(c, 4, (j) => kingCover(c, j)),
+        2,
+        true,
+      )
     },
-    resolve({ x, pos, empty, push, force }) {
-      const bonus = pos(other(x)) >= 5
-      if (bonus) force(x, -3)
-      push(x, empty() + Number(bonus))
-    },
+    resolve: pullCovered,
   },
   'TC-B:4': {
-    targets({ state, team, home, friendly, enemies, pos, add }) {
-      if (
-        !state.seals[team] &&
-        friendly.length === 1 &&
-        home.filter((x) => pos(x) === 6).length >= 2
-      )
-        add(enemies, enemies)
+    targets(c) {
+      chooseRecall(c, 3)
     },
-    resolve({ state, caster, hits, pos, move, multi, log, seats }) {
-      const fall = hits.some((k) => pos(k) >= 2)
-      move(caster, 0)
-      multi(3)
-      if (fall && state.won < 0) {
-        state.seals[side(caster)] = 1
-        if (log)
-          log(
-            'Độc vương thiên hạ · Phe ' + seats[side(caster)] + ' hồi 1 Ấn',
-            'seal',
-            [caster],
-            -1,
-            'restore',
-          )
-      }
+    resolve(c) {
+      recall(c, 2)
+    },
+  },
+  'TC-V-TD:0': {
+    targets() {},
+    resolve({ state, caster, log }) {
+      state.won = sideOf(caster)
+      state.winReason = 'sealThreeGates'
+      log?.(sealThreeGatesText, 'end', [], caster, 'mandate')
+    },
+  },
+  'TC-L-VS:0': deckTC['TC-L:0L'],
+  'TC-L-VS:1': {
+    targets(c) {
+      c.one(guardedLanes(c, 1, (j) => guardCover(c, j, true)))
+    },
+    resolve: blockOnly,
+  },
+  'TC-L-VS:2': {
+    targets: finishLowering,
+    resolve(c) {
+      const row = c.pos(c.x)
+      pullOne(c)
+      if (c.pos(c.x) !== row) c.force(c.x, 1)
+    },
+  },
+  'TC-L-VS:3': {
+    targets(c) {
+      c.one(guardedLanes(c, 2, (j) => guardCover(c, j, true)))
+    },
+    resolve: giveOneForce,
+  },
+  'TC-L-VS:4': {
+    targets(c) {
+      c.one(guardedLanes(c, 4, (j) => guardCover(c, j, true)))
+    },
+    resolve: pullCovered,
+  },
+  'TC-C-VS:0': bowReveal,
+  'TC-C-VS:1': {
+    targets: bowShot,
+    resolve({ x, push }) {
+      push(other(x), 1)
+    },
+  },
+  'TC-C-VS:2': bowTwo,
+  'TC-C-VS:3': {
+    targets(c) {
+      const rears = bowGates(c)
+      for (const x of rears)
+        for (const y of rears) if (x !== y && c.same(x, y)) c.add([x, y], [other(x), other(y)])
+    },
+    resolve({ x, multi }) {
+      multi((j) => (j === other(x) ? 2 : 1))
+    },
+  },
+  'TC-C-VS:4': {
+    targets(c) {
+      bowShot(c, true)
+    },
+    resolve({ x, push }) {
+      push(other(x), 3)
+    },
+  },
+  'TC-S-VS:0': {
+    targets(c) {
+      c.one(oppositeWatch(c))
+    },
+    resolve: giveOneForce,
+  },
+  'TC-S-VS:1': {
+    ...deckTC['TC-S:1'],
+    targets(c) {
+      transferWatch(c, true)
+    },
+  },
+  'TC-S-VS:2': {
+    targets: watchSwap,
+    resolve(c) {
+      deckTC['TC-S:2'].resolve(c)
+      if (c.x !== c.caster && markedGate(c.state, c.x)) c.force(c.x, 1)
+    },
+  },
+  'TC-S-VS:3': {
+    targets(c) {
+      const candidates = new Set<number>()
+      for (const { rear, front } of watchPairs(c.state, c.team))
+        if (c.men[rear].tcRetreat && watchEnemy(c.state, rear))
+          for (const j of [rear, front]) if (j !== c.caster && c.low(j)) candidates.add(j)
+      watchChoices(c, [...candidates], 2)
+    },
+    resolve({ list, force }) {
+      for (const j of list) force(j, 1)
+    },
+  },
+  'TC-S-VS:4': {
+    targets: watchSwap,
+    resolve({ caster, x, y, swap, force }) {
+      swap(x, y)
+      for (const j of [x, y]) if (j !== caster) force(j, 2)
     },
   },
 } satisfies SkillTable

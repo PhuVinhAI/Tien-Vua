@@ -43,7 +43,7 @@ export function subsets(xs: number[], size?: number): number[][] {
   }
   return result
 }
-export function qualifies(id: string, i: number, { p, seals, terrain, stormRemaining }: Position) {
+export function qualifies(id: string, i: number, { p, terrain, stormRemaining }: Position) {
   const side = i >> 2,
     home = [0, 1, 2, 3].map((k) => side * 4 + k),
     foe = home.map((x) => x ^ 4).filter((x) => p[x] < 5)
@@ -77,10 +77,6 @@ export function qualifies(id: string, i: number, { p, seals, terrain, stormRemai
       return gathering((k) => p[k], i, allies, foe)
     case 'TS-B':
       return !!spreadColors((k) => p[k], allies, 2, 3)
-    case 'TC-A':
-      return allies.filter((x) => p[x] > p[i]).length >= 2 && allies.some((x) => p[x] === 4)
-    case 'TC-B':
-      return allies.length <= 2 && seals[side] <= 1
     default:
       return false
   }

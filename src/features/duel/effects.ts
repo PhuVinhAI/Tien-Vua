@@ -2,6 +2,7 @@ import { paintAccent, tint } from './accents'
 import { commandSide } from '../../core/orders'
 import { royalEffect, type Effect } from '../../core/model'
 import { formById, promotionRank } from '../../core/promotion'
+import { victoryNames } from '../../core/victory'
 import { ceremonyFor, performCeremony } from './ceremony'
 import { activeUnit, E } from './match'
 import { presentPiece } from './presentation'
@@ -454,13 +455,13 @@ export function effects() {
         (f.fx === 'promote'
           ? activeUnit(f.state, f.from).name
           : f.fx === 'ult'
-            ? activeUnit(f.state, f.from).skills[4].name
+            ? (activeUnit(f.state, f.from).skills[4] ?? activeUnit(f.state, f.from).skills[0]).name
             : f.fx === 'block'
               ? f.action?.kind === 'decree'
                 ? 'Kháng Chỉ'
                 : 'Chặn'
-              : f.state.winReason === 'closeFormation'
-                ? 'Khép Trận'
+              : f.state.winReason
+                ? victoryNames[f.state.winReason]
                 : f.state.stormDraw
                   ? 'Hai phe hòa'
                   : 'Hạ Vua')

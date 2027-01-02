@@ -1,0 +1,216 @@
+{
+  "title": "Thủ Thành · Giữ Tam Môn qua lượt địch",
+  "teams": ["Thủ Thành", "Liên Trận"],
+  "pieces": {
+    "P1": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 3,
+      "force": 3,
+      "revealed": true,
+      "form": "Liên Lũy Vương"
+    },
+    "P2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 1,
+      "revealed": true,
+      "form": "Thiết Vệ"
+    },
+    "P3": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "P4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q2": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 3,
+      "force": 0,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 4,
+      "force": 0,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    }
+  },
+  "seals": [2, 3],
+  "viewFrom": "Q",
+  "royalPassives": [
+    {
+      "forms": ["Trấn Vương", "Liên Lũy Vương"],
+      "card": {
+        "name": "Hậu Tuyến",
+        "rank": "Thánh Tính",
+        "kind": "Thánh Tính",
+        "source": "P1",
+        "targets": ["P1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Một Tướng nhà vừa rút và là hậu vệ của Vua khi chiêu nhà đã giải quyết xong.",
+        "text": "Vua nhận 1 Lực, tối đa một lần mỗi lượt đấu.",
+        "cooldown": "Hồi ở lượt đấu kế tiếp.",
+        "seconds": 4,
+        "theme": "passive"
+      }
+    }
+  ],
+  "laws": [
+    {
+      "form": "Liên Lũy Vương",
+      "card": {
+        "name": "Luật Chuyển Ca",
+        "rank": "Thần Luật",
+        "kind": "Thần Luật",
+        "source": "P1",
+        "targets": [],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Lệnh cố định của đối thủ chỉ Vua ở ô 3 và có ít nhất hai Tướng nhà ở ô 2.",
+        "text": "Đối phương có thể đẩy Vua 1 bước. Nước đẩy 2 chuyển sang một hậu vệ hợp lệ.",
+        "cooldown": "Có hiệu lực khi Liên Lũy Vương ở trên cầu.",
+        "seconds": 4,
+        "theme": "law"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt",
+      "caption": "Liên Lũy Vương ở ô 3, ba Tướng ở ô 2. P bắt đầu giữ Tam Môn.",
+      "turn": 10,
+      "side": "Q",
+      "actor": "Q",
+      "phase": "pre",
+      "order": "Q1",
+      "clock": 120,
+      "seconds": 1.5
+    },
+    {
+      "title": "Xem Luật Chuyển Ca",
+      "caption": "Q xem huy hiệu công khai. Lệnh hiện tại chỉ Q1 nên Cú chính dùng luật thường.",
+      "actor": "Q",
+      "law": "P1",
+      "seconds": 1.25
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q còn đợt trước Cú chính để đẩy lệch hậu vệ.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "P nhường",
+      "caption": "Hai lần nhường khép đợt trước.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Đến Cú chính",
+      "caption": "Lệnh chỉ quân Q1 ở cầu Vàng, ngoài ba cầu đang giữ.",
+      "phase": "move",
+      "actor": "Q",
+      "order": "Q1",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": ["Q1"]
+        }
+      ],
+      "seconds": 1.05
+    },
+    {
+      "title": "Q1 tiến một bước",
+      "caption": "Q1 đi từ gốc lên ô 1. Lệnh sau chỉ Q2. Ba cửa giữ nguyên.",
+      "phase": "post",
+      "actor": "Q",
+      "order": "Q2",
+      "changes": {
+        "Q1": {
+          "position": 1
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["Q1"]
+        }
+      ],
+      "seconds": 1.4
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q chỉ nhường sau khi đã có cơ hội dùng chiêu ở đợt sau.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "P nhường",
+      "caption": "Hai lần nhường khép lượt Q. Mốc Tam Môn còn đủ.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Giao lượt cho P",
+      "caption": "P đã giữ đủ Tam Môn qua lượt địch, Liên Lũy Vương có 3 Lực.",
+      "turn": 11,
+      "side": "P",
+      "actor": "P",
+      "phase": "pre",
+      "order": "Q2",
+      "clock": 120,
+      "seconds": 1.65
+    }
+  ]
+}

@@ -64,7 +64,7 @@ test('the first pilot passes its skill window but still takes the compulsory mai
   expect(thinkTrial(E, E.visible(s, 0), 'don-may').action.kind).toBe('move')
 })
 
-test('Điều Quân đưa Kỵ binh lên hàng và Chủ Bến Mây nối Tên đáp sau khi lùi', () => {
+test('Điều Quân đưa Kỵ binh lên hàng và Chủ Bến Mây nối Tên Qua Cửa sau khi lùi', () => {
   const opening = setup('xe-hang')
   opening.phase = 'pre'
   opening.at = opening.who = 0
@@ -80,9 +80,10 @@ test('Điều Quân đưa Kỵ binh lên hàng và Chủ Bến Mây nối Tên �
   s.phase = 'pre'
   s.at = s.who = 0
   s.cmd = 0
-  s.men[1].p = 3
-  s.men[4].p = 4
-  s.men[4].known = true
+  s.men[1].p = s.men[0].p = 3
+  s.men[2].p = 2
+  s.men[5].p = 4
+  s.men[5].known = true
   const retreat = E.legal(s).find((a) => a.kind === 'cast' && a.code === 'TC-V:0' && a.a[0] === 1)!
   expect(retreat).toBeDefined()
   s = E.step(s, retreat)
@@ -91,7 +92,7 @@ test('Điều Quân đưa Kỵ binh lên hàng và Chủ Bến Mây nối Tên �
   expect(thinkTrial(E, E.visible(s, 0), 'giu-ben').action).toMatchObject({
     kind: 'cast',
     code: 'TC-C:0',
-    a: [4],
+    a: [1],
   })
 })
 

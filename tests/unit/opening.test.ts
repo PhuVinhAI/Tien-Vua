@@ -29,13 +29,14 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-it('32 quân, 135 ô, 3 L0 kép và không còn Tự Lộ', () => {
+it('32 quân, 135 ô, 4 L0 kép và không còn Tự Lộ', () => {
   const cards = Object.values(E.cards)
   expect(cards).toHaveLength(32)
   expect(cards.flatMap((c) => c.skills)).toHaveLength(135)
   expect(cards.filter((c) => c.skills[0].reveal).map((c) => c.id)).toEqual([
     'XP-K',
     'LT-C',
+    'TC-L',
     'HB1-QS',
   ])
   for (const c of cards) {
@@ -118,13 +119,14 @@ it('L1 lộ Vua. QN bằng Ấn cuối cho phép dùng lệnh còn nguyên và g
   expect(s.men[0]).toMatchObject({ known: true, f: false, l: false, n: 0 })
   expect(has(s, 'XP-V94:0')).toBe(true)
 })
-it('Rút quân chọn đúng khoảng lùi, mở Tên đáp mà không tặng Lực', () => {
+it('Rút Về Cửa lùi đúng một bước, giữ kín Vua và mở Tên Qua Cửa', () => {
   const s = start('TC', 'XP')
-  s.men[0].p = 3
-  s.men[4].p = 1
+  s.men[0].p = s.men[1].p = 3
+  s.men[2].p = 2
+  s.men[4].p = 3
   const actions = E.legal(s).filter((a) => a.code === 'TC-V:0')
   expect(new Set(actions.map(E.actionKey)).size).toBe(2)
-  for (const a of actions) {
+  for (const a of actions.filter((move) => move.a?.[0] === 0)) {
     expect(caption(s, 0, a)).toContain('Lùi ' + a.distance)
     const y = use(E.step(s, a), 'allow')
     expect(y.men[0]).toMatchObject({ p: 3 - a.distance!, n: 0, f: false })
@@ -156,8 +158,7 @@ it('Chặn Sân vẫn mở Lộ ngay với 0 Lực, sau khi khai bị chặn kh�
 it('Ép lộ trên cầu có thể mở Lộ. Hết đợt hoặc rơi thì mất cơ hội', () => {
   let s = start('TC', 'LT')
   ;[s.men[5], s.men[6]] = [s.men[6], s.men[5]]
-  s.men[2].p = 1
-  s.men[3].p = 2
+  s.men[2].p = s.men[3].p = 2
   s.men[6].p = 2
   s = use(
     use(
@@ -168,7 +169,7 @@ it('Ép lộ trên cầu có thể mở Lộ. Hết đợt hoặc rơi thì mấ
   )
   s.men[2].n = 1
   s = use(
-    use(s, 'TC-C:1', (a) => a.a?.[0] === 6),
+    use(s, 'TC-C:1', (a) => a.a?.[0] === 2),
     'allow',
   )
   expect(has(s, 'LT-C:0L')).toBe(true)
@@ -280,7 +281,7 @@ it('Đoạt kỳ cần Lực ở đích, hồi L2 ở mốc 2 và bị chặn th
   s.men[6].n = 1
   const paid = use(s, 'HB1-CK:2', (a) => a.a?.[0] === 5)
   expect(paid.pending?.hits).toEqual([5])
-  expect(has(paid, 'TC-L:0')).toBe(true)
+  expect(has(paid, 'TC-L:0')).toBe(false)
   const blocked = use(paid, 'decree')
   expect(blocked.men[1]).toMatchObject({ n: 1, f: true, used: 4 })
   expect(blocked.men[5]).toMatchObject({ n: 1, p: 2 })

@@ -6,6 +6,7 @@ import { fixedBridge, nextCommand, resolveCommand, tileColor } from '../../core/
 import { colors, sides, orderLabel } from '../../domain/catalog'
 import { canRespondWithDiemSac } from '../../core/skills/deckTS'
 import { defaultWeather, stormCallWait, weatherOf } from '../../core/weather'
+import { shiftWatch } from '../../core/thuThanh'
 
 // Only the public decision point is shared. A player can change their aim locally.
 type DecisionPoint = Pick<State, 'phase' | 'ask' | 'who' | 'at' | 'pass'>
@@ -92,6 +93,13 @@ export function commandText(s: State, me: number) {
   const cmd = E.currentOrder(s)
   const stage = s.phase === 'post' ? 'Lệnh kế' : 'Cú chính'
   const who = fixedBridge(cmd) && known(s, me, cmd) ? ' · ' + identity(s, me, cmd) : ''
+  if (
+    s.phase === 'move' &&
+    fixedBridge(cmd) &&
+    shiftWatch(s, cmd).length &&
+    E.legal(s).some((a) => a.kind === 'move' && a.i !== cmd)
+  )
+    return stage + ' · Luật Chuyển Ca · Đẩy Vua 1 hoặc chọn hậu vệ để đẩy 2'
   return stage + ' · ' + orderLabel(cmd) + who
 }
 export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'move' }>) {
@@ -102,6 +110,8 @@ export function forecastMove(s: State, me: number, x: Extract<Action, { kind: 'm
   const king = known(s, me, x.i) && E.cards[s.men[x.i].id].king
   const lost = end > 4 && king && !s.seals[side]
   let detail = order === command ? '' : orderLabel(command) + ' vắng quân'
+  if (x.n === 2 && x.i !== s.cmd && fixedBridge(s.cmd))
+    detail = 'Luật Chuyển Ca · Hậu vệ chịu thay Vua'
   if (end > 4 && king && !lost) {
     detail =
       (s.seals[side] === 1 ? 'Ấn cuối' : '−1 Ấn') +

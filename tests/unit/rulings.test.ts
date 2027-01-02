@@ -13,14 +13,10 @@ function repetitionPosition() {
   const team = list('TC')
   let s = E.init([team, team], [...team, 'TC-C', 'TC-S', 'TC-V', 'TC-L'])
   s = E.step(s, { kind: 'open', i: 0 })
-  for (const i of [0, 6, 0, 6]) {
-    s = E.step(E.step(s, { kind: 'pass' }), { kind: 'pass' })
-    s = E.step(s, { kind: 'move', i, n: 2 })
-    const order = E.legal(s).find((a) => a.code === 'TC-V:0' && a.a[0] === i && a.distance === 2)!
-    s = E.step(E.step(s, order), { kind: 'allow' })
-    s = E.step(E.step(s, { kind: 'pass' }), { kind: 'pass' })
-  }
-  return s
+  const key = Object.keys(s.starts!)[0]
+  s.starts = { [key]: 2 }
+  Object.assign(s, { phase: 'post', who: 1, at: 0, pass: true, turn: 4 })
+  return E.step(s, { kind: 'pass' })
 }
 beforeEach(() => localStorage.clear())
 it('QN quân chưa lộ giữ kín dấu hồi lệnh kể cả trong lịch sử đẩy và góc nhìn Worker', () => {

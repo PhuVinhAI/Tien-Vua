@@ -77,9 +77,9 @@ it.each(cases)(
       s.steps = 2
     }
     if (code === 'HT-N:2') {
-      s.who = s.at = 1
-      s.men[6].n = 2
-      s = cast(s, 'TC-C:2', [2])
+      s.who = 1
+      s.ask = 'block'
+      s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [6], hits: [2] }
     }
     const a = skill(s, code)
     const text = skillOf(a)
@@ -112,6 +112,7 @@ it.each(cases)(
 function rescueBoard(side: Side) {
   const s = scenario('ht-rescue')
   s.men[1].p = 3
+  s.men[7].p = 3
   if (side) {
     s.teams.reverse()
     s.men = [...s.men.slice(4), ...s.men.slice(0, 4)]
@@ -191,12 +192,14 @@ it('Thợ lặn giữ đòn Rơi đã dùng và không được cứu hai lần 
   s = act(s, 'pass')
   s = act(cast(s, 'HT-N:1', [2]), 'allow')
   expect(s.men[2]).toMatchObject({ p: 2, n: 2, used: 8, rescue: 'fresh' })
-  s.men[6].p = 0
-  const firstPush = act(cast(s, 'TC-C:2', [2]), 'allow')
+  s.men[6].p = 1
+  s.men[7].p = 2
+  s.men[6].tcRetreat = true
+  const firstPush = act(cast(s, 'TC-C:2', [6]), 'allow')
   const attack = act(firstPush, 'pass')
   attack.men[6].n = 2
   attack.men[6].used = 0
-  const counter = act(cast(attack, 'TC-C:2', [2]), 'allow')
+  const counter = act(cast(attack, 'TC-C:2', [6]), 'allow')
   expect(counter.men[2]).toMatchObject({ p: 5, n: 2, rescue: 'spent', fallen: true })
   expect(has(counter, 'HT-V:3')).toBe(false)
   expect(canRescue(counter.men[2])).toBe(false)
@@ -218,8 +221,10 @@ it('Mỏ neo ghép Cung thủ, lệnh và mã đội dài giữ đúng thứ t�
   s = act(s, 'move')
   s = act(cast(s, 'HT-N:1', [2]), 'allow')
   s = act(s, 'pass')
+  Object.assign(s.men[2], { tcRetreat: true })
+  s.men[3].p = 3
   expect(has(s, 'TC-C:2')).toBe(true)
-  const t = act(cast(s, 'TC-C:2', [6]), 'allow')
+  const t = act(cast(s, 'TC-C:2', [2]), 'allow')
   expect(t.men[6].p).toBe(5)
   expect(t.cmd).toBe(afterFall(0))
 })
@@ -291,11 +296,11 @@ it.each([
   },
 )
 
-it('Dẫn triều qua mép mở cửa Đỡ hộ và xử lý Ấn cuối', () => {
+it('Dẫn triều qua mép mở cửa Che Ca và xử lý Ấn cuối', () => {
   const s = scenario('ht-order')
   ;[s.men[4], s.men[5]] = [s.men[5], s.men[4]]
   s.men[1].p = 2
-  s.men[4].n = 1
+  Object.assign(s.men[4], { p: 2, n: 1, form: 'TC-L-VS', f: true, known: true })
   s.men[5].p = 3
   s.seals[1] = 1
   s.ult[1] = true
@@ -307,7 +312,7 @@ it('Dẫn triều qua mép mở cửa Đỡ hộ và xử lý Ấn cuối', () =
     ]),
   )
   const pending = E.step(s, order)
-  const blocked = cast(pending, 'TC-L:1', [5])
+  const blocked = cast(pending, 'TC-L-VS:1', [5])
   expect(cells(blocked)).toBe(cells(s))
   expect(blocked.men[1].n).toBe(1)
 

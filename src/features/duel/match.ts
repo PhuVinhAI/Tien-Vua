@@ -283,20 +283,29 @@ export function specificCaption(s: State, a: CastAction) {
       return 'Vua về gốc · Đẩy ' + tags(a.hits)
     case 'TS-B:0':
       return 'Đếm màu ô phe nhà'
+    case 'TC-V:2':
+    case 'TC-V:4':
     case 'TC-A:2':
-      return 'Theo ' + mark(x) + ' · Đẩy ' + mark(y)
-    case 'TC-A:3':
-      return 'Đẩy ' + tags(a.hits)
     case 'TC-A:4':
-      return 'Tiễn ' + mark(x) + ' · Còn lại +2'
     case 'TC-B:2':
-      return 'Tiễn ' + mark(x) + ' · Đẩy ' + mark(y)
+    case 'TC-B:4':
+      return tags(a.a) + ' về ô 2'
     case 'TC-B:0':
-      return 'Đặt Vua và nhận Lực'
+      return tags(a.a) + ' · Lùi 1'
     case 'TC-V:0':
-      return mark(x) + ' · Lùi ' + a.distance + ' bước'
+      return mark(x) + ' · Lùi 1 bước'
     case 'TC-V:1':
       return mark(x) + ' · +1 Lực'
+    case 'TC-C:1':
+    case 'TC-C-VS:0':
+      return 'Ép lộ ' + mark(x ^ 4)
+    case 'TC-C-VS:3':
+      return 'Đẩy 2 → ' + mark(a.hits[0]) + ' · Đẩy 1 → ' + mark(a.hits[1])
+    case 'TC-S:1':
+    case 'TC-S-VS:1':
+      return mark(y) + ' · +1 Lực'
+    case 'TC-B:1':
+      return mark(x) + ' +2 Lực' + (y === undefined ? '' : ' · ' + mark(y) + ' +1 Lực')
     case 'LT-P:0':
       return 'Soi ' + mark(x) + ' · Phán quan +1 Lực'
     case 'LT-V:0':
@@ -375,15 +384,14 @@ export function specificCaption(s: State, a: CastAction) {
       return 'Đẩy ' + tags(a.hits)
     case 'HB1-QS:3':
       return 'Chọn cặp ' + tags(a.a)
-    case 'TC-L:3':
-      return (
-        'Cứu ' +
-        mark(x) +
-        (s.pending?.i === -1 ? ' · Chỉ chặn Vương Lệnh' : ' · Đẩy trả nếu còn trên cầu')
-      )
-    case 'TC-L:0':
+    case 'TC-V:3':
+    case 'TC-A:3':
+    case 'TC-B:3':
     case 'TC-L:1':
-    case 'TC-L:2':
+    case 'TC-L:3':
+    case 'TC-L-VS:1':
+    case 'TC-L-VS:3':
+    case 'TC-L-VS:4':
     case 'HB1-HV:2':
       return 'Bảo vệ ' + tags(a.a)
   }

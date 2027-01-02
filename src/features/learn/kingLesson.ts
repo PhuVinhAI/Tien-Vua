@@ -13,10 +13,10 @@ import {
 
 const order = use('XP-V94:0', 3)
 const incomingOrder: Example = {
-  p: 'TC',
+  p: ['TC-V', 'TS-H', 'TC-C', 'TC-S'],
   q: ['HT-N', 'HT-V', 'HT-L', 'HT-H'],
   who: 1,
-  pos: [4, 0, 0, 0, 1],
+  pos: [4, 3, 0, 0, 1],
   shown: [4],
   lead: [use('HT-V:0', 4)],
 }
@@ -34,7 +34,7 @@ const mirrors: Example = {
 
 export const kingLesson: Lesson = {
   id: 'ho-gia',
-  version: 3,
+  version: 4,
   name: 'Vương Lệnh và Vương Uy',
   objective: 'Tập ra lệnh khi Vua còn ẩn và khai Vương Uy khi đủ 3 Lực, đúng thế.',
   overview: [
@@ -56,10 +56,10 @@ export const kingLesson: Lesson = {
     },
     {
       title: 'Vua tự nhận lệnh',
-      example: { p: 'TC', pos: [1] },
+      example: { p: 'TC', pos: [2, 2] },
       ...step(
         retreat(0),
-        'Dùng Rút quân để Nhân Vương lùi từ ô 1 về gốc.',
+        'Dùng Rút Về Cửa để Nhân Vương lùi từ ô 2 về ô 1.',
         'Nhân Vương vẫn ẩn. Đối thủ thấy lệnh và cầu được chọn.',
       ),
     },
@@ -76,9 +76,9 @@ export const kingLesson: Lesson = {
       title: 'Chặn bằng chiêu',
       example: incomingOrder,
       ...step(
-        use('TC-L:0', 0),
-        'Dùng Dựng khiên của Lính gác để chặn Dẫn triều.',
-        'P giữ đủ 3 Ấn. Lính gác lộ và nhận 1 Lực.',
+        use('TS-H:0', 0),
+        'Dùng Che cờ của Kỳ vệ đứng trên ô cùng màu để chặn Dẫn triều.',
+        'P giữ đủ 3 Ấn. Kỳ vệ lộ khi chặn.',
       ),
     },
     {

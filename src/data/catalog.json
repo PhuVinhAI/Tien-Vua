@@ -407,174 +407,199 @@
     "kind": "deck",
     "name": "Thủ Thành",
     "style": "wall",
-    "tagline": "Nhân Vương · 3 tướng",
+    "tagline": "Rút một bậc · Giữ cửa · Phản đòn",
     "members": [
       {
         "id": "TC-V",
         "name": "Nhân Vương",
         "king": true,
-        "role": "Cứu một người",
+        "role": "Giữ thế",
         "skills": [
           {
             "type": "I",
-            "name": "Rút quân",
-            "brief": "Lùi 1 hoặc 2 bước, tối đa về gốc",
-            "text": "Chọn 1 quân nhà ngoài gốc. Cho nó lùi 1 hoặc 2 bước, không vượt quá gốc.",
+            "name": "Rút Về Cửa",
+            "brief": "Rút đúng 1 · giữ kín Vua",
+            "text": "Lùi một quân nhà đúng một ô. Có thể chọn chính Vua. Lệnh Cú chính giữ nguyên.",
             "cost": 0,
-            "when": ""
+            "when": "Quân nhà ở ô 2–3 có một quân nhà khác cùng hàng."
           },
           {
             "type": "U",
-            "name": "Hậu cần",
-            "brief": "Chọn đồng minh ở gốc · +1 Lực",
-            "text": "Cho 1 đồng minh ở gốc chưa đủ 3 Lực nhận 1 Lực.",
+            "name": "Hậu Cần",
+            "brief": "Hậu vệ nhận 1 Lực",
+            "text": "Cho một đồng minh vừa rút đang là hậu vệ của một Cửa gác nhận 1 Lực.",
+            "cost": 0,
+            "when": "Có hậu vệ khác Vua vừa rút và chưa đầy Lực."
+          },
+          {
+            "type": "X",
+            "name": "Rút Khẩn",
+            "brief": "Về ô 2",
+            "text": "Đưa một quân nhà về ô 2.",
             "cost": 1,
-            "when": "Có một đồng minh vừa lùi và đang ở gốc."
+            "when": "Quân được chọn phải ở ô 3–4."
           },
           {
-            "type": "X",
-            "name": "Hồi thành",
-            "brief": "Về gốc · +2 Lực",
-            "text": "Đưa 1 đồng minh ở ô 3–4 về gốc rồi cho nó 2 Lực.",
+            "type": "C",
+            "name": "Giữ Lũy",
+            "brief": "Chặn đòn đẩy đơn · lùi quân được che",
+            "text": "Chặn toàn bộ chiêu địch. Mỗi quân đã chọn ở ô 2–3 lùi đúng một bước.",
             "cost": 2,
-            "when": ""
-          },
-          {
-            "type": "X",
-            "name": "Chia đường",
-            "brief": "Mỗi quân lùi 2 · Quân vừa lùi +1 Lực",
-            "text": "Cho 2 quân nhà ngoài gốc lùi 2 bước mỗi quân. Cho mỗi quân vừa lùi 1 Lực.",
-            "cost": 2,
-            "when": ""
+            "when": "Chiêu địch đẩy đơn nhắm Vua hoặc một đồng minh cùng Cửa gác với Vua."
           },
           {
             "type": "B",
-            "name": "Thành bất khuất",
-            "brief": "Quân nhà về gốc · Đẩy mọi địch 2 bước",
-            "text": "Đưa mọi quân nhà về gốc. Đẩy mỗi quân địch trên cầu 2 bước.",
+            "name": "Thu Tuyến",
+            "brief": "Thu tối đa 2 · Tướng +1 Lực",
+            "text": "Chọn từ một đến 2 quân nhà ở ô 3–4, đưa về ô 2 theo thứ tự chọn. Mỗi Tướng thực sự lùi nhận 1 Lực.",
             "cost": 3,
-            "when": "Vua ở gốc và ít nhất 2 đồng minh ở ô 4."
+            "when": "Có quân nhà ở ô 3–4 và còn quyền Uy của dạng."
           }
+        ],
+        "traits": [
+          "Rút quân",
+          "Che hàng"
         ]
       },
       {
         "id": "TC-L",
         "name": "Lính gác",
         "king": false,
-        "role": "Chặn đòn đơn",
+        "role": "Mở thế",
         "skills": [
           {
-            "type": "N",
-            "name": "Dựng khiên",
-            "brief": "Chặn chiêu · Lính gác +1 Lực",
-            "text": "Chặn chiêu đó. Bản thân nhận 1 Lực.",
+            "type": "A",
+            "name": "Dựng Tiền Đồn",
+            "brief": "Lính gác tiến 1 · +1 Lực",
+            "text": "Lính gác tiến một ô, rồi nhận 1 Lực nếu đã di chuyển.",
             "cost": 0,
-            "when": "Địch khai 1 chiêu đẩy đơn."
+            "when": "Lính gác còn ẩn ở ô 0–2 có quân nhà khác cùng hàng.",
+            "reveal": {
+              "type": "L",
+              "name": "Chừa Bậc",
+              "brief": "Đồng minh ngang hàng lùi 1",
+              "text": "Cho một đồng minh cùng hàng lùi đúng một bước. Cặp mới có thể mở đường bắn.",
+              "cost": 0,
+              "when": "Nguồn và đích cùng ở ô 2 hoặc 3."
+            }
           },
           {
             "type": "C",
-            "name": "Đỡ hộ",
-            "brief": "Chặn chiêu nhắm vào đồng minh",
-            "text": "Chặn chiêu đó.",
+            "name": "Móc Khiên",
+            "brief": "Chặn đòn đẩy đơn",
+            "text": "Chặn toàn bộ chiêu địch.",
             "cost": 1,
-            "when": "Địch khai 1 chiêu đẩy đơn nhắm vào đồng minh ở ô 3–4."
+            "when": "Lính gác là tiền vệ của đồng minh đang bị chiêu địch đẩy đơn nhắm."
+          },
+          {
+            "type": "U",
+            "name": "Hạ Khiên",
+            "brief": "Lùi sau đòn đẩy",
+            "text": "Lùi đồng minh đã chọn đúng một ô.",
+            "cost": 1,
+            "when": "Đồng minh còn ở ô 2–3 cùng hàng sau khi bị Cú chính hoặc chiêu của đối thủ đẩy trong đợt này."
           },
           {
             "type": "C",
-            "name": "Giữ cửa",
-            "brief": "Chặn chiêu · Quân được bảo vệ +1 Lực",
-            "text": "Chặn chiêu đó. Cho quân vừa được bảo vệ 1 Lực.",
+            "name": "Dựng Khiên Đôi",
+            "brief": "Chặn đòn 1–2 đích · +1 Lực",
+            "text": "Chặn toàn bộ chiêu địch. Quân được che nhận 1 Lực.",
             "cost": 2,
-            "when": "Địch khai 1 chiêu đẩy đơn."
-          },
-          {
-            "type": "C",
-            "name": "Đẩy trả",
-            "brief": "Chặn chiêu · Đẩy trả 2 nếu có thể",
-            "text": "Chặn chiêu đó. Nếu quân khai chiêu còn trên cầu, đẩy nó 2 bước. Với Vương Lệnh, chỉ chặn vì nguồn được giấu.",
-            "cost": 2,
-            "when": "Địch khai 1 chiêu đẩy đơn."
+            "when": "Chiêu địch đẩy một hoặc hai đích, ít nhất một đích là hậu vệ của Lính gác."
           }
+        ],
+        "secondaryRole": "Giữ thế",
+        "traits": [
+          "Dựng hàng",
+          "Chặn đẩy"
         ]
       },
       {
         "id": "TC-C",
         "name": "Cung thủ",
         "king": false,
-        "role": "Bắn trả",
+        "role": "Chốt đòn",
         "skills": [
           {
             "type": "S",
-            "name": "Tên đáp",
-            "brief": "Đẩy 1 bước · Cung thủ +1 Lực",
-            "text": "Đẩy 1 quân địch ngoài gốc 1 bước. Bản thân nhận 1 Lực.",
+            "name": "Tên Qua Cửa",
+            "brief": "Qua cửa · đẩy 1 · +1 Lực",
+            "text": "Đẩy địch đối diện hậu vệ đã chọn 1 bước. Cung thủ nhận 1 Lực khi địch di chuyển hoặc vượt mép và ván còn tiếp.",
             "cost": 0,
-            "when": "Một quân nhà vừa lùi."
+            "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng."
           },
           {
             "type": "U",
-            "name": "Lấy tầm",
-            "brief": "Ép lộ địch đối diện quân vừa lùi",
-            "text": "Ép lộ quân đối diện quân nhà vừa lùi.",
+            "name": "Ngắm Qua Khe",
+            "brief": "Lộ địch đối cửa",
+            "text": "Ép lộ địch đối diện hậu vệ đã chọn, giữ nguyên ô.",
             "cost": 0,
-            "when": "Một quân nhà vừa lùi."
+            "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng. Địch còn ẩn."
           },
           {
             "type": "X",
-            "name": "Tên dài",
-            "brief": "Đẩy 2 bước",
-            "text": "Chọn 1 quân địch xa gốc hơn bản thân. Đẩy nó 2 bước.",
-            "cost": 2,
-            "when": ""
+            "name": "Tên Sát Mép",
+            "brief": "Qua cửa · đẩy 2",
+            "text": "Đẩy quân địch đối diện hậu vệ đã chọn 2 bước.",
+            "cost": 1,
+            "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng."
           },
           {
             "type": "U",
-            "name": "Mưa tên",
-            "brief": "Đẩy mỗi địch ngoài gốc 2 bước",
-            "text": "Đẩy mỗi quân địch ngoài gốc 2 bước.",
-            "cost": 3,
-            "when": "Một quân nhà vừa lùi về gốc và hiện có đồng đội ở đó, kể cả đồng đội về sau."
+            "name": "Bắn Thay Ca",
+            "brief": "Qua cửa · đẩy trả 2",
+            "text": "Chọn hậu vệ đối diện địch vừa đi Cú chính rồi đẩy địch ấy 2 bước. Dùng tầm bắn của Cửa gác.",
+            "cost": 2,
+            "when": "Địch tự đẩy quân nhà 2 bước bằng Cú chính đến ô 3–4. Quân ấy còn ở ô vừa đến."
           }
+        ],
+        "traits": [
+          "Ép lộ",
+          "Ép Ấn"
         ]
       },
       {
         "id": "TC-S",
         "name": "Sứ thần",
         "king": false,
-        "role": "Đổi chỗ",
+        "role": "Nối đòn",
         "skills": [
           {
             "type": "A",
-            "name": "Đổi gác",
-            "brief": "Đổi chỗ · Sứ thần +1 Lực",
-            "text": "Đổi chỗ 2 quân nhà khác hàng. Bản thân nhận 1 Lực.",
+            "name": "Đổi Gác",
+            "brief": "Đổi ca · Sứ +1 Lực",
+            "text": "Chọn tiền vệ trước, hậu vệ sau rồi đổi ô hai quân. Sứ thần nhận 1 Lực.",
             "cost": 0,
-            "when": ""
+            "when": "Hậu vệ ở ô 1 hoặc 2, tiền vệ cách đúng một ô về phía Vực."
           },
           {
             "type": "U",
-            "name": "Thưởng công",
-            "brief": "Đồng minh +1 Lực",
-            "text": "Cho đồng minh đó 1 Lực.",
-            "cost": 0,
-            "when": "Một đồng minh vừa tiến do đổi chỗ."
+            "name": "Tiếp Ca",
+            "brief": "Chuyển 1 Lực qua cửa",
+            "text": "Chọn hậu vệ, rồi chọn đồng minh ở một trong hai hàng của Cửa gác để nhận 1 Lực.",
+            "cost": 1,
+            "when": "Hậu vệ có mốc rút, địch đối diện ở ô 2–4, người nhận khác nguồn và còn chỗ."
           },
           {
             "type": "X",
-            "name": "Thế vai",
-            "brief": "Đổi chỗ rồi Sứ thần lùi 2 bước",
-            "text": "Đổi chỗ với 1 đồng minh ở trước bản thân, rồi bản thân lùi 2 bước.",
+            "name": "Chuyền Gác",
+            "brief": "Đổi ca · quân tiến +1 Lực",
+            "text": "Chọn tiền vệ trước, hậu vệ sau rồi đổi ô hai quân. Quân vừa tiến nhận 1 Lực nếu khác nguồn.",
             "cost": 1,
-            "when": ""
+            "when": "Hậu vệ ở ô 1 hoặc 2, tiền vệ cách đúng một ô về phía Vực."
           },
           {
-            "type": "R",
-            "name": "Thư cuối",
-            "brief": "Đổi chỗ · Quân vừa lùi về gốc",
-            "text": "Đổi chỗ 2 quân nhà khác hàng. Đưa quân vừa lùi về gốc.",
-            "cost": 0,
-            "when": ""
+            "type": "U",
+            "name": "Giữ Phiên",
+            "brief": "Hai đầu cửa · mỗi quân +1 Lực",
+            "text": "Chọn hậu vệ rồi tiền vệ. Mỗi người khác Sứ thần nhận 1 Lực nếu còn chỗ.",
+            "cost": 2,
+            "when": "Chọn một Cửa mở. Ít nhất một đầu cửa khác nguồn còn chỗ nhận Lực."
           }
+        ],
+        "traits": [
+          "Đổi hàng",
+          "Cấp Lực"
         ]
       }
     ]

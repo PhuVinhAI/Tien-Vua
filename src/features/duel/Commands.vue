@@ -51,7 +51,6 @@ const effect = computed(() => {
     return n === 2 ? 'Màu ô đáp của đích đầu · ' + hue : 'Tiến 1 đến ô ' + hue + ' · +1 Lực'
   }
   if (a.code === 'TC-V:0' && a.distance) return 'Lùi ' + a.distance + ' bước'
-  if (a.code === 'TC-L:3' && p.s.pending?.i === -1) return 'Chặn Vương Lệnh · Không đẩy trả'
   return spell.value.brief || spell.value.text
 })
 // Keep the order and roles of asymmetric choices. Only use public lane colours
@@ -67,7 +66,6 @@ const targets = computed(() => {
       if (p.draft) return { lanes: a.a }
       break
     case 'TS-B:0':
-    case 'TC-B:0':
       return { lanes: [a.i] }
     case 'TC-V:0':
     case 'TS-D:2':
@@ -80,7 +78,6 @@ const targets = computed(() => {
     case 'HB1-CK:2':
       return { lanes: a.a }
     case 'TS-A:4':
-    case 'TC-A:3':
     case 'HB1-CK:3':
     case 'HB1-DK:3':
       return { lanes: a.hits }

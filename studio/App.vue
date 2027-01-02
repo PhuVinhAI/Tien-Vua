@@ -72,6 +72,8 @@ const fixedTeams = computed(() =>
     'xp-reload',
     'lt-judgment',
     'lt-hold',
+    'tc-counter',
+    'tc-hold',
     'lh-flood',
     'pb-storm',
     'pb-recall',
@@ -84,6 +86,10 @@ function reset() {
   if (preset.value === 'lt-judgment' || preset.value === 'lt-hold') {
     left.value = 'LT'
     right.value = 'HT'
+  }
+  if (preset.value === 'tc-counter' || preset.value === 'tc-hold') {
+    left.value = 'TC'
+    right.value = 'LT'
   }
   if (preset.value === 'ult' || preset.value === 'block') left.value = 'XP'
   if (preset.value === 'ts-missing') left.value = 'TS'

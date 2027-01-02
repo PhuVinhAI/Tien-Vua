@@ -124,6 +124,8 @@ it('Chiêu đẩy Vua Q xuống Vực cũng gây thoái vị. Kháng Chỉ chỉ
   const s = scenario('seal', 'TC', 'LT')
   s.phase = 'pre'
   s.men[2].n = 2
+  Object.assign(s.men[0], { p: 1, tcRetreat: true })
+  s.men[1].p = s.men[2].p = 2
   Object.assign(s.men[4], { form: 'LT-V-SV', f: true, known: true, n: 3 })
   const pending = play(s, 'TC-C:2')
   const blocked = play(pending, 'decree')
@@ -219,21 +221,11 @@ const cases = [
   ['TS-B:2', '11000000', '11000000'],
   ['TS-B:3', '00000000', '00002220'],
   ['TS-B:4', '11110000', '11113333'],
-  ['TC-A:0', '02000000', '10000000'],
-  ['TC-A:1', '02000000', '20000000'],
-  ['TC-A:2', '31000000', '11002000'],
-  ['TC-A:3', '31110000', '31110200'],
-  ['TC-A:4', '40000000', '00000222'],
-  ['TC-B:0', '05600000', '25600000'],
-  ['TC-B:1', '26600100', '06600100'],
-  ['TC-B:2', '05000000', '06003000'],
-  ['TC-B:3', '05600000', '05602000'],
-  ['TC-B:4', '26650210', '06653543'],
 ]
 it('Mỗi chiêu của các nhánh trước Lam Hải có một thế kiểm tra riêng', () => {
   expect(cases.map(([code]) => code).sort()).toEqual(
     branches
-      .filter((f) => ['HT', 'TC', 'TS'].includes(f.set))
+      .filter((f) => ['HT', 'TS'].includes(f.set))
       .flatMap((f) => f.skills.map((_, b) => f.id + ':' + b))
       .sort(),
   )
@@ -254,18 +246,14 @@ it.each(cases)(
       m.n = m.p === 6 ? 0 : 2
     })
     s.men[0].form = id
-    s.men[0].n = code === 'TC-B:0' ? 0 : 3
-    if (code === 'TC-B:4') s.seals[0] = 0
-    if (code === 'TC-B:1') s.men[5].d = 'up'
-    if (code === 'TC-A:2') s.men[1].d = 'back'
+    s.men[0].n = 3
     if (['HT-A:0', 'HT-A:1', 'HT-A:4', 'HT-B:3'].includes(code)) s.men[2].fallen = true
     if (['HT-A:2', 'HT-B:1', 'HT-B:4'].includes(code)) s.men[2].rescue = 'fresh'
     if (f.skills[+b].type === 'C') {
-      s.who = s.at = 1
-      s.men[6].n = 2
+      s.who = 1
       const target = code === 'TS-B:2' ? 0 : 1
-      const act = E.legal(s).find((a) => a.code === 'TC-C:2' && a.a?.[0] === target)!
-      s = E.step(s, act)
+      s.ask = 'block'
+      s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [target ^ 4], hits: [target] }
     }
     const action = choice(s, code)
     const originalState = JSON.stringify(s)
@@ -292,7 +280,7 @@ it.each(cases)(
     }
     apply(action)
     if (s.ask === 'block') {
-      expect(s.men[0].n).toBe(3 - f.skills[+b].cost - (code === 'TC-B:0' ? 3 : 0))
+      expect(s.men[0].n).toBe(3 - f.skills[+b].cost)
       apply(choice(s, 'allow'))
     }
     expect(s.men.map((m) => m.p).join('')).toBe(after)
@@ -300,8 +288,6 @@ it.each(cases)(
       expect(s.ult[0]).toBe(true)
       expect(s.ask).toBe('')
     }
-    if (code === 'TC-B:4') expect(s.seals).toEqual([1, 3])
-    if (code === 'TC-B:2') expect(s.ask).toBe('gift')
   },
 )
 it('Khi QN chỉ dùng Ấn cuối, Vua vẫn được ra lại lệnh sau khi đối phương nhường', () => {

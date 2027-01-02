@@ -1,63 +1,65 @@
 import { doStep as step, pass, promote, push, use, type Example, type Lesson } from './course'
-import { chargedKingAtEdge } from './promotionLesson'
 
-const fewAllies: Example = {
-  ...chargedKingAtEdge,
-  pos: [4, 5, 6, 1, 1, 1, 1, 0],
+const atEdge: Example = {
+  p: 'HT',
+  q: 'LT',
   start: 'move',
+  cmd: 0,
+  force: { 0: 3 },
+  seals: [1, 3],
   spentUy: 0,
 }
 
 export const switchBranch: Lesson = {
   id: 'doi-nhanh',
-  version: 3,
+  version: 4,
   name: 'Thoái Vị rồi đổi nhánh',
-  objective: 'Dùng Lực giữ lại sau Hộ Giá để đổi giữa Trấn Vương và Cô Vương của Thủ Thành.',
+  objective: 'Dùng Lực giữ lại sau Hộ Giá để đổi giữa hai nhánh của Triều Vương.',
   overview: [
-    'Hộ Giá tiêu đúng 1 Ấn, đưa Vua TV1 về TV0 ở gốc. Vua vẫn lộ, giữ Lực và dấu Uy.',
-    'Nhân Vương lên Trấn Vương khi có hai đồng minh đứng trước, trong đó có ít nhất một quân ở mép. Khi mất hai cầu nhà và còn tối đa 1 Ấn, Nhân Vương có thể lên Cô Vương.',
-    'Nhánh mới tiêu hết Lực và giữ nguyên ô cùng số Ấn. Nhánh cấp một quyền Vương Uy. Đối thủ đi tiếp trước.',
+    'Hộ Giá tiêu đúng 1 Ấn, đưa Vua đã Thăng Vị về TV0 ở gốc. Vua vẫn lộ, giữ Lực và dấu Uy.',
+    'Hải Đăng Vương cần một Tướng ở Vực và một đồng minh ở ô 3. Nghịch Triều Vương cần một đồng minh ở mép đối diện địch ở ô 3–4.',
+    'Khi lên nhánh mới, Vua tiêu hết Lực, giữ ô và số Ấn, được cấp Uy mới. Đối thủ có quyền tiếp theo.',
   ],
-  setup: fewAllies,
+  setup: { ...atEdge, forms: { 0: 'HT-A' }, pos: [4, 4, 3, 0, 1, 3, 2, 0] },
   steps: [
     {
-      title: 'Trấn Vương về TV0',
+      title: 'Hải Đăng Vương về TV0',
       ...step(
         push(0, 1),
-        'Trấn Vương đã dùng Uy. Đẩy Vua vượt mép khi còn 1 Ấn và 3 Lực.',
-        'Nhân Vương về gốc và giữ 3 Lực. Hai cầu nhà đang trống.',
+        'Đẩy Hải Đăng Vương vượt mép khi còn 1 Ấn và 3 Lực.',
+        'Triều Vương về gốc và giữ 3 Lực. Mỏ neo vẫn ở mép đối diện một địch ô 3.',
       ),
     },
     {
-      title: 'Lên Cô Vương',
+      title: 'Lên Nghịch Triều Vương',
       ...step(
-        promote('TC-B'),
-        'Chọn Cô Vương vì hai Tướng đang ở Vực hoặc bị trục xuất.',
-        'Nhánh mới cấp quyền Vương Uy. Cô Vương có 0 Lực và giữ ô gốc.',
+        promote('HT-B'),
+        'Dùng thế ở mép của Mỏ neo để lên Nghịch Triều Vương.',
+        'Vua nhận Uy mới và giữ ô gốc với 0 Lực.',
       ),
     },
     {
-      title: 'Dùng L0 của Cô Vương',
+      title: 'Dùng L0 của nhánh mới',
       ...step(
-        use('TC-B:0'),
-        'Đến quyền, dùng Độc hành để Cô Vương tiến ra cầu.',
-        'Cô Vương tiến hai ô. Có thể dùng Độc hành với 0 Lực khi hai cầu nhà trống.',
+        use('HT-B:0', 2),
+        'Dùng Ép bờ lên Thợ lặn đang ở ô 3.',
+        'Thợ lặn tiến đến mép, đẩy địch đối diện một bước. Vua giữ ô gốc.',
       ),
     },
     {
-      title: 'Cô Vương về TV0 trong lượt Q',
+      title: 'Nghịch Triều Vương về TV0 trong lượt Q',
       example: {
-        ...chargedKingAtEdge,
+        ...atEdge,
         start: 'pre',
-        forms: { 0: 'TC-B' },
         who: 1,
-        pos: [4, 4, 2, 0, 1, 1, 1, 0],
+        forms: { 0: 'HT-B' },
+        pos: [4, 3, 5, 0, 1, 1, 1, 0],
         lead: [pass],
       },
       ...step(
         pass,
-        'Khép đợt trước. Xem Q đẩy Cô Vương vượt mép bằng Cú chính.',
-        'Nhân Vương giữ 3 Lực. Hãy chờ lượt P để lên dạng.',
+        'Khép đợt trước và xem Q đẩy Nghịch Triều Vương vượt mép.',
+        'Triều Vương giữ 3 Lực. Hãy chờ lượt P để lên dạng.',
         push(0, 1),
         pass,
       ),
@@ -66,16 +68,16 @@ export const switchBranch: Lesson = {
       title: 'Chờ đến lượt P',
       ...step(
         pass,
-        'Chọn Sang lượt. Kiểm tra hai Tướng còn tiến xa hơn Nhân Vương.',
-        'P đến lượt. Lính gác đã ở mép, Cung thủ ở ô 2, Nhân Vương đủ thế lên Trấn Vương.',
+        'Chọn Sang lượt. Kiểm tra Mỏ neo ở ô 3 và Thợ lặn ở Vực.',
+        'P đến lượt, đủ thế lên Hải Đăng Vương.',
       ),
     },
     {
-      title: 'Lên Trấn Vương',
+      title: 'Lên Hải Đăng Vương',
       ...step(
-        promote('TC-A'),
-        'Mở Cây Thăng Vị, chọn Trấn Vương rồi xác nhận.',
-        'Vua giữ ô gốc và 0 Ấn, tiêu hết Lực và nhận quyền Vương Uy của Trấn Vương.',
+        promote('HT-A'),
+        'Mở Cây Thăng Vị, chọn Hải Đăng Vương rồi xác nhận.',
+        'Vua giữ ô gốc và 0 Ấn, tiêu hết Lực và nhận quyền Uy mới.',
       ),
     },
   ],

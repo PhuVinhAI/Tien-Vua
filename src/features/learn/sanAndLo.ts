@@ -2,7 +2,7 @@ import { allow, block, doStep as step, pass, push, retreat, use, type Lesson } f
 
 export const sanAndLo: Lesson = {
   id: 'mau-lenh',
-  version: 3,
+  version: 4,
   name: 'Chiêu Sân và Lộ',
   objective: 'Tập L0 của Tướng có Sân, có Lộ hoặc có cả hai. Xem lúc chiêu mở và hết cơ hội.',
   overview: [
@@ -32,11 +32,18 @@ export const sanAndLo: Lesson = {
     },
     {
       title: 'Sân · Chặn',
-      example: { p: 'TC', q: 'TC', who: 1, pos: [4], force: { 6: 2 }, lead: [use('TC-C:2', 0)] },
+      example: {
+        p: ['TC-V', 'TS-H', 'TC-C', 'TC-S'],
+        q: ['HT-N', 'HT-V', 'HT-L', 'HT-H'],
+        who: 1,
+        pos: [4, 3, 0, 0, 1],
+        shown: [4],
+        lead: [use('HT-V:0', 4)],
+      },
       ...step(
-        use('TC-L:0', 0),
-        'Q sắp đẩy Vua đang ở mép. Dùng Dựng khiên của Lính gác.',
-        'Lính gác lộ và nhận 1 Lực. Đòn bị chặn, P giữ đủ 3 Ấn.',
+        use('TS-H:0', 0),
+        'Q sắp đẩy Vua đang ở mép. Dùng Che cờ của Kỳ vệ đứng trên ô cùng màu.',
+        'Kỳ vệ lộ. Đòn bị chặn, P giữ đủ 3 Ấn.',
       ),
     },
     {
@@ -44,13 +51,13 @@ export const sanAndLo: Lesson = {
       example: {
         q: 'TC',
         who: 1,
-        pos: [0, 2, 0, 2, 0, 2, 0, 1],
+        pos: [0, 2, 0, 2, 0, 2, 1, 2],
         force: { 6: 1 },
-        lead: [retreat(7), allow, pass, use('TC-C:1', 3)],
+        lead: [retreat(7), allow, pass, use('TC-C:1', 7)],
       },
       ...step(
         allow,
-        'Phán quan chỉ có Lộ ở L0. Bấm Cho qua để Lấy tầm ép Phán quan lộ.',
+        'Phán quan chỉ có Lộ ở L0. Bấm Cho qua để Ngắm Qua Khe ép Phán quan lộ.',
         'Phán quan vừa bị ép lộ trên cầu. Xử án mở ngay ở 0 Lực.',
       ),
     },

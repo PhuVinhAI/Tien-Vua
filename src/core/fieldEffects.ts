@@ -75,13 +75,19 @@ export function fieldKey(state: FieldState) {
     .join(',')
 }
 
-export function swimTargets(state: State, pending: CastAction, pickedVictim?: boolean) {
+export function swimTargets(
+  state: State,
+  pending: CastAction,
+  rule?: { chooseVictim?: boolean; affected?: (action: CastAction) => number[] },
+) {
   if (terrainOf(state, state.at) !== 'water') return []
   const tides = activeFields(state).filter(
     (field) => field.id === 'flood' && coversSide(field, state.at),
   )
   if (!tides.length) return []
-  const aimed = pickedVictim ? pending.hits : [...pending.a, ...pending.hits]
+  const aimed =
+    rule?.affected?.(pending) ??
+    (rule?.chooseVictim ? pending.hits : [...pending.a, ...pending.hits])
   return [...new Set(aimed)].filter(
     (i) =>
       sideOf(i) === state.at &&

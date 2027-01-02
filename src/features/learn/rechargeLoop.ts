@@ -1,11 +1,11 @@
-import { allow, doStep as step, pass, use, type Lesson } from './course'
+import { allow, doStep as step, pass, retreat, use, type Lesson } from './course'
 
 const supply = use('XP-T94:2', 2)
 const repay = use('HB1-HV:1', 1)
 
 export const rechargeLoop: Lesson = {
   id: 'hoi-chieu-vo-tan',
-  version: 2,
+  version: 3,
   name: 'Hồi chiêu vô tận?',
   objective: 'Luân chuyển 1 Lực giữa Thám mã và Hộ vệ để hồi chiêu trong cùng đợt.',
   overview: [
@@ -14,11 +14,12 @@ export const rechargeLoop: Lesson = {
     'Có thể lặp khi cả hai còn cùng hàng và Q cho qua. Chuyền khiên sang Cung thủ để chuyển Lực thành đòn đánh.',
   ],
   setup: {
-    p: ['XP-V', 'XP-T', 'HB1-HV', 'TC-C'],
-    q: 'TC',
+    p: ['TC-V', 'XP-T', 'HB1-HV', 'TC-C'],
+    q: ['TC-L', 'TC-V', 'TC-C', 'TC-S'],
     cmd: 6,
-    pos: [0, 2, 2, 2, 0, 0, 0, 3],
+    pos: [2, 2, 2, 2, 3, 0, 0, 0],
     force: { 1: 2, 3: 1 },
+    lead: [retreat(0), allow, pass],
   },
   steps: [
     {
@@ -58,7 +59,7 @@ export const rechargeLoop: Lesson = {
       ...step(
         supply,
         'Dùng Chuyền Lực cấp cho Hộ vệ thêm một lần.',
-        'Cung thủ còn thiếu 1 Lực để dùng Tên dài.',
+        'Cung thủ còn thiếu 1 Lực để dùng Tên Sát Mép.',
       ),
     },
     {
@@ -72,9 +73,9 @@ export const rechargeLoop: Lesson = {
     {
       title: 'Dùng Lực vừa chuyển',
       ...step(
-        use('TC-C:2', 7),
-        'Dùng Tên dài vào Q · Hồng ở ô 3.',
-        'Tướng địch rơi vào Vực. Cung thủ còn 0 Lực.',
+        use('TC-C:2', 0),
+        'Chọn Cửa mở của Nhân Vương để dùng Tên Sát Mép vào Q · Vàng ở ô 3.',
+        'Tướng địch rơi vào Vực. Cung thủ còn 1 Lực.',
       ),
     },
     {

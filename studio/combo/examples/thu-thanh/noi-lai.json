@@ -1,0 +1,600 @@
+{
+  "title": "Thủ Thành · Chừa Bậc sau Kháng Chỉ",
+  "teams": ["Thủ Thành", "Liên Trận"],
+  "pieces": {
+    "P1": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 2,
+      "force": 2,
+      "revealed": false
+    },
+    "P2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 0,
+      "revealed": false
+    },
+    "P3": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 1,
+      "force": 0,
+      "revealed": false
+    },
+    "P4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 2,
+      "force": 1,
+      "revealed": false
+    },
+    "Q1": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 0,
+      "force": 0,
+      "revealed": false
+    },
+    "Q2": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 2,
+      "force": 0,
+      "revealed": false
+    },
+    "Q3": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 1,
+      "force": 0,
+      "revealed": false
+    },
+    "Q4": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    }
+  },
+  "seals": [3, 3],
+  "viewFrom": "P",
+  "royalPassives": [
+    {
+      "forms": ["Trấn Vương", "Liên Lũy Vương"],
+      "card": {
+        "name": "Hậu Tuyến",
+        "rank": "Thánh Tính",
+        "kind": "Thánh Tính",
+        "source": "P1",
+        "targets": ["P1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Một Tướng nhà vừa rút và là hậu vệ của Vua khi chiêu nhà đã giải quyết xong.",
+        "text": "Vua nhận 1 Lực, tối đa một lần mỗi lượt đấu.",
+        "cooldown": "Hồi ở lượt đấu kế tiếp.",
+        "seconds": 4,
+        "theme": "passive"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt",
+      "caption": "Cùng thế mở đầu với clip phản đòn. Q còn 3 Ấn.",
+      "turn": 5,
+      "side": "P",
+      "actor": "P",
+      "phase": "pre",
+      "order": "P3",
+      "clock": 120,
+      "seconds": 1.5
+    },
+    {
+      "title": "Dựng Tiền Đồn",
+      "caption": "Lính gác công khai số khi khai Sân.",
+      "actor": "P",
+      "card": {
+        "name": "Dựng Tiền Đồn",
+        "rank": "L0",
+        "kind": "Sân",
+        "source": "P2",
+        "targets": ["P2"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Lính gác còn ẩn ở ô 0–2, có quân nhà cùng hàng.",
+        "text": "Lính gác tiến 1 bước rồi nhận 1 Lực nếu đã di chuyển.",
+        "cooldown": "Quy Nguyên để dựng lại Sân.",
+        "counter": "Kháng Chỉ giữ Lính gác tại chỗ và mở cơ hội Lộ.",
+        "seconds": 4
+      },
+      "beats": [
+        {
+          "title": "Lộ nguồn",
+          "caption": "Lính gác công khai số khi khai Sân.",
+          "actor": "P",
+          "changes": {
+            "P2": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Khai chiêu",
+          "caption": "Lính gác công khai số khi khai Sân.",
+          "actor": "P",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Quyền đáp của Q",
+          "caption": "Q có thể đáp hoặc cho chiêu chạy.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.15
+        },
+        {
+          "title": "Kháng Chỉ · Q dùng 1 Ấn",
+          "caption": "Q còn 2 Ấn. Dựng Tiền Đồn bị chặn, Lính gác vẫn lộ ở ô 2 và P có lại quyền.",
+          "actor": "P",
+          "seals": [3, 2],
+          "effects": [
+            {
+              "kind": "block",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 2.25
+        }
+      ]
+    },
+    {
+      "title": "Chừa Bậc",
+      "caption": "Lính gác dùng Lộ ngay trong đợt vừa lộ.",
+      "actor": "P",
+      "card": {
+        "name": "Chừa Bậc",
+        "rank": "L0",
+        "kind": "Lộ",
+        "source": "P2",
+        "targets": ["P4"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Đồng minh cùng hàng ô 2–3.",
+        "text": "Lùi P4 từ ô 2 xuống ô 1.",
+        "cooldown": "Một lần trong đợt vừa lộ.",
+        "counter": "Kháng Chỉ ngăn cú lùi.",
+        "seconds": 4
+      },
+      "beats": [
+        {
+          "title": "Khai chiêu",
+          "caption": "Lính gác dùng Lộ ngay trong đợt vừa lộ.",
+          "actor": "P",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P2",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Quyền đáp của Q",
+          "caption": "Q có thể đáp hoặc cho chiêu chạy.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.15
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.8
+        },
+        {
+          "title": "Cửa mở trở lại",
+          "caption": "P4 xuống ô 1. Q4 ở ô 3 đối diện, Vua P đứng trước P4.",
+          "actor": "Q",
+          "changes": {
+            "P4": {
+              "position": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 1.35
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường. Vua P đủ Lực để lên dạng.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Lên Trấn Vương",
+      "caption": "Nhân Vương lên Trấn Vương, giữ ô 2 và tiêu hết 2 Lực.",
+      "actor": "P",
+      "promotion": {
+        "source": "P1",
+        "path": [
+          {
+            "name": "Trấn Vương",
+            "need": 2,
+            "when": "Vua ở đầu trước một Cửa mở do Tướng vừa rút.",
+            "role": "Giữ thế"
+          }
+        ],
+        "summary": "Nhân Vương đủ 2 Lực từ Cửa mở của P4.",
+        "seconds": 6
+      },
+      "beats": [
+        {
+          "title": "Thăng Vị thành công",
+          "caption": "Nhân Vương lên Trấn Vương, giữ ô 2 và tiêu hết 2 Lực.",
+          "actor": "Q",
+          "changes": {
+            "P1": {
+              "form": "Trấn Vương",
+              "force": 0,
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường quyền sau Thăng Vị.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Dời Chốt",
+      "caption": "Trấn Vương dùng L0 khi đang 0 Lực.",
+      "actor": "P",
+      "card": {
+        "name": "Dời Chốt",
+        "rank": "L0",
+        "kind": "Chủ động",
+        "source": "P1",
+        "targets": ["P2"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Đồng minh cùng hàng ô 2–3.",
+        "text": "Lùi P2 về ô 1 để tạo hậu vệ mới.",
+        "cooldown": "Một lần mỗi lượt đấu.",
+        "counter": "Kháng Chỉ ngăn cú lùi.",
+        "seconds": 4
+      },
+      "beats": [
+        {
+          "title": "Khai chiêu",
+          "caption": "Trấn Vương dùng L0 khi đang 0 Lực.",
+          "actor": "P",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P1",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Quyền đáp của Q",
+          "caption": "Q có thể đáp hoặc cho chiêu chạy.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.15
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.8
+        },
+        {
+          "title": "P2 về ô 1",
+          "caption": "P2 tạo Cửa gác với Trấn Vương ở ô 2.",
+          "actor": "Q",
+          "changes": {
+            "P2": {
+              "position": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "move",
+              "targets": ["P2"]
+            }
+          ],
+          "seconds": 1.3
+        },
+        {
+          "title": "Hậu Tuyến nạp Vua",
+          "caption": "Tướng vừa về hậu tuyến. Trấn Vương nhận 1 Lực.",
+          "actor": "Q",
+          "passive": "P1",
+          "changes": {
+            "P1": {
+              "force": 1
+            }
+          },
+          "effects": [
+            {
+              "kind": "passive",
+              "source": "P1",
+              "targets": ["P1"]
+            },
+            {
+              "kind": "charge",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 1.15
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q vẫn có quyền chen giữa Thánh Tính và Tiếp Ca.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Tiếp Ca",
+      "caption": "Sứ thần nhường 1 Lực cho Trấn Vương.",
+      "actor": "P",
+      "card": {
+        "name": "Tiếp Ca",
+        "rank": "L1",
+        "kind": "Ứng",
+        "source": "P4",
+        "targets": ["P1"],
+        "need": 1,
+        "fee": "1 Lực",
+        "when": "Có Cửa mở và một đồng minh chưa đầy Lực trong hai hàng của cửa.",
+        "text": "Sứ thần chuyển 1 Lực cho đồng minh đã chọn.",
+        "cooldown": "L1 hồi khi đèn thứ nhất tắt rồi sáng lại.",
+        "counter": "Kháng Chỉ ngăn việc cấp Lực.",
+        "seconds": 4
+      },
+      "beats": [
+        {
+          "title": "Lộ nguồn",
+          "caption": "Sứ thần khai chiêu",
+          "actor": "P",
+          "changes": {
+            "P4": {
+              "revealed": true
+            }
+          },
+          "effects": [
+            {
+              "kind": "reveal",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 0.9
+        },
+        {
+          "title": "Khai chiêu",
+          "caption": "Sứ thần nhường 1 Lực cho Trấn Vương.",
+          "actor": "P",
+          "effects": [
+            {
+              "kind": "cast",
+              "source": "P4",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Trả Lực",
+          "caption": "P trả 1 Lực trước khi Q đáp.",
+          "actor": "P",
+          "changes": {
+            "P4": {
+              "force": 0
+            }
+          },
+          "effects": [
+            {
+              "kind": "spend",
+              "targets": ["P4"]
+            }
+          ],
+          "seconds": 0.95
+        },
+        {
+          "title": "Quyền đáp của Q",
+          "caption": "Q có thể đáp hoặc cho chiêu chạy.",
+          "actor": "Q",
+          "reply": true,
+          "seconds": 1.15
+        },
+        {
+          "title": "Q cho qua",
+          "caption": "Q giữ Ấn và để chiêu giải quyết.",
+          "actor": "Q",
+          "effects": [
+            {
+              "kind": "allow"
+            }
+          ],
+          "seconds": 0.8
+        },
+        {
+          "title": "Trấn Vương nhận Lực",
+          "caption": "Trấn Vương có 2 Lực.",
+          "actor": "Q",
+          "changes": {
+            "P1": {
+              "force": 2
+            }
+          },
+          "effects": [
+            {
+              "kind": "charge",
+              "source": "P4",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Q nhường sau khi Vua được cấp Lực.",
+      "actor": "Q",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "P nhường",
+      "caption": "Hai lần nhường khép đợt trước Cú chính.",
+      "actor": "P",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Đến Cú chính",
+      "caption": "Lệnh màu đã chốt được giữ nguyên.",
+      "phase": "move",
+      "actor": "P",
+      "order": "P3",
+      "effects": [
+        {
+          "kind": "order",
+          "targets": ["P3"]
+        }
+      ],
+      "seconds": 0.95
+    },
+    {
+      "title": "Cú chính một bước",
+      "caption": "P3 tiến từ ô 1 lên ô 2. Màu ô đáp giao lệnh kế cho P1.",
+      "phase": "post",
+      "actor": "P",
+      "order": "P1",
+      "changes": {
+        "P3": {
+          "position": 2
+        }
+      },
+      "effects": [
+        {
+          "kind": "move",
+          "targets": ["P3"]
+        }
+      ],
+      "seconds": 1.35
+    },
+    {
+      "title": "P nhường",
+      "caption": "Chủ lượt nhường trong đợt sau.",
+      "actor": "P",
+      "pass": false,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Q nhường",
+      "caption": "Hai lần nhường khép lượt P.",
+      "actor": "Q",
+      "pass": true,
+      "effects": [
+        {
+          "kind": "pass"
+        }
+      ],
+      "seconds": 0.9
+    },
+    {
+      "title": "Giao lượt cho Q",
+      "caption": "Q bắt đầu lượt kế với lệnh P1.",
+      "turn": 6,
+      "side": "Q",
+      "actor": "Q",
+      "phase": "pre",
+      "order": "P1",
+      "clock": 120,
+      "seconds": 1.65
+    }
+  ]
+}

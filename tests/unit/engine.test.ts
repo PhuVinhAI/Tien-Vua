@@ -78,7 +78,7 @@ describe('Ấn, QN và VU', () => {
     const next = use(s, 'decree')
     expect(next.seals).toEqual([3, 0])
     expect(next.men[1].n).toBe(1)
-    expect(next.men[4].p).toBe(4)
+    expect(next.men[4].p).toBe(s.men[4].p)
     expect(next.men[4].f).toBe(false)
     expect(next.at).toBe(0)
   })

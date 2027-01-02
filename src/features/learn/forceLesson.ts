@@ -3,13 +3,13 @@ import { action, allow, block, doStep as step, pass, push, use, type Lesson } fr
 const freeL1 = { p: 'LT', cmd: 5, pos: [0, 0, 0, 0, 1, 4], force: { 0: 1 } }
 const flag = { p: ['XP-V', 'HB1-CK', 'LT-H', 'XP-T'], pos: [0, 2, 2, 0, 0, 2, 1] }
 const guard = { p: ['LT-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [2, 2, 3, 2, 0, 2, 1, 0] }
-const general = { p: ['TC-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [3, 3, 3, 5, 3, 3, 3, 0] }
+const general = { p: ['LH-V', 'HB1-HV', 'LT-H', 'XP-T'], pos: [3, 3, 3, 5, 3, 3, 3, 0] }
 const supply = use('HB1-HV:1', 0)
-const routes = use('TC-V:3', 0, 1)
+const routes = use('LH-V:3', 2)
 
 export const forceLesson: Lesson = {
   id: 'mat-dich',
-  version: 3,
+  version: 4,
   name: 'Lực và hồi chiêu',
   objective: 'Đọc ba đèn Lực, khai L1–L3 và bật lại đúng đèn để hồi chiêu.',
   overview: [
@@ -101,19 +101,27 @@ export const forceLesson: Lesson = {
     },
     {
       title: 'Bật đèn thứ ba',
-      example: { ...general, force: { 0: 2, 3: 1 } },
+      example: { ...general, force: { 0: 2, 1: 1, 3: 1 } },
       ...step(
         use('LT-H:0', 0),
-        'Chia đường còn thiếu 1 Lực. Dùng Chấm son lên Nhân Vương.',
-        'Nhân Vương đủ 3 Lực. Đèn thứ ba sáng và Chia đường có thể khai.',
+        'Giật Luồng còn thiếu 1 Lực. Dùng Chấm son lên Hải Lưu Vương.',
+        'Hải Lưu Vương đủ 3 Lực. Đèn thứ ba sáng và Giật Luồng có thể khai.',
       ),
     },
     {
       title: 'Khai L3',
       ...step(
         routes,
-        'Dùng Chia đường lên Nhân Vương và Hộ vệ rồi xác nhận.',
-        'Vua trả 2 Lực, lùi hai ô và nhận lại 1 Lực. Vua còn 2 Lực, đèn thứ ba tắt.',
+        'Dùng Giật Luồng qua cầu Họa sư.',
+        'Vua trả 2 Lực. Họa sư lùi một ô, địch đối diện rơi. Vua còn 1 Lực.',
+      ),
+    },
+    {
+      title: 'Cấp lại đèn thứ hai',
+      ...step(
+        supply,
+        'Dùng Chuyền khiên để cấp 1 Lực cho Vua cùng hàng.',
+        'Vua có 2 Lực. Đèn thứ ba vẫn tắt.',
       ),
     },
     {
@@ -128,16 +136,16 @@ export const forceLesson: Lesson = {
       title: 'Trao Lực để hồi L3',
       ...step(
         action('gift', 0),
-        'Trao 1 Lực thưởng cho Nhân Vương đang có 2 Lực.',
-        'Đèn thứ ba của Vua sáng lại. Chia đường hồi ngay trong lượt.',
+        'Trao 1 Lực thưởng cho Hải Lưu Vương đang có 2 Lực.',
+        'Đèn thứ ba của Vua sáng lại. Giật Luồng hồi ngay trong lượt.',
       ),
     },
     {
       title: 'Khai lại L3',
       ...step(
-        routes,
-        'Dùng lại Chia đường lên Nhân Vương và Hộ vệ ở ô 1.',
-        'Cả hai quân lùi về gốc. Nhân Vương còn 2 Lực và đèn thứ ba tắt.',
+        use('LH-V:3', 1),
+        'Dùng lại Giật Luồng qua cầu của Hộ vệ.',
+        'Hộ vệ lùi một ô và địch đối diện rơi. Hải Lưu Vương còn 1 Lực.',
       ),
     },
     {
@@ -145,8 +153,8 @@ export const forceLesson: Lesson = {
       example: { ...general, force: { 0: 3 } },
       ...step(
         routes,
-        'Thử Chia đường lần nữa. Lần này Q sẽ Kháng Chỉ.',
-        'Cả hai quân giữ ô. Nhân Vương trả 2 Lực và đã dùng L3.',
+        'Thử Giật Luồng lần nữa. Lần này Q sẽ Kháng Chỉ.',
+        'Cả hai quân giữ ô. Hải Lưu Vương trả 2 Lực và đã dùng L3.',
         block,
       ),
     },

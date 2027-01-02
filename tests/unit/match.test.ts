@@ -419,7 +419,7 @@ it('Xem Vua đang nhận lệnh trước và sau khi chọn +2 Rơi đều giữ
   const tap = onBoard(m)
   await nextTick()
   await tap('[data-lane="0"] .dv-unit')
-  expect(document.querySelector('dialog .codex-title h2')?.textContent).toBe('Trấn Vương')
+  expect(document.querySelector('dialog .sky-map')?.textContent).toContain('Trấn Vương')
   await closeInfo()
   expect(document.querySelector('.field-confirm')).toBeNull()
   await tap('.dv-chasm [data-drop="0"]')

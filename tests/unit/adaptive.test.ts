@@ -22,12 +22,19 @@ function position(team: string[], positions: number[], force: number[], revealed
   return s
 }
 function retreat() {
-  const s = position(['TC-V', 'TC-C', 'HB1-DK', 'LT-P'], [0, 0, 0, 2, 4], [], [0])
+  const s = position(['TC-V', 'TC-C', 'HB1-DK', 'LT-P'], [2, 1, 0, 2, 4], [], [0])
   s.phase = 'post'
   s.main = 4
   s.steps = 2
   return s
 }
+const takeAim = position(
+  ['TC-V', 'XP-T', 'TC-C', 'TC-L'],
+  [1, 0, 2, 3, 3, 0, 1, 1],
+  [0, 0, 1],
+  [0, 2],
+)
+takeAim.men[0].tcRetreat = true
 function next(s: State, action: Action) {
   expect(E.legal(s).map(E.actionKey)).toContain(E.actionKey(action))
   return E.step(s, action)
@@ -39,13 +46,13 @@ const cases = [
     line: ['HB1-CK:0', 'HB1-CK:3'],
   },
   {
-    name: 'Nghênh cứu mở Tên đáp',
-    s: position(['TC-V', 'HB1-HV', 'TC-C', 'XP-K'], [0, 0, 0, 2, 4], [], [0]),
+    name: 'Nghênh cứu mở Tên Qua Cửa',
+    s: position(['TC-V', 'HB1-HV', 'TC-C', 'XP-K'], [2, 0, 1, 2, 4], [], [0]),
     line: ['HB1-HV:0', 'TC-C:0'],
   },
   {
-    name: 'Tiếp Sức trao đúng Lực cho Tên dài',
-    s: position(['TC-V', 'XP-T', 'TC-C', 'TC-L'], [0, 0, 2, 3, 3, 0, 1, 1], [0, 0, 1], [0, 2]),
+    name: 'Tiếp Sức trao đúng Lực cho Tên Sát Mép',
+    s: takeAim,
     line: ['XP-T94:0', 'TC-C:2'],
   },
   {
@@ -54,7 +61,7 @@ const cases = [
     line: ['LT-H:0', 'LT-P:2'],
   },
   {
-    name: 'Rút nhanh sau cú chính hai bước mở Tên đáp',
+    name: 'Rút nhanh sau cú chính hai bước mở Tên Qua Cửa',
     s: retreat(),
     line: ['HB1-DK:0', 'TC-C:0'],
   },
@@ -72,7 +79,7 @@ for (const level of ['normal', 'hard'] as const) {
     expect(next(next(again, second), { kind: 'allow' }).won).toBe(0)
   })
 }
-it('Kháng Chỉ chặn Rút nhanh làm mất Tên đáp và máy phải tính lại', () => {
+it('Kháng Chỉ chặn Rút nhanh làm mất Tên Qua Cửa và máy phải tính lại', () => {
   const s = retreat()
   s.seals = [1, 2]
   const pick = (v: State) => ai.think(E.visible(v, v.at), 'custom', 0.4, 'normal').action
@@ -85,7 +92,7 @@ it('Kháng Chỉ chặn Rút nhanh làm mất Tên đáp và máy phải tính l
   expect(fresh.code).not.toBe('TC-C:0')
   next(denied, fresh)
 })
-it('Mở cơ hội dùng Tên đáp khi Vua địch còn Ấn', () => {
+it('Mở cơ hội dùng Tên Qua Cửa khi Vua địch còn Ấn', () => {
   const s = retreat()
   s.seals = [1, 2]
   const pick = (v: State) => ai.think(E.visible(v, v.at), 'custom', 0.4, 'normal').action

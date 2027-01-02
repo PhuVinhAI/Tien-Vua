@@ -1,10 +1,10 @@
 import { action, block, doStep as step, pass, push, use, type Example, type Lesson } from './course'
 
 const letterAtEdge: Example = {
-  p: 'TC',
+  p: ['LT-V', 'LT-C', 'LT-P', 'LT-H'],
   start: 'move',
   cmd: 3,
-  pos: [0, 1, 3, 4],
+  pos: [2, 2, 3, 4, 2, 2, 0, 0],
   force: { 3: 3 },
 }
 const verdictInChasm: Example = {
@@ -21,7 +21,7 @@ const rescue = use('LT-C:3', 2)
 
 export const fallenGenerals: Lesson = {
   id: 'vuc',
-  version: 3,
+  version: 4,
   name: 'Tướng rơi, Vực và Trục xuất',
   objective: 'Thử chiêu Rơi, kéo tướng khỏi Vực, Tiễn tướng, Trao Lực và Quy Nguyên.',
   overview: [
@@ -37,24 +37,24 @@ export const fallenGenerals: Lesson = {
       example: letterAtEdge,
       ...step(
         fall,
-        'Sứ thần ở mép 4 với 3 Lực. Chọn +1 Rơi.',
-        'Sứ thần lộ và giữ 3 Lực trong Vực. P mở đợt sau cú chính vì là chủ tướng.',
+        'Họa sư ở mép 4 với 3 Lực. Chọn +1 Rơi.',
+        'Họa sư lộ và giữ 3 Lực trong Vực. P mở đợt sau cú chính vì là chủ tướng.',
       ),
     },
     {
       title: 'Dùng chiêu Rơi',
       ...step(
-        use('TC-S:3', 1, 2),
-        'Chạm Sứ thần trong Vực. Dùng Thư cuối lên Lính gác và Cung thủ.',
-        'Lính gác lên ô 3, Cung thủ về gốc. Sứ thần vẫn ở Vực và giữ 3 Lực.',
+        use('LT-H:3', 0, 1),
+        'Chạm Họa sư trong Vực. Dùng Tranh lưu cho Vua Gương và Người vẽ cầu.',
+        'Hai quân thuộc hàng gương nhận 1 Lực. Họa sư vẫn ở Vực và giữ 3 Lực.',
       ),
     },
     {
       title: 'Quy Nguyên từ Vực',
       ...step(
         action('reset', 3),
-        'Dùng Quy Nguyên cho Sứ thần khi tướng còn ở Vực.',
-        'P trả 1 Ấn. Sứ thần về gốc, ẩn lại với 0 Lực.',
+        'Dùng Quy Nguyên cho Họa sư khi tướng còn ở Vực.',
+        'P trả 1 Ấn. Họa sư về gốc, ẩn lại với 0 Lực.',
       ),
     },
     {
@@ -62,8 +62,8 @@ export const fallenGenerals: Lesson = {
       example: { ...letterAtEdge, lead: [fall] },
       ...step(
         pass,
-        'Thử lại khi Sứ thần vừa rơi. Nhường để khép đợt thay vì dùng Thư cuối.',
-        'Sứ thần vẫn ở Vực với 3 Lực. Đợt vừa rơi đã khép nên Thư cuối hết cơ hội.',
+        'Thử lại khi Họa sư vừa rơi. Nhường để khép đợt thay vì dùng Tranh lưu.',
+        'Họa sư vẫn ở Vực với 3 Lực. Đợt vừa rơi đã khép nên Tranh lưu hết cơ hội.',
         pass,
       ),
     },

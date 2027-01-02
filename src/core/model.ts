@@ -54,6 +54,9 @@ export interface Man {
   rescue?: 'fresh' | 'spent'
   /** Public event while the swimmer remains in place during this window. */
   swam?: true
+  /** A one-step retreat due to an allied skill, or a hostile push, in this window. */
+  tcRetreat?: true
+  tcPushed?: true
   r: number
 }
 
@@ -135,7 +138,11 @@ export interface State extends Repetition {
   ltMain?: Readonly<{ to: number; paired?: true }>
   /** The public rear row and front bridge for Khép Trận at the current turn's start. */
   ltMandate?: number
-  winReason?: 'closeFormation'
+  /** Tam Môn is watched through the enemy turn and the following own turn. */
+  tcSiege?: Readonly<{ lane: number; turn: number; lost?: true }>
+  /** Sides that have received Hậu Tuyến in this turn. */
+  tcSupply?: number
+  winReason?: 'closeFormation' | 'sealThreeGates'
   /** Public effects belong to a side, independent of the caster's lane. */
   fields?: readonly FieldEffect[]
   /** Public weather covers the whole board. Omitted for clear skies. */

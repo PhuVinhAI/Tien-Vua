@@ -96,16 +96,17 @@ it.each([2, 3])('Dồn Mép từ %s Lực chỉ hồi khi đèn L2 tắt', (stoc
   }
 })
 
-it('Máy thoát vòng chuyền Lực với Nhân Vương khi thế cờ lặp trong đợt', () => {
-  const teams = [['TC-V', 'XP-T', 'TC-C', 'HB1-DK'], list('HT')]
+it('Máy thoát vòng chuyền Lực với Hộ vệ khi thế cờ lặp trong đợt', () => {
+  const teams = [['TC-V', 'XP-T', 'HB1-HV', 'HB1-DK'], list('HT')]
   let s = step(E.init(teams, teams.flat()), 'open')
   Object.assign(s.men[0], { f: true, known: true })
-  Object.assign(s.men[1], { n: 2, f: true, known: true, d: 'back' })
+  Object.assign(s.men[1], { p: 1, n: 2, f: true, known: true, d: 'back' })
+  s.men[2].p = 1
   for (let i = 0; i < 2; i++) {
-    s = play(s, 'XP-T94:2', (a) => a.a?.[0] === 0)
-    s = play(s, 'TC-V:1', (a) => a.a?.[0] === 1)
+    s = play(s, 'XP-T94:2', (a) => a.a?.[0] === 2)
+    s = play(s, 'HB1-HV:1', (a) => a.a?.[0] === 1)
   }
-  const repeated = pick(s, 'XP-T94:2', (a) => a.a?.[0] === 0) as CastAction
+  const repeated = pick(s, 'XP-T94:2', (a) => a.a?.[0] === 2) as CastAction
   expect(s.recentCasts).toContain(E.castSignature(s, repeated))
   const view = E.visible(s, 0)
   const fallback = createStrategists(E).think(view, 'custom', 0.4, 'normal')

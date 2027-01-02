@@ -1,0 +1,215 @@
+{
+  "title": "Thủ Thành · Khóa Tam Môn",
+  "teams": ["Thủ Thành", "Liên Trận"],
+  "pieces": {
+    "P1": {
+      "id": "TC-V",
+      "number": 1,
+      "position": 3,
+      "force": 3,
+      "revealed": true,
+      "form": "Liên Lũy Vương"
+    },
+    "P2": {
+      "id": "TC-L",
+      "number": 2,
+      "position": 2,
+      "force": 1,
+      "revealed": true,
+      "form": "Thiết Vệ"
+    },
+    "P3": {
+      "id": "TC-C",
+      "number": 3,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "P4": {
+      "id": "TC-S",
+      "number": 4,
+      "position": 2,
+      "force": 1,
+      "revealed": true
+    },
+    "Q1": {
+      "id": "LT-C",
+      "number": 2,
+      "position": 1,
+      "force": 0,
+      "revealed": false
+    },
+    "Q2": {
+      "id": "LT-H",
+      "number": 3,
+      "position": 3,
+      "force": 0,
+      "revealed": true
+    },
+    "Q3": {
+      "id": "LT-P",
+      "number": 4,
+      "position": 4,
+      "force": 0,
+      "revealed": true
+    },
+    "Q4": {
+      "id": "LT-V",
+      "number": 1,
+      "position": 3,
+      "force": 1,
+      "revealed": true
+    }
+  },
+  "seals": [2, 3],
+  "viewFrom": "P",
+  "royalPassives": [
+    {
+      "forms": ["Trấn Vương", "Liên Lũy Vương"],
+      "card": {
+        "name": "Hậu Tuyến",
+        "rank": "Thánh Tính",
+        "kind": "Thánh Tính",
+        "source": "P1",
+        "targets": ["P1"],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Một Tướng nhà vừa rút và là hậu vệ của Vua khi chiêu nhà đã giải quyết xong.",
+        "text": "Vua nhận 1 Lực, tối đa một lần mỗi lượt đấu.",
+        "cooldown": "Hồi ở lượt đấu kế tiếp.",
+        "seconds": 4,
+        "theme": "passive"
+      }
+    }
+  ],
+  "laws": [
+    {
+      "form": "Liên Lũy Vương",
+      "card": {
+        "name": "Luật Chuyển Ca",
+        "rank": "Thần Luật",
+        "kind": "Thần Luật",
+        "source": "P1",
+        "targets": [],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Lệnh cố định của đối thủ chỉ Vua ở ô 3 và có ít nhất hai Tướng nhà ở ô 2.",
+        "text": "Đối phương có thể đẩy Vua 1 bước. Nước đẩy 2 chuyển sang một hậu vệ hợp lệ.",
+        "cooldown": "Có hiệu lực khi Liên Lũy Vương ở trên cầu.",
+        "seconds": 4,
+        "theme": "law"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Đầu lượt",
+      "caption": "P giữ đúng ba cửa qua lượt Q. Cả hai phe còn đủ bốn quân trên cầu.",
+      "turn": 11,
+      "side": "P",
+      "actor": "P",
+      "phase": "pre",
+      "order": "Q2",
+      "clock": 120,
+      "seconds": 1.5
+    },
+    {
+      "title": "Lên Tam Môn Đế",
+      "caption": "Liên Lũy Vương lên Tam Môn Đế, tiêu hết Lực, giữ quyền để tự khai Thiên Mệnh.",
+      "actor": "P",
+      "promotion": {
+        "source": "P1",
+        "path": [
+          {
+            "name": "Trấn Vương",
+            "need": 2,
+            "when": "Vua ở đầu trước một Cửa mở do Tướng vừa rút.",
+            "role": "Giữ thế"
+          },
+          {
+            "name": "Liên Lũy Vương",
+            "need": 3,
+            "when": "Vua ở ô 3, hai Cửa ở ô 2 có địch đối diện. Có Vô Song và một mốc rút.",
+            "role": "Giữ thế"
+          },
+          {
+            "name": "Tam Môn Đế",
+            "need": 3,
+            "when": "Vua ở ô 3, ba Tướng ở ô 2, ít nhất một Vô Song. Ba địch đối cửa ở ô 3–4. Giữ thế qua trọn lượt địch.",
+            "role": "Giữ thế"
+          }
+        ],
+        "summary": "Đã giữ Tam Môn qua lượt Q, đủ 3 Lực.",
+        "seconds": 6
+      },
+      "beats": [
+        {
+          "title": "Thăng Vị thành công",
+          "caption": "Liên Lũy Vương lên Tam Môn Đế, tiêu hết Lực, giữ quyền để tự khai Thiên Mệnh.",
+          "actor": "P",
+          "changes": {
+            "P1": {
+              "form": "Tam Môn Đế",
+              "force": 0,
+              "revealed": true,
+              "showForce": false
+            }
+          },
+          "effects": [
+            {
+              "kind": "promote",
+              "source": "P1",
+              "targets": ["P1"]
+            }
+          ],
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Thiên Mệnh · Khóa Tam Môn",
+      "caption": "Thiên Mệnh tự khai và cho phe Thủ Thành thắng ngay.",
+      "actor": "P",
+      "card": {
+        "name": "Khóa Tam Môn",
+        "rank": "Thiên Mệnh",
+        "kind": "Thiên Mệnh",
+        "source": "P1",
+        "targets": [],
+        "need": 0,
+        "fee": "0 Lực",
+        "when": "Vừa lên Tam Môn Đế sau khi giữ Tam Môn qua trọn lượt đối thủ.",
+        "text": "Thủ Thành thắng ngay. Cả tám quân giữ ô, P còn 2 Ấn và Q còn 3 Ấn.",
+        "cooldown": "Tự khai ngay khi lên dạng.",
+        "seconds": 4,
+        "theme": "mandate"
+      },
+      "effects": [
+        {
+          "kind": "mandate",
+          "source": "P1",
+          "targets": ["P1"]
+        }
+      ],
+      "winner": "P",
+      "seconds": 1.7
+    },
+    {
+      "title": "Thủ Thành thắng",
+      "caption": "Tám quân giữ nguyên vị trí, P còn 2 Ấn, Q còn 3 Ấn.",
+      "actor": "P",
+      "winner": "P",
+      "effects": [
+        {
+          "kind": "finish"
+        }
+      ],
+      "seconds": 1.5
+    },
+    {
+      "title": "Kết trận · Thủ Thành thắng",
+      "caption": "Khóa Tam Môn giữ nguyên cả tám quân. P còn 2 Ấn, Q còn 3 Ấn.",
+      "seconds": 3
+    }
+  ]
+}

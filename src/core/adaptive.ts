@@ -9,6 +9,7 @@ import { phucBaoPlan, phucBaoValue } from './phucBaoStrategy.ts'
 import { tileColor } from './orders.ts'
 import { xungPhongPlan, xungPhongShape } from './xungPhongStrategy.ts'
 import { lienTranPlan, lienTranShape } from './lienTranStrategy.ts'
+import { thuThanhPlan, thuThanhShape } from './thuThanhStrategy.ts'
 import type { Strategy } from './strategies.ts'
 
 export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
@@ -25,12 +26,14 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       if (a.kind === 'gift') return s.men[a.i].n === 2 ? 5 : 0
       const xp = xungPhongPlan(s, a, cards)
       const lt = lienTranPlan(s, a, t)
-      if (a.kind !== 'cast') return xp + lt
+      const tc = thuThanhPlan(s, a, t, cards)
+      if (a.kind !== 'cast') return xp + lt + tc
       // Prefer spending short-lived opportunities before changing the row.
       const timely = a.i >= 0 && (s.men[a.i].l || s.men[a.i].fallen)
       return (
         xp +
         lt +
+        tc +
         (timely ? 4 : 0) +
         Math.max(0, a.hits.length - 1) * 5 +
         (s.ask === 'block' ? 5 : 0) +
@@ -71,8 +74,6 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
         // Promoted rulers already receive their own positional score in throne().
         if (p > 4 || u.form || u.id.startsWith('XP-') || u.id.startsWith('LT-')) continue
         const ready = (b: number) => u.n >= b && !(u.used & (1 << b))
-        const order = !u.f && !s.orders[t]
-        const ult = u.n === 3 && !s.ult[t]
         const last = s.main >= 0 && s.main >> 2 !== t && m[s.main].p < 5
         switch (u.id) {
           case 'TS-V':
@@ -80,21 +81,6 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
           case 'TS-D':
           case 'TS-H':
             v += signalValue(s, i, home, away)
-            break
-          case 'TC-V':
-            if (order && ours[3] + ours[4]) v += 12
-            if (ult && !p && ours[4] >= 2) v += 68
-            break
-          case 'TC-L':
-            if (!u.f || ready(2)) v += ours[3] + ours[4] ? 23 : 14
-            break
-          case 'TC-S':
-            if (ready(1) && home.some((j) => i !== j && m[j].d === 'swap' && m[j].n < 3)) v += 9
-            break
-          case 'TC-C':
-            if (backs && targets && !u.f) v += 22
-            if (ready(3) && backs && ours[0] >= 2) v += targets * 8
-            if (ready(2) && away.some((j) => m[j].p > p && m[j].p < 5)) v += 9
             break
           case 'HB1-QS':
             if (pressure && (u.l || ready(1) || ready(3))) v += Math.min(13, pressure * 3)
@@ -121,7 +107,7 @@ export function adaptiveStrategy({ cards, indices }: Engine): Strategy {
       if (s.teams[t].some((id) => id.startsWith('LH-'))) v += lamHaiValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('PB-'))) v += phucBaoValue(s, t, home)
       if (s.teams[t].some((id) => id.startsWith('XP-'))) v += xungPhongShape(s, t, cards)
-      v += lienTranShape(s, t)
+      v += lienTranShape(s, t) + thuThanhShape(s, t)
       return v
     },
   }

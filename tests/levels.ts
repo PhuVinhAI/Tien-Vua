@@ -32,6 +32,8 @@ const pairs: [Difficulty, Difficulty][] = [
   ['easy', 'hard'],
   ['normal', 'hard'],
 ]
+const selected = process.argv.find((arg) => arg.startsWith('--deck='))?.slice(7)
+assert(!selected || profiles.some((profile) => profile === selected), 'Mã bộ không có trong league')
 for (const levels of pairs) {
   const wins = [0, 0],
     byDeck = profiles.map(() => [0, 0]),
@@ -42,13 +44,18 @@ for (const levels of pairs) {
   let draws = 0
   const unfinished: { teams: string[]; swap: number; turn: number }[] = []
   const games: { teams: string[]; ids: string[]; swap: number; result: number; turn: number }[] = []
+  let wallShots = 0
+  let threeGateWins = 0
+  let lostSieges = 0
+  let wallGuards = 0
+  let wallOrders = 0
   for (const i of profiles.keys())
     for (const j of profiles.keys()) {
+      if (selected && profiles[i] !== selected && profiles[j] !== selected) continue
       const ids = opening(i, j)
       for (const swap of [0, 1]) {
         let s = E.init([teams[i], teams[j]], ids)
-        // Rút quân is free once per turn. A withdrawal mirror can run past
-        // the original sampling window. Keep a hard guard and report overruns.
+        // Keep the longer defensive mirror window stable across comparisons.
         const cap = profiles[i] === 'TC' && profiles[j] === 'TC' ? 1000 : 460
         for (let step = 0; step < cap && s.won < 0; step++) {
           if (step === 460) console.warn('Ván dài', profiles[i], profiles[j], levels, swap, s.turn)
@@ -70,7 +77,22 @@ for (const levels of pairs) {
           moves[k]++
           nodes[k] += decision.nodes
           if (decision.action.kind === 'cast') casts[k]++
-          s = E.step(s, decision.action)
+          const next = E.step(s, decision.action)
+          if (selected === 'TC') {
+            const action = decision.action
+            if (action.code?.startsWith('TC-C') && action.hits?.length) wallShots++
+            if (action.code === 'TC-V:0') wallOrders++
+            if (next.tcSiege?.lost && !s.tcSiege?.lost) lostSieges++
+            for (const side of [0, 1] as const)
+              if (
+                s.teams[side].includes('TC-V') &&
+                next.seals[side] < s.seals[side] &&
+                action.kind !== 'decree' &&
+                action.kind !== 'reset'
+              )
+                wallGuards++
+          }
+          s = next
         }
         const lineup = [profiles[i], profiles[j]]
         if (s.won === 2) draws++
@@ -81,6 +103,7 @@ for (const levels of pairs) {
           byDeck[s.won ? j : i][win]++
         }
         games.push({ teams: lineup, ids, swap, result: s.won, turn: s.turn })
+        if (s.winReason === 'sealThreeGates') threeGateWins++
         turns.push(s.turn)
       }
     }
@@ -94,6 +117,9 @@ for (const levels of pairs) {
       meanNodes: nodes.map((x, i) => Math.round(x / moves[i])),
       casts,
       turns,
+      ...(selected === 'TC'
+        ? { wallShots, threeGateWins, lostSieges, wallGuards, wallOrders }
+        : {}),
       ...(process.argv.includes('--detail') ? { games } : {}),
     }),
   )

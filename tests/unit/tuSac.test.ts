@@ -80,11 +80,12 @@ const cases: [string, string, number[], string][] = [
 it.each(cases)('%s · vị trí, nhận Lực và phản ứng trên cầu', (code, row, targets, result) => {
   let s = board(row)
   if (['TS-H:0', 'TS-H:2'].includes(code)) {
-    s.who = s.at = 1
+    s.who = 1
 
     s.teams[1] = list('TC')
     s.teams[1].forEach((id, i) => (s.men[i + 4].id = id))
-    s = E.step(s, pick(s, 'TC-C:2', [0]))
+    s.ask = 'block'
+    s.pending = { kind: 'cast', i: 6, b: 2, code: 'TC-C:2', a: [4], hits: [0] }
     expect(s.ask).toBe('block')
   }
   if (code === 'TS-X:0') {

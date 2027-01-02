@@ -1,6 +1,7 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { State } from '../../core/model.ts'
 import { formById } from '../../core/promotion'
+import { markedGate, siegeAt, tcForms, threeGates } from '../../core/thuThanh'
 import { royalSkillLabels } from '../../domain/types'
 import passiveMark from '../../assets/thanh-tinh.svg'
 import lawMark from '../../assets/than-luat.svg'
@@ -42,6 +43,7 @@ export type PieceBadge = {
   icon: string
   tone?: 'benefit' | 'harm'
   card?: PresentedCard
+  public?: true
   description?: string
   facts?: readonly { label: string; value: string }[]
 }
@@ -57,6 +59,44 @@ export function publicPieceEffects(state: State, lane: number): PieceBadge[] {
     const card = cards?.[id]
     if (card) effects.push({ id, icon, label: royalSkillLabels[id], tone: 'benefit', card })
   }
+  const man = state.men[lane]
+  if (man.tcRetreat)
+    effects.push({
+      id: 'tc-retreat',
+      label: 'Mốc rút',
+      icon: passiveMark,
+      public: true,
+      tone: 'benefit',
+      description:
+        'Quân vừa lùi đúng một ô về hàng 1 hoặc 2 do chiêu phe mình. Mất mốc khi đổi ô hoặc sang đợt.',
+      facts: [{ label: 'Cửa bắn', value: markedGate(state, lane) ? 'Đang mở' : 'Chưa mở' }],
+    })
+  if (man.form === tcForms.divine && man.f && state.won < 0) {
+    const siege = state.tcSiege?.lane === lane ? state.tcSiege : undefined
+    effects.push({
+      id: 'tc-siege',
+      label: 'Tam Môn',
+      icon: lawMark,
+      public: true,
+      tone: siege?.lost ? 'harm' : 'benefit',
+      description:
+        'Vua ở ô 3, ba Tướng ở ô 2, có ít nhất một Vô Song. Ba địch đối cửa ở ô 3–4. Giữ thế qua trọn lượt địch.',
+      facts: [
+        {
+          label: 'Giữ thành',
+          value: siege?.lost
+            ? 'Đã mất mốc'
+            : siegeAt(state, lane)
+              ? 'Đã qua lượt địch'
+              : siege
+                ? 'Đang giữ trong lượt địch'
+                : threeGates(state, lane)
+                  ? 'Chờ đầu lượt địch'
+                  : 'Chưa đủ thế',
+        },
+      ],
+    })
+  }
   return effects.concat(presentPiece(state, lane)?.effects ?? [])
 }
 
@@ -69,7 +109,15 @@ export function publicRoyalSkills(state: State, lane: number): RoyalPieceSkills 
   if (!form?.king || !form.royalSkills) return
   const cards: RoyalPieceSkills = {}
   for (const { id } of royalMarks) {
-    const card = royalFormCard(id, form.royalSkills[id])
+    const data = form.royalSkills[id]
+    const supplied =
+      id === 'passive' &&
+      (form.id === tcForms.holy || form.id === tcForms.divine) &&
+      (state.tcSupply ?? 0) & (1 << (lane >> 2))
+    const card = royalFormCard(
+      id,
+      supplied && data ? { ...data, when: data.when + ' Phe đã nhận Lực trong lượt này.' } : data,
+    )
     if (card) cards[id] = { ...card, tier: 0, from: lane, targets: [] }
   }
   return cards

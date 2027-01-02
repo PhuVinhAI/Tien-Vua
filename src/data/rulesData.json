@@ -52,7 +52,7 @@
       "Xét cửa Chặn ngay lúc khai, sau khi chọn đích và trả phí, trước khi phân thắng thua. Xét từng đoạn di chuyển của chiêu đang khai. Về gốc khi đã ở gốc không phải lùi. Vế có điều kiện chỉ tính nếu thỏa điều kiện. Hộ Giá không phải lùi.",
       "Nếu không bị chặn, thực hiện trọn nội dung theo thứ tự. Làm xong từng vế trước khi sang vế kế. Với nhiều đích trong cùng một lần đẩy, xử lý Vàng, Xanh nhạt, Xanh dương, Hồng. Ly gián cho bên chịu đòn chọn đích trước khi chặn. Có thắng thua thì dừng ngay. Đẩy qua mép bỏ bước dư. Lực thưởng trục xuất trao sau khi chiêu giải quyết, kể cả khi bị chặn.",
       "Người không vừa làm hành động cuối được quyền tiếp. Nếu P khai và Q chặn thì P được đi tiếp. Nếu Q chỉ để chiêu chạy, Q được quyền sau đó. Nếu bên này nhường thì bên kia có thể nối tiếp nhiều chiêu, mỗi lần đều dành cơ hội chen.",
-      "Chữ “vừa” chỉ sự kiện trong đợt hiện tại, kể cả cú chính mở đợt sau. Tiến hoặc lùi xét lần dịch chuyển gần nhất của quân đó. Các chiêu ứng kiểm lại mốc sự kiện và vị trí khi đến quyền. Mưa tên cũng xét đồng đội ở gốc khi khai. Khi quân rơi, mọi cơ hội đã mở trên cầu của nó đều hết. “Vừa đi cú chính” chỉ áp dụng sau cú chính nếu quân ấy chưa rơi. Sang đợt mới bỏ hết cơ hội cũ. Kiểm lại người, vùng, trạng thái, đích và phí ngay trước mỗi lần khai. Mất điều kiện thì bỏ cơ hội, chưa trả phí. Không xếp hàng chiêu để giải quyết ngược. QN chỉ xóa sự kiện của quân được chọn. Các sự kiện còn hợp lệ của quân khác vẫn dùng được khi đến quyền trong cùng đợt."
+      "Chữ “vừa” chỉ sự kiện trong đợt hiện tại, kể cả cú chính mở đợt sau. Tiến hoặc lùi xét lần dịch chuyển gần nhất của quân đó. Các chiêu ứng kiểm lại mốc sự kiện và vị trí khi đến quyền. Khi quân rơi, mọi cơ hội đã mở trên cầu của nó đều hết. “Vừa đi cú chính” chỉ áp dụng sau cú chính nếu quân ấy chưa rơi. Sang đợt mới bỏ hết cơ hội cũ. Kiểm lại người, vùng, trạng thái, đích và phí ngay trước mỗi lần khai. Mất điều kiện thì bỏ cơ hội, chưa trả phí. Không xếp hàng chiêu để giải quyết ngược. QN chỉ xóa sự kiện của quân được chọn. Các sự kiện còn hợp lệ của quân khác vẫn dùng được khi đến quyền trong cùng đợt."
     ],
     [
       "VL · Vương Lệnh của Vua TV0",
@@ -92,7 +92,7 @@
     ],
     [
       "Rơi, Vực và trục xuất",
-      "Tướng vượt mép thì công khai số, vào khu Vực của phe mình và giữ Lực. “Vượt mép” tính cả Vua được cứu. “Vào Vực” chỉ tính tướng. Rơi là loại chiêu khi tướng vừa vào Vực. Độc vương thiên hạ có thể hồi Ấn nhờ Vua địch vượt mép được cứu. Dư chấn cần tướng địch vừa rơi và còn trong Vực. Chưa được thưởng Lực. Dùng chung khoảng vực giữa sân, chia hai chỗ giữ tướng. Khu trục xuất chung đặt riêng.",
+      "Tướng vượt mép thì công khai số, vào khu Vực của phe mình và giữ Lực. “Vượt mép” tính cả Vua được cứu. “Vào Vực” chỉ tính tướng. Rơi là loại chiêu khi tướng vừa vào Vực. Dư chấn cần tướng địch vừa rơi và còn trong Vực. Chưa được thưởng Lực. Dùng chung khoảng vực giữa sân, chia hai chỗ giữ tướng. Khu trục xuất chung đặt riêng.",
       "Rơi chỉ dùng trong đợt vừa rơi, khi còn trong Vực, đủ Lực yêu cầu cả lúc rơi và lúc khai. Vực dùng khi có quyền lúc quân còn ở Vực, tự trục xuất làm phí và vẫn mất quân nếu bị chặn. Không còn dùng Rơi sau khi rời Vực.",
       "Trong lượt mình, thay cho một lần khai, có thể tiễn một tướng Vực nhà sang khu trục xuất nếu còn chỗ nhận Lực. Không tốn cú chính, không bị chặn, xong thì nhường quyền cho đối phương.",
       "Mỗi lần tướng nhà bị trục xuất, đưa Lực của nó về 0 rồi cho một quân nhà còn trên cầu hoặc ở Vực 1 Lực. Không ai còn chỗ thì bỏ qua. Không thưởng Lực khi Vua rơi.",
@@ -103,21 +103,23 @@
       "Vương Uy có trong mọi ván. Người chơi tự chọn thời điểm khai. Trong lượt mình, Vua trên cầu cần đủ 3 Lực và thỏa điều kiện riêng của chiêu. Khi khai, Vua lộ, tiêu 3 Lực và đánh dấu đã dùng VU. Khai VU không tốn Ấn.",
       "Vua có một lần khai VU khi bắt đầu ván và một lần mới sau mỗi lần chính Vua đó Quy Nguyên. Quyền chưa dùng không cộng dồn. QN đưa Vua về TV0 với 0 Lực, nên phải tích lại 3 Lực và dàn đúng thế.",
       "Sang lượt, hồi Lực và Quy Nguyên Tướng giữ nguyên dấu Uy của Vua. Mỗi dạng Vua có Uy nhận một quyền khai khi vừa lên. Khi Hộ Giá làm Thoái Vị, dấu của dạng vừa rời chuyển về Vương Uy gốc. Quyền chưa dùng có thể khai ngay khi đủ 3 Lực, đúng thế và đến quyền.",
-      "Kháng Chỉ và Chặn thường không chặn được VU. Chỉ chiêu ghi rõ khắc chế VU mới chặn được. Dù bị chặn vẫn mất phí và lần dùng. Hai bên giải quyết xong VU trước khi tiếp tục. Các chiêu chuẩn bị hoặc nối tiếp vẫn có thể bị chặn bình thường."
+      "Kháng Chỉ và Chặn thường không chặn được VU. Chỉ chiêu ghi rõ khắc chế VU mới chặn được. Dù bị chặn vẫn mất phí và lần dùng. Hai bên giải quyết xong VU trước khi tiếp tục. Các chiêu chuẩn bị hoặc nối tiếp vẫn có thể bị chặn bình thường.",
+      "Đối thủ chỉ được đáp Uy hay Tuyệt Kỹ chủ động khi có chiêu ghi rõ khắc chế, như Trấn Gác của Thiết Vệ. Khi có quyền đáp đó, có thể chặn hoặc Cho qua."
     ],
     [
       "Quy ước ký hiệu",
       "VL là Vương Lệnh của Vua gốc, miễn phí và giữ kín màu. L0–L3 là các chiêu thường cần tối thiểu 0–3 Lực. Phí thực trả ghi riêng trên thẻ. Khi Vua lên TV1, chiêu đầu tiên chuyển thành L0.",
-      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong và Liên Trận dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn lại có thể dùng nhánh như TV1-A và TV1-B.",
+      "TV là Thăng Vị. TV0 là dạng gốc. Xung Phong, Liên Trận và Thủ Thành dùng TV1 cho Thánh Vương hoặc Vô Song, TV2 cho Thần Vương và TV3 cho Thiên Đế. Các bộ còn lại có thể dùng nhánh như TV1-A và TV1-B.",
       "TK là Tuyệt Kỹ của Tướng Vô Song. TM là Thiên Mệnh, chiêu duy nhất của Thiên Đế. Xem lộ trình từng quân trong Sổ quân. Đội hình luôn dùng ID gốc."
     ],
     [
       "Thăng Vị (TV)",
-      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong và Liên Trận có thể lên Vô Song. Bá Vương và Vua Gương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
+      "Khi đến quyền ở lượt mình, chọn dạng kế tiếp hiện trên Cây Thăng Vị. Quân cần còn trên cầu, đủ Lực và đúng thế. Ba Tướng của Xung Phong, Liên Trận và Thủ Thành có thể lên Vô Song. Bá Vương, Vua Gương và Nhân Vương lần lượt lên Thánh Vương, Thần Vương và Thiên Đế.",
       "Thăng Vị giữ màu, vị trí, số quân và Ấn. Quân công khai dạng mới và tiêu hết Lực. Khi lên Thiên Đế, xử lý Thiên Mệnh trước khi chuyển quyền. Các dạng khác chuyển quyền cho đối thủ ngay sau khi lên.",
       "Vua nhận quyền Uy của dạng mới. Tướng Vô Song nhận một Tuyệt Kỹ phí 3 Lực. Hồi Lực, sang lượt và kéo từ Vực giữ dấu Tuyệt Kỹ. Quy Nguyên đưa quân về dạng gốc, ẩn và 0 Lực. Lên lại Vô Song sau Quy Nguyên cấp lại Tuyệt Kỹ.",
       "Phá Quan Vương có Thánh Tính Dẫn Lối. Song Kích Vương kế thừa Dẫn Lối và có Thần Luật Lệch Hàng. Cả hai phe xem được huy hiệu trên Vua đã lộ.",
       "Minh Kính Vương có Thánh Tính Dư âm. Định Trận Vương kế thừa Dư âm và có Thần Luật Bước gương.",
+      "Trấn Vương có Thánh Tính Hậu Tuyến. Liên Lũy Vương kế thừa Hậu Tuyến và có Luật Chuyển Ca.",
       "Hộ Giá đưa Vua về dạng gốc với lượng Lực, dấu có sẵn và quyền Uy của dạng vừa rời. Lên lại cần đúng dạng liền trước, đủ Lực và thế trên sân."
     ],
     [
@@ -125,13 +127,22 @@
       "Thiên Mệnh là chiêu duy nhất của Thiên Đế. Chiêu giải quyết tức thì lúc khai, trước khi chuyển quyền. Phe sở hữu thắng ngay khi hiệu ứng có hiệu lực.",
       "Song Kích Vương lên Lôi Đình Đế khi đủ 3 Lực và đội giữ đúng thế từ đầu lượt tới lúc lên. Vừa lên dạng, Lôi Đình Đế giữ quyền để khai Hợp Kích Tiễn Vua ngay.",
       "Hợp Kích Tiễn Vua trục xuất thẳng Vua địch và Xung Phong thắng ngay. Đối thủ có thể phá thế hợp kích trước lúc Song Kích Vương lên dạng.",
-      "Thiên Mệnh Khép Trận của Tứ Kiều Đế tự khai và cho phe sở hữu thắng ngay bằng thế trận. Cả tám quân giữ ô và hai phe giữ nguyên số Ấn."
+      "Thiên Mệnh Khép Trận của Tứ Kiều Đế tự khai và cho phe sở hữu thắng ngay bằng thế trận. Cả tám quân giữ ô và hai phe giữ nguyên số Ấn.",
+      "Tam Môn Đế tự khai Khóa Tam Môn và thắng ngay sau khi giữ thế phòng thủ qua trọn lượt địch. Giữ nguyên vị trí và vùng của mọi quân cùng số Ấn hai phe."
     ],
     [
       "Liên Trận · Cặp ngang và Khép Trận",
       "Chiêu Liên Trận xét cặp ngang ở ô 1–4. Hàng gương có ít nhất hai cặp ngang chung một hàng. Cặp nghịch có hai quân đối diện ở ô 1 và 3. Xét vị trí kể cả khi quân còn ẩn.",
       "Dư âm cấp 1 Lực cho Tướng nhà nếu Cú chính đúng 1 bước vừa tạo cặp ngang cho Tướng đó. Bước gương giới hạn Cú chính của cả hai phe còn 1 bước khi quân nhận lệnh thuộc cặp ngang ở ô 1–3.",
       "Để lên Tứ Kiều Đế, Định Trận Vương cần đủ 3 Lực, đủ bốn cặp ngang. Ba cặp ở cùng hàng 2 hoặc 3, gồm cặp của Vua và ít nhất một Tướng nhà Vô Song. Cặp thứ tư đứng ngay hàng kế về phía Vực. Phải có đúng hàng và màu cầu thứ tư ở đầu lượt mình và lúc lên dạng."
+    ],
+    [
+      "Thủ Thành · Cửa gác và Tam Môn",
+      "Cửa gác có hậu vệ ở ô 1 hoặc 2 và tiền vệ ở ngay hàng trước trên một cầu nhà khác. Xét vị trí cả khi quân còn ẩn. Một quân vừa lùi một bước về ô 1 hoặc 2 do chiêu của phe mình có mốc rút. Đổi ô, rời cầu, Quy Nguyên hoặc khép đợt xóa mốc. Hộ Giá và kéo khỏi Vực dùng luật riêng.",
+      "Cửa mở khi hậu vệ có mốc rút và địch đối diện ở ô 2–4. Cung thủ đứng ở một trong hai hàng của cửa để bắn. Chọn hậu vệ để nhắm địch đối diện. Mốc rút và trạng thái cửa dùng vị trí công khai.",
+      "Hậu Tuyến cấp Vua 1 Lực sau một chiêu nhà vừa đưa Tướng về làm hậu vệ của Vua. Mỗi phe dùng một lần mỗi lượt đấu. Vua đã đủ 3 Lực giữ quyền cho lần sau.",
+      "Luật Chuyển Ca áp dụng khi đối thủ có lệnh cố định đẩy Liên Lũy Vương ở ô 3 và ít nhất hai Tướng nhà ở ô 2. Có thể đẩy Vua một bước hoặc chọn một trong các Tướng ấy chịu đẩy hai bước nếu hợp lệ. Xét Bước gương trên Vua trước rồi trên đích đổi. Lệnh kế lấy từ quân thực sự bị đẩy.",
+      "Thế Tam Môn cần Liên Lũy Vương ở ô 3, ba Tướng nhà ở ô 2, tối thiểu một Vô Song. Ba địch đối diện các Tướng ở ô 3–4. Giữ thế từ đầu lượt địch, qua toàn bộ lượt đó tới lúc lên Tam Môn Đế trong lượt nhà. Chỉ cần một lần thế bị phá thì mất mốc, kể cả đã dựng lại. Khi lên cần 3 Lực."
     ],
     [
       "Hòa và lặp thế đầu lượt",
@@ -196,7 +207,7 @@
     ],
     "K": [
       "Tuyệt Kỹ · Chặn",
-      "Tướng Vô Song trả 3 Lực để chặn một chiêu đủ điều kiện. Dùng cùng quyền Tuyệt Kỹ của Tướng."
+      "Tướng Vô Song trả 3 Lực để chặn một chiêu đủ điều kiện. Dùng cùng quyền Tuyệt Kỹ của Tướng. Nếu thẻ ghi khắc chế, có thể đáp Uy hoặc Tuyệt Kỹ chủ động."
     ],
     "M": [
       "Thiên Mệnh",

@@ -145,7 +145,7 @@ export function checkSlots(u: Piece, form = false) {
     )
     requireValid(
       s.blocksBP === undefined ||
-        (typeof s.blocksBP === 'boolean' && (!s.blocksBP || 'NC'.includes(s.type))),
+        (typeof s.blocksBP === 'boolean' && (!s.blocksBP || 'NCK'.includes(s.type))),
       prefix + 'Chỉ chiêu Chặn được đánh dấu khắc chế Vương Uy.',
     )
   })

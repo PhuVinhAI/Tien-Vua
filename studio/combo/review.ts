@@ -194,6 +194,10 @@ function motionsFor(state: State, scene: Scene, base: Frame): Frame[] {
           : [{ ...base, from: prior, fx: 'travel', targets: [i] }]
       })
     }
+    const decreedBy =
+      kind === 'block'
+        ? scene.before.seals.findIndex((count, side) => count === scene.after.seals[side] + 1)
+        : -1
     return [
       {
         ...base,
@@ -202,7 +206,8 @@ function motionsFor(state: State, scene: Scene, base: Frame): Frame[] {
         detail: kind === 'recharge' ? 'recharge' : kind === 'seal' ? 'guard' : undefined,
         from: kind === 'promote' ? (from < 0 ? selected[0] : from) : from,
         targets: selected,
-        action: kind === 'block' && scene.card?.name === 'Kháng Chỉ' ? { kind: 'decree' } : null,
+        actor: decreedBy < 0 ? base.actor : decreedBy,
+        action: decreedBy < 0 ? null : { kind: 'decree' },
       },
     ]
   })

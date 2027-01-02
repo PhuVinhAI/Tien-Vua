@@ -1012,7 +1012,7 @@ it('Phân loại theo xuất thân, không tính trùng nhánh và lọc đủ m
     roster.origin = search.origin = land
     expect(rosterRows.value.map((u) => u.name)).toEqual(expect.arrayContaining(names))
     expect(skillRows.value.filter(({ u }) => branches.some((f) => f.id === u.id))).toHaveLength(
-      land === 'Fulminia' || land === 'Vitrea' ? 26 : 10,
+      ['Fulminia', 'Vitrea', 'Vigilia'].includes(land) ? 26 : 10,
     )
   }
   for (const region of realms.flatMap((w) => w.regions))
@@ -1086,9 +1086,9 @@ it('Xuất thân kết hợp bộ lọc và chỉ có tiểu sử trong hồ sơ
   await at('.origin-filter')
   await at('[data-land="Vigilia"]')
   await click('Thăng Vị', '.skill-scopes button')
-  expect(skillRows.value).toHaveLength(10)
+  expect(skillRows.value).toHaveLength(26)
   expect(
-    skillRows.value.every(({ u }) => branches.some((f) => f.id === u.id && f.base === 'TC-V')),
+    skillRows.value.every(({ u }) => branches.some((f) => f.id === u.id && f.set === 'TC')),
   ).toBe(true)
 })
 it('Tìm bộ và từng quân xuyên quốc gia trong Hợp Binh', async () => {

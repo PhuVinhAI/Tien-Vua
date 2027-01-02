@@ -67,9 +67,16 @@ Liệt kê đủ chiêu của từng quân và từng dạng trong phạm vi phi
 
 #### Xuất video combo từ JSON
 
-Mỗi clip minh họa một combo liên tục, bắt đầu ở đầu lượt và kết thúc khi giao lượt sau hoặc có kết quả ván. Dựng hai đội với tên riêng, thanh lượt, Lực, Ấn và lệnh Cú chính trong màn trận Vân Hải của game. Ghi riêng từng nhịp lộ, khai, trả phí, đối thủ đáp, thi triển, quân đi và nhận Lực. Hộ Giá dùng nhịp vượt mép, trừ Ấn và về gốc trên sân.
+Mỗi clip minh họa một combo liên tục, bắt đầu ở đầu lượt và kết thúc khi giao lượt sau hoặc có kết quả ván. Dựng hai đội với tên riêng, thanh lượt, Lực, Ấn và lệnh Cú chính trong màn trận Vân Hải của game. Ghi riêng từng nhịp lộ, khai, trả phí, đối thủ đáp, thi triển, quân đi và nhận Lực.
 
-Mở hộp **Chi tiết chiêu** trước khi thả hiệu ứng. Nhịp Thăng Vị mở cửa sổ **Thăng Vị** với cây và điều kiện lên dạng. Thiên Mệnh, Thánh Tính và Thần Luật có khung và cảnh xướng riêng. Huy hiệu Thánh Tính và Thần Luật nằm trên quân Vua. Cả hai phe bấm quân hoặc huy hiệu để xem các thẻ công khai. Sandbox phát dữ liệu JSON do người soạn ghi. Kiểm thử luật dùng thế cờ thật sau khi cơ chế đã được triển khai.
+Chỉ dùng `card` để mở **Chi tiết chiêu** cho chiêu có thẻ. Thể hiện các lần dùng Ấn trực tiếp trên sân.
+
+- **Kháng Chỉ.** Sau nhịp `reply: true` của chiêu đang chờ đáp, ghi `block` và cập nhật `seals` giảm đúng 1 ở phe chặn. Giữ phí và phần lộ đã xảy ra khi khai chiêu. Chuyển quyền cho phe vừa bị chặn.
+- **Hộ Giá.** Khi Vua vượt mép với ít nhất 1 Ấn, ghi ba nhịp `fall` → `seal` → `return`. Vua ở mép và lật `revealed: true` lúc vượt mép, tự mất 1 Ấn ở nhịp `seal`, rồi về `position: 0` và giữ Lực ở nhịp `return`. Nếu đang Thăng Vị, dùng `form: null` khi về gốc. Vua dùng Ấn cuối vẫn được cứu. Nếu đã có 0 Ấn trước khi vượt mép, Vua sang `position: 6` và ghi kết quả ván.
+
+Xem lại hai nhịp dùng Ấn và kiểm số Ấn trên thanh đầu bàn, vị trí quân và quyền tiếp theo. Nếu đòn gốc là chiêu, hộp Chi tiết chiêu chỉ hiện ở nhịp đọc chiêu đó. [Kháng Chỉ sau Dựng Tiền Đồn](../studio/combo/examples/thu-thanh/noi-lai.json) · [Hộ Giá sau Tên Sát Mép](../studio/combo/examples/thu-thanh/phan-don.json)
+
+Nhịp Thăng Vị mở cửa sổ **Thăng Vị** với cây và điều kiện lên dạng. Thiên Mệnh, Thánh Tính và Thần Luật có khung và cảnh xướng riêng. Huy hiệu Thánh Tính và Thần Luật nằm trên quân Vua. Cả hai phe bấm quân hoặc huy hiệu để xem các thẻ công khai. Sandbox phát dữ liệu JSON do người soạn ghi. Kiểm thử luật dùng thế cờ thật sau khi cơ chế đã được triển khai.
 
 ```powershell
 npm run combo:video -- studio/combo/examples/xung-phong-mo-the.json
@@ -207,7 +214,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 | Vô Song | `X U C`, phí 0 | `X U C V R` | Tuyệt Kỹ, phí 3 |
 
 - Mỗi chiêu có `type, name, brief, text, cost`. `brief` phục vụ sân đấu. Viết `text` đủ rõ để xác định ai làm gì, đích nào, bao nhiêu bước và trường hợp hết hiệu lực. Kiểm tra lại các giá trị mặc định của mẫu. Chỉ thêm `when, why, trigger, blocksBP` khi có cơ chế tương ứng.
-- `X` chủ động, `U` ứng, `C` chặn, `V` Vực tự trục xuất, `R` vừa rơi. Phí L0–L3 là số nguyên từ 0 đến bậc. Ngưỡng mở chiêu và phí trả có thể khác nhau. `V` phí 0. Chỉ `N` hoặc `C` có thể dùng `blocksBP` khi thiết kế cho phép khắc chế Vương Uy. Ghi rõ quyền Uy hoặc Tuyệt Kỹ mà từng chiêu chuyên biệt có thể chặn.
+- `X` chủ động, `U` ứng, `C` chặn, `V` Vực tự trục xuất, `R` vừa rơi. Phí L0–L3 là số nguyên từ 0 đến bậc. Ngưỡng mở chiêu và phí trả có thể khác nhau. `V` phí 0. `N`, `C` và Tuyệt Kỹ · Chặn `K` có thể dùng `blocksBP` để mở cửa chặn Uy và Tuyệt Kỹ. Kiểm riêng chiêu đủ thế, chiêu thiếu Lực và chiêu đã dùng quyền. Chỉ mở cửa đáp quyền đặc biệt khi có ít nhất một chiêu chuyên chặn hợp lệ.
 - `A/S/N` là các kiểu Sân. Có thể đặt chiêu Lộ phí 0, loại `L` trong `skills[0].reveal` của tướng có Sân. Dùng mã `ID:0L` riêng. Một chiêu Lộ đứng độc lập tại ô 0 vẫn dùng `ID:0`.
 
 Đếm từng ô chiêu và từng Lộ ghép theo dạng, kể cả các chiêu có quyền khai riêng. Ghi bị động và Thần Luật trong ngân sách sức mạnh của dạng. Đối chiếu số chiêu đã vào game với `npm run skills`.
@@ -223,6 +230,7 @@ Chỉ tạo một bản nháp cho mỗi bộ hoặc pack mới. Thay `ID` bằng
 1. Tìm mã trong [SKILLS.md](SKILLS.md). Đặt xử lý tại bảng tương ứng ở `src/core/skills/`. Tạo `deck…ts`, `promotion…ts` hoặc `pack…ts` khi cần. Dùng `satisfies SkillTable` và đăng ký ở `index.ts`.
 2. Mỗi mã có đúng một cặp `targets` và `resolve`. `targets` chỉ đọc trạng thái. `add(a, hits)` tách thứ tự chọn khỏi quân bị đẩy, `one` tạo lựa chọn đơn, `push` chọn một đích đẩy. Dùng `chooseVictim` khi đối thủ chọn nạn nhân trước quyền chặn.
 3. `resolve` thực hiện hiệu ứng sau trả phí. Dùng `move`, `push`, `multi`, `force` và `steal` để giữ cùng cách xử lý Hộ Giá, lộ, hồi và phát lại. Chia sẻ hàm qua `shared.ts` khi cả luật lẫn thứ tự xử lý giống nhau. Giữ quy tắc quyền, thời điểm, Ấn và Lực chung trong `engine.ts`.
+   Nếu cầu được chọn chỉ để làm mốc, khai rõ quân thực sự chịu hiệu ứng. Thử Bơi né, thẻ dự báo và nhật ký với cả cầu mốc và đích thật. Với Tiếp Ca, cùng một hậu vệ có thể làm mốc rồi nhận Lực. Thử chọn cầu đó ở cả hai bước, sau đó hủy và chọn lại. Nếu Thần Luật đổi mục tiêu Cú chính, dùng chung tập nước của `legal` và `step`, thử luật cùng Bước gương và so màu ô đáp trên cầu chịu đẩy.
 4. Giữ thứ tự ô và `0L` trong `slots.ts`. Lấy hành động từ `legal` rồi gọi `step`. Kiểm tra lại đích khi giải quyết, thứ tự hiệu ứng, giới hạn và nhật ký.
    Với chiêu kéo Tướng trong Vực, dùng `canRescue` khi chọn và `rescue` khi giải quyết. Thử giữ Lực, xóa cửa Rơi, mất mốc sau khi di chuyển, giới hạn một lần cứu mỗi đợt và giữ lệnh nếu cú chính đã làm quân rơi. Dùng thế Hồi Triều trong [QA](QA.md#thử-luật-và-ván-lưu).
 5. Khi đổi kết quả nước đi, tăng `RULES_REVISION` trong `src/core/skills/types.ts` và xóa hẳn mã, dữ liệu cùng các nhánh chạy luật đã thay. Ván mới và replay mới ghi đúng mốc đang dùng. Ván đang chơi thiếu mốc hoặc khác mốc tự dừng khi tải ván tại máy hoặc khi máy chủ PvP nhận yêu cầu tiếp theo. Phòng PvP trở về bước chọn đội và giữ hai ghế. Tàng Ảnh Các tự đánh dấu replay khác mốc là **Lỗi thời**. Mục đó chỉ để tra thông tin và xóa, không thể phát hoặc xuất. Kiểm tra cả lúc đang chạy hoạt ảnh, lúc chờ đáp, khi khán giả thăm dò cùng phiên bản phòng và khi nhập tệp replay cũ. [Ca thử ván và replay khác mốc](QA.md#thử-luật-và-ván-lưu)

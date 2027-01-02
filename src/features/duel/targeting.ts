@@ -18,6 +18,19 @@ const judgment: AimProfile = {
   hints: ['Chọn địch chịu đòn 2 bước', 'Chọn địch chịu đòn 1 bước'],
   orderedRoles: ['Đẩy 2', 'Đẩy 1'],
 }
+const watchAnchor: AimProfile = { hints: ['Chọn hậu vệ để nhắm địch ở cầu đối diện'] }
+const watchTransfer: AimProfile = {
+  hints: ['Chọn hậu vệ của cửa', 'Chọn đồng minh nhận Lực'],
+  orderedRoles: ['Cửa', 'Nhận Lực'],
+}
+const watchSwap: AimProfile = {
+  hints: ['Chọn tiền vệ', 'Chọn hậu vệ'],
+  orderedRoles: ['Lùi', 'Tiến'],
+}
+const watchRecall: AimProfile = {
+  hints: ['Chọn quân nhà ở ô 3–4', 'Chọn thêm quân về ô 2', 'Chọn quân thứ ba nếu muốn'],
+  orderedRoles: ['Về ô 2', 'Về ô 2', 'Về ô 2'],
+}
 const swapForGeneral: AimProfile = {
   hints: ['Chọn Tướng sẽ ghép cặp và nhận Lực', 'Chọn quân nhà để đổi ô'],
   orderedRoles: ['Tướng nhận Lực', 'Đổi ô'],
@@ -137,12 +150,44 @@ const profiles = {
   },
   'LT-H-VS:2': { hints: ['Chọn đồng minh nhận Lực', 'Chọn đồng minh thứ hai để chia Lực'] },
   'LT-P-VS:2': judgment,
-  'TC-V:1': { hints: ['Chọn đồng minh ở gốc để nhận 1 Lực'] },
-  'TC-A:2': {
-    hints: ['Chọn đồng minh vừa lùi', 'Chọn địch để phản công'],
-    orderedRoles: ['Vừa lùi', 'Đẩy'],
+  'TC-V:0': { hints: ['Chọn quân nhà đứng cùng hàng 2–3 để lùi 1'] },
+  'TC-V:1': { hints: ['Chọn hậu vệ vừa rút để nhận 1 Lực'] },
+  'TC-V:4': watchRecall,
+  'TC-A:4': watchRecall,
+  'TC-B:0': {
+    hints: ['Chọn đồng minh ngang Vua', 'Chọn thêm đồng minh nếu muốn'],
+    orderedRoles: ['Lùi 1', 'Lùi 1'],
   },
-  'TC-B:2': { hints: ['Chọn Tướng trong Vực', 'Chọn địch bị đẩy'], orderedRoles: ['Tiễn', 'Đẩy'] },
+  'TC-B:1': {
+    hints: ['Chọn hậu vệ nhận 2 Lực', 'Chọn hậu vệ nhận 1 Lực nếu muốn'],
+    orderedRoles: ['+2 Lực', '+1 Lực'],
+  },
+  'TC-B:2': watchRecall,
+  'TC-B:3': {
+    hints: ['Chọn quân được che', 'Chọn quân được che thứ hai nếu muốn'],
+    orderedRoles: ['Che', 'Che'],
+  },
+  'TC-B:4': watchRecall,
+  'TC-L:0L': { hints: ['Chọn đồng minh ngang Lính gác để lùi 1'] },
+  'TC-C:0': watchAnchor,
+  'TC-C:1': watchAnchor,
+  'TC-C:2': watchAnchor,
+  'TC-C:3': watchAnchor,
+  'TC-C-VS:0': watchAnchor,
+  'TC-C-VS:1': watchAnchor,
+  'TC-C-VS:2': watchAnchor,
+  'TC-C-VS:3': {
+    hints: ['Chọn hậu vệ có địch chịu đẩy 2', 'Chọn hậu vệ cùng hàng có địch chịu đẩy 1'],
+    orderedRoles: ['Đẩy 2', 'Đẩy 1'],
+  },
+  'TC-C-VS:4': watchAnchor,
+  'TC-S:0': watchSwap,
+  'TC-S:1': watchTransfer,
+  'TC-S:2': watchSwap,
+  'TC-S:3': { hints: ['Chọn hậu vệ vừa rút', 'Chọn tiền vệ'], orderedRoles: ['Hậu vệ', 'Tiền vệ'] },
+  'TC-S-VS:1': watchTransfer,
+  'TC-S-VS:2': watchSwap,
+  'TC-S-VS:4': watchSwap,
   'HB1-CK:0': { hints: ['Chọn đồng minh đứng trên ô khác màu'] },
   'HB1-CK:1': { hints: ['Chọn đồng minh cùng màu ô để trao Lực'] },
   'HB1-CK:2': { hints: ['Chọn địch có Lực trên ô cùng màu'] },

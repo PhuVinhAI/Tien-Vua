@@ -1,6 +1,7 @@
 import { branches, formById } from '../src/core/promotion.ts'
 import { xpForms } from '../src/core/xungPhong.ts'
 import { closingFormation, ltForms } from '../src/core/lienTran.ts'
+import { tcForms } from '../src/core/thuThanh.ts'
 import { afterFall, nextCommand, choiceSide } from '../src/core/orders.ts'
 import { castSkill, castStepText, opposite } from '../src/core/model.ts'
 import { raiseField } from '../src/core/fieldEffects.ts'
@@ -20,6 +21,8 @@ export const presets = [
   { id: 'xp-reload', name: 'Xung Phong · Hồi Dồn Mép' },
   { id: 'lt-judgment', name: 'Liên Trận · Dàn hàng cho Đồng án' },
   { id: 'lt-hold', name: 'Liên Trận · Giữ bốn cầu' },
+  { id: 'tc-counter', name: 'Thủ Thành · Mở cửa phản đòn' },
+  { id: 'tc-hold', name: 'Thủ Thành · Giữ Tam Môn' },
   { id: 'seal', name: 'Ấn cuối' },
   { id: 'missing', name: 'Quân nhận lệnh ở Vực' },
   { id: 'ts-missing', name: 'Tứ Sắc thiếu tướng' },
@@ -40,6 +43,41 @@ export type Preset = (typeof presets)[number]['id']
 export function initial(p: Profile = 'XP', q: Profile = 'LT') {
   const teams = [p, q].map((id) => decks.find((d) => d.id === id)!.members.map((u) => u.id))
   return engine.init(teams, teams.flat())
+}
+
+export function wallScenario(id: 'tc-counter' | 'tc-hold', owner: Side = 0): State {
+  const s = owner === 0 ? initial('TC', 'LT') : initial('LT', 'TC')
+  const home = owner * 4
+  const enemy = opposite(owner) * 4
+  const king = s.men[enemy]
+  s.men.splice(enemy, 4, ...s.men.slice(enemy + 1, enemy + 4), king)
+  if (id === 'tc-counter') {
+    Object.assign(s, { who: owner, at: owner, phase: 'pre', turn: 5, cmd: home + 2 })
+    for (const [i, row] of [2, 2, 1, 2].entries()) s.men[home + i].p = row
+    for (const [i, row] of [0, 2, 1, 3].entries()) s.men[enemy + i].p = row
+    s.men[home].n = 2
+    s.men[home + 3].n = 1
+    Object.assign(king, { n: 1, f: true, known: true })
+  } else {
+    Object.assign(s, {
+      who: owner,
+      at: opposite(owner),
+      phase: 'post',
+      pass: true,
+      turn: 9,
+      cmd: enemy,
+    })
+    Object.assign(s.men[home], { p: 3, n: 3, form: tcForms.divine, f: true, known: true })
+    for (let i = 1; i <= 3; i++) {
+      Object.assign(s.men[home + i], { p: 2, n: 1, f: true, known: true })
+      Object.assign(s.men[enemy + i], { p: i === 2 ? 4 : 3, f: true, known: true })
+    }
+    s.men[home + 1].form = tcForms.guard
+    king.n = 1
+    s.seals[owner] = 2
+    return engine.step(s, { kind: 'pass' })
+  }
+  return s
 }
 export function floodScenario(owner: Side = 0): State {
   const s = owner === 0 ? initial('LH', 'LT') : initial('LT', 'LH')
@@ -130,6 +168,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     return s
   }
   const f = formById(id)
+  if (id === 'tc-counter' || id === 'tc-hold') return wallScenario(id)
   if (id === 'ht-rescue') {
     const s = initial('HT', 'TC')
     ;[s.men[4], s.men[6]] = [s.men[6], s.men[4]]
@@ -139,6 +178,7 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     Object.assign(s.men[1], { p: 2, n: 1 })
     Object.assign(s.men[2], { p: 4, n: 2 })
     s.men[6].p = 3
+    s.men[7].p = 3
     return s
   }
   if (id === 'ht-retreat') {
@@ -185,8 +225,12 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       [ltForms.builder]: [2, 2, 0, 0, 2, 2, 0, 0],
       [ltForms.painter]: [2, 2, 2, 0, 2, 2, 2, 0],
       [ltForms.judge]: [2, 0, 0, 2, 2, 0, 0, 2],
-      'TC-A': [1, 2, 4, 0, 2, 3, 0, 0],
-      'TC-B': [2, 5, 6, 0, 1, 2, 1, 0],
+      [tcForms.holy]: [2, 1, 1, 2, 0, 3, 0, 0],
+      [tcForms.divine]: [3, 2, 2, 0, 0, 3, 3, 0],
+      [tcForms.emperor]: [3, 2, 2, 2, 1, 3, 4, 3],
+      [tcForms.guard]: [2, 2, 1, 0, 0, 0, 0, 0],
+      [tcForms.archer]: [2, 1, 1, 0, 0, 3, 0, 0],
+      [tcForms.herald]: [2, 1, 0, 2, 0, 3, 0, 0],
       'TS-A': [1, 0, 3, 0, 1, 1, 2, 3],
       'TS-B': [1, 1, 1, 1, 0, 1, 2, 3],
       'HT-A': [1, 3, 5, 1, 1, 0, 3, 0],
@@ -217,7 +261,20 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
       Object.assign(s.men[3], { form: ltForms.judge, f: true, known: true })
       s.ltMandate = closingFormation(s.men, 0)
     }
-    if (id === 'TC-B') s.seals[0] = 1
+    if (
+      id === tcForms.holy ||
+      id === tcForms.divine ||
+      id === tcForms.archer ||
+      id === tcForms.herald
+    )
+      s.men[1].tcRetreat = true
+    if (id === tcForms.guard) s.men[2].tcRetreat = true
+    if (id === tcForms.divine || id === tcForms.emperor)
+      Object.assign(s.men[1], { form: tcForms.guard, f: true, known: true })
+    if (id === tcForms.emperor) {
+      s.turn = 11
+      s.tcSiege = { lane: 0, turn: 10 }
+    }
     if (id === 'HT-A') Object.assign(s.men[2], { fallen: true, r: 2, n: 2 })
     if (id === 'LH-F1' || id === 'PB-F2') raiseField(s, 'flood', 0, 'own', 2)
     if (id === 'PB-F1') {
@@ -266,7 +323,8 @@ export function scenario(id: Preset, p: Profile = 'XP', q: Profile = 'LT'): Stat
     v.phase = 'pre'
     v.at = 0
     ;[v.men[0], v.men[1]] = [v.men[1], v.men[0]]
-    v.men[4].p = 4
+    Object.assign(v.men[4], { p: 3, n: 3 })
+    Object.assign(v.men[5], { p: 2, n: 3, form: tcForms.guard, f: true, known: true })
     v.men[0].p = 2
     Object.assign(v.men[1], { p: 1, n: 3 })
     const a = engine.legal(v).find((a) => a.code === 'XP-V94:3' && !a.distance)!

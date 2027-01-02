@@ -1,7 +1,7 @@
 import { currentRules, stoppedRulesText } from '../src/core/skills/types.ts'
 import { decisivePush } from '../src/core/farewell.ts'
 import { stormDrawText, stormOf } from '../src/core/weather.ts'
-import { closeFormationText } from '../src/core/lienTran.ts'
+import { victoryText } from '../src/core/victory.ts'
 import { createArena } from '../src/core/engine.ts'
 import {
   resolvingCast,
@@ -171,7 +171,7 @@ function move(r: Room, initial: Action, now: number) {
     if (a.kind !== 'pass' || (next.turn !== s.turn && stormOf(s)))
       record(r, s.turn, a.kind === 'allow' ? 1 - s.at : s.at, notes.join(' · '), r.seq)
     if (next.stormDraw) r.outcome = stormDrawText
-    if (next.winReason === 'closeFormation') r.outcome = closeFormationText
+    if (next.winReason) r.outcome = victoryText(next.winReason)
     if (next.won >= 0) r.timing = finishTime(r.timing, now)
     if (next.won >= 0 || next.drawWindow) return
     const list = rules.legal(next)
@@ -285,13 +285,12 @@ function finishedReplay(r: Room, s: State): Battle['replay'] {
   if (!replay || r.first == null || s.won === -1) return
   const text =
     r.outcome ??
-    (s.winReason === 'closeFormation'
-      ? closeFormationText
-      : s.stormDraw
-        ? stormDrawText
-        : s.won === 2
-          ? 'Hai phe hòa.'
-          : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
+    victoryText(s.winReason) ??
+    (s.stormDraw
+      ? stormDrawText
+      : s.won === 2
+        ? 'Hai phe hòa.'
+        : 'Phe ' + (s.won === 0 ? 'P' : 'Q') + ' thắng.')
   return {
     id: replay.id,
     rulesRevision: s.rulesRevision,

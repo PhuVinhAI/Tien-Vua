@@ -335,96 +335,337 @@
     "id": "TC-A",
     "base": "TC-V",
     "set": "TC",
-    "tag": "TV1-A",
+    "tag": "TV1",
     "name": "Trấn Vương",
     "king": true,
-    "role": "Bảo vệ và phản công",
+    "role": "Giữ thế",
     "min": 2,
-    "condition": "Ít nhất hai đồng minh ở trước Vua và ít nhất một trong số đó ở ô 4.",
+    "condition": "Vua là tiền vệ của một Cửa mở do Tướng nhà vừa rút.",
     "skills": [
       {
-        "name": "Gánh thay",
-        "brief": "Chặn chiêu · Đồng minh về gốc, Vua tự đẩy 1",
-        "type": "C",
-        "cost": 0,
-        "text": "Chọn một đồng minh ở trước Vua bị chiêu địch nhắm đẩy. Chặn cả chiêu. Đưa đồng minh đó về gốc, tự đẩy Vua 1 bước rồi cho Vua 2 Lực."
-      },
-      {
-        "name": "Thân chinh",
-        "brief": "Đổi chỗ · Đồng minh nhận tối đa 2 Lực",
         "type": "X",
+        "name": "Dời Chốt",
+        "brief": "Đồng minh ngang hàng lùi 1",
+        "text": "Cho một đồng minh cùng hàng lùi đúng một bước. Cặp mới có thể mở đường bắn.",
         "cost": 0,
-        "text": "Đổi chỗ với một đồng minh ở trước Vua. Cho đồng minh đó 1 Lực mỗi ô vừa lùi, tối đa 2 Lực."
+        "when": "Nguồn và đích cùng ở ô 2 hoặc 3."
       },
       {
-        "name": "Thu quân",
-        "brief": "Vua lùi bao nhiêu, đẩy địch bấy nhiêu",
         "type": "U",
-        "cost": 1,
-        "text": "Khi một đồng minh vừa lùi và ở sau Vua, chọn một địch đối diện Vua hoặc đồng minh ấy. Lùi Vua về cùng hàng với đồng minh rồi đẩy địch đã chọn bằng số ô Vua vừa lùi."
+        "name": "Bù Gác",
+        "brief": "Hậu vệ của Vua +2 Lực",
+        "text": "Cấp 2 Lực cho một Tướng vừa rút đang là hậu vệ của Vua.",
+        "cost": 0,
+        "when": "Đích ở sau Vua đúng một ô, có mốc rút và chưa đầy Lực."
       },
       {
-        "name": "Phản kích",
-        "brief": "Đẩy theo khoảng cách từ đồng minh đến Vua",
         "type": "X",
-        "cost": 2,
-        "text": "Chọn từ một đến ba đồng minh ở sau Vua có địch đối diện. Đẩy mỗi địch tương ứng số bước bằng khoảng cách giữa đồng minh đó và Vua."
+        "name": "Thu Cánh",
+        "brief": "Về ô 2 · Tướng từ 4 +1 Lực",
+        "text": "Đưa một quân nhà về ô 2. Tướng từ ô 4 thực sự lùi nhận 1 Lực.",
+        "cost": 1,
+        "when": "Quân được chọn phải ở ô 3–4."
       },
       {
-        "name": "Nhất phu đương quan",
-        "brief": "Đẩy một địch vượt mép, các địch khác 2 bước",
+        "type": "C",
+        "name": "Khiên Thành",
+        "brief": "Chặn đòn 1–2 đích · lùi quân được che",
+        "text": "Chặn toàn bộ chiêu địch. Mỗi quân đã chọn ở ô 2–3 lùi đúng một bước.",
+        "cost": 2,
+        "when": "Chiêu địch đẩy một hoặc hai đích, có Vua hoặc một hậu vệ của Vua bị nhắm. Chọn một trong các đích đó."
+      },
+      {
         "type": "B",
+        "name": "Bảo Toàn",
+        "brief": "Thu tối đa 2 · Tướng +2 Lực",
+        "text": "Chọn từ một đến 2 quân nhà ở ô 3–4, đưa về ô 2 theo thứ tự chọn. Mỗi Tướng thực sự lùi nhận 2 Lực.",
         "cost": 3,
-        "text": "Khi Vua ở ô 4 và ít nhất hai đồng minh ở gốc, đưa Vua về gốc. Đẩy một địch vừa đủ vượt mép, mỗi địch khác 2 bước. Cho mỗi đồng minh ở gốc 1 Lực."
+        "when": "Có quân nhà ở ô 3–4 và còn quyền Uy của dạng."
       }
-    ]
+    ],
+    "traits": [
+      "Rút quân",
+      "Che hàng"
+    ],
+    "secondaryRole": "Nối đòn",
+    "royalSkills": {
+      "passive": {
+        "name": "Hậu Tuyến",
+        "when": "Sau khi chiêu nhà kết thúc, một Tướng vừa rút và là hậu vệ của Vua.",
+        "text": "Vua nhận 1 Lực, tối đa một lần mỗi phe trong mỗi lượt đấu. Nếu Vua đầy Lực, quyền vẫn dành cho lần sau.",
+        "counter": "Đẩy lệch hậu vệ hoặc chặn chiêu rút trước khi nó có hiệu lực."
+      }
+    }
   },
   {
     "id": "TC-B",
     "base": "TC-V",
     "set": "TC",
-    "tag": "TV1-B",
-    "name": "Cô Vương",
+    "tag": "TV2",
+    "parent": "TC-A",
+    "name": "Liên Lũy Vương",
     "king": true,
-    "role": "Tận dụng cầu trống",
-    "min": 1,
-    "condition": "Ít nhất hai tướng nhà đang ở Vực hoặc đã trục xuất (hai cầu trống). Phe của Vua còn tối đa 1 Ấn.",
+    "role": "Giữ thế",
+    "min": 3,
+    "condition": "Vua ở ô 3. Hai Tướng ở ô 2 có địch đối diện ở ô 2–4, ít nhất một Tướng Vô Song và ít nhất một Tướng có mốc rút.",
     "skills": [
       {
-        "name": "Độc hành",
-        "brief": "Đặt Vua và nhận Lực theo số cầu trống",
         "type": "X",
+        "name": "Chỉnh Hai Ca",
+        "brief": "Lùi tối đa 2 quân ngang Vua",
+        "text": "Chọn một hoặc hai đồng minh cùng hàng Vua rồi lùi từng quân một bước theo thứ tự chọn.",
         "cost": 0,
-        "text": "Khi Vua có 0 Lực và ít nhất một cầu nhà trống, đặt Vua vào ô bằng số cầu trống rồi nhận từng ấy Lực, kể cả khi đã ở đúng ô."
+        "when": "Vua và các quân được chọn cùng ở ô 2 hoặc 3."
       },
       {
-        "name": "Di chí",
-        "brief": "Vua lùi 1 hoặc về gốc · Rút tối đa 1 Lực",
         "type": "U",
+        "name": "Nối Hai Ca",
+        "brief": "Hậu vệ đầu +2 · hậu vệ sau +1",
+        "text": "Cấp đích đầu 2 Lực và đích thứ hai 1 Lực nếu có.",
         "cost": 0,
-        "text": "Khi một địch vừa tiến trên màu cầu trống và Vua ngoài gốc, lùi Vua 1 bước. Nếu ít nhất hai tướng nhà đã trục xuất, đưa Vua về gốc thay thế. Rút 1 Lực của địch ấy nếu có."
+        "when": "Các đích phải là Tướng vừa rút, đứng sau Vua đúng một ô và còn chỗ nhận Lực."
       },
       {
-        "name": "Tàn quân",
-        "brief": "Đẩy bằng Lực của tướng cộng 1 rồi trục xuất",
         "type": "X",
+        "name": "Thu Hai Cánh",
+        "brief": "Về ô 2 · Tướng từ 4 +1 Lực",
+        "text": "Đưa một hoặc hai quân nhà theo thứ tự chọn về ô 2. Tướng từ ô 4 thực sự lùi nhận 1 Lực.",
         "cost": 1,
-        "text": "Chọn một tướng nhà trong Vực và một địch. Đẩy địch số bước bằng Lực của tướng cộng 1, rồi trục xuất tướng đó. Trao Lực thưởng như thường. Bị chặn thì tướng vẫn ở Vực."
+        "when": "Quân được chọn phải ở ô 3–4."
       },
       {
-        "name": "Báo thù",
-        "brief": "Đẩy theo số cầu trống · Thêm 1 nếu đối diện trống",
-        "type": "X",
+        "type": "C",
+        "name": "Trấn Cả Hàng",
+        "brief": "Chặn đòn một hay nhiều đích · lùi quân được che",
+        "text": "Chặn toàn bộ chiêu địch. Mỗi quân đã chọn ở ô 2–3 lùi đúng một bước.",
         "cost": 2,
-        "text": "Đẩy một địch số bước bằng số cầu trống, cần ít nhất một. Nếu nó đối diện cầu trống, rút sạch Lực của nó trước khi đẩy và cộng 1 bước đẩy."
+        "when": "Chiêu địch đẩy Vua hoặc ít nhất một hậu vệ của Vua. Chọn một hoặc hai quân được che trong các đích."
       },
       {
-        "name": "Độc vương thiên hạ",
-        "brief": "Vua về gốc · Đẩy mọi địch 3, có thể hồi 1 Ấn",
         "type": "B",
+        "name": "Trấn Ba Cửa",
+        "brief": "Thu tối đa 3 · Tướng +2 Lực",
+        "text": "Chọn từ một đến 3 quân nhà ở ô 3–4, đưa về ô 2 theo thứ tự chọn. Mỗi Tướng thực sự lùi nhận 2 Lực.",
         "cost": 3,
-        "text": "Khi phe hết Ấn, có ba cầu trống và ít nhất hai tướng đã trục xuất, đưa Vua về gốc rồi đẩy mọi địch 3 bước. Nếu có địch vượt mép, kể cả Vua được Hộ Giá, và ván còn tiếp, hồi đúng 1 Ấn."
+        "when": "Có quân nhà ở ô 3–4 và còn quyền Uy của dạng."
       }
+    ],
+    "traits": [
+      "Rút quân",
+      "Che hàng"
+    ],
+    "royalSkills": {
+      "passive": {
+        "name": "Hậu Tuyến",
+        "when": "Sau khi chiêu nhà kết thúc, một Tướng vừa rút và là hậu vệ của Vua.",
+        "text": "Vua nhận 1 Lực, tối đa một lần mỗi phe trong mỗi lượt đấu. Nếu Vua đầy Lực, quyền vẫn dành cho lần sau.",
+        "counter": "Đẩy lệch hậu vệ hoặc chặn chiêu rút trước khi nó có hiệu lực."
+      },
+      "law": {
+        "name": "Luật Chuyển Ca",
+        "when": "Địch nhận lệnh cố định đẩy Liên Lũy Vương ở ô 3. Có ít nhất hai hậu vệ ở ô 2.",
+        "text": "Địch có thể đẩy Vua 1 bước. Nếu được đẩy 2 bước, chọn một hậu vệ để đẩy thay. Lệnh kế tính từ quân thực sự bị đẩy.",
+        "counter": "Bước gương vẫn giới hạn trên Vua và từng đích chịu thay."
+      }
+    }
+  },
+  {
+    "id": "TC-V-TD",
+    "base": "TC-V",
+    "set": "TC",
+    "tag": "TV3",
+    "parent": "TC-B",
+    "name": "Tam Môn Đế",
+    "king": true,
+    "role": "Giữ thế",
+    "min": 3,
+    "condition": "Vua ở ô 3, ba Tướng ở ô 2, ít nhất một Vô Song. Ba địch đối cửa ở ô 3–4. Giữ thế qua trọn lượt địch tới lúc lên.",
+    "skills": [
+      {
+        "type": "M",
+        "name": "Khóa Tam Môn",
+        "brief": "Thắng ngay bằng thế giữ thành",
+        "text": "Thủ Thành thắng ngay khi Khóa Tam Môn có hiệu lực. Giữ nguyên vị trí và vùng của mọi quân cùng số Ấn hai phe.",
+        "cost": 0,
+        "when": "Tự khai ngay khi lên Tam Môn Đế, trước khi chuyển quyền."
+      }
+    ],
+    "traits": [
+      "Rút quân",
+      "Che hàng"
+    ]
+  },
+  {
+    "id": "TC-L-VS",
+    "base": "TC-L",
+    "set": "TC",
+    "tag": "TV1",
+    "name": "Thiết Vệ",
+    "king": false,
+    "role": "Mở thế",
+    "min": 3,
+    "condition": "Lính gác là tiền vệ của một Cửa gác có hậu vệ vừa rút.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Vạch Bậc",
+        "brief": "Đồng minh ngang hàng lùi 1",
+        "text": "Cho một đồng minh cùng hàng lùi đúng một bước. Cặp mới có thể mở đường bắn.",
+        "cost": 0,
+        "when": "Nguồn và đích cùng ở ô 2 hoặc 3."
+      },
+      {
+        "type": "C",
+        "name": "Che Ca",
+        "brief": "Chặn đòn đẩy đơn",
+        "text": "Chặn toàn bộ chiêu địch.",
+        "cost": 1,
+        "when": "Chiêu địch đẩy đơn nhắm đồng minh ở đầu kia của Cửa gác với Thiết Vệ."
+      },
+      {
+        "type": "U",
+        "name": "Hạ Bậc",
+        "brief": "Lùi sau đòn đẩy · +1 Lực",
+        "text": "Lùi đồng minh đã chọn đúng một ô rồi cho 1 Lực nếu đã lùi.",
+        "cost": 1,
+        "when": "Đồng minh còn ở ô 2–3 cùng hàng sau khi bị Cú chính hoặc chiêu của đối thủ đẩy trong đợt này."
+      },
+      {
+        "type": "C",
+        "name": "Che Hai Cánh",
+        "brief": "Chặn đòn 1–2 đích · +1 Lực",
+        "text": "Chặn toàn bộ chiêu địch. Quân được che nhận 1 Lực.",
+        "cost": 2,
+        "when": "Chiêu địch đẩy một hoặc hai đích. Một đích phải ở đầu kia của Cửa gác với Thiết Vệ."
+      },
+      {
+        "type": "K",
+        "name": "Trấn Gác",
+        "brief": "Chặn đòn cả Uy và Tuyệt Kỹ · lùi quân được che",
+        "text": "Chặn toàn bộ chiêu địch. Mỗi quân đã chọn ở ô 2–3 lùi đúng một bước.",
+        "cost": 3,
+        "when": "Chiêu địch đẩy đồng minh ở đầu kia của Cửa gác với Thiết Vệ. Chọn đồng minh đó.",
+        "blocksBP": true
+      }
+    ],
+    "traits": [
+      "Dựng hàng",
+      "Chặn đẩy"
+    ],
+    "secondaryRole": "Giữ thế"
+  },
+  {
+    "id": "TC-C-VS",
+    "base": "TC-C",
+    "set": "TC",
+    "tag": "TV1",
+    "name": "Xạ Lũy",
+    "king": false,
+    "role": "Chốt đòn",
+    "min": 3,
+    "condition": "Cung thủ trong tầm một Cửa mở có địch ở ô 3–4.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Soi Khe",
+        "brief": "Lộ địch đối cửa",
+        "text": "Ép lộ địch đối diện hậu vệ đã chọn, giữ nguyên ô.",
+        "cost": 0,
+        "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng. Địch còn ẩn."
+      },
+      {
+        "type": "U",
+        "name": "Tên Cảnh Giới",
+        "brief": "Qua cửa · đẩy 1",
+        "text": "Đẩy quân địch đối diện hậu vệ đã chọn 1 bước.",
+        "cost": 1,
+        "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng."
+      },
+      {
+        "type": "X",
+        "name": "Xuyên Khe",
+        "brief": "Qua cửa · đẩy 2",
+        "text": "Đẩy quân địch đối diện hậu vệ đã chọn 2 bước.",
+        "cost": 1,
+        "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng."
+      },
+      {
+        "type": "U",
+        "name": "Song Tiễn",
+        "brief": "Cửa đầu đẩy 2 · cửa sau đẩy 1",
+        "text": "Chọn hai hậu vệ khác màu cùng hàng. Đẩy địch đối cửa thứ nhất 2 bước, địch đối cửa thứ hai 1 bước.",
+        "cost": 2,
+        "when": "Cả hai hậu vệ có Cửa mở trong tầm Xạ Lũy."
+      },
+      {
+        "type": "T",
+        "name": "Tiễn Qua Khe",
+        "brief": "Qua cửa · đẩy 3",
+        "text": "Đẩy quân địch đối diện hậu vệ đã chọn 3 bước.",
+        "cost": 3,
+        "when": "Chọn hậu vệ vừa rút ở ô 1–2, có tiền vệ ngay hàng trước và địch đối diện ở ô 2–4. Cung thủ phải ở một trong hai hàng. Địch đã lộ và Xạ Lũy còn quyền Tuyệt Kỹ."
+      }
+    ],
+    "traits": [
+      "Ép lộ",
+      "Ép Ấn"
+    ]
+  },
+  {
+    "id": "TC-S-VS",
+    "base": "TC-S",
+    "set": "TC",
+    "tag": "TV1",
+    "name": "Hiệu Sứ",
+    "king": false,
+    "role": "Nối đòn",
+    "min": 3,
+    "condition": "Sứ thần đứng ở một đầu Cửa mở và đầu còn lại còn chỗ nhận Lực.",
+    "skills": [
+      {
+        "type": "X",
+        "name": "Cấp Hiệu",
+        "brief": "Đầu kia của cửa +1 Lực",
+        "text": "Cho quân khác ở đầu kia của Cửa mở nhận 1 Lực.",
+        "cost": 0,
+        "when": "Hiệu Sứ đứng ở một đầu Cửa mở, đầu còn lại còn chỗ nhận Lực."
+      },
+      {
+        "type": "U",
+        "name": "Chuyền Hiệu",
+        "brief": "Chuyển 1 Lực qua cửa",
+        "text": "Chọn hậu vệ, rồi chọn đồng minh ở một trong hai hàng của Cửa gác để nhận 1 Lực. Có thể dùng khi đối diện ở gốc hoặc đã rời cầu.",
+        "cost": 1,
+        "when": "Hậu vệ có mốc rút, người nhận khác nguồn và còn chỗ."
+      },
+      {
+        "type": "X",
+        "name": "Đảo Phiên",
+        "brief": "Đổi ca · cấp Lực ở hai đầu",
+        "text": "Chọn tiền vệ trước, hậu vệ sau rồi đổi ô hai quân. Quân tiến khác nguồn nhận 1 Lực. Quân lùi khác nguồn cũng nhận 1 Lực nếu mở cửa.",
+        "cost": 1,
+        "when": "Hậu vệ ở ô 1 hoặc 2, tiền vệ cách đúng một ô về phía Vực."
+      },
+      {
+        "type": "U",
+        "name": "Nuôi Hai Ca",
+        "brief": "Tối đa 2 đồng minh · mỗi quân +1 Lực",
+        "text": "Chọn một hoặc hai đồng minh khác nhau thuộc Cửa mở. Mỗi quân nhận 1 Lực.",
+        "cost": 2,
+        "when": "Mỗi đích khác nguồn và còn chỗ nhận Lực. Hai đích có thể thuộc hai cửa khác nhau."
+      },
+      {
+        "type": "T",
+        "name": "Trống Đổi Ca",
+        "brief": "Đổi ca · mỗi quân khác nguồn +2 Lực",
+        "text": "Chọn tiền vệ trước, hậu vệ sau rồi đổi ô hai quân. Mỗi quân đã đổi khác nguồn nhận 2 Lực.",
+        "cost": 3,
+        "when": "Hậu vệ ở ô 1 hoặc 2, tiền vệ cách đúng một ô về phía Vực."
+      }
+    ],
+    "traits": [
+      "Đổi hàng",
+      "Cấp Lực"
     ]
   },
   {

@@ -40,6 +40,8 @@ Thời tiết dùng một `State.weather` công khai cho toàn sân. `src/core/w
 
 Với Liên Trận, `lienTran.ts` dùng vị trí công khai để xét cặp ngang, Bước gương và mốc đầu lượt của Khép Trận. `engine.ts` ghi ô đáp và cặp trước Cú chính cho Chêm trụ, rồi xét Dư âm. Khép Trận tự khai lúc lên Thiên Đế và ghi lý do thắng vào nhật ký, PvP và replay.
 
+Với Thủ Thành, `thuThanh.ts` dùng chung vị trí công khai để xét Cửa gác, tầm bắn, Thăng Vị và Luật Chuyển Ca. Bộ luật ghi mốc rút và mốc bị địch đẩy theo lần đổi ô thực tế. Sau chiêu nhà, Hậu Tuyến xét các mốc vừa tạo để cấp Lực tối đa một lần mỗi phe mỗi lượt. Mốc Tam Môn xét từ đầu lượt địch, mất ngay khi một cửa bị phá dù được dựng lại. `legal` và `step` dùng cùng tập Cú chính. Mốc công khai và kết quả Khóa Tam Môn đi cùng trạng thái PvP và từng nhịp replay.
+
 ## Máy và Quân sư
 
 - `src/core/ai.ts` tìm nước, `difficulty.ts` chọn mức khó. `strategies.ts` giữ `profiles` của bộ chính thức, nhận đúng bốn quân. `adaptive.ts` đánh giá đội ghép `custom`.

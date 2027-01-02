@@ -78,7 +78,7 @@ import Readout from './desktop/Readout.vue'
 import Bank from './Bank.vue'
 import Chasm from './Chasm.vue'
 import { stormDrawText, weatherOf } from '../../core/weather'
-import { closeFormationText } from '../../core/lienTran'
+import { victoryText } from '../../core/victory'
 import WeatherAnnouncement from './weather/WeatherAnnouncement.vue'
 import WorldInfo from './WorldInfo.vue'
 import StormGust from './weather/StormGust.vue'
@@ -168,7 +168,13 @@ const review = playback && proxyRefs(playback)
 const script = scripted && proxyRefs(scripted)
 const controller = training ?? playback ?? game
 const s = controller?.state ?? shallowRef(match.s)
-const pieceEffects = computed(() => s.value.men.map((_, i) => publicPieceEffects(s.value, i)))
+const pieceEffects = computed(() =>
+  s.value.men.map((_, i) =>
+    publicPieceEffects(s.value, i).filter(
+      (effect) => effect.public || known(s.value, viewer.value, i),
+    ),
+  ),
+)
 const frame = controller?.frame ?? shallowRef<Frame | null>(null)
 const royalTheme = computed(() => frame.value?.royal ?? royalEffect(frame.value?.detail))
 const choices = controller?.choices ?? shallowRef<Action[]>([])
@@ -242,7 +248,6 @@ function readScriptCard(card: PresentedCard) {
   dialog.value = cardDialog(card)
 }
 function openEffects(lane: number, id?: string) {
-  if (!known(s.value, viewer.value, lane)) return false
   const effects = pieceEffects.value[lane]
   const chosen = id ? effects.find((item) => item.id === id) : effects[0]
   if (!chosen) return false
@@ -265,8 +270,7 @@ watch(
 )
 const shownEffects = computed(() => {
   const reading = effectReading.value
-  if (dialog.value !== effectDialog || !reading || !known(s.value, viewer.value, reading.lane))
-    return
+  if (dialog.value !== effectDialog || !reading) return
   const effects = pieceEffects.value[reading.lane]
   const selected = effects.find((item) => item.id === reading.id) ?? effects[0]
   if (selected) return { lane: reading.lane, effects, selected }
@@ -423,7 +427,10 @@ const cue = computed<Cue | undefined>(() => {
   const a = c?.action
   if (!a || !canAct.value || !c) return c
   if (aim.value && a.kind === 'cast' && selected.value?.code === a.code) {
-    const next = a.a.find((i) => !path.value.includes(i))
+    const next =
+      field.value.sequential === true
+        ? a.a[path.value.length]
+        : a.a.find((i) => !path.value.includes(i))
     return {
       ...c,
       origin: undefined,
@@ -502,9 +509,9 @@ function tree(branch?: string) {
 function pickLane(i: number) {
   const chosen = selected.value
   if (!chosen) return
-  // Retapping a selected lane is idempotent. Undo is a separate, stable control.
-  if (path.value.includes(i) || solePath.value) return
+  if (solePath.value) return
   if (field.value.next.includes(i)) path.value = [...path.value, i]
+  else if (path.value.includes(i)) return
   else {
     const start = initialAim.value
     if (start.next.includes(i)) path.value = [i]
@@ -717,7 +724,7 @@ const message = computed(() => {
   const v = s.value
   if (script) return script.caption
   if (v.won >= 0 && duel?.settled?.outcome) return duel.settled.outcome
-  if (v.winReason === 'closeFormation') return closeFormationText
+  if (v.winReason) return victoryText(v.winReason)!
   if (v.stormDraw) return stormDrawText
   if (v.won === 2) return 'Hai phe hòa do thế đầu lượt lặp lại.'
   if (v.won >= 0) return 'Vua phe ' + sides[1 - v.won] + ' rơi khi đã hết Ấn.'
@@ -1694,8 +1701,8 @@ function hold() {
           {{ duel.settled.outcome }}
         </span>
         <span v-else-if="script" class="opponent-name">{{ script.caption }}</span>
-        <span v-else-if="s.winReason === 'closeFormation'" class="opponent-name">
-          {{ closeFormationText }}
+        <span v-else-if="s.winReason" class="opponent-name">
+          {{ victoryText(s.winReason) }}
         </span>
         <span v-else class="opponent-name">
           {{
